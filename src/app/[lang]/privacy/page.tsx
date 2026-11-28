@@ -2,13 +2,19 @@ import type { Metadata } from "next";
 import { CONTACTS } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
+import { isEn, setLang, tr } from "@/lib/lang";
 import { Breadcrumbs } from "@/components/catalog-blocks";
 
-export const metadata: Metadata = {
-  title: "Политика конфиденциальности",
-  description: "Какие персональные данные собирает сайт AZPO Estate, зачем, сколько хранит и как отозвать согласие.",
-  alternates: alternates(R.privacy),
-};
+type Props = { params: Promise<{ lang: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  setLang((await params).lang);
+  return {
+    title: tr("Политика конфиденциальности", "Privacy policy"),
+    description: tr("Какие персональные данные собирает сайт AZPO Estate, зачем, сколько хранит и как отозвать согласие.", "What personal data the AZPO Estate website collects, why, how long it is kept and how to withdraw consent."),
+    alternates: alternates(R.privacy),
+  };
+}
 
 // Template text in plain words. It is a DRAFT: the company's lawyer must check it against 152-FZ (Russia),
 // KVKK (Türkiye) and GDPR and fill in the legal entity before launch (the note at the bottom says so).
@@ -49,19 +55,57 @@ const SECTIONS: [string, string[]][] = [
   ]],
 ];
 
-export default function Privacy() {
+const SECTIONS_EN: [string, string[]][] = [
+  ["1. Who processes the data", [
+    "The personal data controller is AZPO Estate (Turkey), with offices in Alanya, Antalya and Istanbul. The full name of the legal entity and its registration details will be given here.",
+    `For questions about data processing, write to ${CONTACTS.email}.`,
+  ]],
+  ["2. What data we receive", [
+    "From the forms on the site: your name, phone number, the text of your message and the property or service you are asking about.",
+    "Technical data: the address of the page the request was sent from, and an anonymised hash of the IP address to protect against spam (the IP address itself is not stored).",
+    "If you accept cookies: Yandex Metrica data, meaning actions on the site, session recording (Webvisor), and device and browser details.",
+    "Without consent, only anonymous visit statistics without cookies (Vercel Web Analytics) and favourites work; favourites are stored in your browser and are not sent to us.",
+  ]],
+  ["3. Why", [
+    "To contact you about your request, find property and support the deal.",
+    "To improve the site and understand which pages are useful.",
+    "We do not sell data and do not use it for mailings without separate consent.",
+  ]],
+  ["4. Legal basis", [
+    "Your consent, which you give by sending a form with the consent box ticked or by accepting cookies, and preparing and performing a contract at your request.",
+  ]],
+  ["5. Who we share it with", [
+    "AZPO Estate employees who handle your request.",
+    "Contractors who run the site technically: hosting and database, the messenger used to notify managers, Yandex (Metrica, only with consent). Data may be stored on servers outside your country of residence.",
+    "Government authorities, only when the law requires it.",
+  ]],
+  ["6. How long we keep it", [
+    "Requests: up to 3 years after our last contact, after which we delete or anonymise them.",
+    "Yandex Metrica data: under Yandex's rules, no longer than the period set in the counter's settings.",
+  ]],
+  ["7. Your rights", [
+    "You can find out what data about you is stored, correct it, ask for it to be deleted or withdraw your consent. Write to the e-mail above and we will reply within 10 working days.",
+    "You can withdraw cookie consent by clearing the site's data in your browser: the banner will appear again.",
+  ]],
+  ["8. Security", [
+    "The site works over HTTPS only, and only employees with a personal account have access to requests.",
+  ]],
+];
+
+export default async function Privacy({ params }: Props) {
+  setLang((await params).lang);
   return (
     <div className="mx-auto max-w-3xl px-4 pb-16 pt-6 sm:px-6">
-      <Breadcrumbs items={[{ name: "Главная", href: R.home }, { name: "Политика конфиденциальности", href: R.privacy }]} />
-      <h1 className="mt-6 text-balance text-4xl font-black tracking-[-0.03em] text-ink sm:text-5xl">Политика конфиденциальности</h1>
-      <p className="mt-4 text-pretty text-lg text-slate-600">Коротко: мы берём только те данные, которые нужны, чтобы ответить на вашу заявку, и не передаём их тем, кому они не нужны для этого.</p>
-      {SECTIONS.map(([title, paras]) => (
+      <Breadcrumbs items={[{ name: tr("Главная", "Home"), href: R.home }, { name: tr("Политика конфиденциальности", "Privacy policy"), href: R.privacy }]} />
+      <h1 className="mt-6 text-balance text-4xl font-black tracking-[-0.03em] text-ink sm:text-5xl">{tr("Политика конфиденциальности", "Privacy policy")}</h1>
+      <p className="mt-4 text-pretty text-lg text-slate-600">{tr("Коротко: мы берём только те данные, которые нужны, чтобы ответить на вашу заявку, и не передаём их тем, кому они не нужны для этого.", "In short: we take only the data we need to answer your request, and we don't share it with anyone who doesn't need it for that.")}</p>
+      {(isEn() ? SECTIONS_EN : SECTIONS).map(([title, paras]) => (
         <section key={title} className="mt-10">
           <h2 className="text-2xl font-black tracking-tight text-ink">{title}</h2>
           {paras.map((p) => <p key={p} className="mt-3 text-pretty leading-relaxed text-slate-700">{p}</p>)}
         </section>
       ))}
-      <p className="mt-12 text-xs text-slate-500">Редакция от 28 ноября 2026 г. Текст — черновик для демо: перед запуском его проверяет юрист компании и дополняет данными юридического лица.</p>
+      <p className="mt-12 text-xs text-slate-500">{tr("Редакция от 28 ноября 2026 г. Текст — черновик для демо: перед запуском его проверяет юрист компании и дополняет данными юридического лица.", "Version of 28 November 2026. This text is a draft for the demo: before launch, the company's lawyer checks it and adds the legal entity's details.")}</p>
     </div>
   );
 }

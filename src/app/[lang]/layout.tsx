@@ -5,6 +5,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import "../globals.css";
 import { notFound } from "next/navigation";
 import { LANGS, OG_LOCALE, isLang } from "@/lib/i18n";
+import { setLang, tr } from "@/lib/lang";
 import Header, { type MenuCity } from "@/components/Header";
 import { getAllProperties } from "@/lib/api";
 import { geoIndex, listingPath } from "@/lib/catalog";
@@ -34,16 +35,21 @@ const lato = localFont({
   fallback: ["system-ui", "Segoe UI", "Arial"],
 });
 
-export const metadata: Metadata = {
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params;
+  setLang(lang);
+  return {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Недвижимость в Турции — купить квартиру или виллу у моря | AZPO Estate",
+    default: tr("Недвижимость в Турции — купить квартиру или виллу у моря | AZPO Estate", "Property in Turkey: buy an apartment or villa by the sea | AZPO Estate"),
     template: "%s | AZPO Estate",
   },
-  description:
+  description: tr(
     "Квартиры, виллы и новостройки в Алании, Анталии, Стамбуле и других городах Турции от застройщиков. Полное сопровождение сделки, ВНЖ и гражданство Турции.",
+    "Apartments, villas and new builds in Alanya, Antalya, Istanbul and other Turkish cities, direct from developers. Full support with the purchase, residence permits and Turkish citizenship.",
+  ),
   applicationName: SITE_NAME,
-  openGraph: { type: "website", locale: OG_LOCALE.ru, siteName: SITE_NAME },
+  openGraph: { type: "website", locale: OG_LOCALE[isLang(lang) ? lang : "ru"], siteName: SITE_NAME },
   twitter: { card: "summary_large_image" },
   robots: INDEXABLE ? { index: true, follow: true } : { index: false, follow: true },
   formatDetection: { telephone: false },
@@ -51,7 +57,8 @@ export const metadata: Metadata = {
     google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION,
     yandex: process.env.NEXT_PUBLIC_YANDEX_VERIFICATION,
   },
-};
+  };
+}
 
 export const viewport: Viewport = { themeColor: "#2e5a90", width: "device-width", initialScale: 1 };
 
@@ -63,7 +70,8 @@ export function generateStaticParams() {
 export default async function RootLayout({ children, params }: { children: React.ReactNode; params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
-  const geo = geoIndex(await getAllProperties(lang));
+  setLang(lang);
+  const geo = geoIndex(await getAllProperties());
   const menu: MenuCity[] = [...geo.cities]
     .sort((a, b) => b[1].count - a[1].count)
     .map(([city, c]) => ({
@@ -77,16 +85,16 @@ export default async function RootLayout({ children, params }: { children: React
     <html lang={lang}>
       <body className={`${lato.variable} flex min-h-screen flex-col pb-16 antialiased md:pb-0`}>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2">
-          Перейти к содержанию
+          {tr("Перейти к содержанию", "Skip to content")}
         </a>
         <Header cities={menu} />
         <main id="main" className="flex-1">{children}</main>
-        <Footer lang={lang} />
+        <Footer />
         <FloatingContact />
         <JsonLd data={organizationLd} />
         <Analytics />
         <SpeedInsights />
-        <Consent privacyHref={R.privacy} />
+        <Consent privacyHref={R.privacy} lang={lang} />
       </body>
     </html>
   );

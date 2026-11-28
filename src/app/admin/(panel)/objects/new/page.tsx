@@ -23,7 +23,7 @@ export default async function NewObject() {
           furnished: false, installments: "", price: "", price_max: "", currency: "EUR",
           tags: ["Новостройка", "От застройщика"], features: [], views: [], heating: [],
           dist: { sea: none, airport: { v: "", u: "km" }, hospital: { v: "", u: "km" }, shopping: none },
-          map_url: "", description: "", photos: [],
+          map_url: "", description: "", title_en: "", description_en: "", photos: [],
         }}
       />
     </>

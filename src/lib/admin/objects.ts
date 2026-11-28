@@ -48,6 +48,9 @@ export interface ObjectRow {
   photos: string[];
   /** When the object was sold: its page stays with a "Продано" banner, it leaves the catalogue. */
   sold_at: Date | null;
+  /** English title and description; without the description the English page is not indexed. */
+  title_en: string | null;
+  description_en: string | null;
   updated_at: Date;
 }
 
@@ -123,7 +126,7 @@ export async function getObject(id: number) {
 }
 
 /** Columns the catalogue needs (no description: the list is cached and must stay small). */
-export type CatalogueRow = Omit<ObjectRow, "description" | "installments" | "map_url" | "developer" | "updated_at" | "sold_at"> & { photo_count?: number };
+export type CatalogueRow = Omit<ObjectRow, "description" | "installments" | "map_url" | "developer" | "updated_at" | "sold_at" | "title_en" | "description_en"> & { photo_count?: number };
 
 /**
  * Published objects for the catalogue, and the ids the database owns (any object in it, published or not,
@@ -151,6 +154,20 @@ export async function catalogueObjects(): Promise<{ rows: CatalogueRow[]; owned:
   } catch (err) {
     console.error("Admin objects are not available", err);
     return none;
+  }
+}
+
+/** Ids of listed objects that have an English description: only their English pages are indexed. */
+export async function englishObjectIds(): Promise<Set<number>> {
+  if (!hasDb()) return new Set();
+  try {
+    const sql = await limit(db(), 8000, "database");
+    const rows = await limit(sql<{ id: number }[]>`
+      select id from objects where published and sold_at is null and coalesce(trim(description_en), '') <> ''`, 10_000, "english objects");
+    return new Set(rows.map((r) => r.id));
+  } catch (err) {
+    console.error("English objects are not available", err);
+    return new Set();
   }
 }
 

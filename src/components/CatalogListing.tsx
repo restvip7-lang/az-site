@@ -2,8 +2,10 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { PropertyCard as Card } from "@/lib/api";
-import { plural } from "@/lib/format";
-import { FILTER_KEYS, SORTS } from "@/lib/listing";
+import { objects } from "@/lib/format";
+import { trIn, type Lang } from "@/lib/lang";
+import { useLang } from "@/lib/use-lang";
+import { FILTER_KEYS, SORTS, SORTS_EN } from "@/lib/listing";
 import PropertyCard from "./PropertyCard";
 
 /** Tiles or a list: the visitor's choice, remembered in this browser. */
@@ -28,7 +30,7 @@ const onView = (cb: () => void) => {
   return () => window.removeEventListener(VIEW_EVENT, cb);
 };
 
-function ViewToggle({ view }: { view: View }) {
+function ViewToggle({ view, lang }: { view: View; lang: Lang }) {
   const btn = (v: View, label: string, icon: React.ReactNode) => (
     <button type="button" aria-pressed={view === v} aria-label={label} title={label} onClick={() => saveView(v)}
       className="flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition-[color,background-color] duration-150 hover:text-brand-500 aria-pressed:bg-white aria-pressed:text-brand-500 aria-pressed:shadow-[0_1px_3px_rgb(22_52_87/0.18)]">
@@ -37,9 +39,9 @@ function ViewToggle({ view }: { view: View }) {
   );
   const svg = (d: string) => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
   return (
-    <div role="group" aria-label="Вид каталога" className="flex shrink-0 items-center gap-0.5 rounded-full bg-sand p-0.5">
-      {btn("grid", "Плиткой", svg("M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"))}
-      {btn("list", "Списком", svg("M4 5h4v4H4zM11 6h9M11 8.5h6M4 15h4v4H4zM11 16h9M11 18.5h6"))}
+    <div role="group" aria-label={trIn(lang, "Вид каталога", "Listing view")} className="flex shrink-0 items-center gap-0.5 rounded-full bg-sand p-0.5">
+      {btn("grid", trIn(lang, "Плиткой", "Grid"), svg("M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"))}
+      {btn("list", trIn(lang, "Списком", "List"), svg("M4 5h4v4H4zM11 6h9M11 8.5h6M4 15h4v4H4zM11 16h9M11 18.5h6"))}
     </div>
   );
 }
@@ -67,6 +69,8 @@ export default function CatalogListing({
   initial, total, page, pages, basePath, nav,
 }: { initial: Card[]; total: number; page: number; pages: number; basePath: string; nav: Nav }) {
   const router = useRouter();
+  const lang = useLang();
+  const t = (ru: string, en: string) => trIn(lang, ru, en);
   const [items, setItems] = useState(initial);
   const [count, setCount] = useState(total);
   const [last, setLast] = useState(page);
@@ -161,31 +165,31 @@ export default function CatalogListing({
 
   const panel = (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {select("Город", nav.cities, nav.current.city, "Вся Турция")}
-      {select("Район", nav.districts, nav.current.district, nav.current.city ? "Все районы" : "Сначала город", !nav.current.city)}
-      {select("Тип", nav.types, nav.current.type, "Любой тип")}
-      {select("Особенность", nav.features, nav.current.feature, nav.current.type ? "Любая" : "Сначала тип", !nav.features.length)}
+      {select(t("Город", "City"), nav.cities, nav.current.city, t("Вся Турция", "All of Turkey"))}
+      {select(t("Район", "Area"), nav.districts, nav.current.district, nav.current.city ? t("Все районы", "All areas") : t("Сначала город", "Choose a city first"), !nav.current.city)}
+      {select(t("Тип", "Type"), nav.types, nav.current.type, t("Любой тип", "Any type"))}
+      {select(t("Особенность", "Feature"), nav.features, nav.current.feature, nav.current.type ? t("Любая", "Any") : t("Сначала тип", "Choose a type first"), !nav.features.length)}
       <label className="block">
-        <span className={label}>Цена от, €</span>
+        <span className={label}>{t("Цена от, €", "Price from, €")}</span>
         <input inputMode="numeric" className={`${ctl} !pr-4`} placeholder="0" defaultValue={params.price_from}
           onBlur={(e) => e.target.value !== (params.price_from ?? "") && setParam("price_from", e.target.value.replace(/\D/g, ""))} />
       </label>
       <label className="block">
-        <span className={label}>Цена до, €</span>
-        <input inputMode="numeric" className={`${ctl} !pr-4`} placeholder="Без ограничений" defaultValue={params.price_to}
+        <span className={label}>{t("Цена до, €", "Price up to, €")}</span>
+        <input inputMode="numeric" className={`${ctl} !pr-4`} placeholder={t("Без ограничений", "No limit")} defaultValue={params.price_to}
           onBlur={(e) => e.target.value !== (params.price_to ?? "") && setParam("price_to", e.target.value.replace(/\D/g, ""))} />
       </label>
       <label className="block">
-        <span className={label}>Спальни</span>
+        <span className={label}>{t("Спальни", "Bedrooms")}</span>
         <select className={`${ctl} select-chevron`} value={params.rooms ?? ""} onChange={(e) => setParam("rooms", e.target.value)}>
-          <option value="">Любое число</option>
-          <option value="0">0+1 (студия)</option>
-          {[1, 2, 3, 4, 5].map((r) => <option key={r} value={r}>{r}+1{r === 5 ? " и больше" : ""}</option>)}
+          <option value="">{t("Любое число", "Any number")}</option>
+          <option value="0">{t("0+1 (студия)", "0+1 (studio)")}</option>
+          {[1, 2, 3, 4, 5].map((r) => <option key={r} value={r}>{r}+1{r === 5 ? t(" и больше", " or more") : ""}</option>)}
         </select>
       </label>
       <label className="block">
-        <span className={label}>Поиск</span>
-        <input type="search" className={`${ctl} !pr-4`} placeholder="ID или название" defaultValue={params.q}
+        <span className={label}>{t("Поиск", "Search")}</span>
+        <input type="search" className={`${ctl} !pr-4`} placeholder={t("ID или название", "ID or name")} defaultValue={params.q}
           onKeyDown={(e) => e.key === "Enter" && setParam("q", (e.target as HTMLInputElement).value)}
           onBlur={(e) => e.target.value !== (params.q ?? "") && setParam("q", e.target.value)} />
       </label>
@@ -194,30 +198,30 @@ export default function CatalogListing({
 
   return (
     <section aria-labelledby="listing-h" className="scroll-mt-28" id="listing">
-      <h2 id="listing-h" className="sr-only">Объекты</h2>
+      <h2 id="listing-h" className="sr-only">{t("Объекты", "Properties")}</h2>
       <div className="mb-6 rounded-[28px_8px_28px_8px] bg-white p-4 shadow-[0_1px_2px_rgb(22_52_87/0.06),0_18px_40px_-34px_rgb(22_52_87/0.6)] sm:p-6">
         <div className="flex items-center justify-between gap-3 lg:hidden">
           <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="filters" className="btn btn-primary !py-2.5 text-sm">
-            Фильтры
+            {t("Фильтры", "Filters")}
           </button>
-          <ViewToggle view={view} />
+          <ViewToggle view={view} lang={lang} />
         </div>
         <div className="mt-3 flex items-center justify-between gap-3 lg:hidden">
           <p className="text-sm font-bold tabular-nums text-slate-600" aria-live="polite">
-            {loading ? "Загружаем…" : `${count} ${plural(count, ["объект", "объекта", "объектов"])}`}
-            {filtered && !loading && <button type="button" className="ml-3 text-brand-500 underline-offset-4 hover:underline" onClick={reset}>Сбросить</button>}
+            {loading ? t("Загружаем…", "Loading…") : objects(count, lang)}
+            {filtered && !loading && <button type="button" className="ml-3 text-brand-500 underline-offset-4 hover:underline" onClick={reset}>{t("Сбросить", "Reset")}</button>}
           </p>
-          <SortSelect value={params.sort} onChange={(v) => setParam("sort", v)} />
+          <SortSelect lang={lang} value={params.sort} onChange={(v) => setParam("sort", v)} />
         </div>
         <div id="filters" className={`${open ? "mt-4 block" : "hidden"} lg:block`}>{panel}</div>
         <div className="mt-4 hidden items-center justify-between gap-4 border-t border-slate-100 pt-4 lg:flex">
           <p className="text-sm font-bold tabular-nums text-slate-600" aria-live="polite">
-            {loading ? "Загружаем…" : `${count} ${plural(count, ["объект", "объекта", "объектов"])}`}
+            {loading ? t("Загружаем…", "Loading…") : objects(count, lang)}
           </p>
           <div className="flex items-center gap-3">
-            {filtered && <button type="button" className="text-sm font-bold text-brand-500 underline-offset-4 hover:underline" onClick={reset}>Сбросить фильтры</button>}
-            <ViewToggle view={view} />
-            <SortSelect value={params.sort} onChange={(v) => setParam("sort", v)} />
+            {filtered && <button type="button" className="text-sm font-bold text-brand-500 underline-offset-4 hover:underline" onClick={reset}>{t("Сбросить фильтры", "Reset filters")}</button>}
+            <ViewToggle view={view} lang={lang} />
+            <SortSelect lang={lang} value={params.sort} onChange={(v) => setParam("sort", v)} />
           </div>
         </div>
       </div>
@@ -232,21 +236,21 @@ export default function CatalogListing({
         </ul>
       ) : (
         <div className="rounded-[28px_8px_28px_8px] bg-white p-8 text-center text-slate-600">
-          <p className="text-pretty">{loading ? "Загружаем…" : `По этим условиям объектов нет${total ? `, а без фильтров здесь ${total} ${plural(total, ["объект", "объекта", "объектов"])}` : ""}. Измените фильтры или оставьте заявку ниже, и мы подберём варианты.`}</p>
-          {filtered && !loading && <button type="button" onClick={reset} className="btn btn-primary mt-5 !py-2.5 text-sm">Сбросить фильтры</button>}
+          <p className="text-pretty">{loading ? t("Загружаем…", "Loading…") : t(`По этим условиям объектов нет${total ? `, а без фильтров здесь ${objects(total, "ru")}` : ""}. Измените фильтры или оставьте заявку ниже, и мы подберём варианты.`, `No properties match these filters${total ? `; without them there are ${objects(total, "en")} here` : ""}. Change the filters or leave a request below and we will find options for you.`)}</p>
+          {filtered && !loading && <button type="button" onClick={reset} className="btn btn-primary mt-5 !py-2.5 text-sm">{t("Сбросить фильтры", "Reset filters")}</button>}
         </div>
       )}
 
       {last < lastPage && (
         <div className="mt-8 flex justify-center">
           <button type="button" onClick={more} disabled={loading} className="btn btn-primary min-w-56">
-            {loading ? "Загружаем…" : "Показать ещё"}
+            {loading ? t("Загружаем…", "Loading…") : t("Показать ещё", "Show more")}
           </button>
         </div>
       )}
 
       {!filtered && pages > 1 && (
-        <nav aria-label="Страницы каталога" className="mt-8 flex flex-wrap justify-center gap-2">
+        <nav aria-label={t("Страницы каталога", "Listing pages")} className="mt-8 flex flex-wrap justify-center gap-2">
           {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
             <a
               key={n}
@@ -263,13 +267,14 @@ export default function CatalogListing({
   );
 }
 
-function SortSelect({ value, onChange }: { value?: string; onChange: (v: string) => void }) {
+function SortSelect({ value, onChange, lang }: { value?: string; onChange: (v: string) => void; lang: Lang }) {
+  const sorts = lang === "en" ? SORTS_EN : SORTS;
   return (
     <label className="flex items-center gap-2 text-sm">
-      <span className="sr-only">Сортировка</span>
+      <span className="sr-only">{trIn(lang, "Сортировка", "Sort")}</span>
       <select value={value ?? ""} onChange={(e) => onChange(e.target.value)} className="select-chevron rounded-full bg-sand py-2 pl-4 pr-9 text-sm font-bold text-ink outline-none ring-1 ring-transparent focus:ring-brand-500">
-        <option value="">{SORTS.new}</option>
-        {Object.entries(SORTS).filter(([k]) => k !== "new").map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        <option value="">{sorts.new}</option>
+        {Object.entries(sorts).filter(([k]) => k !== "new").map(([k, v]) => <option key={k} value={k}>{v}</option>)}
       </select>
     </label>
   );

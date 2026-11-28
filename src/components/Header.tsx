@@ -5,16 +5,12 @@ import { useEffect, useState } from "react";
 import Logo from "./Logo";
 import { FavLink } from "./FavButton";
 import { CONTACTS } from "@/lib/contacts";
-import { R } from "@/lib/routes";
+import { routes } from "@/lib/routes";
+import { useLang } from "@/lib/use-lang";
+import LangSwitch from "./LangSwitch";
 
 export interface MenuCity { href: string; label: string; count: number; districts: { href: string; label: string }[] }
 
-const NAV = [
-  { href: R.complexes, label: "Новостройки" },
-  { href: R.services, label: "Услуги" },
-  { href: R.about, label: "О компании" },
-  { href: R.contacts, label: "Контакты" },
-];
 
 const link = "group relative px-3 py-2 text-[0.92rem] font-bold text-ink/80 transition-colors hover:text-brand-500 aria-[current=page]:text-brand-500";
 const underline = "absolute inset-x-3 bottom-0.5 h-[3px] origin-left -skew-x-[30deg] scale-x-0 bg-sky transition-transform duration-300 ease-out group-hover:scale-x-100 group-aria-[current=page]:scale-x-100";
@@ -22,6 +18,15 @@ const underline = "absolute inset-x-3 bottom-0.5 h-[3px] origin-left -skew-x-[30
 export default function Header({ cities }: { cities: MenuCity[] }) {
   const [open, setOpen] = useState(false);
   const path = usePathname();
+  const lang = useLang();
+  const en = lang === "en";
+  const R = routes(lang);
+  const NAV = [
+    { href: R.complexes, label: en ? "New builds" : "Новостройки" },
+    { href: R.services, label: en ? "Services" : "Услуги" },
+    { href: R.about, label: en ? "About us" : "О компании" },
+    { href: R.contacts, label: en ? "Contacts" : "Контакты" },
+  ];
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
@@ -32,12 +37,12 @@ export default function Header({ cities }: { cities: MenuCity[] }) {
   return (
     <header className="sticky top-0 z-40 px-2 pt-2 sm:px-4">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between rounded-[22px_8px_22px_8px] bg-white/90 pl-4 pr-2 shadow-[0_8px_30px_-18px_rgb(22_52_87/0.5)] ring-1 ring-brand-500/10 backdrop-blur-xl sm:pl-5">
-        <Logo />
-        <nav aria-label="Основное меню" className="hidden items-center gap-1 lg:flex">
+        <Logo lang={lang} />
+        <nav aria-label={en ? "Main menu" : "Основное меню"} className="hidden items-center gap-1 lg:flex">
           {/* "Продажа": cities → top districts */}
           <div className="group/menu relative">
             <Link href={R.sale} aria-current={inSale ? "page" : undefined} aria-haspopup="true" className={link}>
-              Продажа
+              {en ? "For sale" : "Продажа"}
               <span aria-hidden className={underline} />
             </Link>
             <div className="invisible absolute left-1/2 top-full w-[min(92vw,760px)] -translate-x-1/2 translate-y-1 pt-3 opacity-0 transition-[opacity,translate,visibility] duration-200 ease-out group-focus-within/menu:visible group-focus-within/menu:translate-y-0 group-focus-within/menu:opacity-100 group-hover/menu:visible group-hover/menu:translate-y-0 group-hover/menu:opacity-100 motion-reduce:transition-none">
@@ -67,14 +72,15 @@ export default function Header({ cities }: { cities: MenuCity[] }) {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <LangSwitch />
           <a href={CONTACTS.phoneHref} className="hidden text-sm font-black tabular-nums text-brand-700 xl:block">{CONTACTS.phone}</a>
           <FavLink />
           <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="btn btn-primary hidden !px-5 !py-2.5 text-sm lg:inline-flex">
-            Консультация
+            {en ? "Consultation" : "Консультация"}
           </a>
           <button
             className="flex h-12 w-12 items-center justify-center rounded-[16px_6px_16px_6px] bg-brand-500 text-white transition-transform active:scale-95 lg:hidden"
-            aria-label={open ? "Закрыть меню" : "Открыть меню"}
+            aria-label={open ? (en ? "Close menu" : "Закрыть меню") : en ? "Open menu" : "Открыть меню"}
             aria-expanded={open}
             aria-controls="mobile-menu"
             onClick={() => setOpen((v) => !v)}
@@ -88,8 +94,8 @@ export default function Header({ cities }: { cities: MenuCity[] }) {
 
       {open && (
         <div id="mobile-menu" className="hatch-light fixed inset-x-2 bottom-2 top-[76px] z-40 flex animate-fade flex-col overflow-y-auto rounded-[28px_10px_28px_10px] bg-brand-500 p-6 text-white lg:hidden">
-          <nav aria-label="Мобильное меню" className="flex flex-col">
-            {[{ href: R.sale, label: "Продажа" }, ...NAV].map((n, i) => (
+          <nav aria-label={en ? "Mobile menu" : "Мобильное меню"} className="flex flex-col">
+            {[{ href: R.sale, label: en ? "For sale" : "Продажа" }, ...NAV].map((n, i) => (
               <Link
                 key={n.href}
                 href={n.href}

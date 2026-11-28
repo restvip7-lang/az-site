@@ -213,4 +213,10 @@ export const MIGRATIONS: Migration[] = [
     add column if not exists district text,
     add column if not exists types text[];
   `,
+  // 10: English version of an object (spec 4.3): its English page is indexed only with an English description.
+  `
+  alter table objects
+    add column if not exists title_en text,
+    add column if not exists description_en text;
+  `,
 ];

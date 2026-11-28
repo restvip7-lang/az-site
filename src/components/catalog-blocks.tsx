@@ -3,13 +3,14 @@ import Link from "next/link";
 import type { Crumb, LinkItem, SeoBlock } from "@/lib/catalog";
 import { objects } from "@/lib/format";
 import { JsonLd, SITE_URL } from "@/lib/site";
+import { isEn, tr } from "@/lib/lang";
 
 /** Breadcrumbs: visible <nav><ol> plus BreadcrumbList markup. The last item is the current page. */
 export function Breadcrumbs({ items, current }: { items: Crumb[]; current?: string }) {
   const all = current ? [...items, { name: current, href: "" }] : items;
   return (
     <>
-      <nav aria-label="Хлебные крошки" className="mb-5 text-sm font-bold text-slate-500">
+      <nav aria-label={tr("Хлебные крошки", "Breadcrumbs")} className="mb-5 text-sm font-bold text-slate-500">
         <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
           {all.map((c, i) => (
             <li key={`${c.href}${i}`} className="flex items-center gap-1.5">
@@ -69,7 +70,7 @@ export function LinkBlock({ title, items, id }: { title: string; items: LinkItem
 export function GeoCards({ title, items, images }: { title?: string; items: LinkItem[]; images: Record<string, string | undefined> }) {
   if (!items.length) return null;
   return (
-    <section aria-labelledby={title ? "geo-h" : undefined} aria-label={title ? undefined : "Районы"} className="mb-10">
+    <section aria-labelledby={title ? "geo-h" : undefined} aria-label={title ? undefined : tr("Районы", "Areas")} className="mb-10">
       {title && (
         <h2 id="geo-h" className="mb-4 flex items-center gap-3 text-xl font-black tracking-tight text-ink sm:text-2xl">
           <span aria-hidden className="h-5 w-1.5 -skew-x-[20deg] bg-brand-500" />
@@ -95,7 +96,7 @@ export function GeoCards({ title, items, images }: { title?: string; items: Link
 
 export function SeoText({ blocks }: { blocks: SeoBlock[] }) {
   return (
-    <section aria-label="О подборке" className="mt-16 grid gap-8 rounded-[36px_10px_36px_10px] bg-white p-6 sm:p-10 lg:grid-cols-2">
+    <section aria-label={tr("О подборке", "About this selection")} className="mt-16 grid gap-8 rounded-[36px_10px_36px_10px] bg-white p-6 sm:p-10 lg:grid-cols-2">
       {blocks.map((b) => (
         <div key={b.h}>
           <h2 className="text-balance text-xl font-black tracking-tight text-ink sm:text-2xl">{b.h}</h2>
@@ -106,7 +107,7 @@ export function SeoText({ blocks }: { blocks: SeoBlock[] }) {
   );
 }
 
-export function Faq({ items, title = "Частые вопросы" }: { items: { q: string; a: string }[]; title?: string }) {
+export function Faq({ items, title = tr("Частые вопросы", "Frequently asked questions") }: { items: { q: string; a: string }[]; title?: string }) {
   if (!items.length) return null;
   return (
     <section aria-labelledby="faq-h" className="mt-16">
@@ -143,10 +144,10 @@ export function PriceStats({ rows, title }: { rows: { label: string; n: number; 
         <table className="w-full min-w-[480px] text-left text-sm">
           <thead className="bg-sand text-xs uppercase tracking-wider text-brand-700">
             <tr>
-              <th scope="col" className="px-5 py-3">Тип</th>
-              <th scope="col" className="px-5 py-3">Объектов</th>
-              <th scope="col" className="px-5 py-3">Цена от</th>
-              <th scope="col" className="px-5 py-3">Средняя цена м²</th>
+              <th scope="col" className="px-5 py-3">{tr("Тип", "Type")}</th>
+              <th scope="col" className="px-5 py-3">{tr("Объектов", "Properties")}</th>
+              <th scope="col" className="px-5 py-3">{tr("Цена от", "Price from")}</th>
+              <th scope="col" className="px-5 py-3">{tr("Средняя цена м²", "Average price per m²")}</th>
             </tr>
           </thead>
           <tbody className="tabular-nums">
@@ -155,13 +156,15 @@ export function PriceStats({ rows, title }: { rows: { label: string; n: number; 
                 <th scope="row" className="px-5 py-3 font-black text-ink">{r.label}</th>
                 <td className="px-5 py-3">{r.n}</td>
                 <td className="px-5 py-3">{r.from}</td>
-                <td className="px-5 py-3">{r.avgM2 ? `≈ ${r.avgM2.toLocaleString("ru-RU")} €` : "—"}</td>
+                <td className="px-5 py-3">{r.avgM2 ? `≈ ${r.avgM2.toLocaleString(isEn() ? "en-GB" : "ru-RU")} €` : "—"}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-slate-500">По данным каталога AZPO на {new Date().toLocaleDateString("ru-RU")}. Цены в долларах пересчитаны в евро по курсу ЕЦБ; средняя цена м² — по готовым объектам с одной ценой.</p>
+      <p className="mt-2 text-xs text-slate-500">{isEn()
+        ? `AZPO catalogue data as of ${new Date().toLocaleDateString("en-GB")}. Dollar prices are converted to euros at the ECB rate; the average price per m² is for ready properties with a single price.`
+        : `По данным каталога AZPO на ${new Date().toLocaleDateString("ru-RU")}. Цены в долларах пересчитаны в евро по курсу ЕЦБ; средняя цена м² — по готовым объектам с одной ценой.`}</p>
     </section>
   );
 }

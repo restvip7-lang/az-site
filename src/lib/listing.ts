@@ -8,6 +8,12 @@ export const SORTS = {
   expensive: "Сначала дорогие",
   area: "По площади",
 } as const;
+export const SORTS_EN: Record<keyof typeof SORTS, string> = {
+  new: "Newest first",
+  cheap: "Price: low to high",
+  expensive: "Price: high to low",
+  area: "By area",
+};
 export type Sort = keyof typeof SORTS;
 
 export interface Filters {

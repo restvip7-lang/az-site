@@ -42,6 +42,9 @@ export interface ObjectValues {
   dist: Record<DistanceKey, { v: string; u: "m" | "km" }>;
   map_url: string;
   description: string;
+  /** English version of the page: the object's English page is indexed only when description_en is filled in. */
+  title_en: string;
+  description_en: string;
   photos: string[];
 }
 
@@ -211,6 +214,21 @@ export default function ObjectForm({ action, values, options }: { action: (s: Fo
             <span className="adm-label">Ссылка на карту</span>
             <input name="map_url" type="url" defaultValue={values.map_url} placeholder="https://maps.app.goo.gl/…" className="adm-input" />
             <span className="adm-hint">Google или Яндекс Карты: на странице объекта будет кнопка «Район на карте».</span>
+          </label>
+        </section>
+
+        <section className="adm-card space-y-5">
+          <div>
+            <h2 className="text-base font-black text-ink">Английская версия</h2>
+            <p className="adm-hint">Без английского описания страница объекта на /en/ закрыта от поиска и не попадает в sitemap. Название, характеристики и список инфраструктуры переводятся сами.</p>
+          </div>
+          <label className="block">
+            <span className="adm-label">Подзаголовок (EN)</span>
+            <input name="title_en" defaultValue={values.title_en} maxLength={200} placeholder="For example: Sea-view 2+1 apartment in a complex with a pool" className="adm-input" />
+          </label>
+          <label className="block">
+            <span className="adm-label">Описание (EN)</span>
+            <textarea name="description_en" rows={8} defaultValue={values.description_en} className="adm-input leading-relaxed" placeholder="Location, complex facilities, purchase terms. One paragraph per line." />
           </label>
         </section>
 

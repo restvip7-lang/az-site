@@ -20,11 +20,25 @@ describe("middleware", () => {
     const res = middleware(req("/ru/citizenship"));
     expect(res.status).toBe(301);
     expect(res.headers.get("location")).toBe("https://azpo.ru/ru/services/citizenship/");
-    expect(location("/en/contact-us")).toBe("https://azpo.ru/ru/contacts/");
+    expect(location("/en/contact-us")).toBe("https://azpo.ru/en/contacts/");
   });
   it("marks filtered catalogue pages noindex", () => {
     expect(middleware(req("/ru/turkey/alanya/?price_to=100000")).headers.get("x-robots-tag")).toBe("noindex, follow");
     expect(middleware(req("/ru/turkey/alanya/")).headers.get("x-robots-tag")).toBeNull();
+  });
+});
+
+describe("English", () => {
+  it("serves /en/ pages and keeps old English blog URLs on the redirect lookup", () => {
+    const home = middleware(req("/en/"));
+    expect(home.headers.get("location")).toBeNull();
+    expect(home.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(middleware(req("/en/blog/news/")).headers.get("x-middleware-rewrite")).toBe("https://azpo.ru/ru/_old/en/blog/news/");
+    expect(middleware(req("/en/turkey/alanya/?rooms=2")).headers.get("x-robots-tag")).toBe("noindex, follow");
+  });
+  it("builds English catalogue URLs", () => {
+    expect(listingPath({ city: "alanya", district: "mahmutlar" }, "en")).toBe("/en/turkey/alanya/mahmutlar/");
+    expect(cardPath({ id: 1046, city: "antalya", districtSlug: "konyaalti" }, "en")).toBe("/en/turkey/antalya/konyaalti/sale/id1046/");
   });
 });
 

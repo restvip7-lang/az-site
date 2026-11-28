@@ -145,6 +145,8 @@ export async function saveObjectAction(_: FormState, fd: FormData): Promise<Form
     ...Object.fromEntries(OBJECT_DISTANCES.flatMap(([k]) => [[`dist_${k}`, dist[k]], [`dist_${k}_unit`, str(fd, `dist_${k}_unit`) === "km" ? "km" : "m"]])),
     map_url: mapUrl,
     description: opt(fd, "description")?.replace(/\r\n?/g, "\n") ?? null,
+    title_en: opt(fd, "title_en"),
+    description_en: opt(fd, "description_en")?.replace(/\r\n?/g, "\n") ?? null,
     photos,
   };
   let savedId = id;

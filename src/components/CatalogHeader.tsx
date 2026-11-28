@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { MarkShapes } from "./ui";
+import { tr } from "@/lib/lang";
 
 export const DEST_IMG: Record<string, string> = {
   alanya: "/img/dest/alanya.webp",
@@ -12,7 +13,7 @@ export const DEST_IMG: Record<string, string> = {
 };
 
 /** Landing header: H1 and lead on a hatched leaf card, with a geo photo cut as a parallelogram. */
-export default function CatalogHeader({ title, sub, img, eyebrow = "Каталог AZPO" }: { title: string; sub?: string; img?: string; eyebrow?: string }) {
+export default function CatalogHeader({ title, sub, img, eyebrow = tr("Каталог AZPO", "AZPO catalogue") }: { title: string; sub?: string; img?: string; eyebrow?: string }) {
   return (
     <header className="hatch relative mb-8 grid overflow-hidden rounded-[36px_10px_36px_10px] bg-white md:grid-cols-[1.4fr_1fr]">
       <div className="relative z-10 p-6 sm:p-10">

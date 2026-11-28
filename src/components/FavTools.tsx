@@ -5,13 +5,15 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { CONTACTS } from "@/lib/contacts";
 import { getFavs, setFavs, toggleFav, useFavs } from "@/lib/favs";
-import { R } from "@/lib/routes";
+import { routes } from "@/lib/routes";
+import { useLang, useTr } from "@/lib/use-lang";
 
 const useHydrated = () => useSyncExternalStore(() => () => {}, () => true, () => false);
 
 /** Own favourites: keeps ?my=1&ids=… in step with the list in the browser. */
 export function FavSync({ current }: { current: string }) {
   const router = useRouter();
+  const R = routes(useLang());
   const favs = useFavs();
   const hydrated = useHydrated();
   useEffect(() => {
@@ -19,7 +21,7 @@ export function FavSync({ current }: { current: string }) {
     const ids = getFavs().join(",");
     if (ids === current) return;
     router.replace(ids ? `${R.favorites}?my=1&ids=${ids}` : R.favorites, { scroll: false });
-  }, [favs, current, hydrated, router]);
+  }, [favs, current, hydrated, router, R.favorites]);
   return null;
 }
 
@@ -27,14 +29,17 @@ export function FavSync({ current }: { current: string }) {
 export function FavEmptyGate({ wait, children }: { wait: boolean; children: ReactNode }) {
   const favs = useFavs();
   const hydrated = useHydrated();
+  const t = useTr();
   if (wait && (!hydrated || favs.length)) {
-    return <p className="rounded-[28px_8px_28px_8px] bg-white p-8 text-slate-500" role="status">Загружаем избранное…</p>;
+    return <p className="rounded-[28px_8px_28px_8px] bg-white p-8 text-slate-500" role="status">{t("Загружаем избранное…", "Loading favourites…")}</p>;
   }
   return <>{children}</>;
 }
 
 export function FavActions({ items, shared }: { items: { id: number; name: string; href: string }[]; shared: boolean }) {
   const router = useRouter();
+  const R = routes(useLang());
+  const t = useTr();
   const [msg, setMsg] = useState("");
   const flash = (m: string) => {
     setMsg(m);
@@ -43,28 +48,28 @@ export function FavActions({ items, shared }: { items: { id: number; name: strin
   const ids = items.map((i) => i.id).join(",");
   const send = () => {
     const lines = items.map((i) => `• ID ${i.id} — ${i.name} — ${location.origin}${i.href}`).join("\n");
-    const text = `Здравствуйте! Хочу обсудить подборку объектов:\n${lines}`;
+    const text = `${t("Здравствуйте! Хочу обсудить подборку объектов:", "Hello! I'd like to discuss this selection of properties:")}\n${lines}`;
     window.open(`${CONTACTS.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
   };
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(`${location.origin}${R.favorites}?ids=${ids}`);
-      flash("Ссылка скопирована");
+      flash(t("Ссылка скопирована", "Link copied"));
     } catch {
-      flash("Не получилось скопировать");
+      flash(t("Не получилось скопировать", "Couldn't copy the link"));
     }
   };
   const ghost = "btn btn-ghost !px-4 !py-2.5 text-sm";
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <button type="button" onClick={send} className="btn !px-4 !py-2.5 text-sm bg-[#1f9e52] text-white hover:brightness-110">Отправить подборку в WhatsApp</button>
-      <button type="button" onClick={copy} className={ghost}>Ссылка на подборку</button>
+      <button type="button" onClick={send} className="btn !px-4 !py-2.5 text-sm bg-[#1f9e52] text-white hover:brightness-110">{t("Отправить подборку в WhatsApp", "Send the selection on WhatsApp")}</button>
+      <button type="button" onClick={copy} className={ghost}>{t("Ссылка на подборку", "Link to the selection")}</button>
       {shared ? (
         <button type="button" className="btn btn-primary !px-4 !py-2.5 text-sm" onClick={() => { setFavs([...getFavs(), ...items.map((i) => i.id)]); router.push(R.favorites); }}>
-          Сохранить в моё избранное
+          {t("Сохранить в моё избранное", "Save to my favourites")}
         </button>
       ) : (
-        <button type="button" className={ghost} onClick={() => { if (confirm("Убрать все объекты из избранного?")) setFavs([]); }}>Очистить</button>
+        <button type="button" className={ghost} onClick={() => { if (confirm(t("Убрать все объекты из избранного?", "Remove all properties from favourites?"))) setFavs([]); }}>{t("Очистить", "Clear")}</button>
       )}
       <span role="status" className="text-sm font-bold text-brand-500">{msg}</span>
     </div>
@@ -82,6 +87,7 @@ export interface CmpItem {
 
 /** Up to four objects side by side; the best value of a row is highlighted. */
 export function FavCompare({ items, rows, shared }: { items: CmpItem[]; rows: { label: string; best?: "min" | "max" }[]; shared: boolean }) {
+  const t = useTr();
   const [sel, setSel] = useState<number[]>(() => items.slice(0, 4).map((i) => i.id));
   const [note, setNote] = useState("");
   const picked = sel.map((id) => items.find((i) => i.id === id)).filter((i): i is CmpItem => Boolean(i));
@@ -89,10 +95,10 @@ export function FavCompare({ items, rows, shared }: { items: CmpItem[]; rows: { 
   const pick = (id: number) => {
     const ids = cols.map((c) => c.id);
     if (ids.includes(id)) {
-      if (ids.length <= 2) return setNote("Для сравнения нужно хотя бы 2 объекта.");
+      if (ids.length <= 2) return setNote(t("Для сравнения нужно хотя бы 2 объекта.", "You need at least 2 properties to compare."));
       setSel(ids.filter((x) => x !== id));
     } else {
-      if (ids.length >= 4) return setNote("Сравнить можно до 4 объектов: снимите отметку с одного.");
+      if (ids.length >= 4) return setNote(t("Сравнить можно до 4 объектов: снимите отметку с одного.", "You can compare up to 4 properties: unselect one first."));
       setSel([...ids, id]);
     }
     setNote("");
@@ -108,7 +114,7 @@ export function FavCompare({ items, rows, shared }: { items: CmpItem[]; rows: { 
   return (
     <>
       {items.length > 2 && (
-        <div role="group" aria-label="Какие объекты сравнивать" className="flex flex-wrap gap-2 text-sm font-bold">
+        <div role="group" aria-label={t("Какие объекты сравнивать", "Properties to compare")} className="flex flex-wrap gap-2 text-sm font-bold">
           {items.map((i) => {
             const on = cols.some((c) => c.id === i.id);
             return (
@@ -123,7 +129,7 @@ export function FavCompare({ items, rows, shared }: { items: CmpItem[]; rows: { 
       <p role="status" className="mt-2 min-h-5 text-sm font-bold text-brand-500">{note}</p>
       <div className="mt-2 overflow-x-auto rounded-[24px_8px_24px_8px] bg-white shadow-[0_1px_2px_rgb(22_52_87/0.06),0_18px_40px_-30px_rgb(22_52_87/0.6)]">
         <table className="w-full min-w-max border-collapse text-left text-[15px]">
-          <caption className="sr-only">Сравнение объектов из избранного</caption>
+          <caption className="sr-only">{t("Сравнение объектов из избранного", "Comparison of saved properties")}</caption>
           <colgroup><col className="w-28 sm:w-40" />{cols.map((c) => <col key={c.id} className="w-44 sm:w-60" />)}</colgroup>
           <thead>
             <tr>
@@ -133,7 +139,7 @@ export function FavCompare({ items, rows, shared }: { items: CmpItem[]; rows: { 
                   {c.head}
                   {!shared && (
                     <button type="button" onClick={() => toggleFav(c.id)} className="mt-2 text-xs font-bold text-slate-500 underline-offset-4 transition-colors duration-150 hover:text-[#e0475b] hover:underline">
-                      Убрать из избранного
+                      {t("Убрать из избранного", "Remove from favourites")}
                     </button>
                   )}
                 </th>
@@ -151,7 +157,7 @@ export function FavCompare({ items, rows, shared }: { items: CmpItem[]; rows: { 
                     return (
                       <td key={c.id} className={`px-3 py-3 align-top tabular-nums sm:px-4 ${best ? "bg-sky/15 font-black text-brand-700" : "text-ink"}`}>
                         {c.cells[ri]}
-                        {best && <span className="sr-only"> (лучшее значение)</span>}
+                        {best && <span className="sr-only">{t(" (лучшее значение)", " (best value)")}</span>}
                       </td>
                     );
                   })}
@@ -161,7 +167,7 @@ export function FavCompare({ items, rows, shared }: { items: CmpItem[]; rows: { 
           </tbody>
         </table>
       </div>
-      {cols.length > 1 && <p className="mt-3 text-xs text-slate-500 sm:hidden">Таблицу можно листать вбок.</p>}
+      {cols.length > 1 && <p className="mt-3 text-xs text-slate-500 sm:hidden">{t("Таблицу можно листать вбок.", "Scroll the table sideways.")}</p>}
     </>
   );
 }
