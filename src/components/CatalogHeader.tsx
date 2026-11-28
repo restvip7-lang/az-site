@@ -21,7 +21,9 @@ export default function CatalogHeader({ title, sub, img, eyebrow = "Катало
         {sub && <p className="mt-4 max-w-2xl text-pretty text-slate-600 sm:text-lg">{sub}</p>}
       </div>
       <div className="relative hidden md:block">
-        <Image src={img || DEST_IMG.alanya} alt="" fill priority sizes="40vw" className="object-cover [clip-path:polygon(22%_0,100%_0,100%_100%,0_100%)]" />
+        {/* Shown from md up only: no preload (a phone would download a photo it never shows), lazy so a
+            hidden one is not fetched at all. On a desktop it is in view and loads right away. */}
+        <Image src={img || DEST_IMG.alanya} alt="" fill loading="lazy" sizes="40vw" className="object-cover [clip-path:polygon(22%_0,100%_0,100%_100%,0_100%)]" />
         <MarkShapes className="absolute -bottom-2 left-[2%] w-28 opacity-95" />
       </div>
     </header>

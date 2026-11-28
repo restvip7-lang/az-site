@@ -27,6 +27,10 @@ const lato = localFont({
   ],
   variable: "--font-lato",
   display: "swap",
+  // Not preloaded: four weights (~150 KB) requested ahead of everything took the bandwidth a phone needs for
+  // the first photo (the LCP element on the home page, landings and cards). The text shows in the fallback
+  // font for a moment instead. Mobile LCP on a card: 4.1 s → 2.8 s in a local Lighthouse run.
+  preload: false,
   fallback: ["system-ui", "Segoe UI", "Arial"],
 });
 

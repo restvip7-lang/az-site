@@ -78,9 +78,10 @@ export function GeoCards({ title, items, images }: { title?: string; items: Link
       )}
       <ul className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-5">
         {items.map((g, i) => (
-          <li key={g.href} className="reveal w-[46%] shrink-0 snap-start sm:w-auto">
+          <li key={g.href} className="w-[46%] shrink-0 snap-start sm:w-auto">
             <Link href={g.href} className={`group relative isolate flex aspect-[4/5] flex-col justify-end overflow-hidden p-4 text-white ${i % 2 ? "rounded-[10px_26px_10px_26px]" : "rounded-[26px_10px_26px_10px]"}`}>
-              {images[g.href] && <Image src={images[g.href]!} alt="" fill sizes="(max-width: 640px) 46vw, 240px" className="-z-20 object-cover transition-transform duration-700 ease-out group-hover:scale-105" />}
+              {/* The first cards are on the first screen of a phone and are its largest picture (LCP): no lazy loading. */}
+              {images[g.href] && <Image src={images[g.href]!} alt="" fill loading={i < 2 ? "eager" : "lazy"} fetchPriority={i < 2 ? "high" : "auto"} sizes="(max-width: 640px) 46vw, 240px" className="-z-20 object-cover transition-transform duration-700 ease-out group-hover:scale-105" />}
               <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/85 via-ink/20 to-brand-700/30" />
               <span className="text-lg font-black leading-tight">{g.label}</span>
               <span className="mt-0.5 text-sm font-bold tabular-nums text-sky">{objects(g.count)}</span>
