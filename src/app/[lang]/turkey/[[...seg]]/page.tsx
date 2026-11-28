@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { getAllProperties, getPropertyDetails, toCard, type Property } from "@/lib/api";
+import { SOLD_DAYS, getAllProperties, getPropertyDetails, getRemovedObject, priceInEur, toCard, type Property } from "@/lib/api";
 import {
   FEATURES, PAGE_SIZE, TYPES, cardPath, childGeo, crumbs, faq, geoIndex, geoOf, h1, isHub, isIndexable, kindOf, lead,
   listingPath, metaDescription, metaTitle, neighbourHubs, otherTypes, parseSegments, phrase, popular, priceOf, refine,
@@ -34,7 +34,21 @@ type Props = { params: Promise<{ lang: string; seg?: string[] }> };
 async function resolve(seg: string[] = []) {
   const all = await getAllProperties();
   const geo = geoIndex(all);
-  return { all, geo, parsed: parseSegments(seg, geo) };
+  let parsed = parseSegments(seg, geo);
+  // A card whose district (or city) has no other objects left: …/kestel/sale/id1046/ with Kestel no longer
+  // in the catalogue. It is still a card URL, the object page decides (a sold object, or a redirect).
+  const last = decodeURIComponent(seg[seg.length - 1] ?? "").match(/^id(\d+)$/i);
+  if (!parsed && last && seg[seg.length - 2] === "sale") parsed = { kind: "card", id: Number(last[1]), q: { page: 1 } };
+  return { all, geo, parsed };
+}
+
+const DAY = 86_400_000;
+/** A sold object past its time: its URL leads to the listing of its district, or city, or the catalogue. */
+const soldLong = (sold: Date | null) => sold !== null && Date.now() - new Date(sold).getTime() > SOLD_DAYS * DAY;
+function placeOf(p: { city: string; districtSlug: string | null }, geo: GeoIndex) {
+  const city = geo.cities.get(p.city);
+  if (!city) return listingPath({});
+  return listingPath({ city: p.city, district: p.districtSlug && city.districts.has(p.districtSlug) ? p.districtSlug : undefined });
 }
 
 const robots = (index: boolean) => (INDEXABLE && index ? { index: true, follow: true } : { index: false, follow: true });
@@ -50,8 +64,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const p = { ...d.property, priceEur: all.find((x) => x.id === parsed.id)?.priceEur ?? null };
     const price = priceOf(p);
     const base = objectName(p);
-    let title = `${base} — купить за ${price} (ID ${p.id})`;
-    if (title.length > 70) title = `${base} — ${price} (ID ${p.id})`;
+    let title = d.sold ? `${base} — продано (ID ${p.id})` : `${base} — купить за ${price} (ID ${p.id})`;
+    if (title.length > 70) title = `${base} — ${d.sold ? "продано" : price} (ID ${p.id})`;
     const desc = d.description ? d.description.replace(/\s+/g, " ").slice(0, 155).replace(/\s\S*$/, "") + "…" : `${objectH1(p)}. Цена ${price}. Фото, планировка и характеристики, проверка документов AZPO.`;
     const path = cardPath(p);
     return withSeo({
@@ -59,7 +73,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: desc,
       alternates: alternates(path),
       robots: robots(true),
-      openGraph: { type: "website", siteName: "AZPO Estate", locale: "ru_RU", title, description: desc, url: path, images: [{ url: `/api/og/${p.id}.jpg`, width: 1200, height: 630, alt: base }] },
+      // A sold object has no price picture: the site's default image is used.
+      openGraph: { type: "website", siteName: "AZPO Estate", locale: "ru_RU", title, description: desc, url: path, ...(d.sold ? {} : { images: [{ url: `/api/og/${p.id}.jpg`, width: 1200, height: 630, alt: base }] }) },
     }, await seoFor(path));
   }
 
@@ -95,9 +110,18 @@ export default async function Catalog({ params }: Props) {
 
   if (parsed.kind === "card") {
     const d = await getPropertyDetails(parsed.id);
+    if (!d) {
+      // A deleted object: its old URL leads to where it was rather than to a 404.
+      const gone = await getRemovedObject(parsed.id);
+      if (gone) permanentRedirect(placeOf(gone, geo));
+      return missing(seg);
+    }
     const listed = all.find((x) => x.id === parsed.id);
-    if (!d || !listed) return missing(seg);
-    const p: Property = { ...d.property, images: d.property.images, priceEur: listed.priceEur };
+    // Not in the catalogue and not sold: a draft or an object that is not there any more.
+    if (!listed && !d.sold) return missing(seg);
+    // Sold long ago (spec 3.3: 60–90 days): the page has done its job, the URL leads to the district.
+    if (soldLong(d.sold)) permanentRedirect(placeOf(d.property, geo));
+    const p: Property = { ...d.property, images: d.property.images, priceEur: listed?.priceEur ?? (await priceInEur(d.property)) };
     // One canonical URL per object: a moved district or a wrong path answers with a redirect.
     const canonical = cardPath(p);
     const asked = `${R.catalog}${(seg ?? []).join("/")}/`;

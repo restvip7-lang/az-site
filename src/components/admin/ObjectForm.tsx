@@ -12,6 +12,8 @@ export interface ObjectValues {
   id?: number;
   source?: string | null;
   published: boolean;
+  /** Sold: the page stays on the site with a "Продано" banner, the object leaves the catalogue. */
+  sold: boolean;
   is_project: boolean;
   title: string;
   developer: string;
@@ -224,6 +226,13 @@ export default function ObjectForm({ action, values, options }: { action: (s: Fo
             <span>
               <span className="block font-black text-ink">Опубликован на сайте</span>
               <span className="text-sm text-slate-500">Без галочки объект сохраняется как черновик и пропадает с сайта.</span>
+            </span>
+          </label>
+          <label className="flex items-start gap-3">
+            <input type="checkbox" name="sold" defaultChecked={values.sold} className="mt-1 h-5 w-5 accent-brand-500" />
+            <span>
+              <span className="block font-black text-ink">Продан</span>
+              <span className="text-sm text-slate-500">Объект уходит из каталога, а его страница остаётся с плашкой «Продано» и похожими объектами. Через 90 дней ссылка ведёт на каталог района. Удалять проданные объекты не нужно.</span>
             </span>
           </label>
           <Submit className="w-full">{values.id ? "Сохранить изменения" : "Создать объект"}</Submit>

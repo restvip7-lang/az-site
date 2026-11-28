@@ -112,6 +112,7 @@ export async function saveObjectAction(_: FormState, fd: FormData): Promise<Form
   } catch {}
   const published = fd.get("published") === "on";
   if (published && !photos.length) return { error: "Чтобы опубликовать объект, добавьте хотя бы одно фото." };
+  const sold = fd.get("sold") === "on";
   const bedMin = whole(n.bed_min);
   const range = (min: number | null, max: number | null) => (max !== null && min !== null && max > min ? whole(max) : null);
   const row = {
@@ -152,10 +153,12 @@ export async function saveObjectAction(_: FormState, fd: FormData): Promise<Form
     if (id) {
       const before = await getObject(id);
       if (!before) return { error: "Объект не найден: возможно, его уже удалили." };
-      await sql`update objects set ${sql(row)}, updated_at = now() where id = ${id}`;
+      // The sale date stays the first one: the page's 90 days count from it.
+      const soldAt = sold ? (before.sold_at ?? new Date()) : null;
+      await sql`update objects set ${sql({ ...row, sold_at: soldAt })}, updated_at = now() where id = ${id}`;
       await dropPhotos(before.photos.filter((u) => !photos.includes(u)));
     } else {
-      const [r] = await sql`insert into objects ${sql(row)} returning id`;
+      const [r] = await sql`insert into objects ${sql({ ...row, sold_at: sold ? new Date() : null })} returning id`;
       savedId = r.id;
     }
   } catch (err) {
@@ -173,8 +176,12 @@ export async function deleteObjectAction(fd: FormData) {
     const sql = await db();
     await sql.begin(async (tx) => {
       await tx`delete from objects where id = ${id}`;
-      // An object of the old catalogue: remember it, so that it does not come back from azpo.ru.
-      if (before.source) await tx`insert into objects_removed (id) values (${id}) on conflict do nothing`;
+      // Remember the object: one of the old catalogue does not come back from azpo.ru, and the old URL of any
+      // published one leads to the listing of its district instead of a 404.
+      if (before.source || before.published) {
+        await tx`insert into objects_removed (id, city, district, types) values (${id}, ${before.city}, ${before.district}, ${before.types})
+          on conflict (id) do update set city = excluded.city, district = excluded.district, types = excluded.types`;
+      }
     });
     await dropPhotos(before.photos);
     await refreshCatalogue();

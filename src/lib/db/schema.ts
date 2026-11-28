@@ -204,4 +204,13 @@ export const MIGRATIONS: Migration[] = [
   create index if not exists leads_created on leads (created_at desc);
   create index if not exists leads_ip_at on leads (ip_hash, created_at);
   `,
+  // 9: sold objects keep their page (a "Продано" banner and similar objects instead of a 404), and a deleted
+  // object leaves its place, so its old URL can lead to the listing of its district.
+  `
+  alter table objects add column if not exists sold_at timestamptz;
+  alter table objects_removed
+    add column if not exists city text,
+    add column if not exists district text,
+    add column if not exists types text[];
+  `,
 ];

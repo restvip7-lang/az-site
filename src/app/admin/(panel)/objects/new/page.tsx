@@ -18,7 +18,7 @@ export default async function NewObject() {
         action={saveObjectAction}
         options={options}
         values={{
-          published: false, is_project: true, title: "", developer: "", city: "alanya", district: "", types: ["Квартиры"], layouts: [],
+          published: false, sold: false, is_project: true, title: "", developer: "", city: "alanya", district: "", types: ["Квартиры"], layouts: [],
           bed_min: "", bed_max: "", bathrooms: "", bathrooms_max: "", area: "", area_max: "", floor: "", floors: "", year: "",
           furnished: false, installments: "", price: "", price_max: "", currency: "EUR",
           tags: ["Новостройка", "От застройщика"], features: [], views: [], heating: [],

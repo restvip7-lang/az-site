@@ -123,7 +123,7 @@ async function loadAllProperties(lang: string): Promise<Property[]> {
 }
 
 /** An object from the admin database in the shape of a catalogue object. */
-export function fromAdmin(o: CatalogueRow | Omit<ObjectRow, "updated_at">): Property {
+export function fromAdmin(o: CatalogueRow | Omit<ObjectRow, "updated_at" | "sold_at">): Property {
   const price = o.price ? Number(o.price) : null;
   const priceMax = o.price_max && price && Number(o.price_max) > price ? Number(o.price_max) : null;
   const beds = bedrooms(o.bed_min === null ? "" : String(o.bed_min), o.bed_max, o.title, o.layouts);
@@ -201,7 +201,7 @@ const distText = (v: string | number | null, u: string) => {
   return n ? `${n.toLocaleString("ru-RU")} ${u === "km" ? "км" : "м"}` : null;
 };
 
-function detailsFromRow(o: Omit<ObjectRow, "updated_at">) {
+function detailsFromRow(o: Omit<ObjectRow, "updated_at" | "sold_at"> & { sold_at?: Date | null }) {
   const thisYear = new Date().getFullYear();
   const facts: [string, string | null][] = [
     ["Этаж", !o.is_project && o.floor ? String(o.floor) : null],
@@ -226,7 +226,24 @@ function detailsFromRow(o: Omit<ObjectRow, "updated_at">) {
       ...o.heating.map((h) => HEATING[h] ?? h),
     ],
     map: o.map_url && /^https?:\/\//.test(o.map_url) ? o.map_url : null,
+    sold: o.sold_at ?? null,
   };
+}
+
+/** Days a sold object keeps its page; after that its URL leads to the listing of its district (spec 3.3). */
+export const SOLD_DAYS = 90;
+
+/** Where a deleted object was, for a redirect of its old URL (null: unknown or never existed). */
+export async function getRemovedObject(id: number) {
+  const own = await siteObject(id);
+  const r = own.row ? null : own.removed;
+  return r?.city ? { city: r.city, districtSlug: districtSlug(r.district), types: r.types ?? [] } : null;
+}
+
+/** Price in euros of an object that is not in the cached catalogue list (a sold one). */
+export async function priceInEur(p: Pick<Property, "price" | "currency">) {
+  if (!p.price) return null;
+  return Math.round(p.currency === "EUR" ? p.price : p.price * (await getEurPerUsd()));
 }
 
 export async function getPropertyDetails(id: number, lang = "ru") {

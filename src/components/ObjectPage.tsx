@@ -22,6 +22,8 @@ export type Details = {
   facts: [string, string | null][];
   features: string[];
   map: string | null;
+  /** Sold: the page stays (spec 3.3) with a banner, no price and similar objects first. */
+  sold: Date | null;
 };
 
 export const typeOf = (p: Property) => TYPES.find((t) => p.types.includes(t.api));
@@ -48,7 +50,14 @@ function similar(all: Property[], p: Property) {
 export default function ObjectPage({ d, all, geo }: { d: Details; all: Property[]; geo: GeoIndex }) {
   const p = d.property;
   const t = typeOf(p);
-  const q: Query = { city: p.city, district: p.districtSlug ?? undefined, deal: "sale", type: t?.slug, page: 1 };
+  // Crumbs only through listings that exist: a sold object may have been the last one of its district.
+  const inGeo = geo.cities.get(p.city);
+  const q: Query = {
+    city: inGeo ? p.city : undefined,
+    district: inGeo && p.districtSlug && inGeo.districts.has(p.districtSlug) ? p.districtSlug : undefined,
+    deal: "sale", type: t?.slug, page: 1,
+  };
+  const sold = d.sold;
   const name = objectName(p);
   const geoQ = { city: p.city, district: p.districtSlug ?? undefined };
 
@@ -94,7 +103,7 @@ export default function ObjectPage({ d, all, geo }: { d: Details; all: Property[
       "@type": p.priceMax ? "AggregateOffer" : "Offer",
       priceCurrency: p.currency,
       ...(p.priceMax ? { lowPrice: p.price, highPrice: p.priceMax } : { price: p.price }),
-      availability: "https://schema.org/InStock",
+      availability: sold ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
       seller: { "@id": `${SITE_URL}/#organization` },
     },
     about: {
@@ -113,11 +122,34 @@ export default function ObjectPage({ d, all, geo }: { d: Details; all: Property[
   };
   const sim = similar(all, p).map((x) => toCard(x, 1));
   const h2 = "mb-5 flex items-center gap-3 text-2xl font-black tracking-tight text-ink sm:text-3xl";
+  const where = p.districtSlug ? districtName(p.districtSlug, p.district) : cityName(p.city);
+  const similarBlock = sim.length > 0 && (
+    <section className={sold ? "mb-12" : "mt-20"} aria-label="Похожие объекты">
+      <SectionHead title={<>Похожие <span className="slant">объекты</span></>} action={t && q.city ? <Link href={listingPath({ city: p.city, deal: "sale", type: t.slug })} className="btn btn-ghost">Все {t.lower} в {cityIn(p.city)}</Link> : undefined} />
+      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{sim.map((s) => <li key={s.id}><PropertyCard p={s} /></li>)}</ul>
+    </section>
+  );
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6">
       <JsonLd data={listingLd} />
       <Breadcrumbs items={crumbs(q, geo)} current={`ID ${p.id}`} />
+      {sold && (
+        <>
+          <section role="status" aria-labelledby="sold-h" className="hatch-light mb-10 overflow-hidden rounded-[36px_10px_36px_10px] bg-ink p-6 text-white sm:p-9">
+            <p className="eyebrow text-sky">ID {p.id} · {where}</p>
+            <h2 id="sold-h" className="mt-2 text-balance text-2xl font-black tracking-tight sm:text-4xl">Этот объект продан</h2>
+            <p className="mt-3 max-w-2xl text-pretty text-white/80">
+              Его уже купили, но похожие предложения есть: они ниже. Оставьте заявку, и специалист AZPO подберёт варианты с такой же планировкой и бюджетом, включая объекты, которых ещё нет на сайте.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a href="#lead" className="btn bg-sky text-ink hover:brightness-110">Подобрать похожий</a>
+              {q.city && <Link href={listingPath({ city: q.city, district: q.district })} className="btn border border-white/30 text-white hover:bg-white/10">Недвижимость: {q.district ? where : cityName(p.city)}</Link>}
+            </div>
+          </section>
+          {similarBlock}
+        </>
+      )}
       <div className="grid gap-10 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0">
           <Gallery images={p.images} title={name} />
@@ -128,11 +160,15 @@ export default function ObjectPage({ d, all, geo }: { d: Details; all: Property[
             {cityName(p.city)}{p.districtSlug ? `, ${districtName(p.districtSlug, p.district)}` : ""}
             <span className="font-normal tabular-nums text-slate-500">· ID {p.id}</span>
           </p>
-          <div className="mt-4"><FavButton id={p.id} variant="page" /></div>
-          <p className="mt-4 text-3xl font-black tabular-nums tracking-tight text-brand-500 lg:hidden">
-            {p.priceMax ? "от " : ""}{formatPrice(p.price, p.currency)}
-            {p.priceMax && <span className="ml-2 text-base font-normal text-slate-600">до {formatPrice(p.priceMax, p.currency)}</span>}
-          </p>
+          {!sold && <div className="mt-4"><FavButton id={p.id} variant="page" /></div>}
+          {sold ? (
+            <p className="mt-4 text-3xl font-black tracking-tight text-slate-500 lg:hidden">Продано</p>
+          ) : (
+            <p className="mt-4 text-3xl font-black tabular-nums tracking-tight text-brand-500 lg:hidden">
+              {p.priceMax ? "от " : ""}{formatPrice(p.price, p.currency)}
+              {p.priceMax && <span className="ml-2 text-base font-normal text-slate-600">до {formatPrice(p.priceMax, p.currency)}</span>}
+            </p>
+          )}
           {chips.length > 0 && (
             <ul className="mt-5 flex flex-wrap gap-2" aria-label="Подборки с этим объектом">
               {chips.map((c) => (
@@ -178,27 +214,32 @@ export default function ObjectPage({ d, all, geo }: { d: Details; all: Property[
             <Link href={R.service("due-diligence")} className="mt-4 inline-flex items-center gap-2 font-bold text-brand-500 underline decoration-sky decoration-2 underline-offset-4">Как проходит проверка</Link>
           </section>
         </div>
-        <aside className="h-fit space-y-3 lg:sticky lg:top-28" aria-label="Цена и заявка">
+        <aside id="lead" className="h-fit scroll-mt-28 space-y-3 lg:sticky lg:top-28" aria-label={sold ? "Заявка на похожий объект" : "Цена и заявка"}>
           <div className="hatch-light relative overflow-hidden rounded-[36px_10px_36px_10px] bg-brand-500 p-6 text-white sm:p-7">
-            <p className="eyebrow text-sky">{p.priceMax ? "Цена от" : "Цена"}</p>
-            <p className="mt-2 text-4xl font-black tabular-nums tracking-tight">{formatPrice(p.price, p.currency)}</p>
-            {p.priceMax && <p className="mt-1 text-sm tabular-nums text-white/70">до {formatPrice(p.priceMax, p.currency)}</p>}
+            {sold ? (
+              <>
+                <p className="eyebrow text-sky">Статус</p>
+                <p className="mt-2 text-4xl font-black tracking-tight">Продано</p>
+                <p className="mt-1 text-sm text-white/70">Подберём похожий объект</p>
+              </>
+            ) : (
+              <>
+                <p className="eyebrow text-sky">{p.priceMax ? "Цена от" : "Цена"}</p>
+                <p className="mt-2 text-4xl font-black tabular-nums tracking-tight">{formatPrice(p.price, p.currency)}</p>
+                {p.priceMax && <p className="mt-1 text-sm tabular-nums text-white/70">до {formatPrice(p.priceMax, p.currency)}</p>}
+              </>
+            )}
             <div className="my-6 h-px bg-white/15" />
-            <LeadForm dark context={`объект ID ${p.id} — ${p.title}`} />
+            <LeadForm dark context={sold ? `похожий на проданный объект ID ${p.id} — ${p.title}` : `объект ID ${p.id} — ${p.title}`} />
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <a href={`${CONTACTS.whatsapp}?text=${encodeURIComponent(`Здравствуйте! Интересует объект ID ${p.id}`)}`} target="_blank" rel="noopener" className="btn bg-[#1f9e52] !py-3 text-sm text-white hover:brightness-110">WhatsApp</a>
+            <a href={`${CONTACTS.whatsapp}?text=${encodeURIComponent(sold ? `Здравствуйте! Ищу объект, похожий на проданный ID ${p.id}` : `Здравствуйте! Интересует объект ID ${p.id}`)}`} target="_blank" rel="noopener" className="btn bg-[#1f9e52] !py-3 text-sm text-white hover:brightness-110">WhatsApp</a>
             <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="btn bg-[#1a7fb0] !py-3 text-sm text-white hover:brightness-110">Telegram</a>
           </div>
           <a href={CONTACTS.phoneHref} className="btn btn-ghost w-full tabular-nums">{CONTACTS.phone}</a>
         </aside>
       </div>
-      {sim.length > 0 && (
-        <section className="mt-20" aria-label="Похожие объекты">
-          <SectionHead title={<>Похожие <span className="slant">объекты</span></>} action={t ? <Link href={listingPath({ city: p.city, deal: "sale", type: t.slug })} className="btn btn-ghost">Все {t.lower} в {cityIn(p.city)}</Link> : undefined} />
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{sim.map((s) => <li key={s.id}><PropertyCard p={s} /></li>)}</ul>
-        </section>
-      )}
+      {!sold && similarBlock}
     </div>
   );
 }

@@ -86,7 +86,7 @@ function unit(v: number | null, t: string | null | undefined, kmBelow: number): 
 }
 
 /** One AZPO object as a row of the objects table. */
-export function rowFromAzpo(d: AzpoObject): Omit<ObjectRow, "updated_at"> {
+export function rowFromAzpo(d: AzpoObject): Omit<ObjectRow, "updated_at" | "sold_at"> {
   const isProject = d.is_multi === 1;
   const layouts = names(d.houseTypes);
   const beds = layouts.map(layoutBeds).filter((n) => Number.isFinite(n));
