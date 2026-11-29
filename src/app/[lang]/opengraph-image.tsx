@@ -9,7 +9,8 @@ export const alt = "AZPO Estate — недвижимость в Турции";
 export const size = OG_SIZE;
 export const contentType = "image/jpeg";
 
-export default async function OG() {
+export default async function OG({ params }: { params: Promise<{ lang: string }> }) {
+  const en = (await params).lang === "en";
   const [fonts, raw] = await Promise.all([ogFonts(), readFile(join(process.cwd(), "public/img/dest/istanbul.webp"))]);
   const photo = `data:image/jpeg;base64,${(await sharp(raw).resize(560, 630, { fit: "cover" }).jpeg({ quality: 78 }).toBuffer()).toString("base64")}`;
   const png = await new ImageResponse(
@@ -27,8 +28,8 @@ export default async function OG() {
             </div>
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontSize: 70, fontWeight: 900, lineHeight: 1.02 }}>Недвижимость в Турции</div>
-            <div style={{ fontSize: 30, marginTop: 20, color: "#d6e4f4" }}>Алания · Анталия · Стамбул · сопровождение до ключей</div>
+            <div style={{ fontSize: 70, fontWeight: 900, lineHeight: 1.02 }}>{en ? "Property in Turkey" : "Недвижимость в Турции"}</div>
+            <div style={{ fontSize: 30, marginTop: 20, color: "#d6e4f4" }}>{en ? "Alanya · Antalya · Istanbul · support until the keys" : "Алания · Анталия · Стамбул · сопровождение до ключей"}</div>
           </div>
         </div>
       </div>

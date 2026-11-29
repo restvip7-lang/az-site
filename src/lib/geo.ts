@@ -1,3 +1,4 @@
+import { curLang, isEn, type Lang } from "./lang";
 // Geography dictionary: cities and districts with Russian names and the prepositional case
 // ("в Махмутларе") used in headings and meta tags. Slugs are the same on every language version.
 // District adjacency ("соседние районы") follows the order along the coast; later it moves to the admin.
@@ -118,6 +119,34 @@ const D: Record<string, [ru: string, inCase: string]> = {
   gumbet: ["Гюмбет", "Гюмбете"],
 };
 
+/** English names of districts: the Turkish spelling, as international listings use it. */
+const D_EN: Record<string, string> = {
+  center: "Alanya Centre", oba: "Oba", mahmutlar: "Mahmutlar", kargicak: "Kargıcak", cikcili: "Cikcilli", kestel: "Kestel",
+  tosmur: "Tosmur", avsallar: "Avsallar", kleopatra: "Cleopatra", konakli: "Konaklı", payallar: "Payallar", demirtas: "Demirtaş",
+  gazipasa: "Gazipaşa", ciplakli: "Çıplaklı", turkler: "Türkler", tepe: "Tepe", incekum: "İncekum", bektas: "Bektaş", okurcalar: "Okurcalar",
+  konyaalti: "Konyaaltı", muratpasa: "Muratpaşa", aksu: "Aksu", kepez: "Kepez", dosemealti: "Döşemealtı", kemer: "Kemer", kas: "Kaş",
+  finike: "Finike", serik: "Serik",
+  beylikduzu: "Beylikdüzü", bagcilar: "Bağcılar", uskudar: "Üsküdar", kagithane: "Kağıthane", kucukcekmece: "Küçükçekmece",
+  basaksehir: "Başakşehir", beyoglu: "Beyoğlu", buyukcekmece: "Büyükçekmece", bahcelievler: "Bahçelievler", eyupsultan: "Eyüpsultan",
+  sariyer: "Sarıyer", bakirkoy: "Bakırköy", kartal: "Kartal", beykoz: "Beykoz", pendik: "Pendik", sisli: "Şişli", arnavutkoy: "Arnavutköy",
+  esenler: "Esenler", umraniye: "Ümraniye", besiktas: "Beşiktaş", maltepe: "Maltepe", kadikoy: "Kadıköy", sancaktepe: "Sancaktepe",
+  esenyurt: "Esenyurt",
+  oludeniz: "Ölüdeniz", foca: "Foça", ciftlik: "Çiftlik", akarca: "Akarca", babatasi: "Babataşı", faralya: "Faralya", gocek: "Göcek",
+  tasyaka: "Taşyaka", karagozler: "Karagözler", cumhuriyet: "Cumhuriyet", karagedik: "Karagedik",
+  yalikavak: "Yalıkavak", gumusluk: "Gümüşlük", torba: "Torba", eskicesme: "Eskiçeşme", gumbet: "Gümbet",
+};
+
+/** English city blurbs (the Russian ones are in CITIES). */
+const BLURB_EN: Record<string, string> = {
+  alanya: "The resort with the mildest climate and affordable prices",
+  antalya: "Capital of the Turkish Riviera and a major business hub",
+  istanbul: "A city on two continents: investment and business",
+  fethiye: "Bays, mountains and a quiet life on the Aegean coast",
+  belek: "Premium golf resort next to Antalya",
+  mersin: "A growing port city with a low entry price",
+  bodrum: "Yachts, villas and the Turkish Saint-Tropez",
+};
+
 const TR_MAP: Record<string, string> = { ı: "i", İ: "i", ş: "s", Ş: "s", ğ: "g", Ğ: "g", ü: "u", Ü: "u", ö: "o", Ö: "o", ç: "c", Ç: "c", â: "a", î: "i", û: "u" };
 
 /** "Alanya merkez" → "center", "Konyaaltı" → "konyaalti", "Türkler" → "turkler". */
@@ -134,27 +163,38 @@ export function districtSlug(raw: string | null | undefined): string | null {
   return slugify(v) || null;
 }
 
-export function cityName(key: string) {
-  return CITIES[key]?.ru ?? key.charAt(0).toUpperCase() + key.slice(1);
+const cap = (key: string) => key.charAt(0).toUpperCase() + key.slice(1);
+
+/** City name in the language of the page. */
+export function cityName(key: string, lang: Lang = curLang()) {
+  return (lang === "en" ? CITIES[key]?.en : CITIES[key]?.ru) ?? cap(key);
 }
 
-/** Prepositional case: "Алании". */
+/** Prepositional case: "Алании" (in English just the name). */
 export function cityIn(key: string) {
-  return CITIES[key]?.in ?? cityName(key);
+  return isEn() ? cityName(key) : CITIES[key]?.in ?? cityName(key);
 }
 
-/** Russian district name; falls back to the Turkish one from the catalogue. */
-export function districtName(slug: string, fallback?: string | null) {
+export function cityBlurb(key: string) {
+  return (isEn() ? BLURB_EN[key] : CITIES[key]?.blurb) ?? "";
+}
+
+/** District name in the language of the page; falls back to the Turkish one from the catalogue. */
+export function districtName(slug: string, fallback?: string | null, lang: Lang = curLang()) {
+  if (lang === "en") return D_EN[slug] ?? fallback ?? cap(slug);
   return D[slug]?.[0] ?? fallback ?? slug;
 }
 
 export function districtIn(slug: string, fallback?: string | null) {
+  if (isEn()) return districtName(slug, fallback);
   return D[slug]?.[1] ?? `районе ${districtName(slug, fallback)}`;
 }
 
-/** "в Махмутларе" or "на …" — all current names take "в". */
-export const geoIn = (cityKey?: string, district?: string | null, fallback?: string | null) =>
-  district ? `в ${districtIn(district, fallback)}` : cityKey ? `в ${cityIn(cityKey)}` : "в Турции";
+/** "в Махмутларе" / "in Mahmutlar". */
+export const geoIn = (cityKey?: string, district?: string | null, fallback?: string | null) => {
+  const w = isEn() ? "in" : "в";
+  return district ? `${w} ${districtIn(district, fallback)}` : cityKey ? `${w} ${cityIn(cityKey)}` : isEn() ? "in Turkey" : "в Турции";
+};
 
 /** Neighbouring districts: two on each side along the coast, then the rest of the city by size. */
 export function neighbours(city: string, district: string, available: string[]) {

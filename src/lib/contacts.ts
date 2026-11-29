@@ -8,8 +8,8 @@ export const CONTACTS = {
   instagram: "https://www.instagram.com/azpo_estate/",
   youtube: "https://www.youtube.com/@azpogroup",
   offices: [
-    { city: "Алания", address: "Cumhuriyet Mah., Keykubat Bulvarı 270A/14, Alanya/Antalya" },
-    { city: "Анталия", address: "Fener Mah., Bülent Ecevit Bulvarı, Özdemir Plaza № 42/1, 07230 Muratpaşa/Antalya" },
-    { city: "Стамбул", address: "Kayabaşı Mah., Adnan Menderes Bulvarı No: 5/A, Blok B3, Kat 2, Daire 12, Başakşehir/İstanbul" },
+    { city: "Алания", cityEn: "Alanya", address: "Cumhuriyet Mah., Keykubat Bulvarı 270A/14, Alanya/Antalya" },
+    { city: "Анталия", cityEn: "Antalya", address: "Fener Mah., Bülent Ecevit Bulvarı, Özdemir Plaza № 42/1, 07230 Muratpaşa/Antalya" },
+    { city: "Стамбул", cityEn: "Istanbul", address: "Kayabaşı Mah., Adnan Menderes Bulvarı No: 5/A, Blok B3, Kat 2, Daire 12, Başakşehir/İstanbul" },
   ],
 };

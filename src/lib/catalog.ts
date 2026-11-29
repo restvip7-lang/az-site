@@ -6,8 +6,9 @@ import type { Property } from "./api";
 import { formatPrice, plural } from "./format";
 import { CITIES, cityIn, cityName, districtName, geoIn, neighbours } from "./geo";
 
-import { LANG } from "./paths";
-export { LANG, cardPath } from "./paths";
+import { curLang, isEn, tr, type Lang } from "./lang";
+import { faqEn, geoAboutEn, h1En, leadEn, metaDescriptionEn, metaTitleEn, phraseEn, popularLabelsEn, seoTextEn } from "./catalog-en";
+export { cardPath } from "./paths";
 export const PAGE_SIZE = 24;
 /** Landing pages with fewer objects stay reachable but are noindex and left out of the sitemap. */
 export const INDEX_MIN = 3;
@@ -24,7 +25,7 @@ export interface TypeDef {
   about: string;
 }
 
-export const TYPES: TypeDef[] = [
+const TYPES_RU: TypeDef[] = [
   {
     slug: "apartments", api: "Квартиры", name: "Квартиры", lower: "квартиры", sg: "Квартира", acc: "квартиру",
     forms: ["квартира", "квартиры", "квартир"], residential: true,
@@ -56,6 +57,44 @@ export const TYPES: TypeDef[] = [
     about: "Отели и гостевые дома продаются как готовый бизнес. Перед сделкой важно проверить лицензии, загрузку и финансовые показатели.",
   },
 ];
+/** A dictionary entry whose texts follow the language of the page (the Russian ones are the default). */
+function localized<T extends object>(ru: T, en: Partial<T> | undefined): T {
+  const o = {} as T;
+  const keys = new Set([...Object.keys(ru), ...Object.keys(en ?? {})]) as Set<keyof T>;
+  // A key the English entry names wins, even when it is undefined there ("resale" has a prefix in English, a suffix in Russian).
+  for (const k of keys) Object.defineProperty(o, k, { enumerable: true, get: () => (isEn() && en && k in en ? en[k] : ru[k]) });
+  return o;
+}
+
+/** English texts of the property types. forms: [one, many, many] (English has no "few"). */
+const TYPE_EN: Record<string, Partial<TypeDef>> = {
+  apartments: {
+    name: "Apartments", lower: "apartments", sg: "Apartment", acc: "an apartment", forms: ["apartment", "apartments", "apartments"],
+    about: "Apartments are the most liquid segment of the Turkish market: they are easier to rent out and, if needed, to sell. Layouts in Turkey are written as bedrooms plus living rooms: 1+1 is one bedroom and a living room with a kitchen, 2+1 is two bedrooms and a living room. Complexes usually have a pool, security and leisure areas, and a monthly fee (aidat) covers their upkeep.",
+  },
+  villas: {
+    name: "Villas", lower: "villas", sg: "Villa", acc: "a villa", forms: ["villa", "villas", "villas"],
+    about: "Villas are chosen for family living and for short-term holiday rentals. As a rule, this is a detached house with a plot, often with a private pool. Before buying, the land status and building permits should be checked: AZPO's legal department does this.",
+  },
+  penthouses: {
+    name: "Penthouses", lower: "penthouses", sg: "Penthouse", acc: "a penthouse", forms: ["penthouse", "penthouses", "penthouses"],
+    about: "Penthouses are top-floor apartments with large terraces and open views. They are bought as premium homes: there are far fewer of them than ordinary apartments, so good options sell quickly.",
+  },
+  duplexes: {
+    name: "Duplexes", lower: "duplexes", sg: "Duplex", acc: "a duplex", forms: ["duplex", "duplexes", "duplexes"],
+    about: "Duplexes are two-level apartments: the living room and kitchen on one level, bedrooms or a terrace on the other. A compromise between an apartment and a villa: more space with the same complex facilities.",
+  },
+  commercial: {
+    name: "Commercial property", lower: "commercial property", sg: "Commercial unit", acc: "commercial property", forms: ["property", "properties", "properties"],
+    about: "Commercial property means shops, offices and premises for business. Returns depend on footfall and the tenant, so AZPO specialists help assess the location and the lease terms.",
+  },
+  hotels: {
+    name: "Hotels", lower: "hotels", sg: "Hotel", acc: "a hotel", forms: ["hotel", "hotels", "hotels"],
+    about: "Hotels and guest houses are sold as a running business. Before the deal, licences, occupancy and financials need to be checked.",
+  },
+};
+
+export const TYPES: TypeDef[] = TYPES_RU.map((t) => localized(t, TYPE_EN[t.slug]));
 export const TYPE_BY_SLUG = Object.fromEntries(TYPES.map((t) => [t.slug, t]));
 
 export interface FeatureDef {
@@ -72,7 +111,7 @@ const rooms = (n: number) => (p: Property) => p.bedMax >= n && p.bedMin <= n;
 const priceTo = (n: number) => (p: Property) => p.priceEur !== null && p.priceEur > 0 && p.priceEur <= n;
 const eur = (n: number) => `${n.toLocaleString("ru-RU")} €`;
 
-export const FEATURES: FeatureDef[] = [
+const FEATURES_RU: FeatureDef[] = [
   {
     slug: "sea-view", label: "С видом на море", suffix: "с видом на море", test: tag("Вид на море"),
     about: "Вид на море — один из главных факторов цены: такие объекты дороже, но быстрее сдаются и перепродаются. Перед покупкой стоит проверить, не закроет ли вид будущая застройка; специалисты AZPO подскажут по каждому объекту.",
@@ -128,6 +167,30 @@ export const FEATURES: FeatureDef[] = [
     about: `В подборке объекты стоимостью до ${eur(n)}. Цены в долларах пересчитаны в евро по курсу ЕЦБ ориентировочно; точную стоимость и условия оплаты уточняйте у специалиста AZPO.`,
   })),
 ];
+const eurEn = (n: number) => `€${n.toLocaleString("en-US")}`;
+/** English texts of the feature landings ("prefix": "Luxury apartments", "suffix": "apartments with sea view"). */
+const FEATURE_EN: Record<string, Partial<FeatureDef>> = {
+  "sea-view": { label: "Sea view", suffix: "with sea view", about: "A sea view is one of the main price factors: such properties cost more but rent out and resell faster. Before buying, it is worth checking whether future construction could block the view; AZPO specialists will advise on each property." },
+  "first-line": { label: "Beachfront", suffix: "on the first line", about: "First line means there are no other residential buildings between the house and the beach, usually only a road or a promenade. There are few such properties; they cost more but are always in demand with tenants." },
+  citizenship: { label: "For citizenship", suffix: "for Turkish citizenship", about: "Turkish citizenship can be obtained by buying property worth at least $400,000 and committing not to sell it for three years. The selection includes properties that qualify for this programme; AZPO lawyers check the valuation and handle the application." },
+  "residence-permit": { label: "For residence permit", suffix: "for a residence permit", about: "Owning property in Turkey is a basis for a residence permit. Requirements for the property value and the district change from time to time, so AZPO lawyers check whether a particular property qualifies before you buy." },
+  "from-developer": { label: "From the developer", suffix: "from the developer", about: "Buying from a developer during construction is usually cheaper than buying a finished home, and payment is often possible in instalments. The developer, permits and contract need to be checked: AZPO's legal department does this." },
+  resale: { label: "Resale", prefix: "Resale", suffix: undefined, about: "A resale home can be viewed in person, moved into right after the deal and rented out at once. Before buying, the title deed (TAPU), the occupancy permit (iskan) and any utility or aidat debts are checked." },
+  new: { label: "New builds", prefix: "New-build", suffix: undefined, about: "New builds are apartments in recently completed or under-construction complexes with pools, gyms and security. Buyers get a home with no wear, and at early stages of construction a lower price too." },
+  luxury: { label: "Luxury", prefix: "Luxury", about: "Luxury property means premium-class homes: the best locations, quality materials, extended complex facilities and views." },
+  cheap: { label: "Affordable", prefix: "Affordable", about: "Affordable properties are an easy way into the Turkish market for holidays, renting out or a future move. A low price does not mean a risk: every property goes through a legal check." },
+  investment: { label: "For investment", suffix: "for investment", about: "AZPO specialists select investment properties by their potential for price growth and rental income: location, liquidity and construction stage." },
+  ...Object.fromEntries([1, 2, 3, 4].map((n) => [n === 1 ? "1-bedroom" : `${n}-bedrooms`, {
+    prefix: `${n}+1`, suffix: undefined,
+    about: `A ${n}+1 layout means ${n === 1 ? "one bedroom" : `${n} bedrooms`} and a living room combined with the kitchen. ${n === 1 ? "This format is often bought for holidays and renting out." : n === 2 ? "The most popular format for families and year-round living." : "It suits large families and those who need a study or a guest bedroom."} For developer projects, the selection includes properties that have a ${n}+1 layout.`,
+  }])),
+  ...Object.fromEntries([100_000, 150_000, 200_000].map((n) => [`price-to-${n}`, {
+    label: `Up to ${eurEn(n)}`, suffix: `up to ${eurEn(n)}`,
+    about: `The selection includes properties priced up to ${eurEn(n)}. Prices in dollars are converted to euros at the ECB rate as a guide; please check the exact price and payment terms with an AZPO specialist.`,
+  }])),
+};
+
+export const FEATURES: FeatureDef[] = FEATURES_RU.map((f) => localized(f, FEATURE_EN[f.slug]));
 export const FEATURE_BY_SLUG = Object.fromEntries(FEATURES.map((f) => [f.slug, f]));
 
 /* ───────────────────────── Query and URLs ───────────────────────── */
@@ -212,12 +275,12 @@ export function parseSegments(seg: string[], geo: GeoIndex): Parsed {
   return i === s.length ? { kind: "listing", q } : null;
 }
 
-export function listingPath(q: Omit<Partial<Query>, "page"> & { page?: number }) {
+export function listingPath(q: Omit<Partial<Query>, "page"> & { page?: number }, lang: Lang = curLang()) {
   const parts = [q.city, q.city && q.district];
   if (q.deal || q.type || q.complexes || q.feature) parts.push("sale");
   if (q.complexes) parts.push("complexes");
   else if (q.type) parts.push(q.type, q.feature);
-  const path = `/${LANG}/turkey/${parts.filter(Boolean).map((p) => `${p}/`).join("")}`;
+  const path = `/${lang}/turkey/${parts.filter(Boolean).map((p) => `${p}/`).join("")}`;
   return q.page && q.page > 1 ? `${path}page-${q.page}/` : path;
 }
 
@@ -281,12 +344,13 @@ export function geoOf(q: Query, geo?: GeoIndex) {
   const raw = q.city && q.district ? geo?.cities.get(q.city)?.districts.get(q.district)?.name : undefined;
   return {
     in: geoIn(q.city, q.district, raw), // "в Махмутларе"
-    name: q.district ? districtName(q.district, raw) : q.city ? cityName(q.city) : "Турция",
+    name: q.district ? districtName(q.district, raw) : q.city ? cityName(q.city) : tr("Турция", "Turkey"),
   };
 }
 
 /** Noun phrase without "на продажу": "Элитные квартиры в Алании", "Квартиры 2+1 в Махмутларе". */
 export function phrase(q: Query, geo?: GeoIndex) {
+  if (isEn()) return phraseEn(q, geo);
   const g = geoOf(q, geo).in;
   if (q.complexes) return `Новостройки от застройщиков ${g}`;
   const t = q.type ? TYPE_BY_SLUG[q.type] : null;
@@ -297,6 +361,7 @@ export function phrase(q: Query, geo?: GeoIndex) {
 }
 
 export function h1(q: Query, geo?: GeoIndex) {
+  if (isEn()) return h1En(q, geo);
   const k = kindOf(q);
   const g = geoOf(q, geo).in;
   if (isHub(k)) return `Недвижимость ${g}`;
@@ -306,6 +371,7 @@ export function h1(q: Query, geo?: GeoIndex) {
 }
 
 export function metaTitle(q: Query, st: Stats, geo?: GeoIndex) {
+  if (isEn()) return metaTitleEn(q, st, geo);
   const k = kindOf(q);
   const g = geoOf(q, geo);
   const year = new Date().getFullYear();
@@ -324,6 +390,7 @@ export function metaTitle(q: Query, st: Stats, geo?: GeoIndex) {
 }
 
 export function metaDescription(q: Query, st: Stats, geo?: GeoIndex) {
+  if (isEn()) return metaDescriptionEn(q, st, geo);
   const k = kindOf(q);
   const g = geoOf(q, geo).in;
   const min = priceOf(st.min);
@@ -340,6 +407,7 @@ export function metaDescription(q: Query, st: Stats, geo?: GeoIndex) {
 }
 
 export function lead(q: Query, st: Stats, geo?: GeoIndex) {
+  if (isEn()) return leadEn(q, st, geo);
   const k = kindOf(q);
   const g = geoOf(q, geo).in;
   if (!st.n) return `Сейчас в этой подборке нет объектов. Ниже похожие варианты, а специалист AZPO подберёт объект под ваш запрос.`;
@@ -385,6 +453,7 @@ const DISTRICT_ABOUT: Record<string, string> = {
 };
 
 export function geoAbout(q: Query, geo?: GeoIndex) {
+  if (isEn()) return geoAboutEn(q, geo);
   if (q.city && q.district) {
     const raw = geo?.cities.get(q.city)?.districts.get(q.district)?.name;
     return DISTRICT_ABOUT[`${q.city}/${q.district}`] ?? `${districtName(q.district, raw)} — район ${cityIn(q.city) === CITIES[q.city]?.in ? `города ${cityName(q.city)}` : cityName(q.city)}, где AZPO подбирает квартиры, виллы и проекты застройщиков.`;
@@ -397,6 +466,7 @@ export interface SeoBlock { h: string; p: string[] }
 
 /** SEO text under the listing: geo, prices from the catalogue, the segment, and how AZPO helps. */
 export function seoText(q: Query, items: Property[], st: Stats, geo?: GeoIndex): SeoBlock[] {
+  if (isEn()) return seoTextEn(q, items, st, geo);
   const k = kindOf(q);
   const g = geoOf(q, geo);
   const t = q.type ? TYPE_BY_SLUG[q.type] : null;
@@ -444,6 +514,7 @@ export function seoText(q: Query, items: Property[], st: Stats, geo?: GeoIndex):
 }
 
 export function faq(q: Query, st: Stats, geo?: GeoIndex): { q: string; a: string }[] {
+  if (isEn()) return faqEn(q, st, geo);
   const g = geoOf(q, geo).in;
   const t = q.type ? TYPE_BY_SLUG[q.type] : null;
   const what = q.complexes ? "квартира в новостройке" : t ? t.sg.toLowerCase() : "недвижимость";
@@ -518,7 +589,8 @@ export function popular(all: Property[], q: Query, geo: GeoIndex): LinkItem[] {
     [{ ...base, deal: "sale", type: "penthouses" }, `Пентхаусы ${g}`],
     [{ ...base, deal: "sale", type: "duplexes" }, `Дуплексы ${g}`],
   ];
-  return cand.map(([qq, l]) => withCount(all, qq, l)).filter(indexable).slice(0, 10);
+  const en = isEn() ? popularLabelsEn(g) : null;
+  return cand.map(([qq, l], i) => withCount(all, qq, en ? en[i] : l)).filter(indexable).slice(0, 10);
 }
 
 /** "Уточнить запрос": feature landings of this type in this geo; for deal pages — types. */
@@ -570,17 +642,17 @@ export function neighbourHubs(all: Property[], q: Query, geo: GeoIndex): LinkIte
 export interface Crumb { name: string; href: string }
 
 export function crumbs(q: Query, geo?: GeoIndex): Crumb[] {
-  const out: Crumb[] = [{ name: "Главная", href: `/${LANG}/` }, { name: "Турция", href: listingPath({}) }];
+  const out: Crumb[] = [{ name: tr("Главная", "Home"), href: `/${curLang()}/` }, { name: tr("Турция", "Turkey"), href: listingPath({}) }];
   if (q.city) out.push({ name: cityName(q.city), href: listingPath({ city: q.city }) });
   if (q.city && q.district) {
     const raw = geo?.cities.get(q.city)?.districts.get(q.district)?.name;
     out.push({ name: districtName(q.district, raw), href: listingPath({ city: q.city, district: q.district }) });
   }
   const base = geoQ(q);
-  if (q.deal) out.push({ name: "Продажа", href: listingPath({ ...base, deal: "sale" }) });
-  if (q.complexes) out.push({ name: "Новостройки", href: listingPath({ ...base, complexes: true }) });
+  if (q.deal) out.push({ name: tr("Продажа", "For sale"), href: listingPath({ ...base, deal: "sale" }) });
+  if (q.complexes) out.push({ name: tr("Новостройки", "New builds"), href: listingPath({ ...base, complexes: true }) });
   if (q.type) out.push({ name: TYPE_BY_SLUG[q.type].name, href: listingPath({ ...base, type: q.type }) });
-  if (q.type && q.feature) out.push({ name: phrase({ ...base, type: q.type, feature: q.feature, page: 1 }, geo).replace(/ (в|на) .*$/, ""), href: listingPath({ ...base, type: q.type, feature: q.feature }) });
+  if (q.type && q.feature) out.push({ name: phrase({ ...base, type: q.type, feature: q.feature, page: 1 }, geo).replace(/ (в|на|in) (?!Turkey).*$| in Turkey$| в Турции$/, ""), href: listingPath({ ...base, type: q.type, feature: q.feature }) });
   return out;
 }
 

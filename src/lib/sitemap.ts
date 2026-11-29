@@ -2,12 +2,13 @@
 // each <url> with its hreflang alternates. Only canonical, indexable 200 pages go in.
 import { getAllProperties } from "./api";
 import { allListings, geoIndex, isIndexable, kindOf, listingPath } from "./catalog";
-import { LANGS, languageAlternates } from "./i18n";
+import { LANGS, inLang, languageAlternates, stripLang, type Lang } from "./i18n";
 import { cardPath } from "./paths";
 import { R } from "./routes";
 import { SERVICES } from "./services";
 import { SITE_URL } from "./site";
 import { publishedArticles } from "./admin/articles";
+import { englishObjectIds } from "./admin/objects";
 import { BLOG_CATEGORIES, blogPath } from "./blog";
 
 export const GROUPS = ["categories", "objects", "complexes", "blog", "static"] as const;
@@ -16,14 +17,15 @@ export type Group = (typeof GROUPS)[number];
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const abs = (path: string) => esc(`${SITE_URL}${path}`);
 
-type Entry = string | { path: string; lastmod?: Date };
+/** A page; `langs` are the languages it exists in (all by default), for its hreflang links. */
+type Entry = string | { path: string; lastmod?: Date; langs?: Lang[] };
 
 function urlset(entries: Entry[]) {
   const rows = entries.map((e) => {
     const p = typeof e === "string" ? e : e.path;
     const mod = typeof e === "string" || !e.lastmod || Number.isNaN(e.lastmod.getTime()) ? "" : `<lastmod>${e.lastmod.toISOString().slice(0, 10)}</lastmod>`;
-    const rest = p.replace(/^\/[a-z]{2}(?=\/)/, "");
-    const alts = Object.entries(languageAlternates(rest))
+    const langs = typeof e === "string" ? undefined : e.langs;
+    const alts = Object.entries(languageAlternates(stripLang(p), langs))
       .map(([lang, href]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${abs(href)}"/>`)
       .join("");
     return `<url><loc>${abs(p)}</loc>${mod}${alts}</url>`;
@@ -32,34 +34,46 @@ function urlset(entries: Entry[]) {
 }
 
 export function sitemapIndex() {
-  const files = LANGS.flatMap((l) => GROUPS.map((g) => `/sitemap-${g}-${l}.xml`));
+  // The blog is Russian only, so there is no English blog file.
+  const files = LANGS.flatMap((l) => GROUPS.filter((g) => !(g === "blog" && l !== "ru")).map((g) => `/sitemap-${g}-${l}.xml`));
   const rows = files.map((f) => `<sitemap><loc>${abs(f)}</loc></sitemap>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows}\n</sitemapindex>\n`;
 }
 
 /**
- * Pages of one group. Articles carry <lastmod> (their last edit in the admin); objects don't have a reliable
+ * Russian pages of one group. Articles carry <lastmod> (their last edit in the admin); objects don't have a reliable
  * change date yet (the azpo.ru API has none), so for them it is left out rather than invented.
+ * Paths are built in Russian here and moved to the language of the file by sitemapXml.
  */
 export async function groupPaths(group: Group): Promise<Entry[]> {
   if (group === "static") {
     return [R.home, R.services, ...SERVICES.map((s) => R.service(s.slug)), R.about, R.team, R.reviews, R.contacts, R.privacy];
   }
   if (group === "blog") {
+    // The blog is Russian only.
+    const ru: Lang[] = ["ru"];
     const articles = await publishedArticles();
-    const sections = BLOG_CATEGORIES.filter((c) => articles.some((a) => a.category === c.slug)).map((c) => blogPath(c.slug));
-    return [blogPath(), ...sections, ...articles.map((a) => ({ path: blogPath(a.category, a.slug), lastmod: new Date(a.updated_at) }))];
+    const sections = BLOG_CATEGORIES.filter((c) => articles.some((a) => a.category === c.slug)).map((c) => ({ path: blogPath(c.slug), langs: ru }));
+    return [{ path: blogPath(), langs: ru }, ...sections, ...articles.map((a) => ({ path: blogPath(a.category, a.slug), lastmod: new Date(a.updated_at), langs: ru }))];
   }
   const all = await getAllProperties();
   if (group === "categories") {
     const geo = geoIndex(all);
     return [...new Set(allListings(all, geo).filter((l) => l.count > 0 && isIndexable(kindOf(l.q), l.count)).map((l) => listingPath(l.q)))];
   }
-  return all.filter((p) => p.isProject === (group === "complexes")).map((p) => cardPath(p));
+  // An object has an English page in the sitemap only when it has an English description.
+  const en = await englishObjectIds();
+  return all
+    .filter((p) => p.isProject === (group === "complexes"))
+    .map((p) => ({ path: cardPath(p, "ru"), langs: (en.has(p.id) ? ["ru", "en"] : ["ru"]) as Lang[] }));
 }
 
-export async function sitemapXml(group: Group) {
-  return urlset(await groupPaths(group));
+export async function sitemapXml(group: Group, lang: Lang = "ru") {
+  const entries = (await groupPaths(group))
+    .map((e) => (typeof e === "string" ? { path: e } : e))
+    .filter((e) => !e.langs || e.langs.includes(lang))
+    .map((e) => ({ ...e, path: inLang(e.path, lang) }));
+  return urlset(entries);
 }
 
 export const xmlResponse = (body: string) =>

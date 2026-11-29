@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { contactGoal, track } from "@/lib/track";
+import { trIn, type Lang } from "@/lib/lang";
 
 const KEY = "azpo_consent";
 type Choice = "all" | "necessary";
@@ -30,7 +31,8 @@ function loadMetrika(id: number) {
   w.ym(id, "init", { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: true });
 }
 
-export default function Consent({ privacyHref }: { privacyHref: string }) {
+export default function Consent({ privacyHref, lang }: { privacyHref: string; lang: Lang }) {
+  const t = (ru: string, en: string) => trIn(lang, ru, en);
   const [choice, setChoice] = useState<Choice | null | undefined>(undefined);
 
   useEffect(() => setChoice(readChoice()), []);
@@ -59,14 +61,14 @@ export default function Consent({ privacyHref }: { privacyHref: string }) {
 
   if (choice !== null) return null;
   return (
-    <div role="region" aria-label="Файлы cookie" className="fixed inset-x-3 bottom-20 z-50 mx-auto max-w-xl rounded-[22px_6px_22px_6px] bg-white p-4 text-sm text-ink shadow-[0_18px_50px_-20px_rgb(22_52_87/0.55)] ring-1 ring-brand-500/15 md:bottom-4 sm:p-5">
+    <div role="region" aria-label={t("Файлы cookie", "Cookies")} className="fixed inset-x-3 bottom-20 z-50 mx-auto max-w-xl rounded-[22px_6px_22px_6px] bg-white p-4 text-sm text-ink shadow-[0_18px_50px_-20px_rgb(22_52_87/0.55)] ring-1 ring-brand-500/15 md:bottom-4 sm:p-5">
       <p className="text-pretty">
-        Мы используем файлы cookie для аналитики (Яндекс Метрика), чтобы улучшать сайт. Подробнее — в{" "}
-        <Link href={privacyHref} className="font-bold text-brand-500 underline underline-offset-2">политике конфиденциальности</Link>.
+        {t("Мы используем файлы cookie для аналитики (Яндекс Метрика), чтобы улучшать сайт. Подробнее — в", "We use cookies for analytics (Yandex Metrica) to improve the site. Read more in our")}{" "}
+        <Link href={privacyHref} className="font-bold text-brand-500 underline underline-offset-2">{t("политике конфиденциальности", "privacy policy")}</Link>.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" onClick={() => decide("all")} className="btn btn-primary min-h-11 px-5 py-2.5 text-sm">Принять</button>
-        <button type="button" onClick={() => decide("necessary")} className="min-h-11 rounded-full px-5 py-2.5 text-sm font-bold text-brand-500 ring-1 ring-brand-500/30 transition-colors duration-150 hover:bg-sand">Только необходимые</button>
+        <button type="button" onClick={() => decide("all")} className="btn btn-primary min-h-11 px-5 py-2.5 text-sm">{t("Принять", "Accept")}</button>
+        <button type="button" onClick={() => decide("necessary")} className="min-h-11 rounded-full px-5 py-2.5 text-sm font-bold text-brand-500 ring-1 ring-brand-500/30 transition-colors duration-150 hover:bg-sand">{t("Только необходимые", "Necessary only")}</button>
       </div>
     </div>
   );

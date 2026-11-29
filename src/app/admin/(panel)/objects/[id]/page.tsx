@@ -22,7 +22,7 @@ export default async function EditObject({ params, searchParams }: { params: Pro
   const saved = (await searchParams).saved;
   const url = cardPath({ id: o.id, city: o.city, districtSlug: districtSlug(o.district) });
   const values: ObjectValues = {
-    id: o.id, source: o.source, published: o.published, is_project: o.is_project, title: o.title, developer: o.developer ?? "",
+    id: o.id, source: o.source, published: o.published, sold: o.sold_at !== null, is_project: o.is_project, title: o.title, developer: o.developer ?? "",
     city: o.city, district: o.district ?? "", types: o.types, layouts: o.layouts,
     bed_min: s(o.bed_min), bed_max: o.bed_max > (o.bed_min ?? 0) ? s(o.bed_max) : "", bathrooms: s(o.bathrooms), bathrooms_max: s(o.bathrooms_max),
     area: s(o.area), area_max: s(o.area_max), floor: s(o.floor), floors: s(o.floors), year: s(o.year),
@@ -34,11 +34,11 @@ export default async function EditObject({ params, searchParams }: { params: Pro
       hospital: { v: s(o.dist_hospital), u: o.dist_hospital_unit },
       shopping: { v: s(o.dist_shopping), u: o.dist_shopping_unit },
     },
-    map_url: o.map_url ?? "", description: o.description ?? "", photos: o.photos,
+    map_url: o.map_url ?? "", description: o.description ?? "", title_en: o.title_en ?? "", description_en: o.description_en ?? "", photos: o.photos,
   };
   return (
     <>
-      <PageHead title={o.title} sub={`ID ${o.id}${o.published ? ` · на сайте: ${url}` : " · черновик"}${o.source ? ` · перенесён с ${o.source}` : ""}`} back={{ href: "/admin/objects/", label: "Все объекты" }} />
+      <PageHead title={o.title} sub={`ID ${o.id}${o.published ? ` · на сайте: ${url}` : " · черновик"}${o.sold_at ? " · продан" : ""}${o.source ? ` · перенесён с ${o.source}` : ""}`} back={{ href: "/admin/objects/", label: "Все объекты" }} />
       {saved && (
         <p className="mb-6 rounded-[18px_6px_18px_6px] bg-emerald-50 px-5 py-4 text-sm font-bold text-emerald-800">
           Сохранено.{o.published && <> <a href={url} target="_blank" rel="noopener" className="underline">Открыть на сайте ↗</a></>}

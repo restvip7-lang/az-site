@@ -12,6 +12,8 @@ export interface ObjectValues {
   id?: number;
   source?: string | null;
   published: boolean;
+  /** Sold: the page stays on the site with a "Продано" banner, the object leaves the catalogue. */
+  sold: boolean;
   is_project: boolean;
   title: string;
   developer: string;
@@ -40,6 +42,9 @@ export interface ObjectValues {
   dist: Record<DistanceKey, { v: string; u: "m" | "km" }>;
   map_url: string;
   description: string;
+  /** English version of the page: the object's English page is indexed only when description_en is filled in. */
+  title_en: string;
+  description_en: string;
   photos: string[];
 }
 
@@ -212,6 +217,21 @@ export default function ObjectForm({ action, values, options }: { action: (s: Fo
           </label>
         </section>
 
+        <section className="adm-card space-y-5">
+          <div>
+            <h2 className="text-base font-black text-ink">Английская версия</h2>
+            <p className="adm-hint">Без английского описания страница объекта на /en/ закрыта от поиска и не попадает в sitemap. Название, характеристики и список инфраструктуры переводятся сами.</p>
+          </div>
+          <label className="block">
+            <span className="adm-label">Подзаголовок (EN)</span>
+            <input name="title_en" defaultValue={values.title_en} maxLength={200} placeholder="For example: Sea-view 2+1 apartment in a complex with a pool" className="adm-input" />
+          </label>
+          <label className="block">
+            <span className="adm-label">Описание (EN)</span>
+            <textarea name="description_en" rows={8} defaultValue={values.description_en} className="adm-input leading-relaxed" placeholder="Location, complex facilities, purchase terms. One paragraph per line." />
+          </label>
+        </section>
+
         <section className="adm-card">
           <PhotoField name="photos" initial={values.photos} folder="objects" label="Фотографии (первое — главное)" />
         </section>
@@ -224,6 +244,13 @@ export default function ObjectForm({ action, values, options }: { action: (s: Fo
             <span>
               <span className="block font-black text-ink">Опубликован на сайте</span>
               <span className="text-sm text-slate-500">Без галочки объект сохраняется как черновик и пропадает с сайта.</span>
+            </span>
+          </label>
+          <label className="flex items-start gap-3">
+            <input type="checkbox" name="sold" defaultChecked={values.sold} className="mt-1 h-5 w-5 accent-brand-500" />
+            <span>
+              <span className="block font-black text-ink">Продан</span>
+              <span className="text-sm text-slate-500">Объект уходит из каталога, а его страница остаётся с плашкой «Продано» и похожими объектами. Через 90 дней ссылка ведёт на каталог района. Удалять проданные объекты не нужно.</span>
             </span>
           </label>
           <Submit className="w-full">{values.id ? "Сохранить изменения" : "Создать объект"}</Submit>

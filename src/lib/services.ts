@@ -3,6 +3,8 @@
 // written for the demo and must be checked by AZPO lawyers before launch.
 
 import { SITE_URL } from "./site";
+import { isEn } from "./lang";
+import { SERVICES_EN } from "./services-en";
 
 export interface ServiceDef {
   slug: string;
@@ -18,7 +20,7 @@ export interface ServiceDef {
   draft?: boolean;
 }
 
-export const SERVICES: ServiceDef[] = [
+const SERVICES_RU: ServiceDef[] = [
   {
     slug: "citizenship",
     name: "Гражданство за инвестиции",
@@ -147,6 +149,17 @@ export const SERVICES: ServiceDef[] = [
   },
 ];
 
+/** Each text field follows the language of the page (English from services-en.ts, where it has one). */
+function localized(ru: ServiceDef): ServiceDef {
+  const en = SERVICES_EN[ru.slug] ?? {};
+  const o = {} as ServiceDef;
+  for (const k of Object.keys(ru) as (keyof ServiceDef)[]) {
+    Object.defineProperty(o, k, { enumerable: true, get: () => (isEn() && k in en ? en[k] : ru[k]) });
+  }
+  return o;
+}
+
+export const SERVICES: ServiceDef[] = SERVICES_RU.map(localized);
 export const SERVICE_BY_SLUG = Object.fromEntries(SERVICES.map((s) => [s.slug, s]));
 
 /** Service markup (spec 9: Service + FAQPage on service pages). */
@@ -158,7 +171,7 @@ export function serviceLd(s: ServiceDef, url: string) {
     serviceType: s.name,
     description: s.description || s.short,
     url: `${SITE_URL}${url}`,
-    areaServed: { "@type": "Country", name: "Турция" },
+    areaServed: { "@type": "Country", name: isEn() ? "Turkey" : "Турция" },
     provider: { "@id": `${SITE_URL}/#organization` },
   };
 }

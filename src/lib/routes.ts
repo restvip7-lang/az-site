@@ -1,20 +1,28 @@
-import { LANG } from "./paths";
+import { curLang, type Lang } from "./lang";
 
-/** Static page URLs. All section URLs end with a slash (next.config trailingSlash). */
-export const R = {
-  home: `/${LANG}/`,
-  catalog: `/${LANG}/turkey/`,
-  sale: `/${LANG}/turkey/sale/`,
-  complexes: `/${LANG}/turkey/sale/complexes/`,
-  services: `/${LANG}/services/`,
-  service: (slug: string) => `/${LANG}/services/${slug}/`,
-  about: `/${LANG}/about/`,
-  team: `/${LANG}/team/`,
-  member: (slug: string) => `/${LANG}/team/${slug}/`,
-  reviews: `/${LANG}/reviews/`,
-  blog: `/${LANG}/blog/`,
-  contacts: `/${LANG}/contacts/`,
-  favorites: `/${LANG}/favorites/`,
-  privacy: `/${LANG}/privacy/`,
-  search: `/${LANG}/search/`,
-};
+/** Static page URLs of a language. All section URLs end with a slash (next.config trailingSlash). */
+export function routes(lang: Lang) {
+  const p = `/${lang}`;
+  return {
+    home: `${p}/`,
+    catalog: `${p}/turkey/`,
+    sale: `${p}/turkey/sale/`,
+    complexes: `${p}/turkey/sale/complexes/`,
+    services: `${p}/services/`,
+    service: (slug: string) => `${p}/services/${slug}/`,
+    about: `${p}/about/`,
+    team: `${p}/team/`,
+    member: (slug: string) => `${p}/team/${slug}/`,
+    reviews: `${p}/reviews/`,
+    blog: `${p}/blog/`,
+    contacts: `${p}/contacts/`,
+    favorites: `${p}/favorites/`,
+    privacy: `${p}/privacy/`,
+    search: `${p}/search/`,
+  };
+}
+
+/** URLs in the language of the page being rendered (server components); client components use routes(useLang()). */
+export const R = new Proxy({} as ReturnType<typeof routes>, {
+  get: (_, key: string) => routes(curLang())[key as keyof ReturnType<typeof routes>],
+});

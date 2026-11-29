@@ -105,7 +105,9 @@ export default async function Objects({ searchParams }: { searchParams: Promise<
                     <td>{cityName(o.city)}{slug ? `, ${districtName(slug, o.district)}` : ""}</td>
                     <td className="whitespace-nowrap tabular-nums">{o.price ? `${o.is_project ? "от " : ""}${formatPrice(Number(o.price), o.currency)}` : "по запросу"}</td>
                     <td>
-                      {o.published
+                      {o.published && o.sold_at
+                        ? <a href={cardPath({ id: o.id, city: o.city, districtSlug: slug })} target="_blank" rel="noopener" className="adm-badge bg-amber-50 text-amber-800 hover:underline">Продан ↗</a>
+                        : o.published
                         ? <a href={cardPath({ id: o.id, city: o.city, districtSlug: slug })} target="_blank" rel="noopener" className="adm-badge bg-emerald-50 text-emerald-800 hover:underline">На сайте ↗</a>
                         : <span className="adm-badge bg-slate-100 text-slate-600">Черновик</span>}
                     </td>

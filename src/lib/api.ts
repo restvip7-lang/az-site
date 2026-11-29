@@ -2,6 +2,9 @@ import { unstable_cache } from "next/cache";
 import { connection } from "next/server";
 import { districtSlug } from "./geo";
 import { getEurPerUsd } from "./fx";
+import { curLang, isEn, tr, type Lang } from "./lang";
+import { TYPES } from "./catalog";
+import { FEATURE_EN, HEATING_EN, VIEW_EN } from "./vocab-en";
 import { catalogueObjects, siteObject, type CatalogueRow, type ObjectRow } from "./admin/objects";
 import { API_BASE, layoutBeds, rowFromAzpo, type AzpoObject } from "./azpo-feed";
 
@@ -123,7 +126,7 @@ async function loadAllProperties(lang: string): Promise<Property[]> {
 }
 
 /** An object from the admin database in the shape of a catalogue object. */
-export function fromAdmin(o: CatalogueRow | Omit<ObjectRow, "updated_at">): Property {
+export function fromAdmin(o: CatalogueRow | Omit<ObjectRow, "updated_at" | "sold_at" | "title_en" | "description_en">): Property {
   const price = o.price ? Number(o.price) : null;
   const priceMax = o.price_max && price && Number(o.price_max) > price ? Number(o.price_max) : null;
   const beds = bedrooms(o.bed_min === null ? "" : String(o.bed_min), o.bed_max, o.title, o.layouts);
@@ -186,9 +189,22 @@ export async function getProperty(id: number) {
 }
 
 /** Lightweight version for listings (server-rendered and client-side "show more"). */
-export type PropertyCard = Omit<Property, "images"> & { images: string[]; href: string; name: string };
+export type PropertyCard = Omit<Property, "images"> & {
+  images: string[];
+  href: string;
+  name: string;
+  /** Language of the page the card is for (teasers are also drawn in the browser, where curLang() isn't known). */
+  lang: Lang;
+  /** The type chip over the photo. */
+  badge: string | null;
+};
 export function toCard(p: Property, maxImages = 1): PropertyCard {
-  return { ...p, images: p.images.slice(0, maxImages), href: cardPath(p), name: objectName(p) };
+  const lang = curLang();
+  const name = objectName(p);
+  const type = p.types[0];
+  const badge = lang === "en" ? (type ? TYPES.find((t) => t.api === type)?.sg ?? null : p.isProject ? "Project" : null) : type ?? (p.isProject ? "Проект" : null);
+  // Staff write titles in Russian; an English teaser shows the generated name instead.
+  return { ...p, title: lang === "en" ? name : p.title, images: p.images.slice(0, maxImages), href: cardPath(p), name, lang, badge };
 }
 
 
@@ -198,35 +214,61 @@ const VIEW: Record<string, string> = { "Море": "Вид на море", "Го
 const HEATING: Record<string, string> = { "Газ": "Газовое отопление", "Подогрев пола": "Тёплый пол", "Комбинированный": "Комбинированное отопление" };
 const distText = (v: string | number | null, u: string) => {
   const n = v === null ? null : Number(v);
-  return n ? `${n.toLocaleString("ru-RU")} ${u === "km" ? "км" : "м"}` : null;
+  if (!n) return null;
+  return isEn() ? `${n.toLocaleString("en-US")} ${u === "km" ? "km" : "m"}` : `${n.toLocaleString("ru-RU")} ${u === "km" ? "км" : "м"}`;
 };
 
-function detailsFromRow(o: Omit<ObjectRow, "updated_at">) {
+function detailsFromRow(o: Omit<ObjectRow, "updated_at" | "sold_at" | "title_en" | "description_en"> & Partial<Pick<ObjectRow, "sold_at" | "title_en" | "description_en">>) {
   const thisYear = new Date().getFullYear();
+  const en = isEn();
   const facts: [string, string | null][] = [
-    ["Этаж", !o.is_project && o.floor ? String(o.floor) : null],
-    ["Этажность", o.floors ? String(o.floors) : null],
-    [o.year && o.year > thisYear ? "Год сдачи" : "Год постройки", o.year ? String(o.year) : null],
-    ["Планировки", o.is_project && o.layouts.length ? o.layouts.join(", ") : null],
-    ["Мебель", o.furnished ? "С мебелью" : null],
-    ["Рассрочка", o.installments?.trim() || null],
-    ["До моря", distText(o.dist_sea, o.dist_sea_unit)],
-    ["До аэропорта", distText(o.dist_airport, o.dist_airport_unit)],
-    ["До больницы", distText(o.dist_hospital, o.dist_hospital_unit)],
-    ["До магазинов", distText(o.dist_shopping, o.dist_shopping_unit)],
+    [tr("Этаж", "Floor"), !o.is_project && o.floor ? String(o.floor) : null],
+    [tr("Этажность", "Floors in building"), o.floors ? String(o.floors) : null],
+    [o.year && o.year > thisYear ? tr("Год сдачи", "Completion") : tr("Год постройки", "Year built"), o.year ? String(o.year) : null],
+    [tr("Планировки", "Layouts"), o.is_project && o.layouts.length ? o.layouts.join(", ") : null],
+    [tr("Мебель", "Furniture"), o.furnished ? tr("С мебелью", "Furnished") : null],
+    // Free text typed in Russian: shown on the Russian page only.
+    [tr("Рассрочка", "Instalments"), en ? null : o.installments?.trim() || null],
+    [tr("До моря", "To the sea"), distText(o.dist_sea, o.dist_sea_unit)],
+    [tr("До аэропорта", "To the airport"), distText(o.dist_airport, o.dist_airport_unit)],
+    [tr("До больницы", "To the hospital"), distText(o.dist_hospital, o.dist_hospital_unit)],
+    [tr("До магазинов", "To the shops"), distText(o.dist_shopping, o.dist_shopping_unit)],
   ];
+  const descriptionEn = o.description_en?.trim() || null;
+  const pick = (v: string, dict: Record<string, string>) => (en ? dict[v] ?? null : v);
   return {
     property: fromAdmin(o),
-    description: o.description?.trim() || null,
+    // The English page shows only an English description: never the Russian text under /en/ (spec 4.3).
+    description: en ? descriptionEn : o.description?.trim() || null,
+    /** The object has an English description: its English page is indexed and linked by hreflang. */
+    hasEn: Boolean(descriptionEn),
+    titleEn: o.title_en?.trim() || null,
     facts,
     features: [
-      ...(o.developer ? [`Застройщик: ${o.developer}`] : []),
-      ...o.features,
-      ...o.views.map((v) => VIEW[v] ?? v),
-      ...o.heating.map((h) => HEATING[h] ?? h),
-    ],
+      ...(o.developer ? [`${tr("Застройщик", "Developer")}: ${o.developer}`] : []),
+      ...o.features.map((f) => pick(f, FEATURE_EN)),
+      ...o.views.map((v) => (en ? VIEW_EN[v] ?? null : VIEW[v] ?? v)),
+      ...o.heating.map((h) => (en ? HEATING_EN[h] ?? null : HEATING[h] ?? h)),
+    ].filter((x): x is string => !!x),
     map: o.map_url && /^https?:\/\//.test(o.map_url) ? o.map_url : null,
+    sold: o.sold_at ?? null,
   };
+}
+
+/** Days a sold object keeps its page; after that its URL leads to the listing of its district (spec 3.3). */
+export const SOLD_DAYS = 90;
+
+/** Where a deleted object was, for a redirect of its old URL (null: unknown or never existed). */
+export async function getRemovedObject(id: number) {
+  const own = await siteObject(id);
+  const r = own.row ? null : own.removed;
+  return r?.city ? { city: r.city, districtSlug: districtSlug(r.district), types: r.types ?? [] } : null;
+}
+
+/** Price in euros of an object that is not in the cached catalogue list (a sold one). */
+export async function priceInEur(p: Pick<Property, "price" | "currency">) {
+  if (!p.price) return null;
+  return Math.round(p.currency === "EUR" ? p.price : p.price * (await getEurPerUsd()));
 }
 
 export async function getPropertyDetails(id: number, lang = "ru") {

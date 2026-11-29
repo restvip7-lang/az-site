@@ -1,23 +1,24 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 // URL hygiene from the SEO spec, all in one hop:
-// - "/" → 308 "/ru/" (the site's main language; azpo.ru is a Russian-language domain);
+// - "/" → 308 "/ru/" (the site's main language; azpo.ru is a Russian-language domain); English lives under /en/;
 // - URLs without a trailing slash → 308 to the slash form;
 // - old azpo.ru and demo URLs → 301/308 to the new structure;
 // - catalogue URLs with filter parameters → "X-Robots-Tag: noindex, follow" (their canonical is the clean URL).
 
 /** First path segments that are real routes; everything else is an old or unknown URL. */
-const TOP_LEVEL = ["ru", "admin", "sitemaps"];
+const TOP_LEVEL = ["ru", "en", "admin", "sitemaps"];
 const OLD = "_old";
 
 const FILTER_PARAMS = ["price_from", "price_to", "rooms", "sort", "view", "q", "cur", "area_from", "area_to"];
 
+/** Old static pages, as paths after the language prefix. */
 const LEGACY_PAGES: Record<string, string> = {
-  citizenship: "/ru/services/citizenship/",
-  about: "/ru/about/",
-  "contact-us": "/ru/contacts/",
-  contacts: "/ru/contacts/",
-  "azpo-tv": "/ru/about/",
+  citizenship: "services/citizenship/",
+  about: "about/",
+  "contact-us": "contacts/",
+  contacts: "contacts/",
+  "azpo-tv": "about/",
 };
 
 // URLs are built from scratch: a clone of req.nextUrl keeps the slash style of the request,
@@ -34,11 +35,9 @@ export function middleware(req: NextRequest) {
   const hasLang = parts[0] === "ru" || parts[0] === "en";
   const rest = hasLang ? parts.slice(1) : parts;
 
-  // Old static pages: /citizenship, /ru/about, /en/contact-us …
-  const legacy = rest.length === 1 ? LEGACY_PAGES[rest[0]] : undefined;
+  // Old static pages: /citizenship, /ru/about, /en/contact-us … (an /en/ one goes to the English page).
+  const legacy = rest.length === 1 && LEGACY_PAGES[rest[0]] ? `/${parts[0] === "en" ? "en" : "ru"}/${LEGACY_PAGES[rest[0]]}` : undefined;
   if (legacy && legacy !== pathname) return permanent(req, legacy, 301);
-  // English isn't published yet: its home goes to the Russian home.
-  if (parts[0] === "en" && rest.length === 0) return permanent(req, "/ru/");
 
   // Old catalogue URLs (/property-turkey/1044, /en/property-turkey/alanya …) are resolved by the
   // /ru/property-turkey/ handler, which knows the data and redirects straight to the final URL.
@@ -48,14 +47,15 @@ export function middleware(req: NextRequest) {
 
   if (!pathname.endsWith("/")) return permanent(req, `${pathname}/`);
 
-  if (parts[0] === "ru" && parts[1] === "turkey" && FILTER_PARAMS.some((k) => searchParams.has(k))) {
+  if (hasLang && parts[1] === "turkey" && FILTER_PARAMS.some((k) => searchParams.has(k))) {
     const res = NextResponse.next();
     res.headers.set("X-Robots-Tag", "noindex, follow");
     return res;
   }
   // Any other old URL (/en/blog/…, /some-page/) goes to the /ru/ catch-all, which looks it up among
   // the redirects set in the admin and otherwise answers with the site's 404 page.
-  if (!TOP_LEVEL.includes(parts[0])) return NextResponse.rewrite(new URL(`/ru/${OLD}${pathname}`, req.url));
+  // The blog is Russian only, so /en/blog/… are old URLs too.
+  if (!TOP_LEVEL.includes(parts[0]) || (parts[0] === "en" && parts[1] === "blog")) return NextResponse.rewrite(new URL(`/ru/${OLD}${pathname}`, req.url));
   return NextResponse.next();
 }
 

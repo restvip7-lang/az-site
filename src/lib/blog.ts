@@ -1,5 +1,5 @@
 // Blog sections (spec: laws, area guides, news) and article URLs. Shared by the site and the admin.
-import { LANG } from "./paths";
+import { curLang } from "./lang";
 
 export interface BlogCategory {
   slug: "laws" | "area-guides" | "news";
@@ -37,7 +37,7 @@ export const CATEGORY_BY_SLUG: Record<string, BlogCategory> = Object.fromEntries
 export const isCategory = (v: string): v is BlogCategory["slug"] => v in CATEGORY_BY_SLUG;
 
 export const blogPath = (category?: string, slug?: string) =>
-  `/${LANG}/blog/${category ? `${category}/` : ""}${category && slug ? `${slug}/` : ""}`;
+  `/${curLang()}/blog/${category ? `${category}/` : ""}${category && slug ? `${slug}/` : ""}`;
 
 const RU: Record<string, string> = {
   а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m",

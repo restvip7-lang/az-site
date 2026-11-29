@@ -6,6 +6,7 @@ import { cityName, districtName } from "@/lib/geo";
 import { R } from "@/lib/routes";
 import { SERVICES } from "@/lib/services";
 import { SITE_URL } from "@/lib/site";
+import { withLang } from "@/lib/lang";
 
 // /llms.txt (spec 11.1): what the company is, its key sections, and a price summary
 // per city and district, rebuilt with the catalogue cache.
@@ -35,6 +36,16 @@ export async function GET() {
     `- [О компании](${u(R.about)})`,
     `- [Отзывы клиентов](${u(R.reviews)})`,
     `- [Контакты и офисы](${u(R.contacts)})`,
+    "",
+    "## English version",
+    "",
+    ...withLang("en", () => [
+      `- [Property in Turkey](${u(R.catalog)}): ${objects(total.n)}`,
+      `- [New builds from developers](${u(R.complexes)})`,
+      ...SERVICES.map((s) => `- [${s.name}](${u(R.service(s.slug))}): ${s.short}`),
+      `- [About AZPO](${u(R.about)})`,
+      `- [Contacts and offices](${u(R.contacts)})`,
+    ]),
     "",
     "## Цены по городам и районам",
     "",

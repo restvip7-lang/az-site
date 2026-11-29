@@ -1,14 +1,15 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { getAllProperties, getPropertyDetails, toCard, type Property } from "@/lib/api";
+import { SOLD_DAYS, getAllProperties, getPropertyDetails, getRemovedObject, priceInEur, toCard, type Property } from "@/lib/api";
 import {
   FEATURES, PAGE_SIZE, TYPES, cardPath, childGeo, crumbs, faq, geoIndex, geoOf, h1, isHub, isIndexable, kindOf, lead,
   listingPath, metaDescription, metaTitle, neighbourHubs, otherTypes, parseSegments, phrase, popular, priceOf, refine,
   sameElsewhere, select, seoText, stats, type GeoIndex, type Query,
 } from "@/lib/catalog";
 import { cityName, districtName } from "@/lib/geo";
-import { alternates } from "@/lib/i18n";
+import { OG_LOCALE, alternates } from "@/lib/i18n";
+import { curLang, isEn, setLang, tr } from "@/lib/lang";
 import { objectName } from "@/lib/paths";
 import { R } from "@/lib/routes";
 import { INDEXABLE, JsonLd, SITE_URL } from "@/lib/site";
@@ -34,13 +35,28 @@ type Props = { params: Promise<{ lang: string; seg?: string[] }> };
 async function resolve(seg: string[] = []) {
   const all = await getAllProperties();
   const geo = geoIndex(all);
-  return { all, geo, parsed: parseSegments(seg, geo) };
+  let parsed = parseSegments(seg, geo);
+  // A card whose district (or city) has no other objects left: …/kestel/sale/id1046/ with Kestel no longer
+  // in the catalogue. It is still a card URL, the object page decides (a sold object, or a redirect).
+  const last = decodeURIComponent(seg[seg.length - 1] ?? "").match(/^id(\d+)$/i);
+  if (!parsed && last && seg[seg.length - 2] === "sale") parsed = { kind: "card", id: Number(last[1]), q: { page: 1 } };
+  return { all, geo, parsed };
+}
+
+const DAY = 86_400_000;
+/** A sold object past its time: its URL leads to the listing of its district, or city, or the catalogue. */
+const soldLong = (sold: Date | null) => sold !== null && Date.now() - new Date(sold).getTime() > SOLD_DAYS * DAY;
+function placeOf(p: { city: string; districtSlug: string | null }, geo: GeoIndex) {
+  const city = geo.cities.get(p.city);
+  if (!city) return listingPath({});
+  return listingPath({ city: p.city, district: p.districtSlug && city.districts.has(p.districtSlug) ? p.districtSlug : undefined });
 }
 
 const robots = (index: boolean) => (INDEXABLE && index ? { index: true, follow: true } : { index: false, follow: true });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { seg } = await params;
+  const { lang, seg } = await params;
+  setLang(lang);
   const { all, geo, parsed } = await resolve(seg);
   if (!parsed || parsed.kind === "redirect") return {};
 
@@ -50,16 +66,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const p = { ...d.property, priceEur: all.find((x) => x.id === parsed.id)?.priceEur ?? null };
     const price = priceOf(p);
     const base = objectName(p);
-    let title = `${base} — купить за ${price} (ID ${p.id})`;
-    if (title.length > 70) title = `${base} — ${price} (ID ${p.id})`;
-    const desc = d.description ? d.description.replace(/\s+/g, " ").slice(0, 155).replace(/\s\S*$/, "") + "…" : `${objectH1(p)}. Цена ${price}. Фото, планировка и характеристики, проверка документов AZPO.`;
+    const sold = tr("продано", "sold");
+    let title = d.sold ? `${base} — ${sold} (ID ${p.id})` : tr(`${base} — купить за ${price} (ID ${p.id})`, `${base} for sale, ${price} (ID ${p.id})`);
+    if (title.length > 70) title = `${base} — ${d.sold ? sold : price} (ID ${p.id})`;
+    const text = d.description;
+    const desc = text
+      ? text.replace(/\s+/g, " ").slice(0, 155).replace(/\s\S*$/, "") + "…"
+      : tr(`${objectH1(p)}. Цена ${price}. Фото, планировка и характеристики, проверка документов AZPO.`, `${objectH1(p)}. Price ${price}. Photos, layout and features, document checks by AZPO.`);
     const path = cardPath(p);
     return withSeo({
       title: { absolute: title },
       description: desc,
-      alternates: alternates(path),
-      robots: robots(true),
-      openGraph: { type: "website", siteName: "AZPO Estate", locale: "ru_RU", title, description: desc, url: path, images: [{ url: `/api/og/${p.id}.jpg`, width: 1200, height: 630, alt: base }] },
+      // The English page of an object exists in the hreflang set only with an English description (spec 4.3):
+      // without one it stays reachable for visitors but is not indexed.
+      alternates: alternates(path, d.hasEn ? ["ru", "en"] : ["ru"]),
+      robots: robots(!isEn() || d.hasEn),
+      // A sold object has no price picture: the site's default image is used.
+      openGraph: { type: "website", siteName: "AZPO Estate", locale: OG_LOCALE[curLang()], title, description: desc, url: path, ...(d.sold ? {} : { images: [{ url: `/api/og/${p.id}.jpg`, width: 1200, height: 630, alt: base }] }) },
     }, await seoFor(path));
   }
 
@@ -76,7 +99,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: alternates(path),
     // Pages 2+ are indexable with a self canonical (spec 8.2); thresholds decide the rest (spec 5.2).
     robots: robots(isIndexable(k, st.n)),
-    openGraph: { type: "website", siteName: "AZPO Estate", locale: "ru_RU", title, description, url: path },
+    openGraph: { type: "website", siteName: "AZPO Estate", locale: OG_LOCALE[curLang()], title, description, url: path },
   }, await seoFor(path));
 }
 
@@ -88,16 +111,26 @@ async function missing(seg: string[] = []): Promise<never> {
 }
 
 export default async function Catalog({ params }: Props) {
-  const { seg } = await params;
+  const { lang, seg } = await params;
+  setLang(lang);
   const { all, geo, parsed } = await resolve(seg);
   if (!parsed) return missing(seg);
   if (parsed.kind === "redirect") permanentRedirect(parsed.to);
 
   if (parsed.kind === "card") {
     const d = await getPropertyDetails(parsed.id);
+    if (!d) {
+      // A deleted object: its old URL leads to where it was rather than to a 404.
+      const gone = await getRemovedObject(parsed.id);
+      if (gone) permanentRedirect(placeOf(gone, geo));
+      return missing(seg);
+    }
     const listed = all.find((x) => x.id === parsed.id);
-    if (!d || !listed) return missing(seg);
-    const p: Property = { ...d.property, images: d.property.images, priceEur: listed.priceEur };
+    // Not in the catalogue and not sold: a draft or an object that is not there any more.
+    if (!listed && !d.sold) return missing(seg);
+    // Sold long ago (spec 3.3: 60–90 days): the page has done its job, the URL leads to the district.
+    if (soldLong(d.sold)) permanentRedirect(placeOf(d.property, geo));
+    const p: Property = { ...d.property, images: d.property.images, priceEur: listed?.priceEur ?? (await priceInEur(d.property)) };
     // One canonical URL per object: a moved district or a wrong path answers with a redirect.
     const canonical = cardPath(p);
     const asked = `${R.catalog}${(seg ?? []).join("/")}/`;
@@ -107,7 +140,7 @@ export default async function Catalog({ params }: Props) {
 
   const q = parsed.q;
   // The district guide from the blog, if there is one for this district.
-  const guide = q.district && q.page === 1
+  const guide = q.district && q.page === 1 && !isEn()
     ? (await publishedArticles()).find((a) => a.category === "area-guides" && a.geo === `${q.city}/${q.district}`) ?? null
     : null;
   return <Listing q={q} all={all} geo={geo} seo={await seoFor(listingPath(q))} guide={guide} />;
@@ -166,11 +199,11 @@ function Listing({ q, all, geo, seo, guide }: { q: Query; all: Property[]; geo: 
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6">
-      <Breadcrumbs items={crumbs(q, geo)} current={q.page > 1 ? `Страница ${q.page}` : undefined} />
+      <Breadcrumbs items={crumbs(q, geo)} current={q.page > 1 ? tr(`Страница ${q.page}`, `Page ${q.page}`) : undefined} />
       <JsonLd data={itemListLd} />
-      <CatalogHeader title={seo?.h1 ?? h1(q, geo)} sub={seo?.intro ?? lead(q, st, geo)} img={img} eyebrow={q.page > 1 ? `Страница ${q.page} из ${pages}` : "Каталог AZPO"} />
-      {children.length > 0 && <GeoCards title={q.city ? `Районы: ${cityName(q.city)}` : "Города"} items={children} images={childImages} />}
-      {k === "city" && q.city === "alanya" && q.page === 1 && (
+      <CatalogHeader title={seo?.h1 ?? h1(q, geo)} sub={seo?.intro ?? lead(q, st, geo)} img={img} eyebrow={q.page > 1 ? tr(`Страница ${q.page} из ${pages}`, `Page ${q.page} of ${pages}`) : tr("Каталог AZPO", "AZPO catalogue")} />
+      {children.length > 0 && <GeoCards title={q.city ? tr(`Районы: ${cityName(q.city)}`, `Districts of ${cityName(q.city)}`) : tr("Города", "Cities")} items={children} images={childImages} />}
+      {k === "city" && q.city === "alanya" && q.page === 1 && !isEn() && (
         <p className="-mt-6 mb-10">
           <Link href={`${blogPath("area-guides")}#compare`} className="text-sm font-black text-brand-500 underline decoration-brand-500/30 underline-offset-4 transition-colors duration-150 hover:decoration-brand-500">
             Сравнить районы Алании: где тише, ближе к морю и дешевле →
@@ -181,34 +214,40 @@ function Listing({ q, all, geo, seo, guide }: { q: Query; all: Property[]; geo: 
       <CatalogListing key={basePath} initial={pageItems} total={items.length} page={q.page} pages={pages} basePath={basePath} nav={nav} />
 
       {!items.length && parent && (
-        <p className="mt-6"><Link href={parent.href} className="btn btn-ghost">Смотреть: {parent.name}</Link></p>
+        <p className="mt-6"><Link href={parent.href} className="btn btn-ghost">{tr("Смотреть", "See")}: {parent.name}</Link></p>
       )}
 
       {isHub(k) ? (
-        <LinkBlock id="popular-h" title={`Популярное ${g.in}`} items={popular(all, q, geo)} />
+        <LinkBlock id="popular-h" title={tr(`Популярное ${g.in}`, `Popular ${g.in}`)} items={popular(all, q, geo)} />
       ) : (
-        <LinkBlock id="refine-h" title="Уточнить запрос" items={refine(all, q)} />
+        <LinkBlock id="refine-h" title={tr("Уточнить запрос", "Refine your search")} items={refine(all, q)} />
       )}
 
       {guide && <GuideTeaser a={guide} />}
       {q.page === 1 && <SeoText blocks={seoText(q, items, st, geo)} />}
-      {q.page === 1 && isHub(k) && <PriceStats title={`Цены на недвижимость ${g.in}`} rows={typeRows} />}
+      {q.page === 1 && isHub(k) && <PriceStats title={tr(`Цены на недвижимость ${g.in}`, `Property prices ${g.in}`)} rows={typeRows} />}
       {q.page === 1 && <Faq items={faq(q, st, geo)} />}
 
-      <LinkBlock id="neighbours-h" title="Соседние районы" items={neighbourHubs(all, q, geo)} />
-      <LinkBlock id="types-h" title={`Другие типы ${g.in}`} items={otherTypes(all, q)} />
+      <LinkBlock id="neighbours-h" title={tr("Соседние районы", "Neighbouring districts")} items={neighbourHubs(all, q, geo)} />
+      <LinkBlock id="types-h" title={tr(`Другие типы ${g.in}`, `Other property types ${g.in}`)} items={otherTypes(all, q)} />
       <LinkBlock
         id="elsewhere-h"
-        title={q.district ? `${phrase({ ...q, district: undefined, city: undefined, page: 1 }, geo).replace(/ в Турции$/, "")} в соседних районах` : `${phrase({ ...q, city: undefined, district: undefined, page: 1 }, geo).replace(/ в Турции$/, "")} в других городах`}
+        title={(() => {
+          const what = phrase({ ...q, district: undefined, city: undefined, page: 1 }, geo).replace(/ (в|in) (Турции|Turkey)$/, "");
+          return q.district ? tr(`${what} в соседних районах`, `${what} in neighbouring districts`) : tr(`${what} в других городах`, `${what} in other cities`);
+        })()}
         items={sameElsewhere(all, q, geo)}
       />
 
       <section aria-labelledby="useful-h" className="mt-12">
         <h2 id="useful-h" className="mb-4 flex items-center gap-3 text-xl font-black tracking-tight text-ink sm:text-2xl">
-          <span aria-hidden className="h-5 w-1.5 -skew-x-[20deg] bg-sky" />Покупателю
+          <span aria-hidden className="h-5 w-1.5 -skew-x-[20deg] bg-sky" />{tr("Покупателю", "For buyers")}
         </h2>
         <ul className="flex flex-wrap gap-2 text-sm font-bold">
-          {[["citizenship", "Гражданство за инвестиции"], ["residence-permit", "ВНЖ при покупке недвижимости"], ["due-diligence", "Юридическая проверка объекта"], ["after-sales", "Сервис после покупки"]].map(([s, l]) => (
+          {(isEn()
+            ? [["citizenship", "Citizenship by investment"], ["residence-permit", "Residence permit through property"], ["due-diligence", "Legal check of the property"], ["after-sales", "After-sales service"]]
+            : [["citizenship", "Гражданство за инвестиции"], ["residence-permit", "ВНЖ при покупке недвижимости"], ["due-diligence", "Юридическая проверка объекта"], ["after-sales", "Сервис после покупки"]]
+          ).map(([s, l]) => (
             <li key={s}><Link href={R.service(s)} className="inline-block rounded-full bg-white px-4 py-2.5 text-ink ring-1 ring-brand-500/10 transition-[color,box-shadow] hover:text-brand-500 hover:ring-brand-500/40">{l}</Link></li>
           ))}
         </ul>
@@ -216,8 +255,8 @@ function Listing({ q, all, geo, seo, guide }: { q: Query; all: Property[]; geo: 
 
       <section className="mt-16 grid overflow-hidden rounded-[36px_10px_36px_10px] bg-brand-500 text-white lg:grid-cols-[1.2fr_1fr]" aria-labelledby="cta-h">
         <div className="hatch-light p-6 sm:p-10">
-          <h2 id="cta-h" className="text-balance text-2xl font-black tracking-tight sm:text-4xl">Не нашли подходящий вариант? Подберём по запросу</h2>
-          <p className="mt-3 max-w-lg text-pretty text-white/80">Расскажите о бюджете и задачах: специалист AZPO пришлёт подборку в WhatsApp или Telegram, включая объекты, которых ещё нет на сайте.</p>
+          <h2 id="cta-h" className="text-balance text-2xl font-black tracking-tight sm:text-4xl">{tr("Не нашли подходящий вариант? Подберём по запросу", "Haven't found the right property? We'll find one for you")}</h2>
+          <p className="mt-3 max-w-lg text-pretty text-white/80">{tr("Расскажите о бюджете и задачах: специалист AZPO пришлёт подборку в WhatsApp или Telegram, включая объекты, которых ещё нет на сайте.", "Tell us your budget and goals: an AZPO specialist will send a selection via WhatsApp or Telegram, including properties not yet on the website.")}</p>
         </div>
         <div className="bg-brand-700/40 p-6 sm:p-10"><LeadForm dark context={h1(q, geo)} /></div>
       </section>

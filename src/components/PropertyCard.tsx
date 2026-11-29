@@ -4,6 +4,7 @@ import type { PropertyCard as Card } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import { cityName, districtName } from "@/lib/geo";
 import { roomsLabel } from "@/lib/paths";
+import { trIn } from "@/lib/lang";
 import FavButton from "./FavButton";
 
 /** Coloured chips that always show: citizenship in red, residence permit in orange. */
@@ -12,23 +13,25 @@ export const HIGHLIGHT: Record<string, string> = {
   "Под ВНЖ": "bg-permit text-white",
 };
 /** Up to two feature chips per teaser (more only when both highlighted ones apply), most telling first. */
-const CHIP_TAGS: [string, string][] = [
-  ["Под Гражданство", "Под гражданство"],
-  ["Под ВНЖ", "Под ВНЖ"],
-  ["Первая линия", "Первая линия"],
-  ["Вид на море", "Вид на море"],
-  ["Новостройка", "Новостройка"],
-  ["От застройщика", "От застройщика"],
-  ["Вторичное жилье", "Вторичка"],
+const CHIP_TAGS: [string, string, string][] = [
+  ["Под Гражданство", "Под гражданство", "Citizenship"],
+  ["Под ВНЖ", "Под ВНЖ", "Residence permit"],
+  ["Первая линия", "Первая линия", "Beachfront"],
+  ["Вид на море", "Вид на море", "Sea view"],
+  ["Новостройка", "Новостройка", "New build"],
+  ["От застройщика", "От застройщика", "From developer"],
+  ["Вторичное жилье", "Вторичка", "Resale"],
 ];
 
 /** A catalogue teaser: a tile (default) or a wide row with the photo on the left (`list`). */
 export default function PropertyCard({ p, priority = false, list = false }: { p: Card; priority?: boolean; list?: boolean }) {
-  const badge = p.types[0] ?? (p.isProject ? "Проект" : null);
-  const found = CHIP_TAGS.filter(([t]) => p.tags.includes(t)).map(([, l]) => l);
-  const chips = found.slice(0, Math.max(2, found.filter((l) => HIGHLIGHT[l]).length));
-  const rooms = roomsLabel(p);
-  const where = `${cityName(p.city)}${p.districtSlug ? ` · ${districtName(p.districtSlug, p.district)}` : ""}`;
+  const lang = p.lang ?? "ru";
+  const t = (ru: string, en: string) => trIn(lang, ru, en);
+  const badge = p.badge;
+  const found = CHIP_TAGS.filter(([tag]) => p.tags.includes(tag));
+  const chips = found.slice(0, Math.max(2, found.filter(([, l]) => HIGHLIGHT[l]).length));
+  const rooms = roomsLabel(p, lang);
+  const where = `${cityName(p.city, lang)}${p.districtSlug ? ` · ${districtName(p.districtSlug, p.district, lang)}` : ""}`;
   return (
     <article className="group relative h-full">
       <Link
@@ -39,7 +42,7 @@ export default function PropertyCard({ p, priority = false, list = false }: { p:
           {p.images[0] && (
             <Image
               src={p.images[0]}
-              alt={`${p.name} — фото 1`}
+              alt={t(`${p.name} — фото 1`, `${p.name}, photo 1`)}
               fill
               priority={priority}
               sizes={list ? "(max-width: 640px) 40vw, 320px" : "(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 400px"}
@@ -57,7 +60,7 @@ export default function PropertyCard({ p, priority = false, list = false }: { p:
               {where}
             </p>
           )}
-          <span className="absolute bottom-3 right-3 text-[11px] font-bold tabular-nums text-white/85">{p.photoCount} фото</span>
+          <span className="absolute bottom-3 right-3 text-[11px] font-bold tabular-nums text-white/85">{p.photoCount} {t("фото", p.photoCount === 1 ? "photo" : "photos")}</span>
         </div>
         <div className={`flex min-w-0 flex-1 flex-col ${list ? "py-1.5 pl-3 pr-1 sm:px-5 sm:py-3" : "px-3 pb-3 pt-4"}`}>
           <h3 className={`line-clamp-2 text-pretty font-black leading-snug tracking-[-0.01em] text-ink transition-colors group-hover:text-brand-500 ${list ? "pr-11 text-[0.95rem] sm:pr-14 sm:text-lg" : "text-[1.02rem]"}`}>{p.title}</h3>
@@ -70,13 +73,13 @@ export default function PropertyCard({ p, priority = false, list = false }: { p:
           )}
           <div className={`flex flex-wrap gap-1.5 text-xs font-bold text-brand-700 ${list ? "mt-2 sm:mt-3" : "mt-3"}`}>
             {rooms && <span className="rounded-full bg-sand px-2.5 py-1">{rooms}</span>}
-            {p.area ? <span className="rounded-full bg-sand px-2.5 py-1 tabular-nums">{p.area} м²</span> : null}
-            {chips.map((c) => <span key={c} className={`rounded-full px-2.5 py-1 ${HIGHLIGHT[c] ?? "bg-sky/15 text-brand-700"}`}>{c}</span>)}
+            {p.area ? <span className="rounded-full bg-sand px-2.5 py-1 tabular-nums">{p.area} {t("м²", "m²")}</span> : null}
+            {chips.map(([, c, en]) => <span key={c} className={`rounded-full px-2.5 py-1 ${HIGHLIGHT[c] ?? "bg-sky/15 text-brand-700"}`}>{lang === "en" ? en : c}</span>)}
           </div>
           <div className={`mt-auto flex items-end justify-between gap-3 ${list ? "pt-2 sm:pt-4" : "pt-4"}`}>
             <p className={`font-black tabular-nums tracking-tight text-brand-500 ${list ? "text-lg sm:text-2xl" : "text-xl"}`}>
-              {p.priceMax ? <span className="mr-1 text-sm font-bold text-slate-500">от</span> : null}
-              {formatPrice(p.price, p.currency)}
+              {p.priceMax ? <span className="mr-1 text-sm font-bold text-slate-500">{t("от", "from")}</span> : null}
+              {formatPrice(p.price, p.currency, lang)}
             </p>
             <span aria-hidden className={`${list ? "hidden sm:flex" : "flex"} h-9 w-9 shrink-0 items-center justify-center rounded-[12px_4px_12px_4px] bg-brand-500 text-white transition-colors group-hover:bg-sky group-hover:text-ink`}>
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M9 7h8v8" /></svg>

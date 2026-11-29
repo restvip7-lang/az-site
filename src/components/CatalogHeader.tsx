@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { MarkShapes } from "./ui";
+import { tr } from "@/lib/lang";
 
 export const DEST_IMG: Record<string, string> = {
   alanya: "/img/dest/alanya.webp",
@@ -12,7 +13,7 @@ export const DEST_IMG: Record<string, string> = {
 };
 
 /** Landing header: H1 and lead on a hatched leaf card, with a geo photo cut as a parallelogram. */
-export default function CatalogHeader({ title, sub, img, eyebrow = "Каталог AZPO" }: { title: string; sub?: string; img?: string; eyebrow?: string }) {
+export default function CatalogHeader({ title, sub, img, eyebrow = tr("Каталог AZPO", "AZPO catalogue") }: { title: string; sub?: string; img?: string; eyebrow?: string }) {
   return (
     <header className="hatch relative mb-8 grid overflow-hidden rounded-[36px_10px_36px_10px] bg-white md:grid-cols-[1.4fr_1fr]">
       <div className="relative z-10 p-6 sm:p-10">
@@ -21,7 +22,9 @@ export default function CatalogHeader({ title, sub, img, eyebrow = "Катало
         {sub && <p className="mt-4 max-w-2xl text-pretty text-slate-600 sm:text-lg">{sub}</p>}
       </div>
       <div className="relative hidden md:block">
-        <Image src={img || DEST_IMG.alanya} alt="" fill priority sizes="40vw" className="object-cover [clip-path:polygon(22%_0,100%_0,100%_100%,0_100%)]" />
+        {/* Shown from md up only: no preload (a phone would download a photo it never shows), lazy so a
+            hidden one is not fetched at all. On a desktop it is in view and loads right away. */}
+        <Image src={img || DEST_IMG.alanya} alt="" fill loading="lazy" sizes="40vw" className="object-cover [clip-path:polygon(22%_0,100%_0,100%_100%,0_100%)]" />
         <MarkShapes className="absolute -bottom-2 left-[2%] w-28 opacity-95" />
       </div>
     </header>
