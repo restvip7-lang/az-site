@@ -217,7 +217,9 @@ export default async function Home({ params }: Props) {
             {seo?.h1 ?? tr("Недвижимость в Турции: ваш ключ к успешным инвестициям с полным сопровождением", "Property in Turkey: your key to successful investment with full support")}
           </h1>
           {/* As on azpo.ru: on hover the blue circle grows over the whole pill, the arrow slides to the right end. */}
-          <Link href={R.service("citizenship")} className="group relative mt-5 flex h-12 w-64 animate-rise items-center overflow-hidden rounded-full bg-[linear-gradient(90deg,rgb(255_255_255/0.95),rgb(255_255_255/0.55))] pl-12 pr-6 font-bold text-brand-500 [animation-delay:180ms] focus-visible:outline-offset-4">
+          <Link href={R.service("citizenship")} className="group relative mt-5 flex h-12 w-64 animate-rise items-center overflow-hidden rounded-full pl-12 pr-6 font-bold text-brand-500 [animation-delay:180ms] focus-visible:outline-offset-4">
+            {/* White glass in its own layer that fades out on hover, so no white rim shows around the blue fill. */}
+            <span aria-hidden className="absolute inset-0 rounded-full bg-[linear-gradient(90deg,rgb(255_255_255/0.95),rgb(255_255_255/0.55))] transition-opacity duration-300 group-hover:opacity-0 group-focus-visible:opacity-0 motion-reduce:transition-none" />
             <span aria-hidden className="absolute inset-y-0 left-0 w-12 rounded-full bg-brand-500 transition-[width] duration-300 ease-out group-hover:w-full group-focus-visible:w-full motion-reduce:transition-none" />
             <span aria-hidden className="absolute inset-y-0 left-0 flex w-12 items-center justify-center text-white transition-[left] duration-300 ease-out group-hover:left-[calc(100%-3rem)] group-focus-visible:left-[calc(100%-3rem)] motion-reduce:transition-none"><ArrowDot size={20} /></span>
             <span className="relative flex-1 text-center transition-colors duration-300 group-hover:text-white group-focus-visible:text-white">{tr("Гражданство", "Citizenship")}</span>
