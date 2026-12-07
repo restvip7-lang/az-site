@@ -145,8 +145,8 @@ export default function CatalogListing({
   };
 
   const go = (href: string) => router.push(href);
-  const ctl = "w-full rounded-full bg-white py-2.5 pl-4 pr-9 text-base outline-none ring-1 ring-slate-200 transition-shadow focus:ring-2 focus:ring-brand-500 sm:text-sm";
-  const label = "mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600";
+  const ctl = "field !h-11 pr-9 text-base sm:!text-sm";
+  const label = "mb-1.5 block pl-3 text-[13px] font-bold text-ink";
 
   const select = (name: string, opts: Option[], value: string | undefined, any: string, disabled = false) => (
     <label className="block min-w-0">
@@ -199,7 +199,7 @@ export default function CatalogListing({
   return (
     <section aria-labelledby="listing-h" className="scroll-mt-28" id="listing">
       <h2 id="listing-h" className="sr-only">{t("Объекты", "Properties")}</h2>
-      <div className="mb-6 rounded-[28px_8px_28px_8px] bg-white p-4 shadow-[0_1px_2px_rgb(22_52_87/0.06),0_18px_40px_-34px_rgb(22_52_87/0.6)] sm:p-6">
+      <div className="mb-6 rounded-[20px] bg-white p-4 shadow-[0_1px_2px_rgb(22_52_87/0.06),0_18px_40px_-34px_rgb(22_52_87/0.6)] sm:p-6">
         <div className="flex items-center justify-between gap-3 lg:hidden">
           <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="filters" className="btn btn-primary !py-2.5 text-sm">
             {t("Фильтры", "Filters")}
@@ -227,7 +227,7 @@ export default function CatalogListing({
       </div>
 
       {items.length ? (
-        <ul className={`grid transition-opacity duration-200 ${view === "list" ? "gap-4" : "gap-5 sm:grid-cols-2 lg:grid-cols-3"} ${loading ? "opacity-60" : ""}`}>
+        <ul className={`grid transition-opacity duration-200 ${view === "list" ? "gap-4" : "gap-5 sm:grid-cols-2 2xl:grid-cols-3"} ${loading ? "opacity-60" : ""}`}>
           {items.map((p, i) => (
             <li key={p.id} className={i >= firstNew.current && firstNew.current > 0 ? "animate-rise" : ""} style={i >= firstNew.current && firstNew.current > 0 ? { animationDelay: `${Math.min(i - firstNew.current, 8) * 40}ms` } : undefined}>
               <PropertyCard p={p} list={view === "list"} priority={i < 3 && page === 1 && !filtered} />
@@ -235,7 +235,7 @@ export default function CatalogListing({
           ))}
         </ul>
       ) : (
-        <div className="rounded-[28px_8px_28px_8px] bg-white p-8 text-center text-slate-600">
+        <div className="rounded-[20px] bg-white p-8 text-center text-slate-600">
           <p className="text-pretty">{loading ? t("Загружаем…", "Loading…") : t(`По этим условиям объектов нет${total ? `, а без фильтров здесь ${objects(total, "ru")}` : ""}. Измените фильтры или оставьте заявку ниже, и мы подберём варианты.`, `No properties match these filters${total ? `; without them there are ${objects(total, "en")} here` : ""}. Change the filters or leave a request below and we will find options for you.`)}</p>
           {filtered && !loading && <button type="button" onClick={reset} className="btn btn-primary mt-5 !py-2.5 text-sm">{t("Сбросить фильтры", "Reset filters")}</button>}
         </div>
@@ -256,7 +256,7 @@ export default function CatalogListing({
               key={n}
               href={pagePath(basePath, n)}
               aria-current={n === page ? "page" : undefined}
-              className="flex h-10 min-w-10 items-center justify-center rounded-[12px_4px_12px_4px] bg-white px-3 text-sm font-bold tabular-nums text-ink ring-1 ring-slate-200 transition-colors hover:ring-brand-500 aria-[current=page]:bg-brand-500 aria-[current=page]:text-white aria-[current=page]:ring-brand-500"
+              className="flex h-10 min-w-10 items-center justify-center rounded-[12px] bg-white px-3 text-sm font-bold tabular-nums text-ink ring-1 ring-slate-200 transition-colors hover:ring-brand-500 aria-[current=page]:bg-brand-500 aria-[current=page]:text-white aria-[current=page]:ring-brand-500"
             >
               {n}
             </a>
@@ -272,7 +272,7 @@ function SortSelect({ value, onChange, lang }: { value?: string; onChange: (v: s
   return (
     <label className="flex items-center gap-2 text-sm">
       <span className="sr-only">{trIn(lang, "Сортировка", "Sort")}</span>
-      <select value={value ?? ""} onChange={(e) => onChange(e.target.value)} className="select-chevron rounded-full bg-sand py-2 pl-4 pr-9 text-sm font-bold text-ink outline-none ring-1 ring-transparent focus:ring-brand-500">
+      <select value={value ?? ""} onChange={(e) => onChange(e.target.value)} className="select-chevron h-11 rounded-full border-2 border-brand-500 bg-transparent pl-5 pr-10 text-sm text-brand-500 outline-none focus-visible:ring-2 focus-visible:ring-sky">
         <option value="">{sorts.new}</option>
         {Object.entries(sorts).filter(([k]) => k !== "new").map(([k, v]) => <option key={k} value={k}>{v}</option>)}
       </select>

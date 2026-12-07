@@ -81,18 +81,18 @@ export default async function Favorites({ params, searchParams }: Props) {
       <div className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6">
         {!shared && <FavSync current="" />}
         <Breadcrumbs items={crumbs} />
-        <h1 className="text-balance text-[2rem] font-black leading-[1.05] tracking-[-0.035em] text-ink sm:text-5xl">{h1}</h1>
+        <h1 className="text-balance text-[2rem] font-bold leading-[1.05] tracking-[-0.035em] text-ink sm:text-5xl">{h1}</h1>
         <div className="mt-8">
           <FavEmptyGate wait={!shared}>
-            <div className="rounded-[28px_8px_28px_8px] bg-white p-6 sm:p-8">
-              <p className="text-xl font-black text-ink">{shared ? tr("Объекты из подборки больше не продаются", "The properties in this selection are no longer for sale") : tr("В избранном пока пусто", "Your favourites list is empty")}</p>
+            <div className="rounded-[20px] bg-white p-6 sm:p-8">
+              <p className="text-xl font-bold text-ink">{shared ? tr("Объекты из подборки больше не продаются", "The properties in this selection are no longer for sale") : tr("В избранном пока пусто", "Your favourites list is empty")}</p>
               <p className="mt-2 max-w-xl text-pretty text-slate-600">{tr("Нажимайте ♡ на карточках объектов: они появятся здесь, их можно будет сравнить и отправить специалисту AZPO одной ссылкой.", "Tap ♡ on property cards: they will appear here, and you can compare them and send them to an AZPO specialist with one link.")}</p>
               <Link href={R.sale} className="btn btn-primary mt-5">{tr("Перейти в каталог", "Go to listings")}</Link>
             </div>
             {fresh.length > 0 && (
               <section aria-labelledby="fresh-h" className="mt-12">
-                <h2 id="fresh-h" className="mb-6 flex items-center gap-3 text-2xl font-black tracking-tight text-ink sm:text-3xl">
-                  <span aria-hidden className="h-6 w-1.5 -skew-x-[20deg] bg-sky" />{tr("Начните с этих объектов", "Start with these properties")}
+                <h2 id="fresh-h" className="mb-6 flex items-center gap-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+                  {tr("Начните с этих объектов", "Start with these properties")}
                 </h2>
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{fresh.map((p) => <PropertyCard key={p.id} p={p} />)}</div>
               </section>
@@ -117,10 +117,10 @@ export default async function Favorites({ params, searchParams }: Props) {
       head: (
         <>
           <Link href={cardPath(p)} className="group block">
-            <span className="relative block aspect-[4/3] overflow-hidden rounded-[18px_6px_18px_6px] bg-brand-100">
+            <span className="relative block aspect-[4/3] overflow-hidden rounded-[20px] bg-brand-100">
               {p.images[0] && <Image src={p.images[0]} alt="" fill sizes="240px" className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />}
             </span>
-            <span className="mt-3 line-clamp-2 block text-pretty font-black leading-snug text-ink group-hover:text-brand-500">{p.title}</span>
+            <span className="mt-3 line-clamp-2 block text-pretty font-bold leading-snug text-ink group-hover:text-brand-500">{p.title}</span>
           </Link>
           <span className="mt-1 block text-xs font-bold tabular-nums text-slate-500">ID {p.id}</span>
         </>
@@ -150,7 +150,7 @@ export default async function Favorites({ params, searchParams }: Props) {
     <div className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6">
       {!shared && <FavSync current={ids.join(",")} />}
       <Breadcrumbs items={crumbs} />
-      <h1 className="text-balance text-[2rem] font-black leading-[1.05] tracking-[-0.035em] text-ink sm:text-5xl">{h1}</h1>
+      <h1 className="text-balance text-[2rem] font-bold leading-[1.05] tracking-[-0.035em] text-ink sm:text-5xl">{h1}</h1>
       <p className="mt-3 max-w-2xl text-pretty text-lg text-ink/75">
         {shared
           ? tr("Вам прислали подборку объектов AZPO. Сохраните её в своё избранное, чтобы вернуться позже, или обсудите со специалистом.", "Someone sent you a selection of AZPO properties. Save it to your favourites to come back later, or discuss it with a specialist.")
@@ -164,8 +164,8 @@ export default async function Favorites({ params, searchParams }: Props) {
 
       {items.length >= 2 && (
         <section id="compare" aria-labelledby="cmp-h" className="mt-10 scroll-mt-24">
-          <h2 id="cmp-h" className="flex items-center gap-3 text-2xl font-black tracking-tight text-ink sm:text-3xl">
-            <span aria-hidden className="h-6 w-1.5 -skew-x-[20deg] bg-sky" />{tr("Сравнение", "Comparison")}
+          <h2 id="cmp-h" className="flex items-center gap-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            {tr("Сравнение", "Comparison")}
           </h2>
           <p className="mt-2 text-sm text-slate-600">{items.length > 2 ? tr("Отметьте до 4 объектов. ", "Select up to 4 properties. ") : ""}{tr("Лучшее значение в строке выделено.", "The best value in each row is highlighted.")}</p>
           <div className="mt-4"><FavCompare key={ids.join(",")} items={items} rows={ROWS} shared={shared} /></div>
@@ -173,8 +173,8 @@ export default async function Favorites({ params, searchParams }: Props) {
       )}
 
       <section aria-labelledby="list-h" className="mt-12">
-        <h2 id="list-h" className="mb-6 flex items-center gap-3 text-2xl font-black tracking-tight text-ink sm:text-3xl">
-          <span aria-hidden className="h-6 w-1.5 -skew-x-[20deg] bg-sky" />{shared ? tr("Объекты подборки", "Properties in the selection") : tr("Сохранённые объекты", "Saved properties")}
+        <h2 id="list-h" className="mb-6 flex items-center gap-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+          {shared ? tr("Объекты подборки", "Properties in the selection") : tr("Сохранённые объекты", "Saved properties")}
         </h2>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{list.map((p) => <PropertyCard key={p.id} p={toCard(p)} />)}</div>
         {items.length === 1 && <p className="mt-6 text-slate-600">{tr("Добавьте ещё хотя бы один объект, чтобы сравнить их рядом.", "Add at least one more property to compare them side by side.")} <Link href={R.sale} className="font-bold text-brand-500 underline decoration-sky decoration-2 underline-offset-4">{tr("Каталог", "Listings")}</Link></p>}

@@ -31,7 +31,7 @@ export function FavEmptyGate({ wait, children }: { wait: boolean; children: Reac
   const hydrated = useHydrated();
   const t = useTr();
   if (wait && (!hydrated || favs.length)) {
-    return <p className="rounded-[28px_8px_28px_8px] bg-white p-8 text-slate-500" role="status">{t("Загружаем избранное…", "Loading favourites…")}</p>;
+    return <p className="rounded-[20px] bg-white p-8 text-slate-500" role="status">{t("Загружаем избранное…", "Loading favourites…")}</p>;
   }
   return <>{children}</>;
 }
@@ -127,7 +127,7 @@ export function FavCompare({ items, rows, shared }: { items: CmpItem[]; rows: { 
         </div>
       )}
       <p role="status" className="mt-2 min-h-5 text-sm font-bold text-brand-500">{note}</p>
-      <div className="mt-2 overflow-x-auto rounded-[24px_8px_24px_8px] bg-white shadow-[0_1px_2px_rgb(22_52_87/0.06),0_18px_40px_-30px_rgb(22_52_87/0.6)]">
+      <div className="mt-2 overflow-x-auto rounded-[20px] bg-white shadow-[0_1px_2px_rgb(22_52_87/0.06),0_18px_40px_-30px_rgb(22_52_87/0.6)]">
         <table className="w-full min-w-max border-collapse text-left text-[15px]">
           <caption className="sr-only">{t("Сравнение объектов из избранного", "Comparison of saved properties")}</caption>
           <colgroup><col className="w-28 sm:w-40" />{cols.map((c) => <col key={c.id} className="w-44 sm:w-60" />)}</colgroup>
@@ -155,7 +155,7 @@ export function FavCompare({ items, rows, shared }: { items: CmpItem[]; rows: { 
                   {cols.map((c) => {
                     const best = b != null && c.vals[ri] === b;
                     return (
-                      <td key={c.id} className={`px-3 py-3 align-top tabular-nums sm:px-4 ${best ? "bg-sky/15 font-black text-brand-700" : "text-ink"}`}>
+                      <td key={c.id} className={`px-3 py-3 align-top tabular-nums sm:px-4 ${best ? "bg-sky/15 font-bold text-brand-700" : "text-ink"}`}>
                         {c.cells[ri]}
                         {best && <span className="sr-only">{t(" (лучшее значение)", " (best value)")}</span>}
                       </td>

@@ -124,26 +124,26 @@ export default async function ArticlePage({ params }: Props) {
       <article>
         <header className="mx-auto max-w-4xl text-center">
           <p className="eyebrow animate-rise text-brand-500"><Link href={blogPath(c.slug)} className="hover:underline">{c.name}</Link></p>
-          <h1 className="mt-4 animate-rise text-balance text-[2rem] font-black leading-[1.05] tracking-[-0.035em] text-ink [animation-delay:60ms] sm:text-5xl">{a.title}</h1>
+          <h1 className="mt-4 animate-rise text-balance text-[2rem] font-bold leading-[1.05] tracking-[-0.035em] text-ink [animation-delay:60ms] sm:text-5xl">{a.title}</h1>
           <p className="mt-5 animate-rise text-sm font-bold text-slate-500 [animation-delay:120ms]">
             <time dateTime={a.published_at?.toISOString()}>{articleDate(a.published_at)}</time> · {readingMinutes(a.body)} мин чтения{a.author ? ` · ${a.author}` : ""}
           </p>
         </header>
 
         {a.cover && (
-          <div className="relative mx-auto mt-8 aspect-[16/9] max-w-5xl animate-fade overflow-hidden rounded-[40px_12px_40px_12px] bg-sand [animation-delay:160ms] sm:mt-10">
+          <div className="relative mx-auto mt-8 aspect-[16/9] max-w-5xl animate-fade overflow-hidden rounded-[40px] bg-sand [animation-delay:160ms] sm:mt-10">
             <Cover src={a.cover} alt={a.title} sizes="(min-width:1024px) 1024px, 100vw" priority />
           </div>
         )}
 
         <div className="mx-auto mt-10 grid max-w-6xl gap-10 lg:grid-cols-[1fr_300px]">
-          <div className="min-w-0 rounded-[32px_10px_32px_10px] bg-white px-5 py-8 sm:px-10 sm:py-10">
+          <div className="min-w-0 rounded-[40px] bg-white px-5 py-8 sm:px-10 sm:py-10">
             {a.excerpt && <p className="mb-8 text-pretty text-xl font-bold leading-relaxed text-ink">{a.excerpt}</p>}
             <Markdown blocks={blocks} />
           </div>
           <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
             {toc.length >= 3 && (
-              <nav aria-label="Содержание" className="rounded-[24px_8px_24px_8px] bg-white p-6">
+              <nav aria-label="Содержание" className="rounded-[20px] bg-white p-6">
                 <p className="eyebrow text-brand-500">Содержание</p>
                 <ol className="mt-4 space-y-2.5 text-sm">
                   {toc.map((h) => <li key={h.id}><a href={`#${h.id}`} className="font-bold text-ink/80 transition-colors duration-150 hover:text-brand-500">{h.text}</a></li>)}
@@ -151,7 +151,7 @@ export default async function ArticlePage({ params }: Props) {
               </nav>
             )}
             {score && (
-              <div className="rounded-[24px_8px_24px_8px] bg-white p-6">
+              <div className="rounded-[20px] bg-white p-6">
                 <p className="eyebrow text-brand-500">Оценка района</p>
                 <dl className="mt-4 space-y-3 text-sm">
                   {(Object.keys(SCORE_LABELS) as ScoreKey[]).map((k) => (
@@ -162,23 +162,23 @@ export default async function ArticlePage({ params }: Props) {
                   ))}
                   <div className="flex items-center justify-between gap-3 border-t border-brand-500/10 pt-3">
                     <dt className="font-bold text-ink/80">До центра</dt>
-                    <dd className="font-black tabular-nums text-ink">{score.toCenter ? `${String(score.toCenter).replace(".", ",")} км` : "в центре"}</dd>
+                    <dd className="font-bold tabular-nums text-ink">{score.toCenter ? `${String(score.toCenter).replace(".", ",")} км` : "в центре"}</dd>
                   </div>
                   {pm != null && (
                     <div>
                       <div className="flex items-center justify-between gap-3">
                         <dt className="font-bold text-ink/80">Цена м² квартир</dt>
-                        <dd className="font-black tabular-nums text-ink">{eur(pm)}</dd>
+                        <dd className="font-bold tabular-nums text-ink">{eur(pm)}</dd>
                       </div>
                       {pmNote && <p className="mt-1 text-right text-xs font-bold text-brand-500">{pmNote}</p>}
                     </div>
                   )}
                 </dl>
-                <Link href={`${blogPath("area-guides")}#compare`} className="mt-5 inline-flex text-sm font-black text-brand-500 hover:underline">Сравнить с {ALANYA_SCORES.length - 1} другими районами →</Link>
+                <Link href={`${blogPath("area-guides")}#compare`} className="mt-5 inline-flex text-sm font-bold text-brand-500 hover:underline">Сравнить с {ALANYA_SCORES.length - 1} другими районами →</Link>
               </div>
             )}
-            <div className="hatch-light rounded-[24px_8px_24px_8px] bg-brand-500 p-6 text-white">
-              <p className="text-xl font-black leading-tight">Нужна консультация по вашей ситуации?</p>
+            <div className="hatch-light rounded-[20px] bg-brand-500 p-6 text-white">
+              <p className="text-xl font-bold leading-tight">Нужна консультация по вашей ситуации?</p>
               <p className="mt-2 text-sm text-white/80">Специалист AZPO ответит в WhatsApp или Telegram.</p>
               <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="btn btn-sky mt-5 w-full">Написать в WhatsApp <Arrow /></a>
             </div>
@@ -189,8 +189,8 @@ export default async function ArticlePage({ params }: Props) {
       {place && picks.length > 0 && (
         <section aria-labelledby="here-h" className="mt-16">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-            <h2 id="here-h" className="flex items-center gap-3 text-2xl font-black tracking-tight text-ink sm:text-3xl">
-              <span aria-hidden className="h-6 w-1.5 -skew-x-[20deg] bg-sky" />Недвижимость {where}
+            <h2 id="here-h" className="flex items-center gap-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+              Недвижимость {where}
             </h2>
             <Link href={listingPath(place)} className="btn btn-ghost">Все объекты: {here.length} <Arrow /></Link>
           </div>
@@ -198,9 +198,9 @@ export default async function ArticlePage({ params }: Props) {
         </section>
       )}
 
-      <section id="article-form" aria-labelledby="form-h" className="mt-16 grid scroll-mt-24 overflow-hidden rounded-[36px_10px_36px_10px] bg-brand-500 text-white lg:grid-cols-[1.2fr_1fr]">
+      <section id="article-form" aria-labelledby="form-h" className="mt-16 grid scroll-mt-24 overflow-hidden rounded-[40px] bg-brand-500 text-white lg:grid-cols-[1.2fr_1fr]">
         <div className="hatch-light p-6 sm:p-10">
-          <h2 id="form-h" className="text-balance text-2xl font-black tracking-tight sm:text-4xl">Подберём объект и проверим документы</h2>
+          <h2 id="form-h" className="text-balance text-2xl font-bold tracking-tight sm:text-4xl">Подберём объект и проверим документы</h2>
           <p className="mt-3 max-w-lg text-pretty text-white/80">Расскажите о задаче: специалист AZPO пришлёт подборку и ответит на вопросы о покупке.</p>
         </div>
         <div className="bg-brand-700/40 p-6 sm:p-10"><LeadForm dark context={a.title} /></div>
@@ -208,8 +208,8 @@ export default async function ArticlePage({ params }: Props) {
 
       {related.length > 0 && (
         <section aria-labelledby="related-h" className="mt-16">
-          <h2 id="related-h" className="mb-6 flex items-center gap-3 text-2xl font-black tracking-tight text-ink sm:text-3xl">
-            <span aria-hidden className="h-6 w-1.5 -skew-x-[20deg] bg-sky" />Читайте также
+          <h2 id="related-h" className="mb-6 flex items-center gap-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            Читайте также
           </h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{related.map((r) => <ArticleCard key={r.id} a={r} />)}</div>
         </section>

@@ -1,16 +1,14 @@
 import type { ReactNode } from "react";
 
 /**
- * Section heading in the azpo.ru style: an index and kicker, a heavy Lato title,
- * and a rail (line with a ringed dot) that runs to the edge of the container.
+ * Section heading as on azpo.ru: a centred semibold title with a one-line subtitle under it.
+ * `n`, `kicker` and `align` are accepted for older call sites; the kicker is kept for screen readers only.
  */
 export function SectionHead({
-  n,
   kicker,
   title,
   sub,
   light = false,
-  align = "left",
   action,
 }: {
   n?: string;
@@ -21,23 +19,24 @@ export function SectionHead({
   align?: "left" | "right";
   action?: ReactNode;
 }) {
-  const rail = <span aria-hidden className={`rail ${align === "right" ? "rail-r" : ""} ${light ? "rail-light" : ""} mb-3 hidden min-w-12 flex-1 sm:block`} />;
   return (
-    <div className="reveal mb-8 sm:mb-12">
-      {(n || kicker) && (
-        <p className={`eyebrow mb-3 flex items-center gap-3 ${light ? "text-sky" : "text-brand-500"} ${align === "right" ? "justify-end" : ""}`}>
-          {n && <span className={`tabular-nums ${light ? "text-white/60" : "text-brand-500/60"}`}>{n}</span>}
-          {kicker}
-        </p>
-      )}
-      <div className={`flex items-end gap-6 ${align === "right" ? "flex-row-reverse text-right" : ""}`}>
-        <h2 className={`max-w-3xl text-[2rem] font-black leading-[1.02] tracking-[-0.03em] sm:text-5xl ${light ? "text-white" : "text-ink"}`}>{title}</h2>
-        {rail}
-        {action && <div className="mb-1 hidden shrink-0 sm:block">{action}</div>}
-      </div>
-      {sub && <p className={`mt-4 max-w-2xl text-base sm:text-lg ${light ? "text-white/80" : "text-slate-600"} ${align === "right" ? "ml-auto text-right" : ""}`}>{sub}</p>}
-      {action && <div className="mt-5 sm:hidden">{action}</div>}
+    <div className="reveal mb-7 sm:mb-10">
+      <h2 className={`sec-title ${light ? "!text-white" : ""}`}>
+        {kicker && <span className="sr-only">{kicker}: </span>}
+        {title}
+      </h2>
+      {sub && <p className={`sec-sub mx-auto max-w-2xl ${light ? "!text-white/85" : ""}`}>{sub}</p>}
+      {action && <div className="mt-4 flex justify-center">{action}</div>}
     </div>
+  );
+}
+
+/** Circle with an arrow, the button shape azpo.ru puts on every card. */
+export function ArrowDot({ className = "", size = 16, dir = "right" }: { className?: string; size?: number; dir?: "right" | "left" }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <path d={dir === "right" ? "m9 6 6 6-6 6" : "m15 6-6 6 6 6"} />
+    </svg>
   );
 }
 

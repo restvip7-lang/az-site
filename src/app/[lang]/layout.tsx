@@ -6,9 +6,9 @@ import "../globals.css";
 import { notFound } from "next/navigation";
 import { LANGS, OG_LOCALE, isLang } from "@/lib/i18n";
 import { setLang, tr } from "@/lib/lang";
-import Header, { type MenuCity } from "@/components/Header";
+import Header, { type MenuCity, type MenuType } from "@/components/Header";
 import { getAllProperties } from "@/lib/api";
-import { geoIndex, listingPath } from "@/lib/catalog";
+import { TYPES, geoIndex, listingPath } from "@/lib/catalog";
 import { cityName, districtName } from "@/lib/geo";
 import Footer from "@/components/Footer";
 import FloatingContact from "@/components/FloatingContact";
@@ -21,13 +21,12 @@ import { INDEXABLE, JsonLd, SITE_NAME, SITE_URL, organizationLd } from "@/lib/si
 // (Google Fonts' Lato has no Cyrillic, so azpo.ru falls back to a system font).
 const lato = localFont({
   src: [
-    { path: "../../fonts/Lato-Light.woff2", weight: "300", style: "normal" },
     { path: "../../fonts/Lato-Regular.woff2", weight: "400", style: "normal" },
     { path: "../../fonts/Lato-Bold.woff2", weight: "700", style: "normal" },
-    { path: "../../fonts/Lato-Black.woff2", weight: "900", style: "normal" },
   ],
   variable: "--font-lato",
   display: "swap",
+  // Two weights only (400, 700): the azpo.ru look needs no Light or Black, half the font bytes of before.
   // Not preloaded: four weights (~150 KB) requested ahead of everything took the bandwidth a phone needs for
   // the first photo (the LCP element on the home page, landings and cards). The text shows in the fallback
   // font for a moment instead. Mobile LCP on a card: 4.1 s → 2.8 s in a local Lighthouse run.
@@ -71,7 +70,10 @@ export default async function RootLayout({ children, params }: { children: React
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   setLang(lang);
-  const geo = geoIndex(await getAllProperties());
+  const all = await getAllProperties();
+  const geo = geoIndex(all);
+  const types: MenuType[] = TYPES.map((t) => ({ href: listingPath({ deal: "sale", type: t.slug }), label: t.name, count: all.filter((p) => p.types.includes(t.api)).length }))
+    .filter((t) => t.count > 0);
   const menu: MenuCity[] = [...geo.cities]
     .sort((a, b) => b[1].count - a[1].count)
     .map(([city, c]) => ({
@@ -87,7 +89,7 @@ export default async function RootLayout({ children, params }: { children: React
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2">
           {tr("Перейти к содержанию", "Skip to content")}
         </a>
-        <Header cities={menu} />
+        <Header cities={menu} types={types} />
         <main id="main" className="flex-1">{children}</main>
         <Footer />
         <FloatingContact />

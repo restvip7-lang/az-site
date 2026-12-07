@@ -22,7 +22,7 @@ export default function NotFound() {
     <div className="mx-auto max-w-2xl px-4 py-20 text-center sm:py-24">
       <MarkShapes className="mx-auto w-36 animate-fade" />
       <p className="eyebrow mt-8 text-brand-500">{tr("Ошибка 404", "Error 404")}</p>
-      <h1 className="mt-3 text-balance text-4xl font-black tracking-tight text-ink sm:text-5xl">{isEn() ? <>Page <span className="slant">not found</span></> : <>Страница <span className="slant">не найдена</span></>}</h1>
+      <h1 className="mt-3 text-balance text-4xl font-bold tracking-tight text-ink sm:text-5xl">{isEn() ? <>Page <span className="slant">not found</span></> : <>Страница <span className="slant">не найдена</span></>}</h1>
       <p className="mt-4 text-pretty text-slate-600">{tr("Возможно, объект уже продан или ссылка устарела. Найдите похожее в каталоге или по номеру объекта.", "The property may have been sold or the link is out of date. Find something similar in the listings or by property ID.")}</p>
 
       <form action={R.sale} method="get" role="search" className="mx-auto mt-8 flex max-w-md gap-2 rounded-full bg-white p-1.5 shadow-[0_10px_30px_-18px_rgb(22_52_87/0.5)] ring-1 ring-brand-500/10">

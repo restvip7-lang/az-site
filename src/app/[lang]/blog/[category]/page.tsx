@@ -89,8 +89,8 @@ export default async function Category({ params }: Props) {
       <CategoryNav current={c.slug} />
       {compare && <DistrictCompare rows={compare} />}
       {compare && items.length > 0 && (
-        <h2 className="mb-6 flex items-center gap-3 text-2xl font-black tracking-tight text-ink sm:text-3xl">
-          <span aria-hidden className="h-6 w-1.5 -skew-x-[20deg] bg-sky" />Гиды по районам
+        <h2 className="mb-6 flex items-center gap-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+          Гиды по районам
         </h2>
       )}
       {items.length ? (
@@ -98,7 +98,7 @@ export default async function Category({ params }: Props) {
           {items.map((a) => <ArticleCard key={a.id} a={a} />)}
         </div>
       ) : (
-        <p className="rounded-[28px_8px_28px_8px] bg-white p-8 text-slate-600">В этом разделе статьи скоро появятся.</p>
+        <p className="rounded-[20px] bg-white p-8 text-slate-600">В этом разделе статьи скоро появятся.</p>
       )}
       {compare && <Faq title="Как выбрать район в Алании" items={compareFaq(compare)} />}
     </div>

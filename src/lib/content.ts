@@ -38,3 +38,12 @@ export const REVIEWS: Review[] = [
   { nameEn: "Isaev", textEn: "Everything was legal, thorough and honest. It was a pleasure to work with the company: whenever we had questions, its people answered right away.", name: "Исаев", rating: 5, text: "Всё законно, качественно и честно. С компанией было приятно сотрудничать: если возникали вопросы, представители сразу же отвечали." },
   { nameEn: "Anna Artemova", textEn: "We finally got our residence permit in Istanbul. The company kept its word and didn't drag out the timeline.", name: "Анна Артёмова", rating: 5, text: "Получили наконец-то вид на жительство в Стамбуле. Компания не обманула и по срокам не затянула." },
 ];
+
+/** Property experts shown in the consultation form of the catalogue and property pages (as on azpo.ru). */
+export function experts(en: boolean) {
+  const ids = ["nataliya-yudakova", "elena-gecher", "gulnara-kaya", "grigory-lazarev", "bahtiyar-akif"];
+  return ids
+    .map((id) => TEAM.find((m) => m.photo.endsWith(`/${id}.webp`)))
+    .filter((m): m is Member => Boolean(m))
+    .map((m) => ({ name: en ? m.nameEn : m.name, role: en ? m.roleEn : m.role, photo: m.photo }));
+}

@@ -86,7 +86,7 @@ export default function DistrictCompare({ rows }: { rows: CompareRow[] }) {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
         <div>
           <p className="eyebrow text-brand-500">Сравнение районов</p>
-          <h2 id="compare-h" className="mt-2 text-balance text-2xl font-black tracking-tight text-ink sm:text-4xl">Где лучше жить в Алании</h2>
+          <h2 id="compare-h" className="mt-2 text-balance text-2xl font-bold tracking-tight text-ink sm:text-4xl">Где лучше жить в Алании</h2>
         </div>
         <p className="max-w-md text-pretty text-sm leading-relaxed text-slate-600">Отметьте, что для вас важно, или нажмите на заголовок столбца, чтобы отсортировать районы.</p>
       </div>
@@ -114,7 +114,7 @@ export default function DistrictCompare({ rows }: { rows: CompareRow[] }) {
         {sortedCol && `по столбцу «${sortedCol.label}»`}
       </p>
 
-      <div className="mt-3 overflow-x-auto rounded-[24px_8px_24px_8px] bg-white shadow-[0_1px_2px_rgb(22_52_87/0.06),0_18px_40px_-30px_rgb(22_52_87/0.6)]">
+      <div className="mt-3 overflow-x-auto rounded-[20px] bg-white shadow-[0_1px_2px_rgb(22_52_87/0.06),0_18px_40px_-30px_rgb(22_52_87/0.6)]">
         <table className="w-full min-w-max border-collapse whitespace-nowrap text-left text-[15px]">
           <caption className="sr-only">Сравнение районов Алании: расстояния, цены, число объектов и оценки</caption>
           <thead>
@@ -138,9 +138,9 @@ export default function DistrictCompare({ rows }: { rows: CompareRow[] }) {
               <tr key={r.slug} className="group border-t border-brand-500/10 first:border-t-0">
                 <th scope="row" className="sticky left-0 z-10 bg-white px-4 py-3 text-left font-normal shadow-[1px_0_0_rgb(46_90_144/0.08)] transition-colors duration-150 group-hover:bg-brand-50">
                   <span className="flex items-center gap-2.5">
-                    {sort && <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px_3px_8px_3px] text-xs font-black tabular-nums ${i < 3 ? "bg-sky text-white" : "bg-sand text-slate-500"}`}>{i + 1}</span>}
+                    {sort && <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px] text-xs font-bold tabular-nums ${i < 3 ? "bg-sky text-white" : "bg-sand text-slate-500"}`}>{i + 1}</span>}
                     <span>
-                      <Link href={r.guide ?? r.catalog} className="font-black text-ink hover:text-brand-500">{r.name}</Link>
+                      <Link href={r.guide ?? r.catalog} className="font-bold text-ink hover:text-brand-500">{r.name}</Link>
                       {r.note && <span className="block text-xs text-slate-500">{r.note}</span>}
                     </span>
                   </span>

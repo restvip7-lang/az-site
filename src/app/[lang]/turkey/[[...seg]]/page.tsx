@@ -15,6 +15,8 @@ import { R } from "@/lib/routes";
 import { INDEXABLE, JsonLd, SITE_URL } from "@/lib/site";
 import { publishedArticles, type ArticleRow } from "@/lib/admin/articles";
 import { redirectFor, seoFor, withSeo, type SeoRow } from "@/lib/admin/seo";
+import ConsultCard from "@/components/ConsultCard";
+import { experts } from "@/lib/content";
 import CatalogHeader, { DEST_IMG } from "@/components/CatalogHeader";
 import CatalogListing, { type Nav } from "@/components/CatalogListing";
 import LeadForm from "@/components/LeadForm";
@@ -198,20 +200,23 @@ function Listing({ q, all, geo, seo, guide }: { q: Query; all: Property[]; geo: 
   const parent = crumbs(q, geo).slice(-2)[0];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6">
+    <div className="mx-auto max-w-[1440px] px-4 pb-10 pt-5 sm:px-6">
       <Breadcrumbs items={crumbs(q, geo)} current={q.page > 1 ? tr(`Страница ${q.page}`, `Page ${q.page}`) : undefined} />
       <JsonLd data={itemListLd} />
       <CatalogHeader title={seo?.h1 ?? h1(q, geo)} sub={seo?.intro ?? lead(q, st, geo)} img={img} eyebrow={q.page > 1 ? tr(`Страница ${q.page} из ${pages}`, `Page ${q.page} of ${pages}`) : tr("Каталог AZPO", "AZPO catalogue")} />
       {children.length > 0 && <GeoCards title={q.city ? tr(`Районы: ${cityName(q.city)}`, `Districts of ${cityName(q.city)}`) : tr("Города", "Cities")} items={children} images={childImages} />}
       {k === "city" && q.city === "alanya" && q.page === 1 && !isEn() && (
         <p className="-mt-6 mb-10">
-          <Link href={`${blogPath("area-guides")}#compare`} className="text-sm font-black text-brand-500 underline decoration-brand-500/30 underline-offset-4 transition-colors duration-150 hover:decoration-brand-500">
+          <Link href={`${blogPath("area-guides")}#compare`} className="text-sm font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 transition-colors duration-150 hover:decoration-brand-500">
             Сравнить районы Алании: где тише, ближе к морю и дешевле →
           </Link>
         </p>
       )}
 
-      <CatalogListing key={basePath} initial={pageItems} total={items.length} page={q.page} pages={pages} basePath={basePath} nav={nav} />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
+        <CatalogListing key={basePath} initial={pageItems} total={items.length} page={q.page} pages={pages} basePath={basePath} nav={nav} />
+        <div className="hidden lg:block"><ConsultCard experts={experts(isEn())} context={h1(q, geo)} /></div>
+      </div>
 
       {!items.length && parent && (
         <p className="mt-6"><Link href={parent.href} className="btn btn-ghost">{tr("Смотреть", "See")}: {parent.name}</Link></p>
@@ -240,8 +245,8 @@ function Listing({ q, all, geo, seo, guide }: { q: Query; all: Property[]; geo: 
       />
 
       <section aria-labelledby="useful-h" className="mt-12">
-        <h2 id="useful-h" className="mb-4 flex items-center gap-3 text-xl font-black tracking-tight text-ink sm:text-2xl">
-          <span aria-hidden className="h-5 w-1.5 -skew-x-[20deg] bg-sky" />{tr("Покупателю", "For buyers")}
+        <h2 id="useful-h" className="mb-4 flex items-center gap-3 text-xl font-bold tracking-tight text-ink sm:text-2xl">
+          {tr("Покупателю", "For buyers")}
         </h2>
         <ul className="flex flex-wrap gap-2 text-sm font-bold">
           {(isEn()
@@ -253,9 +258,9 @@ function Listing({ q, all, geo, seo, guide }: { q: Query; all: Property[]; geo: 
         </ul>
       </section>
 
-      <section className="mt-16 grid overflow-hidden rounded-[36px_10px_36px_10px] bg-brand-500 text-white lg:grid-cols-[1.2fr_1fr]" aria-labelledby="cta-h">
+      <section className="mt-16 grid overflow-hidden rounded-[40px] bg-brand-500 text-white lg:grid-cols-[1.2fr_1fr]" aria-labelledby="cta-h">
         <div className="hatch-light p-6 sm:p-10">
-          <h2 id="cta-h" className="text-balance text-2xl font-black tracking-tight sm:text-4xl">{tr("Не нашли подходящий вариант? Подберём по запросу", "Haven't found the right property? We'll find one for you")}</h2>
+          <h2 id="cta-h" className="text-balance text-2xl font-bold tracking-tight sm:text-4xl">{tr("Не нашли подходящий вариант? Подберём по запросу", "Haven't found the right property? We'll find one for you")}</h2>
           <p className="mt-3 max-w-lg text-pretty text-white/80">{tr("Расскажите о бюджете и задачах: специалист AZPO пришлёт подборку в WhatsApp или Telegram, включая объекты, которых ещё нет на сайте.", "Tell us your budget and goals: an AZPO specialist will send a selection via WhatsApp or Telegram, including properties not yet on the website.")}</p>
         </div>
         <div className="bg-brand-700/40 p-6 sm:p-10"><LeadForm dark context={h1(q, geo)} /></div>

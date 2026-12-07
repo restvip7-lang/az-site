@@ -15,7 +15,13 @@ export function imageUrl(fileName: string) {
 const ENTITIES: Record<string, string> = {
   "&nbsp;": " ", "&mdash;": "—", "&ndash;": "–", "&laquo;": "«", "&raquo;": "»", "&quot;": '"',
   "&amp;": "&", "&lt;": "<", "&gt;": ">", "&#39;": "'", "&rsquo;": "’", "&lsquo;": "‘", "&hellip;": "…",
+  "&sup2;": "²", "&sup3;": "³", "&deg;": "°", "&euro;": "€", "&times;": "×", "&ldquo;": "“", "&rdquo;": "”", "&bull;": "•",
+  "&apos;": "'", "&shy;": "",
 };
+/** Named entities above, plus any numeric one (&#178; &#x00B2;). */
+const decodeEntity = (m: string) =>
+  ENTITIES[m.toLowerCase()] ??
+  (/^&#x[0-9a-f]+;$/i.test(m) ? String.fromCodePoint(parseInt(m.slice(3, -1), 16)) : /^&#\d+;$/.test(m) ? String.fromCodePoint(Number(m.slice(2, -1))) : m);
 
 /** Turns the CMS HTML into plain paragraphs (no raw HTML is rendered on the page). */
 export function htmlToText(html: string) {
@@ -24,7 +30,7 @@ export function htmlToText(html: string) {
     .replace(/<\/(p|div|li|h\d)>/gi, "\n\n")
     .replace(/<li[^>]*>/gi, "• ")
     .replace(/<[^>]+>/g, "")
-    .replace(/&[a-z#0-9]+;/gi, (m) => ENTITIES[m] ?? m)
+    .replace(/&[a-z#0-9]+;/gi, decodeEntity)
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }

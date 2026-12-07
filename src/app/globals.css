@@ -14,7 +14,9 @@
   --color-brand-600: #254a77;
   --color-brand-700: #1f4472;
   --color-brand-900: #163457;
-  --color-ink: #0f2238;
+  --color-ink: #1c1c1c; /* azpo.ru sets headings in near-black */
+  --color-muted: #9996a0; /* azpo.ru input borders and placeholders */
+  --color-line: #dbe5f1;
   --color-sky: #3fb9e7;
   --color-sand: #edf4fc;
   /* Red accent for the "Под гражданство" tag (asked for by AZPO; white text on it passes AA). */
@@ -53,40 +55,51 @@ body {
 ::selection { background: #3fb9e7; color: #0f2238; }
 
 @layer components {
-  /* Leaf corners from azpo.ru: big radius top-left and bottom-right. */
-  .leaf { border-radius: 36px 10px 36px 10px; }
-  .leaf-sm { border-radius: 22px 6px 22px 6px; }
-  .leaf-lg { border-radius: clamp(36px, 6vw, 88px) 14px clamp(36px, 6vw, 88px) 14px; }
-  .leaf-r { border-radius: 10px 36px 10px 36px; }
+  /*
+   * Shapes of the live azpo.ru: even 40px corners on big blocks, 20px on cards, pill (40px) buttons and inputs.
+   * The old "leaf" class names stay as aliases, so every page follows the same geometry.
+   */
+  .leaf, .leaf-r, .leaf-lg { border-radius: 40px; }
+  .leaf-sm { border-radius: 20px; }
+  .round40 { border-radius: 40px; }
 
-  /* A word on a slanted brand plate, like "Турецкое" on azpo.ru/citizenship. */
-  .slant { position: relative; display: inline-block; padding: 0 0.28em; color: #fff; isolation: isolate; white-space: nowrap; }
-  .slant::before {
-    content: ""; position: absolute; inset: 0.1em -0.02em 0.02em; z-index: -1;
-    background: var(--color-brand-500); border-radius: 0.1em;
-    transform: skewX(-14deg) rotate(-2deg);
+  /* Kept for older markup: an accent word is simply set in the brand colour, as azpo.ru does. */
+  .slant { color: var(--color-brand-500); }
+  .slant-sky { color: var(--color-sky); }
+  .slant-white { color: #fff; }
+
+  .rail { display: none; }
+  .hatch, .hatch-light { background-image: none; }
+  .para { clip-path: none; }
+
+  /* Section heading of azpo.ru: centred, semibold, with a one-line subtitle. */
+  .sec-title { text-align: center; font-weight: 700; font-size: clamp(1.25rem, 1rem + 1.1vw, 1.9rem); line-height: 1.25; color: var(--color-ink); text-wrap: balance; }
+  .sec-sub { margin-top: 0.35rem; text-align: center; font-size: 0.9rem; color: #333; text-wrap: pretty; }
+
+  /* White card of azpo.ru. */
+  .card { background: #fff; border-radius: 20px; }
+
+  /* Form controls of azpo.ru: white pill with a grey outline. */
+  .field {
+    width: 100%; height: 48px; border-radius: 40px; background: #fff; padding: 0 1.1rem; font-size: 0.9rem; color: var(--color-ink);
+    border: 1px solid var(--color-muted); outline: none; transition: border-color 150ms ease, box-shadow 150ms ease;
   }
-  .slant-sky { color: var(--color-ink); }
-  .slant-sky::before { background: var(--color-sky); }
-  .slant-white { color: var(--color-brand-500); }
-  .slant-white::before { background: #fff; }
+  .field::placeholder { color: var(--color-muted); }
+  .field:focus-visible { border-color: var(--color-brand-500); box-shadow: 0 0 0 3px rgb(46 90 144 / 0.18); }
+  textarea.field { height: auto; min-height: 96px; padding-top: 0.8rem; border-radius: 24px; resize: vertical; }
 
-  /* Section rail: a line with a ringed dot, as on azpo.ru section titles. */
-  .rail { position: relative; height: 2px; background: var(--color-brand-500); }
-  .rail::before {
-    content: ""; position: absolute; top: 50%; left: -2px; width: 14px; height: 14px; translate: 0 -50%;
-    border-radius: 999px; background: var(--color-brand-500); box-shadow: 0 0 0 4px rgb(46 90 144 / 0.3);
+  /* Round icon button in the brand colour (header messengers, card arrows). */
+  .icon-btn {
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: 999px;
+    background: var(--color-brand-500); color: #fff; transition: background-color 200ms ease, transform 160ms var(--ease-out);
   }
-  .rail-r::before { left: auto; right: -2px; }
-  .rail-light { background: rgb(255 255 255 / 0.5); }
-  .rail-light::before { background: #fff; box-shadow: 0 0 0 4px rgb(255 255 255 / 0.25); }
+  .icon-btn:hover { background: var(--color-sky); }
+  .icon-btn:active { transform: scale(0.94); }
 
-  /* Fine slanted hatching, the logo angle repeated as texture. */
-  .hatch { background-image: repeating-linear-gradient(-66deg, rgb(46 90 144 / 0.07) 0 1px, transparent 1px 16px); }
-  .hatch-light { background-image: repeating-linear-gradient(-66deg, rgb(255 255 255 / 0.08) 0 1px, transparent 1px 16px); }
-
-  /* Parallelogram clip in the direction of the logo mark. */
-  .para { clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%); }
+  /* "Показать больше объектов": a brand circle with an arrow and a label, as on azpo.ru. */
+  .arrow-link { display: inline-flex; align-items: center; gap: 1.1rem; font-weight: 700; color: var(--color-brand-500); }
+  .arrow-link > .dot { display: inline-flex; width: 2.8rem; height: 2.8rem; align-items: center; justify-content: center; border-radius: 999px; background: var(--color-brand-500); color: #fff; transition: transform 200ms var(--ease-out), background-color 200ms ease; }
+  .arrow-link:hover > .dot { transform: translateX(4px); background: var(--color-sky); }
 
   .glass { background: rgb(255 255 255 / 0.14); backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); }
 
@@ -100,7 +113,7 @@ body {
   .btn-primary:hover { background: var(--color-brand-600); }
   .btn-sky { background: var(--color-sky); color: var(--color-ink); }
   .btn-sky:hover { background: #63c8ee; }
-  .btn-ghost { background: transparent; color: var(--color-brand-500); box-shadow: inset 0 0 0 1.5px var(--color-brand-500); }
+  .btn-ghost { background: transparent; color: var(--color-brand-500); box-shadow: inset 0 0 0 2px var(--color-brand-500); font-weight: 400; }
   .btn-ghost:hover { background: var(--color-brand-500); color: #fff; }
   .btn-ghost-light { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.7); }
   .btn-ghost-light:hover { background: #fff; color: var(--color-brand-500); }
@@ -111,16 +124,6 @@ body {
     background-repeat: no-repeat; background-position: right 1rem center; background-size: 12px 8px;
   }
   .eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase; }
-}
-
-/* Destination tiles become slanted bars on wide screens and widen on hover. */
-@media (min-width: 1024px) {
-  .para-tile { clip-path: polygon(64px 0, 100% 0, calc(100% - 64px) 100%, 0 100%); margin-left: -52px; transition: flex-grow 0.5s var(--ease-in-out); }
-  .para-tile:first-child { margin-left: 0; }
-  .para-tile:focus-visible { flex-grow: 2.4; }
-}
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  .para-tile:hover { flex-grow: 2.4; }
 }
 
 /* Content reveals as it scrolls into view, where the browser supports scroll-driven animations. */

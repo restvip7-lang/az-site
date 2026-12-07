@@ -37,6 +37,7 @@ export default function Gallery({ images, title }: { images: string[]; title: st
     },
   };
   const n = images.length;
+  const mosaic = n >= 5;
   const arrow = "absolute top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-brand-700 shadow-[0_4px_14px_-6px_rgb(22_52_87/0.6)] backdrop-blur transition-[background-color,scale] duration-150 ease-out hover:bg-white active:scale-95";
   const dark = "absolute flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white transition-[background-color] duration-150 hover:bg-white/20";
   const go = useCallback((d: number) => setI((v) => (v + d + n) % n), [n]);
@@ -50,17 +51,19 @@ export default function Gallery({ images, title }: { images: string[]; title: st
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [full, go]);
-  if (!n) return <div className="aspect-[16/9] rounded-[36px_10px_36px_10px] bg-brand-100" />;
+  if (!n) return <div className="aspect-[16/9] rounded-[40px] bg-brand-100" />;
   return (
     <div>
-      <div className="relative aspect-[4/3] overflow-hidden rounded-[30px_8px_30px_8px] bg-brand-100 sm:aspect-[16/10] sm:rounded-[56px_12px_56px_12px]" {...swipe}>
+      {/* azpo.ru layout on wide screens: the main photo plus four tiles; on phones a swipeable slider. */}
+      <div className={mosaic ? "grid gap-2 lg:h-[480px] lg:grid-cols-[2fr_1fr_1fr] lg:grid-rows-2" : ""}>
+      <div className={`relative aspect-[4/3] overflow-hidden rounded-[30px] bg-brand-100 sm:aspect-[16/10] sm:rounded-[40px] ${mosaic ? "lg:row-span-2 lg:aspect-auto" : ""}`} {...swipe}>
         <Image
           src={images[i]}
           alt={t(`${title} — фото ${i + 1}`, `${title}, photo ${i + 1}`)}
           fill
           priority={i === 0}
           fetchPriority={i === 0 ? "high" : "auto"}
-          sizes="(max-width: 1024px) 100vw, 860px"
+          sizes={mosaic ? "(max-width: 1024px) 100vw, 560px" : "(max-width: 1024px) 100vw, 860px"}
           className="cursor-zoom-in object-cover"
           onClick={() => setFull(true)}
         />
@@ -71,6 +74,13 @@ export default function Gallery({ images, title }: { images: string[]; title: st
             <button type="button" onClick={() => go(1)} aria-label={t("Вперёд", "Next")} className={`${arrow} right-3`}><Chevron dir="right" /></button>
           </>
         )}
+      </div>
+        {mosaic && images.slice(1, 5).map((src, k) => (
+          <button key={src + k} type="button" onClick={() => { setI(k + 1); setFull(true); }} aria-label={t(`Открыть фото ${k + 2}`, `Open photo ${k + 2}`)} className="relative hidden overflow-hidden rounded-[40px] bg-brand-100 lg:block">
+            <Image src={src} alt="" fill sizes="280px" className="object-cover transition-transform duration-500 hover:scale-105" />
+            {k === 3 && n > 5 && <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-2xl font-bold text-white">+{n - 5}</span>}
+          </button>
+        ))}
       </div>
       <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
         {images.map((src, k) => (

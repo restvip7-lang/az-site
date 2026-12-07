@@ -29,15 +29,15 @@ export default async function Services({ params }: Props) {
       <Breadcrumbs items={[{ name: tr("Главная", "Home"), href: R.home }, { name: tr("Услуги", "Services"), href: R.services }]} />
       <header className="mb-10 sm:mb-14">
         <p className="eyebrow text-brand-500">{tr("Услуги AZPO", "AZPO services")}</p>
-        <h1 className="mt-3 max-w-3xl text-balance text-4xl font-black leading-[1] tracking-[-0.04em] text-ink sm:text-6xl">{isEn() ? <>Support with your purchase <span className="slant">until the keys</span> and beyond</> : <>Сопровождаем сделку <span className="slant">до ключей</span> и после</>}</h1>
+        <h1 className="mt-3 max-w-3xl text-balance text-4xl font-bold leading-[1] tracking-[-0.04em] text-ink sm:text-6xl">{isEn() ? <>Support with your purchase <span className="slant">until the keys</span> and beyond</> : <>Сопровождаем сделку <span className="slant">до ключей</span> и после</>}</h1>
         <p className="mt-5 max-w-2xl text-pretty text-lg text-slate-600">{tr("Собственный юридический офис, отдел послепродажного обслуживания и специалисты по ВНЖ и гражданству в Алании, Анталии и Стамбуле.", "Our own legal office, an after-sales department and residence permit and citizenship specialists in Alanya, Antalya and Istanbul.")}</p>
       </header>
       <ul className="grid gap-5 sm:grid-cols-2">
         {SERVICES.map((s, i) => (
           <li key={s.slug} className="reveal">
-            <Link href={R.service(s.slug)} className={`group flex h-full flex-col bg-white p-7 shadow-[0_1px_2px_rgb(22_52_87/0.06),0_18px_40px_-30px_rgb(22_52_87/0.6)] transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_1px_2px_rgb(22_52_87/0.06),0_28px_50px_-28px_rgb(22_52_87/0.55)] sm:p-9 ${i % 2 ? "rounded-[10px_36px_10px_36px]" : "rounded-[36px_10px_36px_10px]"}`}>
-              <span className="text-sm font-black tabular-nums text-brand-500/60">0{i + 1}</span>
-              <h2 className="mt-2 text-balance text-2xl font-black tracking-tight text-ink sm:text-3xl">{s.name}</h2>
+            <Link href={R.service(s.slug)} className={`group flex h-full flex-col bg-white p-7 shadow-[0_1px_2px_rgb(22_52_87/0.06),0_18px_40px_-30px_rgb(22_52_87/0.6)] transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_1px_2px_rgb(22_52_87/0.06),0_28px_50px_-28px_rgb(22_52_87/0.55)] sm:p-9 ${i % 2 ? "rounded-[40px]" : "rounded-[40px]"}`}>
+              <span className="text-sm font-bold tabular-nums text-brand-500/60">0{i + 1}</span>
+              <h2 className="mt-2 text-balance text-2xl font-bold tracking-tight text-ink sm:text-3xl">{s.name}</h2>
               <p className="mt-3 flex-1 text-pretty leading-relaxed text-slate-600">{s.short}</p>
               <span className="mt-6 inline-flex items-center gap-2 font-bold text-brand-500">{tr("Подробнее", "Learn more")} <Arrow className="transition-transform duration-200 ease-out group-hover:translate-x-1" /></span>
             </Link>

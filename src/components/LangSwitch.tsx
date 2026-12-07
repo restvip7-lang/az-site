@@ -54,7 +54,7 @@ export default function LangSwitch({ className = "", dark = false }: { className
   const path = usePathname() ?? "/";
   useEffect(() => restoreScroll(path), [path]);
   return (
-    <nav aria-label={lang === "en" ? "Language" : "Язык"} className={`flex items-center rounded-full p-0.5 text-xs font-black ${dark ? "ring-1 ring-white/30" : "bg-sand ring-1 ring-brand-500/10"} ${className}`}>
+    <nav aria-label={lang === "en" ? "Language" : "Язык"} className={`flex items-center rounded-full p-0.5 text-xs font-bold ${dark ? "ring-1 ring-white/30" : "bg-white"} ${className}`}>
       {LANGS.map((l) => (
         <a
           key={l}

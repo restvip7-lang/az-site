@@ -2,8 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getAllProperties, objects, toCard, type Property } from "@/lib/api";
-import { INDEX_MIN, TYPES, geoIndex, listingPath, priceOf, select, stats, type Query } from "@/lib/catalog";
-import { CITIES, cityBlurb, cityName, districtName } from "@/lib/geo";
+import { publishedArticles } from "@/lib/admin/articles";
+import { FEATURES, INDEX_MIN, TYPES, geoIndex, listingPath, priceOf, select, stats, type Query } from "@/lib/catalog";
+import { CITIES, cityName, districtName } from "@/lib/geo";
 import { isEn, setLang, tr } from "@/lib/lang";
 import { alternates } from "@/lib/i18n";
 import { blogPath } from "@/lib/blog";
@@ -16,7 +17,10 @@ import HeroSearch, { type HeroOptions } from "@/components/HeroSearch";
 import LeadForm from "@/components/LeadForm";
 import { DEST_IMG } from "@/components/CatalogHeader";
 import { Faq, GeoCards } from "@/components/catalog-blocks";
-import { Arrow, Check, MarkShapes, SectionHead } from "@/components/ui";
+import HeroVideo from "@/components/HeroVideo";
+import { Cover, articleDate } from "@/components/blog";
+import { ArrowDot } from "@/components/ui";
+import { SectionHead } from "@/components/ui";
 
 export const revalidate = 600;
 
@@ -40,12 +44,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 // The texts below are functions: tr() needs the language of the request, set when the page renders.
-const heroPoints = () => [
-  { t: tr("25+ лет", "25+ years"), d: tr("на рынке недвижимости Турции", "in the Turkish property market") },
-  { t: tr("Юристы в штате", "In-house lawyers"), d: tr("собственный юридический офис", "our own legal office") },
-  { t: tr("До ключей", "Until the keys"), d: tr("сопровождение каждой сделки", "support with every purchase") },
-  { t: tr("После покупки", "After the purchase"), d: tr("управление и сервис", "management and service") },
-];
 
 /** Popular property types: the photos are the ones azpo.ru uses for the same set. */
 const popularTypes = (): { t: string; q: Omit<Query, "page">; img: string }[] => [
@@ -72,11 +70,6 @@ const quickLinks = (): [string, Omit<Query, "page">][] => [
 ];
 
 
-const pillars = () => [
-  { t: tr("Собственный юридический офис", "Our own legal office"), d: tr("Проверяем документы, ТАПУ, застройщика и условия покупки до задатка.", "We check the documents, the title deed (TAPU), the developer and the purchase terms before any deposit.") },
-  { t: tr("Ответственное управление", "Responsible management"), d: tr("Сдаём в аренду, следим за состоянием и оплачиваем счета, пока вас нет в Турции.", "We rent your property out, look after it and pay the bills while you are away from Turkey.") },
-  { t: tr("Послепродажный сервис", "After-sales service"), d: tr("Координируем ремонт и мебель, помогаем с ВНЖ, гражданством и документами.", "We coordinate renovation and furniture and help with residence permits, citizenship and paperwork.") },
-];
 
 
 const eur = (n: number | null) => (n ? `${n.toLocaleString(isEn() ? "en-GB" : "ru-RU")} €` : "");
@@ -162,7 +155,7 @@ function homeFaq(all: Property[]) {
 export default async function Home({ params }: Props) {
   setLang((await params).lang);
   const en = isEn();
-  const [all, seo] = await Promise.all([getAllProperties(), seoFor(R.home)]);
+  const [all, seo, articles] = await Promise.all([getAllProperties(), seoFor(R.home), en ? Promise.resolve([]) : publishedArticles().catch(() => [])]);
   const geo = geoIndex(all);
   const count = (q: Omit<Query, "page">) => select(all, q).length;
   const total = all.length || 900;
@@ -177,6 +170,7 @@ export default async function Home({ params }: Props) {
       .map(([slug, d]) => ({ value: slug, label: `${districtName(slug, d.name)} (${d.count})` }))
       .sort((a, b) => a.label.localeCompare(b.label, en ? "en" : "ru"))])),
     types: TYPES.filter((t) => all.some((p) => p.types.includes(t.api))).map((t) => ({ value: t.slug, label: t.name, residential: t.residential })),
+    features: FEATURES.filter((f) => !f.slug.startsWith("price-") && !/bedroom/.test(f.slug)).map((f) => ({ value: f.slug, label: f.label })),
   };
 
   const quick = quickLinks().map(([label, q]) => ({ label, href: listingPath(q), n: count(q) })).filter((l) => l.n >= INDEX_MIN);
@@ -204,57 +198,42 @@ export default async function Home({ params }: Props) {
   const faq = homeFaq(all);
   const L = "font-bold text-brand-500 underline decoration-brand-500/30 decoration-2 underline-offset-4 transition-colors hover:decoration-brand-500";
 
+  const posts = articles.filter((a) => a.cover).slice(0, 4);
+  const sec = "mx-auto max-w-[1280px] px-4 pt-16 sm:px-6 sm:pt-24";
+
   return (
     <>
-      {/* ───────────── Hero ───────────── */}
-      <section className="px-2 pt-3 sm:px-4">
-        <div className="relative isolate mx-auto flex min-h-[calc(100svh-104px)] max-w-[1600px] flex-col overflow-hidden rounded-[40px_12px_40px_12px] bg-brand-900 sm:min-h-[680px] lg:rounded-[88px_16px_88px_16px]">
-          <Image src="/img/dest/istanbul.webp" alt={tr("Стамбул, вид на мечеть и Босфорский мост", "Istanbul, a mosque and the Bosphorus Bridge")} fill priority fetchPriority="high" sizes="100vw" quality={70} className="-z-30 object-cover" />
-          {/* Brand parallelogram, slanted like the logo mark */}
-          <div aria-hidden className="absolute inset-y-0 -left-[22%] -z-20 hidden w-[80%] origin-bottom-left animate-sweep bg-gradient-to-br from-brand-500 via-brand-500/95 to-brand-700/90 [transform:skewX(-14deg)] lg:block" />
-          <div aria-hidden className="absolute bottom-0 left-[57%] -z-20 hidden h-[38%] w-[7%] origin-bottom-left bg-gradient-to-b from-brand-200 to-sand/90 [transform:skewX(-14deg)] lg:block" />
-          <div aria-hidden className="absolute inset-x-0 top-0 -z-20 h-1/3 bg-gradient-to-b from-ink/60 to-transparent lg:hidden" />
-          <div aria-hidden className="absolute inset-x-0 bottom-0 top-[22%] -z-20 bg-gradient-to-b from-brand-500/95 to-brand-700 [clip-path:polygon(0_7%,100%_0,100%_100%,0_100%)] lg:hidden" />
-          <div aria-hidden className="hatch-light absolute inset-0 -z-10" />
+      {/* ───────────── Hero (azpo.ru: film in a rounded frame, AZPO, slogan, citizenship pill, search) ───────────── */}
+      <section className="px-2 pt-1 sm:px-5">
+        <div className="relative isolate mx-auto flex min-h-[calc(100svh-76px)] max-w-[1600px] flex-col items-center justify-center overflow-hidden rounded-[30px] px-3 pb-6 pt-12 sm:min-h-[720px] sm:rounded-[40px] sm:px-10">
+          <Image src="/img/home/hero.webp" alt={tr("Стамбул, Айя-София на закате", "Istanbul, Hagia Sophia at sunset")} fill priority fetchPriority="high" sizes="100vw" quality={70} className="-z-30 object-cover" />
+          <HeroVideo src="/video/hero.mp4" />
+          <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(14_32_56/0.55)_0%,rgb(14_32_56/0.25)_45%,rgb(14_32_56/0.55)_100%)]" />
 
-          <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end gap-8 px-5 pb-5 pt-36 sm:px-10 sm:pb-8 lg:flex-row lg:items-center lg:justify-between lg:pt-16">
-            <div className="max-w-2xl text-white">
-              <p className="eyebrow animate-rise text-sky">{tr("AZPO Estate · с полным сопровождением", "AZPO Estate · full support")}</p>
-              <h1 className="mt-4 text-balance text-[2.6rem] font-black leading-[0.95] tracking-[-0.045em] sm:text-7xl lg:text-[5.4rem]">
-                {seo?.h1 ?? tr("Недвижимость в Турции", "Property in Turkey")}<span className="mt-3 block text-[0.5em] font-light leading-[1.05] tracking-[-0.03em] text-white/90">{tr("ваш ключ к успешным инвестициям", "your key to successful investment")}</span>
-              </h1>
-              <p className="mt-5 max-w-lg animate-rise text-pretty text-base text-white/85 [animation-delay:120ms] sm:text-xl">
-                {tr(`${total}+ проверенных объектов у моря и в Стамбуле. Юристы в штате, сделка под ключ и сервис после покупки.`, `${total}+ verified properties by the sea and in Istanbul. In-house lawyers, a turnkey purchase and service after it.`)}
-              </p>
-              <div className="mt-7 flex animate-rise flex-col gap-3 [animation-delay:220ms] sm:flex-row">
-                <Link href={R.sale} className="btn btn-sky">{tr("Смотреть каталог", "Browse listings")} <Arrow /></Link>
-                <Link href={R.service("citizenship")} className="btn btn-ghost-light">{tr("Гражданство за инвестиции", "Citizenship by investment")}</Link>
-              </div>
-            </div>
-            <ul className="hidden w-72 shrink-0 flex-col gap-2.5 lg:flex">
-              {heroPoints().map((p, i) => (
-                <li key={p.t} style={{ animationDelay: `${300 + i * 90}ms` }} className="glass flex animate-rise items-center gap-3 rounded-[20px_6px_20px_6px] p-3 text-white ring-1 ring-white/20">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px_4px_14px_4px] bg-white text-brand-500"><Check /></span>
-                  <span className="leading-tight"><b className="block font-black">{p.t}</b><span className="text-sm text-white/80">{p.d}</span></span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="mx-auto w-full max-w-7xl animate-rise px-3 pb-3 [animation-delay:350ms] sm:px-10 sm:pb-10">
+          <p aria-hidden className="flex animate-rise items-center gap-4 text-[28px] font-bold text-white sm:text-[40px]">
+            <span className="h-px w-10 bg-white/80 sm:w-24" />AZPO<span className="h-px w-10 bg-white/80 sm:w-24" />
+          </p>
+          <h1 className="mt-2 max-w-4xl animate-rise text-balance text-center text-lg font-bold leading-snug text-white [animation-delay:100ms] sm:text-xl lg:text-[22px]">
+            {seo?.h1 ?? tr("Недвижимость в Турции: ваш ключ к успешным инвестициям с полным сопровождением", "Property in Turkey: your key to successful investment with full support")}
+          </h1>
+          <Link href={R.service("citizenship")} className="group mt-5 flex h-12 w-64 animate-rise items-center rounded-full bg-[linear-gradient(90deg,rgb(255_255_255/0.95),rgb(255_255_255/0.55))] pr-6 font-bold text-brand-500 [animation-delay:180ms]">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-500 text-white transition-transform duration-200 group-hover:translate-x-1"><ArrowDot size={20} /></span>
+            <span className="flex-1 text-center">{tr("Гражданство", "Citizenship")}</span>
+          </Link>
+          <div className="mt-8 w-full max-w-[1300px] animate-rise [animation-delay:260ms]">
             <HeroSearch options={options} />
           </div>
         </div>
       </section>
 
-      {/* ───────────── Quick links to the top landings ───────────── */}
+      {/* ───────────── Quick links to the top landings (not on azpo.ru: internal links for SEO) ───────────── */}
       {quick.length > 0 && (
-        <nav aria-label={tr("Популярные запросы", "Popular searches")} className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
-          <ul className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+        <nav aria-label={tr("Популярные запросы", "Popular searches")} className="mx-auto max-w-[1280px] px-4 pt-6 sm:px-6">
+          <ul className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0">
             {quick.map((l) => (
               <li key={l.href} className="shrink-0">
-                <Link href={l.href} className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-bold text-ink ring-1 ring-brand-500/10 transition-[color,box-shadow,scale] duration-200 ease-out hover:text-brand-500 hover:ring-brand-500/40 active:scale-[0.97]">
-                  {l.label}
-                  <span className="rounded-full bg-sand px-2 py-0.5 text-xs tabular-nums text-brand-700">{l.n}</span>
+                <Link href={l.href} className="inline-flex items-center gap-2 rounded-full border border-brand-500/25 bg-white px-4 py-2 text-sm text-brand-500 transition-colors hover:border-brand-500 hover:bg-brand-500 hover:text-white">
+                  {l.label}<span className="text-xs tabular-nums opacity-70">{l.n}</span>
                 </Link>
               </li>
             ))}
@@ -262,129 +241,122 @@ export default async function Home({ params }: Props) {
         </nav>
       )}
 
-      {/* ───────────── Destinations ───────────── */}
-      <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 sm:pt-28">
-        <SectionHead
-          n="01"
-          kicker={tr("Топовые запросы", "Top searches")}
-          title={en ? <>Investors&rsquo; favourite <span className="slant">destinations</span></> : <>Любимые <span className="slant">направления</span> инвесторов</>}
-          sub={tr("Средиземноморское и Эгейское побережье, Стамбул. Наведите на город, чтобы узнать о нём больше.", "The Mediterranean and Aegean coasts and Istanbul. Hover over a city to learn more about it.")}
-        />
-        <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 lg:mx-0 lg:h-[480px] lg:gap-0 lg:overflow-visible lg:px-0 lg:pb-0">
-          {cities.filter(([k]) => CITIES[k]).map(([k, c], i) => {
+      {/* ───────────── Top searches: cities ───────────── */}
+      <section className={sec}>
+        <SectionHead title={tr("Топовые запросы", "Top searches")} sub={tr("Любимые направления инвесторов в недвижимость в Турции", "Investors' favourite destinations for property in Turkey")} />
+        <ul className="mx-auto flex max-w-[1000px] flex-wrap justify-center gap-4 sm:gap-5">
+          {cities.filter(([k]) => CITIES[k]).map(([k, c]) => {
             const img = DEST_IMG[k] ?? fallback[k];
             return (
-              <Link
-                key={k}
-                href={listingPath({ city: k })}
-                className="para-tile group relative isolate flex h-[400px] w-[74%] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-[30px_10px_30px_10px] bg-brand-700 p-5 text-white sm:w-[44%] lg:h-full lg:w-auto lg:flex-1 lg:rounded-none lg:pb-8 lg:pl-6 lg:pr-20"
-              >
-                {img && <Image src={img} alt="" fill sizes="(max-width: 1024px) 75vw, 40vw" className="-z-20 object-cover transition-transform duration-700 ease-out group-hover:scale-105" />}
-                <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/90 via-ink/25 to-transparent" />
-                <span className="absolute left-5 top-5 text-xs font-bold tabular-nums text-white/70 lg:left-20">0{i + 1}</span>
-                <h3 className="text-3xl font-black tracking-tight lg:text-2xl">{cityName(k)}</h3>
-                <p className="mt-1 text-sm font-bold tabular-nums text-sky">{objects(c.count)}</p>
-                <p className="mt-2 max-w-[16rem] text-pretty text-sm text-white/80 lg:h-[3.75rem] lg:overflow-hidden lg:translate-y-2 lg:opacity-0 lg:transition-[opacity,translate] lg:duration-300 lg:ease-out lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-hover:delay-150 lg:group-focus-visible:translate-y-0 lg:group-focus-visible:opacity-100">{cityBlurb(k)}</p>
-              </Link>
+              <li key={k} className="w-full sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)]">
+                <Link href={listingPath({ city: k })} className="group flex h-[88px] items-center gap-3 rounded-[20px] bg-white px-3 transition-shadow duration-300 hover:shadow-[0_14px_30px_-18px_rgb(22_52_87/0.5)]">
+                  <span className="relative h-[64px] w-[64px] shrink-0 overflow-hidden rounded-[14px] bg-brand-100">
+                    {img && <Image src={img} alt="" fill sizes="64px" className="object-cover transition-transform duration-500 group-hover:scale-110" />}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <h3 className="text-lg font-normal text-[#333]">{cityName(k)}</h3>
+                    <span className="text-xs text-muted">{objects(c.count)}</span>
+                  </span>
+                  <span className="icon-btn !h-8 !w-8"><ArrowDot size={16} /></span>
+                </Link>
+              </li>
             );
           })}
-        </div>
+        </ul>
       </section>
 
-      {/* ───────────── Property types ───────────── */}
-      <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 sm:pt-28">
-        <SectionHead
-          n="02"
-          kicker={tr("Популярные типы", "Popular types")}
-          title={en ? <>Start with the <span className="slant">type</span> of property</> : <>Начните с <span className="slant">типа</span> недвижимости</>}
-          align="right"
-          sub={tr("Квартиры для жизни и аренды, виллы у моря, проекты под гражданство.", "Apartments to live in or rent out, villas by the sea, projects for citizenship.")}
-        />
-        <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 lg:gap-6">
-          {popularTypes().map((c, i) => (
-            <Link key={c.t} href={listingPath(c.q)} className={`reveal group relative isolate flex aspect-[4/3] w-[80%] shrink-0 snap-start flex-col justify-between overflow-hidden p-5 text-white sm:w-auto ${i % 2 ? "rounded-[10px_36px_10px_36px]" : "rounded-[36px_10px_36px_10px]"} ${i % 3 === 1 ? "lg:translate-y-10" : ""}`}>
-              <Image src={c.img} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px" className="-z-20 object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
-              <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/80 via-ink/10 to-ink/30" />
-              <span className="text-xs font-bold tabular-nums text-white/80">0{i + 1} / 06 · {objects(count(c.q))}</span>
-              <span className="flex items-end justify-between gap-4">
-                <span className="text-balance text-2xl font-black leading-tight tracking-tight">{c.t}</span>
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px_4px_14px_4px] bg-white text-brand-500 transition-[background-color,color,translate] duration-200 ease-out group-hover:-translate-y-0.5 group-hover:bg-sky group-hover:text-ink"><Arrow /></span>
-              </span>
-            </Link>
+      {/* ───────────── Popular property types ───────────── */}
+      <section className={sec}>
+        <SectionHead title={tr("Самые популярные типы недвижимости", "The most popular property types")} sub={tr("Начните с выбора типа недвижимости, которая вам интересна", "Start by choosing the type of property you are interested in")} />
+        <ul className="mx-auto grid max-w-[1000px] gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+          {popularTypes().map((c) => (
+            <li key={c.t}>
+              <Link href={listingPath(c.q)} className="group relative isolate flex aspect-[343/225] items-end overflow-hidden rounded-[40px] p-5">
+                <Image src={c.img} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 340px" className="-z-20 object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+                <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
+                <span className="flex w-full items-center justify-between gap-3 text-white">
+                  <span className="text-[15px] font-bold leading-tight">{c.t}<span className="mt-0.5 block text-xs font-normal text-white/80">{objects(count(c.q))}</span></span>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-ink transition-transform duration-200 group-hover:translate-x-1"><ArrowDot size={16} /></span>
+                </span>
+              </Link>
+            </li>
           ))}
+        </ul>
+      </section>
+
+      {/* ───────────── Latest offers ───────────── */}
+      <section className={sec}>
+        <SectionHead title={tr("Предложения недвижимости в Турции", "Property for sale in Turkey")} sub={tr("Новые объекты каталога AZPO", "New listings in the AZPO catalogue")} />
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {latest.map((p) => <li key={p.id} className="reveal h-full"><PropertyCard p={p} /></li>)}
+        </ul>
+        <div className="mt-8 flex justify-center">
+          <Link href={R.sale} className="arrow-link"><span className="dot"><ArrowDot size={20} /></span>{tr("Показать больше объектов", "Show more properties")}</Link>
         </div>
       </section>
 
-      {/* ───────────── Latest ───────────── */}
-      <section className="mx-auto max-w-7xl px-4 pt-24 sm:px-6 sm:pt-36">
-        <SectionHead
-          n="03"
-          kicker={tr("Новые поступления", "New listings")}
-          title={en ? <><span className="slant">Property</span> for sale in Turkey</> : <>Предложения <span className="slant">недвижимости</span> в Турции</>}
-          action={<Link href={R.sale} className="btn btn-ghost">{tr("Все объекты", "All properties")} <Arrow /></Link>}
-        />
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {latest.map((p) => <div key={p.id} className="reveal h-full"><PropertyCard p={p} /></div>)}
+      {/* ───────────── Free consultation ───────────── */}
+      <section id="consult" className={`${sec} scroll-mt-24`}>
+        <SectionHead title={tr("Запрос бесплатной консультации", "Request a free consultation")} />
+        <div className="mx-auto grid max-w-[1000px] items-center gap-8 lg:grid-cols-2">
+          <div className="relative hidden aspect-square max-h-[420px] overflow-hidden rounded-[40px] lg:block">
+            <Image src="/img/home/contactimg.webp" alt={tr("Специалист AZPO на связи", "An AZPO specialist")} fill sizes="480px" className="object-cover" />
+          </div>
+          <div className="rounded-[40px] bg-white/60 p-6 sm:p-8">
+            <p className="mb-5 text-center font-bold text-brand-500">{tr("Быстрая консультация", "Quick consultation")}</p>
+            <LeadForm context="подбор недвижимости" />
+          </div>
         </div>
       </section>
 
       {/* ───────────── New builds from developers ───────────── */}
       {projects.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 pt-24 sm:px-6 sm:pt-32">
-          <SectionHead
-            n="04"
-            kicker={tr("Жилые комплексы", "Residential complexes")}
-            title={en ? <>New builds <span className="slant">from developers</span></> : <>Новостройки <span className="slant">от застройщиков</span></>}
-            align="right"
-            sub={tr("Проекты турецких застройщиков, которые продаёт AZPO: квартиры на этапе строительства и в сданных домах, часто с рассрочкой.", "Projects by Turkish developers sold by AZPO: apartments under construction and in completed buildings, often with instalments.")}
-            action={<Link href={R.complexes} className="btn btn-ghost">{tr("Все новостройки", "All new builds")}{projectsTotal ? ` · ${projectsTotal}` : ""} <Arrow /></Link>}
-          />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {projects.map((p) => <div key={p.id} className="reveal h-full"><PropertyCard p={p} /></div>)}
+        <section className={sec}>
+          <SectionHead title={tr("Новостройки от застройщиков", "New builds from developers")} sub={tr("Проекты турецких застройщиков с рассрочкой до сдачи дома", "Projects by Turkish developers, often with instalments until completion")} />
+          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {projects.map((p) => <li key={p.id} className="reveal h-full"><PropertyCard p={p} /></li>)}
+          </ul>
+          <div className="mt-8 flex justify-center">
+            <Link href={R.complexes} className="arrow-link"><span className="dot"><ArrowDot size={20} /></span>{tr("Все новостройки", "All new builds")}{projectsTotal ? ` · ${projectsTotal}` : ""}</Link>
           </div>
         </section>
       )}
 
       {/* ───────────── Districts of Alanya ───────────── */}
       {districts.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 pt-24 sm:px-6 sm:pt-32">
+        <section className={sec}>
           <SectionHead
-            n="05"
-            kicker={tr("Алания по районам", "Alanya by area")}
-            title={en ? <>Areas of <span className="slant">Alanya</span></> : <>Районы <span className="slant">Алании</span></>}
-            sub={tr("У каждого района своя инфраструктура, расстояние до моря и уровень цен.", "Each area has its own facilities, distance to the sea and price level.")}
-            action={en ? undefined : <Link href={`${blogPath("area-guides")}#compare`} className="btn btn-ghost">Сравнить районы <Arrow /></Link>}
+            title={tr("Районы Алании", "Areas of Alanya")}
+            sub={tr("У каждого района своя инфраструктура, расстояние до моря и уровень цен", "Each area has its own facilities, distance to the sea and price level")}
+            action={en ? undefined : <Link href={`${blogPath("area-guides")}#compare`} className="text-sm font-bold text-brand-500 underline underline-offset-4">Сравнить районы</Link>}
           />
           <GeoCards items={districts} images={districtImages} />
         </section>
       )}
 
       {/* ───────────── Citizenship ───────────── */}
-      <section className="px-2 pt-16 sm:px-4 sm:pt-24">
-        <div className="hatch-light relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[40px_12px_40px_12px] bg-brand-500 px-5 py-14 text-white sm:px-10 sm:py-20 lg:rounded-[88px_16px_88px_16px]">
+      <section className="px-2 pt-16 sm:px-5 sm:pt-24">
+        <div className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[40px] bg-brand-500 px-5 py-12 text-white sm:px-10 sm:py-16">
           <div aria-hidden className="absolute -right-40 -top-40 -z-10 h-[560px] w-[560px] animate-orbit opacity-30 sm:opacity-50">
             <Image src="/citizenship/earth.webp" alt="" fill sizes="560px" className="object-contain" />
           </div>
-          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1fr_1.25fr] lg:items-center">
+          <div className="mx-auto grid max-w-[1200px] gap-10 lg:grid-cols-[1fr_1.25fr] lg:items-center">
             <div>
-              <SectionHead
-                light
-                n="06"
-                kicker={tr("Гражданство Турции за инвестиции", "Turkish citizenship by investment")}
-                title={en ? <>Choose a region to buy for <span className="slant slant-sky">citizenship</span></> : <>Выберите регион для покупки под <span className="slant slant-sky">гражданство</span></>}
-                sub={tr("Паспорт для всей семьи при покупке недвижимости от $400 000. Подберём объект, проверим документы и проведём через все этапы.", "A passport for the whole family when you buy property worth $400,000 or more. We will find the property, check the documents and guide you through every step.")}
-              />
-              <Link href={R.service("citizenship")} className="btn btn-ghost-light -mt-2">{tr("Как получить гражданство", "How to get citizenship")} <Arrow /></Link>
+              <h2 className="text-balance text-2xl font-bold sm:text-3xl">{tr("Гражданство Турции за инвестиции в недвижимость", "Turkish citizenship by investing in property")}</h2>
+              <p className="mt-4 max-w-md text-pretty text-white/85">{tr("Паспорт для всей семьи при покупке недвижимости от $400 000. Подберём объект, проверим документы и проведём через все этапы.", "A passport for the whole family when you buy property worth $400,000 or more. We will find the property, check the documents and guide you through every step.")}</p>
+              <Link href={R.service("citizenship")} className="group mt-6 inline-flex h-12 items-center gap-4 rounded-full bg-white pl-1.5 pr-6 font-bold text-brand-500">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-500 text-white transition-transform group-hover:translate-x-0.5"><ArrowDot /></span>
+                {tr("Как получить гражданство", "How to get citizenship")}
+              </Link>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              {citizenship.map((c, i) => (
-                <Link key={c.t} href={c.href} className={`group relative isolate flex min-h-[360px] flex-col justify-end overflow-hidden p-6 ${i ? "rounded-[10px_36px_10px_36px] sm:translate-y-10" : "rounded-[36px_10px_36px_10px]"}`}>
+              {citizenship.map((c) => (
+                <Link key={c.t} href={c.href} className="group relative isolate flex min-h-[300px] flex-col justify-end overflow-hidden rounded-[40px] p-6">
                   <Image src={c.img} alt="" fill sizes="(max-width: 640px) 100vw, 360px" className="-z-20 object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
-                  <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/90 via-ink/30 to-transparent" />
-                  <span className="mb-auto w-fit rounded-full bg-white px-3 py-1 text-xs font-black tabular-nums text-brand-500">{c.n ? tr(`${objects(c.n)} под гражданство`, `${objects(c.n)} for citizenship`) : tr("Подбор под гражданство", "Selection for citizenship")}</span>
-                  <h3 className="text-2xl font-black leading-tight">{c.t}</h3>
-                  <p className="mt-2 text-pretty text-sm text-white/80">{c.d}</p>
-                  <span className="mt-4 inline-flex items-center gap-2 font-bold text-sky">{tr("Смотреть подходящие", "See matching properties")} <Arrow className="transition-transform duration-200 ease-out group-hover:translate-x-1" /></span>
+                  <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+                  <span className="mb-auto w-fit rounded-full bg-white px-3 py-1 text-xs font-bold tabular-nums text-brand-500">{c.n ? tr(`${objects(c.n)} под гражданство`, `${objects(c.n)} for citizenship`) : tr("Подбор под гражданство", "Selection for citizenship")}</span>
+                  <h3 className="text-2xl font-bold leading-tight">{c.t}</h3>
+                  <p className="mt-2 text-pretty text-sm text-white/85">{c.d}</p>
                 </Link>
               ))}
             </div>
@@ -393,94 +365,89 @@ export default async function Home({ params }: Props) {
       </section>
 
       {/* ───────────── Services ───────────── */}
-      <section className="mx-auto max-w-7xl px-4 pt-24 sm:px-6 sm:pt-36" aria-labelledby="services-h">
-        <SectionHead
-          n="07"
-          kicker={tr("Услуги", "Services")}
-          title={en ? <span id="services-h">Support until the keys <span className="slant">and beyond</span></span> : <span id="services-h">Сопровождаем до ключей <span className="slant">и после</span></span>}
-          action={<Link href={R.services} className="btn btn-ghost">{tr("Все услуги", "All services")} <Arrow /></Link>}
-        />
+      <section className={sec} aria-labelledby="services-h">
+        <SectionHead title={<span id="services-h">{tr("Сопровождаем до ключей и после", "Support until the keys and beyond")}</span>} sub={tr("Юридическая проверка, ВНЖ, гражданство и сервис после покупки", "Legal checks, residence permits, citizenship and after-sales service")} />
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {SERVICES.map((s, i) => (
+          {SERVICES.map((s) => (
             <li key={s.slug} className="reveal">
-              <Link href={R.service(s.slug)} className={`group flex h-full flex-col bg-white p-6 shadow-[0_1px_2px_rgb(22_52_87/0.06),0_18px_40px_-30px_rgb(22_52_87/0.6)] transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_1px_2px_rgb(22_52_87/0.06),0_28px_50px_-28px_rgb(22_52_87/0.55)] ${i % 2 ? "rounded-[10px_30px_10px_30px]" : "rounded-[30px_10px_30px_10px]"}`}>
-                <span className="flex h-10 w-10 items-center justify-center rounded-[14px_4px_14px_4px] bg-brand-500 text-sm font-black tabular-nums text-white">0{i + 1}</span>
-                <h3 className="mt-4 text-balance text-lg font-black leading-snug text-ink">{s.name}</h3>
+              <Link href={R.service(s.slug)} className="group flex h-full flex-col rounded-[20px] bg-white p-6 transition-shadow duration-300 hover:shadow-[0_18px_40px_-24px_rgb(22_52_87/0.5)]">
+                <h3 className="text-balance text-lg font-bold leading-snug text-ink">{s.name}</h3>
                 <p className="mt-2 flex-1 text-pretty text-sm leading-relaxed text-slate-600">{s.short}</p>
-                <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-brand-500">{tr("Подробнее", "Learn more")} <Arrow className="transition-transform duration-200 ease-out group-hover:translate-x-1" /></span>
+                <span className="mt-5 inline-flex items-center gap-3 text-sm font-bold text-brand-500"><span className="icon-btn !h-8 !w-8"><ArrowDot /></span>{tr("Подробнее", "Learn more")}</span>
               </Link>
             </li>
           ))}
         </ul>
       </section>
 
-      {/* ───────────── Why AZPO ───────────── */}
-      <section className="mx-auto max-w-7xl px-4 pt-24 sm:px-6 sm:pt-36">
-        <SectionHead n="08" kicker={tr("Почему нам доверяют", "Why clients trust us")} title={en ? <>Why work with <span className="slant">Azpo Estate</span>?</> : <>Зачем работать с <span className="slant">Azpo Estate</span>?</>} />
-        <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
-          <div className="hatch rounded-[36px_10px_36px_10px] bg-white p-6 sm:p-10">
-            <p className="max-w-2xl text-pretty text-lg leading-relaxed text-ink/85 sm:text-xl">
-              <b className="font-black text-brand-500">{tr("Доверие и прозрачность — основа нашей работы.", "Trust and transparency are the basis of our work.")}</b> {tr("Мы придерживаемся чёткой коммуникации и профессионального сопровождения на каждом этапе сделки, гарантируя безопасность, юридическую чистоту и отсутствие лишних волнений.", "We keep communication clear and support you professionally at every stage of the deal, so the purchase is safe, legally sound and free of needless worry.")}
-            </p>
-            <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-[24px_6px_24px_6px] bg-brand-500/15 sm:grid-cols-4">
-              {[["25+", tr("лет на рынке Турции", "years in the Turkish market")], ["3000+", tr("объектов в портфолио", "properties in our portfolio")], [`${total}+`, tr("объектов в каталоге", "properties in the catalogue")], ["3", tr("офиса: Алания, Анталия, Стамбул", "offices: Alanya, Antalya, Istanbul")]].map(([v, l]) => (
-                <div key={l} className="flex flex-col-reverse bg-white p-4 sm:p-5">
+      {/* ───────────── Reviews ───────────── */}
+      <section className={sec}>
+        <SectionHead title={tr("Отзывы клиентов", "Client reviews")} />
+        <div className="grid items-center gap-6 lg:grid-cols-[1.6fr_1fr]">
+          <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 lg:mx-0 lg:px-0">
+            {REVIEWS.map((r) => (
+              <li key={r.name} className="w-[78%] shrink-0 snap-start sm:w-[44%] lg:w-[46%]">
+                <figure className="flex h-full flex-col rounded-[20px] bg-white p-5 shadow-[0_1px_4px_rgb(0_0_0/0.12)]">
+                  <blockquote className="line-clamp-[8] flex-1 text-pretty text-[13px] leading-relaxed text-brand-700">{en ? r.textEn : r.text}</blockquote>
+                  <figcaption className="mt-4 flex items-center justify-between rounded-[10px] bg-white px-3 py-2 shadow-[0_1px_4px_rgb(0_0_0/0.25)]">
+                    <span>
+                      <span className="block text-xs font-bold text-brand-500">{en ? r.nameEn : r.name}</span>
+                      <span className="text-sm tracking-widest text-[#f5b301]" role="img" aria-label={tr("Оценка 5 из 5", "Rated 5 out of 5")}>★★★★★</span>
+                    </span>
+                  </figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+          <Link href={R.reviews} className="group relative isolate mx-auto flex aspect-[4/3] w-full max-w-[420px] items-end justify-end overflow-hidden rounded-[40px] p-5">
+            <Image src="/img/types/pop2.webp" alt="" fill sizes="420px" className="-z-10 object-cover transition-transform duration-700 group-hover:scale-105" />
+            <span className="flex items-center gap-2 rounded-[14px] bg-brand-100/90 px-4 py-2 text-lg font-bold text-brand-500 backdrop-blur">+200 <span className="text-sm font-normal">{tr("отзывов", "reviews")}</span></span>
+          </Link>
+        </div>
+      </section>
+
+      {/* ───────────── AZPO Blog ───────────── */}
+      {posts.length > 0 && (
+        <section className={sec}>
+          <SectionHead title={tr("AZPO Блог", "AZPO Blog")} />
+          <div className="grid items-center gap-8 lg:grid-cols-2">
+            <Link href={blogPath(posts[0].category, posts[0].slug)} className="group relative block aspect-[4/3] overflow-hidden rounded-[40px] ring-[6px] ring-white">
+              <Cover src={posts[0].cover!} alt="" sizes="(min-width:1024px) 600px, 100vw" className="transition-transform duration-700 group-hover:scale-105" />
+            </Link>
+            <div>
+              <p className="text-lg font-bold text-brand-500">{tr("Будьте в курсе", "Stay informed")}</p>
+              <ul className="mt-4 divide-y divide-line">
+                {posts.map((a) => (
+                  <li key={a.id}>
+                    <Link href={blogPath(a.category, a.slug)} className="group flex items-start justify-between gap-4 py-4">
+                      <span>
+                        <span className="block font-bold leading-snug text-ink transition-colors group-hover:text-brand-500">{a.title}</span>
+                        <span className="mt-1 block text-xs text-muted">{articleDate(a.published_at)}</span>
+                      </span>
+                      <span className="icon-btn !h-8 !w-8 mt-0.5"><ArrowDot /></span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <Link href={R.blog} className="mt-4 inline-flex items-center gap-2 font-bold text-brand-500">{tr("Читать все новости", "Read all news")} <ArrowDot /></Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ───────────── About the market (SEO text) ───────────── */}
+      <section aria-labelledby="market-h" className={sec}>
+        <div className="grid gap-8 rounded-[40px] bg-white p-6 sm:p-10 lg:grid-cols-[1fr_1.4fr]">
+          <div>
+            <h2 id="market-h" className="text-balance text-2xl font-bold leading-tight text-ink sm:text-3xl">{tr("Как купить недвижимость в Турции и не ошибиться", "How to buy property in Turkey without mistakes")}</h2>
+            <dl className="mt-8 grid grid-cols-2 gap-4">
+              {[["25+", tr("лет на рынке Турции", "years in the Turkish market")], [`${total}+`, tr("объектов в каталоге", "properties in the catalogue")], ["3", tr("офиса: Алания, Анталия, Стамбул", "offices: Alanya, Antalya, Istanbul")], ["200+", tr("отзывов клиентов", "client reviews")]].map(([v, l]) => (
+                <div key={l} className="flex flex-col-reverse rounded-[20px] bg-sand p-4">
                   <dt className="mt-1 text-sm leading-snug text-slate-600">{l}</dt>
-                  <dd className="text-3xl font-black tabular-nums tracking-tight text-brand-500 sm:text-4xl">{v}</dd>
+                  <dd className="text-3xl font-bold tabular-nums text-brand-500">{v}</dd>
                 </div>
               ))}
             </dl>
-            <ul className="mt-8 grid gap-4 sm:grid-cols-3">
-              {pillars().map((s, i) => (
-                <li key={s.t} className="reveal">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-[14px_4px_14px_4px] bg-brand-500 text-sm font-black tabular-nums text-white">0{i + 1}</span>
-                  <h3 className="mt-3 font-black leading-snug text-ink">{s.t}</h3>
-                  <p className="mt-1.5 text-pretty text-sm leading-relaxed text-slate-600">{s.d}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <figure className="relative isolate flex min-h-[460px] flex-col justify-end overflow-hidden rounded-[10px_36px_10px_36px] bg-brand-500 p-6 text-white sm:p-8">
-            <Image src="/img/about/team/resul.webp" alt={tr("Расул Чечен, владелец компании AZPO", "Resul Çeçen, owner of AZPO")} fill sizes="(max-width: 1024px) 100vw, 420px" className="-z-20 object-cover object-top" />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-900 via-brand-900/30 to-transparent" />
-            <MarkShapes light className="absolute right-4 top-4 -z-10 w-28 opacity-80" />
-            <p className="eyebrow text-sky">{tr("Основатель компании", "Founder")}</p>
-            <figcaption className="mt-2 text-3xl font-black tracking-tight">{tr("Расул Чечен", "Resul Çeçen")}</figcaption>
-            <p className="mt-1 text-white/80">{tr("Владелец AZPO Estate", "Owner of AZPO Estate")}</p>
-            <Link href={R.team} className="mt-5 inline-flex w-fit items-center gap-2 font-bold text-white underline decoration-sky decoration-2 underline-offset-4">{tr("Вся команда AZPO", "The whole AZPO team")} <Arrow /></Link>
-          </figure>
-        </div>
-      </section>
-
-      {/* ───────────── Reviews ───────────── */}
-      <section className="mx-auto max-w-7xl px-4 pt-24 sm:px-6 sm:pt-36">
-        <SectionHead
-          n="09"
-          kicker={tr("Отзывы клиентов", "Client reviews")}
-          title={en ? <>Clients <span className="slant">trust</span> us</> : <>Нам <span className="slant">доверяют</span></>}
-          align="right"
-          action={<Link href={R.reviews} className="btn btn-ghost">{tr("Все отзывы", "All reviews")} <Arrow /></Link>}
-        />
-        <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-8">
-          {REVIEWS.map((r, i) => (
-            <figure key={r.name} className={`reveal relative w-[86%] shrink-0 snap-start overflow-hidden bg-white p-7 sm:w-auto sm:p-9 ${i % 2 ? "rounded-[10px_36px_10px_36px] sm:translate-y-8" : "rounded-[36px_10px_36px_10px]"}`}>
-              <span aria-hidden className="absolute -right-2 -top-10 select-none text-[11rem] font-black leading-none text-sky/25">”</span>
-              <div className="text-lg tracking-widest text-[#f5b301]" role="img" aria-label={tr("Оценка 5 из 5", "Rated 5 out of 5")}>★★★★★</div>
-              <blockquote className="relative mt-4 text-pretty text-lg leading-relaxed text-ink/85">{en ? r.textEn : r.text}</blockquote>
-              <figcaption className="mt-6 flex items-center gap-3 font-black text-ink">
-                <span aria-hidden className="h-5 w-2 -skew-x-[20deg] bg-brand-500" />{en ? r.nameEn : r.name}
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-
-      {/* ───────────── About the market (SEO text, a draft for review) ───────────── */}
-      <section aria-labelledby="market-h" className="mx-auto max-w-7xl px-4 pt-24 sm:px-6 sm:pt-36">
-        <div className="grid gap-8 rounded-[36px_10px_36px_10px] bg-white p-6 sm:p-10 lg:grid-cols-[1fr_1.4fr]">
-          <div>
-            <p className="eyebrow text-brand-500">{tr("О рынке", "About the market")}</p>
-            <h2 id="market-h" className="mt-3 text-balance text-2xl font-black leading-tight tracking-tight text-ink sm:text-4xl">{tr("Как купить недвижимость в Турции и не ошибиться", "How to buy property in Turkey without mistakes")}</h2>
           </div>
           {en ? (
           <div className="space-y-4 text-pretty leading-relaxed text-ink/80">
@@ -521,29 +488,9 @@ export default async function Home({ params }: Props) {
       </section>
 
       {/* ───────────── FAQ ───────────── */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
         <Faq items={faq} title={tr("Частые вопросы о покупке", "Frequently asked questions about buying")} />
       </div>
-
-      {/* ───────────── Consultation ───────────── */}
-      <section id="consult" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-24 sm:px-6 sm:pt-32">
-        <div className="grid overflow-hidden rounded-[36px_10px_36px_10px] bg-white lg:grid-cols-2">
-          <div className="p-6 sm:p-12">
-            <p className="eyebrow text-brand-500">{tr("Запрос бесплатной консультации", "Request a free consultation")}</p>
-            <h2 className="mt-3 text-balance text-[2rem] font-black leading-[1.02] tracking-[-0.03em] text-ink sm:text-5xl">
-              {en ? <>We will find property for <span className="slant">your goals</span></> : <>Подберём недвижимость под <span className="slant">вашу задачу</span></>}
-            </h2>
-            <p className="mt-4 max-w-md text-pretty text-slate-600">
-              {tr("Расскажите о бюджете и целях: для жизни, отдыха, аренды или гражданства. Специалист пришлёт подборку в WhatsApp или Telegram.", "Tell us about your budget and goals: living, holidays, renting out or citizenship. A specialist will send you a selection on WhatsApp or Telegram.")}
-            </p>
-            <div className="mt-8 max-w-md"><LeadForm context="подбор недвижимости" /></div>
-          </div>
-          <div className="relative min-h-[320px] lg:min-h-full">
-            <Image src="/img/home/contactimg.webp" alt={tr("Специалист AZPO на связи", "An AZPO specialist")} fill sizes="(max-width: 1024px) 100vw, 640px" className="object-cover lg:[clip-path:polygon(18%_0,100%_0,100%_100%,0_100%)]" />
-            <div aria-hidden className="absolute bottom-0 left-[6%] hidden h-1/3 w-[14%] origin-bottom-left -skew-x-[14deg] bg-gradient-to-b from-brand-200 to-sand lg:block" />
-          </div>
-        </div>
-      </section>
     </>
   );
 }

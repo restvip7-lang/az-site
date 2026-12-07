@@ -164,12 +164,12 @@ export default async function Citizenship({ params }: Props) {
       {/* ───────────── Hero with orbiting earth ───────────── */}
       <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-10 pt-4 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:pt-8">
         <div className="order-2 lg:order-1">
-          <h1 className="text-5xl font-black leading-[0.95] tracking-[-0.045em] text-brand-500 sm:text-7xl lg:text-[5.6rem]">
+          <h1 className="text-5xl font-bold leading-[0.95] tracking-[-0.045em] text-brand-500 sm:text-7xl lg:text-[5.6rem]">
             <span className="slant !px-[0.22em]">{tr("Турецкое", "Turkish")}</span>
             <br />
             <span className="font-light">{tr("гражданство", "citizenship")}</span>
           </h1>
-          <p className="mt-8 max-w-xl text-xl font-black leading-snug text-brand-500 sm:text-2xl">
+          <p className="mt-8 max-w-xl text-xl font-bold leading-snug text-brand-500 sm:text-2xl">
             {tr("Обезопасьте свои инвестиции в недвижимость, получив гражданство Турции.", "Secure your property investment by getting Turkish citizenship.")}
           </p>
           <p className="mt-4 max-w-xl text-lg text-ink/75">
@@ -191,7 +191,7 @@ export default async function Citizenship({ params }: Props) {
                   className="absolute left-1/2 top-1/2"
                   style={{ transform: `translate(-50%, -50%) rotate(${o.a}deg) translateY(calc(var(--r) * -1)) rotate(${-o.a}deg)` }}
                 >
-                  <span className="glass block animate-orbit-rev whitespace-nowrap rounded-full bg-white/80 px-4 py-2 text-sm font-black text-ink shadow-[0_10px_30px_-12px_rgb(22_52_87/0.5)] ring-1 ring-white transition-colors hover:bg-sky group-hover:[animation-play-state:paused] sm:px-5 sm:py-3 sm:text-lg">
+                  <span className="glass block animate-orbit-rev whitespace-nowrap rounded-full bg-white/80 px-4 py-2 text-sm font-bold text-ink shadow-[0_10px_30px_-12px_rgb(22_52_87/0.5)] ring-1 ring-white transition-colors hover:bg-sky group-hover:[animation-play-state:paused] sm:px-5 sm:py-3 sm:text-lg">
                     {o.t}
                   </span>
                 </Link>
@@ -204,7 +204,7 @@ export default async function Citizenship({ params }: Props) {
       {/* ───────────── Expert selection ───────────── */}
       <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 pt-20 sm:px-6 lg:grid-cols-2 lg:pt-28" aria-labelledby="expert-selection">
         <div>
-          <h2 id="expert-selection" className="text-[2rem] font-black leading-[1.02] tracking-[-0.03em] text-brand-500 sm:text-5xl">
+          <h2 id="expert-selection" className="text-[2rem] font-bold leading-[1.02] tracking-[-0.03em] text-brand-500 sm:text-5xl">
             {en ? <>Expert selection of <span className="slant">property</span></> : <>Экспертный подбор <span className="slant">недвижимости</span></>}
           </h2>
           <p className="mt-6 text-lg leading-relaxed text-ink/80">
@@ -229,7 +229,7 @@ export default async function Citizenship({ params }: Props) {
 
       {/* ───────────── What citizenship gives ───────────── */}
       <section className="mx-auto max-w-7xl px-4 pt-24 sm:px-6 lg:pt-32">
-        <h2 className="text-center text-[2rem] font-black leading-[1.05] tracking-[-0.03em] text-brand-500 sm:text-5xl lg:text-right">
+        <h2 className="text-center text-[2rem] font-bold leading-[1.05] tracking-[-0.03em] text-brand-500 sm:text-5xl lg:text-right">
           {en ? <>What Turkish <span className="slant">citizenship</span> gives you</> : <>Что дает турецкое <span className="slant">гражданство</span></>}
         </h2>
         <div className="mt-12 grid items-center gap-4 lg:grid-cols-[1fr_1.15fr_1fr] lg:gap-6">
@@ -251,18 +251,18 @@ export default async function Citizenship({ params }: Props) {
       {/* ───────────── Ways to get citizenship ───────────── */}
       <section className="mx-auto grid max-w-7xl items-center gap-8 px-4 pt-24 sm:px-6 lg:grid-cols-[7fr_5fr] lg:pt-32">
         <div className="grid gap-5">
-          <div className="hatch rounded-[36px_10px_36px_10px] bg-white/80 p-6 sm:p-8">
-            <h3 className="text-xl font-black text-ink sm:text-2xl">{tr("Как получить гражданство Турции?", "How to get Turkish citizenship?")}</h3>
+          <div className="hatch rounded-[40px] bg-white/80 p-6 sm:p-8">
+            <h3 className="text-xl font-bold text-ink sm:text-2xl">{tr("Как получить гражданство Турции?", "How to get Turkish citizenship?")}</h3>
             <ul className="mt-5 space-y-3 text-ink/85">
               {WAYS.map((w) => <li key={w} className="flex gap-3"><Bullet />{w}</li>)}
             </ul>
           </div>
-          <div className="rounded-[10px_36px_10px_36px] bg-brand-500 p-6 text-white sm:p-8">
-            <h3 className="text-xl font-black sm:text-2xl">{tr("Гражданство через инвестиции", "Citizenship by investment")}</h3>
+          <div className="rounded-[40px] bg-brand-500 p-6 text-white sm:p-8">
+            <h3 className="text-xl font-bold sm:text-2xl">{tr("Гражданство через инвестиции", "Citizenship by investment")}</h3>
             <ul className="mt-5 grid gap-3 sm:grid-cols-2">
               {INVEST.map((w, i) => (
-                <li key={w} className={`flex gap-3 rounded-[18px_6px_18px_6px] p-3 ${i === 0 ? "bg-sky text-ink" : "bg-white/10"}`}>
-                  <span className="text-sm font-black tabular-nums opacity-70">0{i + 1}</span>
+                <li key={w} className={`flex gap-3 rounded-[20px] p-3 ${i === 0 ? "bg-sky text-ink" : "bg-white/10"}`}>
+                  <span className="text-sm font-bold tabular-nums opacity-70">0{i + 1}</span>
                   <span className="font-bold leading-snug">{w}</span>
                 </li>
               ))}
@@ -290,12 +290,12 @@ export default async function Citizenship({ params }: Props) {
               </div>
               <div className={`-mt-6 flex w-full flex-col gap-4 bg-gradient-to-r from-brand-200 to-sand p-6 sm:flex-row sm:items-center lg:mt-0 lg:py-8 ${i % 2 ? "rounded-[36px] lg:-mr-10 lg:rounded-r-none lg:bg-gradient-to-l lg:pl-10 lg:pr-16" : "rounded-[36px] lg:-ml-10 lg:rounded-l-none lg:pl-16"}`}>
                 <figcaption className="shrink-0 text-brand-500 sm:w-56">
-                  <b className="block text-xl font-black">{e.n}</b>
+                  <b className="block text-xl font-bold">{e.n}</b>
                   <span className="text-sm font-bold">{e.r}</span>
                 </figcaption>
                 <span aria-hidden className="hidden h-16 w-0.5 shrink-0 bg-brand-500 sm:block" />
                 <blockquote className="text-brand-500/90 sm:text-lg">
-                  <span aria-hidden className="mr-1 text-3xl font-black leading-none text-brand-500">“</span>
+                  <span aria-hidden className="mr-1 text-3xl font-bold leading-none text-brand-500">“</span>
                   {e.q}
                 </blockquote>
               </div>
@@ -309,10 +309,10 @@ export default async function Citizenship({ params }: Props) {
         <SectionHead title={tr("Вопросы и ответы", "Questions and answers")} />
         <div className="grid items-start gap-4 lg:grid-cols-2">
           {FAQ.map(([q, a]) => (
-            <details key={q} className="group rounded-[28px_8px_28px_8px] bg-white p-5 ring-1 ring-brand-500/10 open:ring-brand-500/40 sm:p-6">
-              <summary className="flex cursor-pointer list-none items-start justify-between gap-4 font-black text-ink [&::-webkit-details-marker]:hidden">
+            <details key={q} className="group rounded-[20px] bg-white p-5 ring-1 ring-brand-500/10 open:ring-brand-500/40 sm:p-6">
+              <summary className="flex cursor-pointer list-none items-start justify-between gap-4 font-bold text-ink [&::-webkit-details-marker]:hidden">
                 {q}
-                <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px_3px_10px_3px] bg-brand-500 text-white transition-[rotate,background-color,color] duration-200 ease-out group-open:rotate-45 group-open:bg-sky group-open:text-ink">
+                <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-brand-500 text-white transition-[rotate,background-color,color] duration-200 ease-out group-open:rotate-45 group-open:bg-sky group-open:text-ink">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
                 </span>
               </summary>
@@ -326,15 +326,15 @@ export default async function Citizenship({ params }: Props) {
       <section id="form-consul" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-24 sm:px-6 lg:pt-32">
         <SectionHead title={tr("Оставить заявку на консультацию", "Request a consultation")} align="right" />
         <div className="grid items-center gap-10 lg:grid-cols-2">
-          <div className="order-2 rounded-[36px_10px_36px_10px] bg-white p-6 sm:p-10 lg:order-1">
-            <p className="mb-6 text-xl font-black text-brand-500">{tr("Напишите нам удобным для вас способом", "Contact us whichever way suits you")}</p>
+          <div className="order-2 rounded-[40px] bg-white p-6 sm:p-10 lg:order-1">
+            <p className="mb-6 text-xl font-bold text-brand-500">{tr("Напишите нам удобным для вас способом", "Contact us whichever way suits you")}</p>
             <LeadForm context="гражданство Турции" />
           </div>
           <div className="relative order-1 mx-auto aspect-square w-full max-w-[440px] lg:order-2">
             <Image src="/citizenship/form.webp" alt="" fill sizes="(max-width: 1024px) 90vw, 440px" className="object-contain" />
-            <p className="glass absolute left-0 top-6 rounded-full bg-white/75 px-4 py-2.5 text-sm font-black text-ink ring-1 ring-white sm:text-base">{tr("Не нашли ответ на ваш вопрос?", "Didn't find an answer to your question?")}</p>
-            <p className="glass absolute right-0 top-1/2 max-w-[15rem] -translate-y-1/2 rounded-[22px] bg-white/75 px-4 py-2.5 text-sm font-black text-ink ring-1 ring-white sm:text-base">{tr("Наши специалисты ответят на все ваши вопросы", "Our specialists will answer all your questions")}</p>
-            <a href="#form-consul" className="absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-brand-500 px-5 py-2.5 text-sm font-black text-white sm:text-base">{tr("Оставить заявку на консультацию", "Request a consultation")}</a>
+            <p className="glass absolute left-0 top-6 rounded-full bg-white/75 px-4 py-2.5 text-sm font-bold text-ink ring-1 ring-white sm:text-base">{tr("Не нашли ответ на ваш вопрос?", "Didn't find an answer to your question?")}</p>
+            <p className="glass absolute right-0 top-1/2 max-w-[15rem] -translate-y-1/2 rounded-[22px] bg-white/75 px-4 py-2.5 text-sm font-bold text-ink ring-1 ring-white sm:text-base">{tr("Наши специалисты ответят на все ваши вопросы", "Our specialists will answer all your questions")}</p>
+            <a href="#form-consul" className="absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-brand-500 px-5 py-2.5 text-sm font-bold text-white sm:text-base">{tr("Оставить заявку на консультацию", "Request a consultation")}</a>
           </div>
         </div>
       </section>
@@ -344,8 +344,8 @@ export default async function Citizenship({ params }: Props) {
 
 function GiveCard({ t, d }: { t: string; d: string }) {
   return (
-    <div className="reveal rounded-[28px_8px_28px_8px] bg-white/80 p-5 ring-1 ring-white backdrop-blur">
-      <h3 className="font-black text-brand-500 sm:text-lg">{t}</h3>
+    <div className="reveal rounded-[20px] bg-white/80 p-5 ring-1 ring-white backdrop-blur">
+      <h3 className="font-bold text-brand-500 sm:text-lg">{t}</h3>
       <p className="mt-1 text-ink/80">{d}</p>
     </div>
   );

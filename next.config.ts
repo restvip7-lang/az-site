@@ -41,12 +41,19 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "images.unsplash.com", pathname: "/**" },
     ],
     deviceSizes: [640, 828, 1080, 1280, 1920],
+    // Same list as IMG_QUALITIES in src/lib/image-sizes.ts (Next 16 requires it to be declared).
+    qualities: [60, 70, 75, 85],
     imageSizes: [96, 256, 384],
   },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
       { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      // Static photos and the hero film change rarely: a week in browsers and CDNs, then revalidated.
+      ...["/img/:path*", "/video/:path*", "/brand/:path*", "/citizenship/:path*"].map((source) => ({
+        source,
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }],
+      })),
     ];
   },
   async rewrites() {

@@ -39,17 +39,17 @@ export default async function Team({ params }: Props) {
       <JsonLd data={ld()} />
       <header className="mb-10 sm:mb-14">
         <p className="eyebrow text-brand-500">{tr("Команда AZPO", "The AZPO team")}</p>
-        <h1 className="mt-3 max-w-3xl text-balance text-4xl font-black leading-[1] tracking-[-0.04em] text-ink sm:text-6xl">{isEn() ? <>The people who <span className="slant">handle</span> your purchase</> : <>Люди, которые <span className="slant">ведут</span> вашу сделку</>}</h1>
+        <h1 className="mt-3 max-w-3xl text-balance text-4xl font-bold leading-[1] tracking-[-0.04em] text-ink sm:text-6xl">{isEn() ? <>The people who <span className="slant">handle</span> your purchase</> : <>Люди, которые <span className="slant">ведут</span> вашу сделку</>}</h1>
         <p className="mt-5 max-w-2xl text-pretty text-lg text-slate-600">{tr("Доверие и прозрачность — основа нашего бизнеса. Выбирая Azpo, вы сотрудничаете с командой, которая ставит ваши интересы на первое место.", "Trust and transparency are the basis of our business. When you choose Azpo, you work with a team that puts your interests first.")}</p>
       </header>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
         {members().map(({ name, role, photo }, i) => (
           <li key={photo} className="reveal group">
-            <div className={`relative aspect-[4/5] overflow-hidden bg-brand-100 outline-1 -outline-offset-1 outline-ink/5 ${i % 2 ? "rounded-[8px_28px_8px_28px]" : "rounded-[28px_8px_28px_8px]"}`}>
+            <div className={`relative aspect-[4/5] overflow-hidden bg-brand-100 outline-1 -outline-offset-1 outline-ink/5 ${i % 2 ? "rounded-[20px]" : "rounded-[20px]"}`}>
               <Image src={photo} alt={name} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px" className="object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
             </div>
-            <h2 className="mt-3 flex items-start gap-2 text-base font-black leading-tight text-ink">
-              <span aria-hidden className="mt-0.5 h-4 w-1.5 shrink-0 -skew-x-[20deg] bg-sky" />{name}
+            <h2 className="mt-3 flex items-start gap-2 text-base font-bold leading-tight text-ink">
+              {name}
             </h2>
             <p className="mt-1 pl-3.5 text-sm text-slate-600">{role}</p>
           </li>

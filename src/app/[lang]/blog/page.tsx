@@ -30,7 +30,7 @@ export default async function Blog() {
           {all.map((a, i) => <ArticleCard key={a.id} a={a} big={i === 0} />)}
         </div>
       ) : (
-        <p className="rounded-[28px_8px_28px_8px] bg-white p-8 text-slate-600">Статьи скоро появятся.</p>
+        <p className="rounded-[20px] bg-white p-8 text-slate-600">Статьи скоро появятся.</p>
       )}
     </div>
   );

@@ -29,7 +29,7 @@ export default function GlobalNotFound() {
         <Logo />
         <MarkShapes className="mx-auto mt-12 w-32" />
         <p className="eyebrow mt-8 text-brand-500">Ошибка 404</p>
-        <h1 className="mt-3 text-balance text-4xl font-black tracking-tight text-ink sm:text-5xl">Страница <span className="slant">не найдена</span></h1>
+        <h1 className="mt-3 text-balance text-4xl font-bold tracking-tight text-ink sm:text-5xl">Страница <span className="slant">не найдена</span></h1>
         <p className="mt-4 max-w-md text-pretty text-slate-600">Ссылка устарела или набрана с ошибкой.</p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <Link href={R.sale} className="btn btn-primary">Каталог недвижимости</Link>

@@ -6,6 +6,7 @@ import { routes } from "@/lib/routes";
 import { trIn } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 import { track } from "@/lib/track";
+import { MessengerIcon } from "./icons";
 
 type State = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "error"; text: string };
 
@@ -57,20 +58,20 @@ export default function LeadForm({ context, dark = false }: { context?: string; 
   if (state.kind === "sent") {
     return (
       <div role="status" className="space-y-3">
-        <p className={`text-xl font-black ${dark ? "text-white" : "text-ink"}`}>{t(`Спасибо, ${name}! Заявка отправлена.`, `Thank you, ${name}! Your request has been sent.`)}</p>
+        <p className={`text-xl font-bold ${dark ? "text-white" : "text-ink"}`}>{t(`Спасибо, ${name}! Заявка отправлена.`, `Thank you, ${name}! Your request has been sent.`)}</p>
         <p className={`text-sm ${muted}`}>{t(`Менеджер AZPO свяжется с вами по номеру ${phone} в рабочее время. Если удобнее, напишите нам сразу:`, `An AZPO manager will call you at ${phone} during office hours. Or message us right away:`)}</p>
         <a href={waHref} target="_blank" rel="noopener" className={`btn w-full ${dark ? "btn-sky" : "btn-primary"}`}>{t("Написать в WhatsApp", "Message on WhatsApp")}</a>
       </div>
     );
   }
 
-  const input = `w-full rounded-full px-5 py-3.5 text-base outline-none ring-1 transition-[box-shadow,background-color] duration-150 ease-out focus:ring-2 sm:text-sm ${dark ? "bg-white/10 text-white placeholder:text-white/60 ring-white/25 focus:ring-sky" : "bg-sand text-ink placeholder:text-slate-500 ring-brand-500/15 focus:ring-brand-500"}`;
+  const input = dark ? "field !border-white/40 !bg-white/10 !text-white placeholder:!text-white/70" : "field";
   return (
     <form onSubmit={submit} className="space-y-3">
       <label className="sr-only" htmlFor={`${uid}-name`}>{t("Имя", "Name")}</label>
-      <input id={`${uid}-name`} required minLength={2} maxLength={80} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Ваше имя", "Your name")} className={input} autoComplete="name" />
+      <input id={`${uid}-name`} required minLength={2} maxLength={80} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Имя", "Name")} className={input} autoComplete="name" />
       <label className="sr-only" htmlFor={`${uid}-phone`}>{t("Телефон", "Phone")}</label>
-      <input id={`${uid}-phone`} required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t("Телефон или WhatsApp", "Phone or WhatsApp")} className={input} type="tel" inputMode="tel" pattern="[+\d\s()\-]{7,25}" title={t("Цифры, можно с + и пробелами", "Digits, + and spaces allowed")} autoComplete="tel" />
+      <input id={`${uid}-phone`} required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t("Номер телефона", "Phone number")} className={input} type="tel" inputMode="tel" pattern="[+\d\s()\-]{7,25}" title={t("Цифры, можно с + и пробелами", "Digits, + and spaces allowed")} autoComplete="tel" />
       <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label htmlFor={`${uid}-website`}>Website</label>
         <input id={`${uid}-website`} tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
@@ -79,9 +80,17 @@ export default function LeadForm({ context, dark = false }: { context?: string; 
         <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-brand-500" />
         <span>{t("Согласен на обработку персональных данных в соответствии с", "I agree to the processing of my personal data under the")} <Link href={routes(lang).privacy} className={link}>{t("политикой конфиденциальности", "privacy policy")}</Link></span>
       </label>
-      <button disabled={state.kind === "sending"} className={`btn w-full disabled:opacity-60 ${dark ? "btn-sky" : "btn-primary"}`}>
-        {state.kind === "sending" ? t("Отправляем…", "Sending…") : t("Получить консультацию", "Get a consultation")}
-      </button>
+      <div className="flex items-center gap-3 pt-1">
+        <button disabled={state.kind === "sending"} className={`group flex h-12 flex-1 items-center justify-between rounded-full pl-6 pr-1.5 text-sm font-bold transition-colors disabled:opacity-60 ${dark ? "bg-white text-brand-500" : "bg-brand-500 text-white hover:bg-brand-600"}`}>
+          <span className="flex-1 text-center">{state.kind === "sending" ? t("Отправляем…", "Sending…") : t("Отправить", "Send")}</span>
+          <span aria-hidden className={`flex h-9 w-9 items-center justify-center rounded-full transition-transform duration-200 group-hover:translate-x-0.5 ${dark ? "bg-brand-500 text-white" : "bg-white text-brand-500"}`}>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </span>
+        </button>
+        <span className={`text-sm ${muted}`}>{t("или", "or")}</span>
+        <a href={CONTACTS.telegram} target="_blank" rel="noopener" aria-label="Telegram" className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-500 shadow-[0_1px_4px_rgb(0_0_0/0.2)] transition-colors hover:bg-sky hover:text-white"><MessengerIcon name="telegram" /></a>
+        <a href={waHref} target="_blank" rel="noopener" aria-label="WhatsApp" className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#128c4a] shadow-[0_1px_4px_rgb(0_0_0/0.2)] transition-colors hover:bg-[#25D366] hover:text-white"><MessengerIcon name="whatsapp" /></a>
+      </div>
       {state.kind === "error" && (
         <p role="alert" className={`text-sm ${dark ? "text-white" : "text-alert"}`}>
           {state.text}{" "}

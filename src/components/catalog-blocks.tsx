@@ -10,13 +10,13 @@ export function Breadcrumbs({ items, current }: { items: Crumb[]; current?: stri
   const all = current ? [...items, { name: current, href: "" }] : items;
   return (
     <>
-      <nav aria-label={tr("Хлебные крошки", "Breadcrumbs")} className="mb-5 text-sm font-bold text-slate-500">
+      <nav aria-label={tr("Хлебные крошки", "Breadcrumbs")} className="mb-4 text-sm">
         <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
           {all.map((c, i) => (
             <li key={`${c.href}${i}`} className="flex items-center gap-1.5">
-              {i > 0 && <span aria-hidden className="text-slate-300">/</span>}
+              {i > 0 && <span aria-hidden className="text-brand-500">»</span>}
               {c.href && i < all.length - 1 ? (
-                <Link href={c.href} className="transition-colors hover:text-brand-500">{c.name}</Link>
+                <Link href={c.href} className="font-bold text-brand-500 transition-colors hover:text-sky">{c.name}</Link>
               ) : (
                 <span aria-current="page" className="text-ink">{c.name}</span>
               )}
@@ -45,9 +45,8 @@ export function LinkBlock({ title, items, id }: { title: string; items: LinkItem
   if (!items.length) return null;
   return (
     <section aria-labelledby={id} className="mt-12">
-      <h2 id={id} className="mb-4 flex items-center gap-3 text-xl font-black tracking-tight text-ink sm:text-2xl">
-        <span aria-hidden className="h-5 w-1.5 -skew-x-[20deg] bg-sky" />
-        {title}
+      <h2 id={id} className="mb-4 flex items-center gap-3 text-xl font-bold tracking-tight text-ink sm:text-2xl">
+                {title}
       </h2>
       <ul className="flex flex-wrap gap-2">
         {items.map((l) => (
@@ -72,19 +71,18 @@ export function GeoCards({ title, items, images }: { title?: string; items: Link
   return (
     <section aria-labelledby={title ? "geo-h" : undefined} aria-label={title ? undefined : tr("Районы", "Areas")} className="mb-10">
       {title && (
-        <h2 id="geo-h" className="mb-4 flex items-center gap-3 text-xl font-black tracking-tight text-ink sm:text-2xl">
-          <span aria-hidden className="h-5 w-1.5 -skew-x-[20deg] bg-brand-500" />
+        <h2 id="geo-h" className="mb-4 flex items-center gap-3 text-xl font-bold tracking-tight text-ink sm:text-2xl">
           {title}
         </h2>
       )}
       <ul className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-5">
         {items.map((g, i) => (
           <li key={g.href} className="w-[46%] shrink-0 snap-start sm:w-auto">
-            <Link href={g.href} className={`group relative isolate flex aspect-[4/5] flex-col justify-end overflow-hidden p-4 text-white ${i % 2 ? "rounded-[10px_26px_10px_26px]" : "rounded-[26px_10px_26px_10px]"}`}>
+            <Link href={g.href} className={`group relative isolate flex aspect-[4/5] flex-col justify-end overflow-hidden p-4 text-white ${i % 2 ? "rounded-[20px]" : "rounded-[20px]"}`}>
               {/* The first cards are on the first screen of a phone and are its largest picture (LCP): no lazy loading. */}
               {images[g.href] && <Image src={images[g.href]!} alt="" fill loading={i < 2 ? "eager" : "lazy"} fetchPriority={i < 2 ? "high" : "auto"} sizes="(max-width: 640px) 46vw, 240px" className="-z-20 object-cover transition-transform duration-700 ease-out group-hover:scale-105" />}
               <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/85 via-ink/20 to-brand-700/30" />
-              <span className="text-lg font-black leading-tight">{g.label}</span>
+              <span className="text-lg font-bold leading-tight">{g.label}</span>
               <span className="mt-0.5 text-sm font-bold tabular-nums text-sky">{objects(g.count)}</span>
             </Link>
           </li>
@@ -96,10 +94,10 @@ export function GeoCards({ title, items, images }: { title?: string; items: Link
 
 export function SeoText({ blocks }: { blocks: SeoBlock[] }) {
   return (
-    <section aria-label={tr("О подборке", "About this selection")} className="mt-16 grid gap-8 rounded-[36px_10px_36px_10px] bg-white p-6 sm:p-10 lg:grid-cols-2">
+    <section aria-label={tr("О подборке", "About this selection")} className="mt-16 grid gap-8 rounded-[40px] bg-white p-6 sm:p-10 lg:grid-cols-2">
       {blocks.map((b) => (
         <div key={b.h}>
-          <h2 className="text-balance text-xl font-black tracking-tight text-ink sm:text-2xl">{b.h}</h2>
+          <h2 className="text-balance text-xl font-bold tracking-tight text-ink sm:text-2xl">{b.h}</h2>
           {b.p.map((t, i) => <p key={i} className="mt-3 text-pretty leading-relaxed text-ink/80">{t}</p>)}
         </div>
       ))}
@@ -111,13 +109,13 @@ export function Faq({ items, title = tr("Частые вопросы", "Frequent
   if (!items.length) return null;
   return (
     <section aria-labelledby="faq-h" className="mt-16">
-      <h2 id="faq-h" className="mb-6 text-balance text-2xl font-black tracking-tight text-ink sm:text-4xl">{title}</h2>
+      <h2 id="faq-h" className="mb-6 text-balance text-2xl font-bold tracking-tight text-ink sm:text-4xl">{title}</h2>
       <div className="grid gap-3">
         {items.map((f) => (
-          <details key={f.q} className="group rounded-[24px_8px_24px_8px] bg-white p-5 ring-1 ring-brand-500/8 open:ring-brand-500/25 sm:p-6">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-black text-ink [&::-webkit-details-marker]:hidden">
+          <details key={f.q} className="group rounded-[20px] bg-white p-5 ring-1 ring-brand-500/8 open:ring-brand-500/25 sm:p-6">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-ink [&::-webkit-details-marker]:hidden">
               <h3 className="text-pretty text-base sm:text-lg">{f.q}</h3>
-              <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px_3px_10px_3px] bg-sand text-brand-500 transition-transform duration-200 ease-out group-open:rotate-45">+</span>
+              <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-sand text-brand-500 transition-transform duration-200 ease-out group-open:rotate-45">+</span>
             </summary>
             <p className="mt-3 text-pretty leading-relaxed text-ink/80">{f.a}</p>
           </details>
@@ -139,8 +137,8 @@ export function PriceStats({ rows, title }: { rows: { label: string; n: number; 
   if (!rows.length) return null;
   return (
     <section aria-labelledby="stats-h" className="mt-12">
-      <h2 id="stats-h" className="mb-4 text-balance text-xl font-black tracking-tight text-ink sm:text-2xl">{title}</h2>
-      <div className="overflow-x-auto rounded-[24px_8px_24px_8px] bg-white ring-1 ring-brand-500/8">
+      <h2 id="stats-h" className="mb-4 text-balance text-xl font-bold tracking-tight text-ink sm:text-2xl">{title}</h2>
+      <div className="overflow-x-auto rounded-[20px] bg-white ring-1 ring-brand-500/8">
         <table className="w-full min-w-[480px] text-left text-sm">
           <thead className="bg-sand text-xs uppercase tracking-wider text-brand-700">
             <tr>
@@ -153,7 +151,7 @@ export function PriceStats({ rows, title }: { rows: { label: string; n: number; 
           <tbody className="tabular-nums">
             {rows.map((r) => (
               <tr key={r.label} className="border-t border-slate-100">
-                <th scope="row" className="px-5 py-3 font-black text-ink">{r.label}</th>
+                <th scope="row" className="px-5 py-3 font-bold text-ink">{r.label}</th>
                 <td className="px-5 py-3">{r.n}</td>
                 <td className="px-5 py-3">{r.from}</td>
                 <td className="px-5 py-3">{r.avgM2 ? `≈ ${r.avgM2.toLocaleString(isEn() ? "en-GB" : "ru-RU")} €` : "—"}</td>
