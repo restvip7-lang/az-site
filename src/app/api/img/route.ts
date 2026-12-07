@@ -1,6 +1,8 @@
 // Image resizer for next/image (see src/lib/image-loader.ts): fetches an allowed photo, resizes it with
 // sharp and answers WebP with a year-long cache, so the CDN (Vercel) or nginx (own server) keeps the result
 // and the photo is made once per size. Only listed hosts and our own image folders, only fixed sizes.
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import sharp from "sharp";
 import { NextResponse, type NextRequest } from "next/server";
 import { IMG_QUALITIES, IMG_WIDTHS, allowedLocal, allowedSource } from "@/lib/image-sizes";
@@ -26,8 +28,17 @@ export async function GET(req: NextRequest) {
   else url = allowedSource(src);
   if (!url) return fail(400, "source not allowed");
 
-  let input: Buffer;
-  try {
+  let input: Buffer | null = null;
+  // Our own pictures are read from disk: fetching them through the site's own URL fails where the deployment
+  // is behind a login (Vercel previews answer 401) and costs a needless round trip everywhere else.
+  if (src.startsWith("/")) {
+    try {
+      input = await readFile(path.join(process.cwd(), "public", url.pathname));
+    } catch {
+      /* not bundled with this function: fetch it below */
+    }
+  }
+  if (!input) try {
     const res = await fetch(url, { signal: AbortSignal.timeout(15_000), headers: { Accept: "image/*" } });
     if (res.status === 404) return fail(404, "not found");
     if (!res.ok) return fail(502, `upstream ${res.status}`);

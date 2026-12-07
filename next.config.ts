@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/og/[file]": ["./src/fonts/og/**", "./public/img/dest/**"],
     "/[lang]/opengraph-image": ["./src/fonts/og/**", "./public/img/dest/istanbul.webp"],
+    // The image route reads our own pictures from disk (see src/app/api/img/route.ts).
+    "/api/img": ["./public/img/**", "./public/brand/**", "./public/citizenship/**"],
   },
   images: {
     // Every next/image goes through our own resizer /api/img/ (src/lib/image-loader.ts): works the same on

@@ -85,9 +85,12 @@ export default function PropertyCard({ p, priority = false, list = false }: { p:
               {chips.map(([, c, en]) => <span key={c} className={`rounded-full px-2.5 py-0.5 ${HIGHLIGHT[c]}`}>{lang === "en" ? en : c}</span>)}
             </div>
           )}
-          <span aria-hidden className={`mt-auto flex h-10 items-center justify-center rounded-full border-2 border-brand-500 text-sm text-brand-500 transition-colors duration-200 group-hover:bg-brand-500 group-hover:text-white ${list ? "mt-4 w-40 max-sm:hidden" : "mt-3.5 w-full"}`}>
-            {t("Подробнее", "Details")}
-          </span>
+          {/* Spacer pushes the button down; the padding keeps a gap under the chips whatever the card height. */}
+          <div className={`mt-auto ${list ? "pt-4 max-sm:hidden" : "pt-4"}`}>
+            <span aria-hidden className={`flex h-10 items-center justify-center rounded-full border-2 border-brand-500 text-sm text-brand-500 transition-colors duration-200 group-hover:bg-brand-500 group-hover:text-white ${list ? "w-40" : "w-full"}`}>
+              {t("Подробнее", "Details")}
+            </span>
+          </div>
         </div>
       </div>
       {/* Outside the link: a button inside an <a> is not allowed. */}
