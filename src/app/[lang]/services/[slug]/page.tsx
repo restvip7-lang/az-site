@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -5,158 +6,264 @@ import { listingPath } from "@/lib/catalog";
 import { CONTACTS } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
-import { setLang, tr } from "@/lib/lang";
-import { SERVICES, SERVICE_BY_SLUG, serviceLd } from "@/lib/services";
+import { isEn, setLang, tr } from "@/lib/lang";
+import { OWN_PAGE, SERVICES, SERVICE_BY_SLUG, serviceHref, serviceLd, servicesHere } from "@/lib/services";
 import { JsonLd } from "@/lib/site";
 import { seoFor, withSeo } from "@/lib/admin/seo";
 import LeadForm from "@/components/LeadForm";
 import { Breadcrumbs, Faq } from "@/components/catalog-blocks";
-import { Arrow, Check, MarkShapes } from "@/components/ui";
+import { MessengerIcon } from "@/components/icons";
+import { ArrowDot, Check, SectionHead } from "@/components/ui";
 
-// Citizenship has its own static page; the other services are rendered from lib/services.
+// Citizenship and the transfer have their own pages; the other services are rendered from lib/services.
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return SERVICES.filter((s) => s.slug !== "citizenship").map((s) => ({ slug: s.slug }));
+  return SERVICES.filter((s) => !OWN_PAGE.has(s.slug)).map((s) => ({ slug: s.slug }));
 }
 
 type Props = { params: Promise<{ lang: string; slug: string }> };
 
+const find = (slug: string) => {
+  const s = SERVICE_BY_SLUG[slug];
+  return !s || OWN_PAGE.has(s.slug) || (isEn() && s.ruOnly) ? undefined : s;
+};
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, slug } = await params;
   setLang(lang);
-  const s = SERVICE_BY_SLUG[slug];
+  const s = find(slug);
   if (!s) return {};
   const url = R.service(s.slug);
-  return withSeo({ title: { absolute: `${s.title} | AZPO Estate` }, description: s.description, alternates: alternates(url), openGraph: { title: s.title, description: s.description, url } }, await seoFor(url));
+  return withSeo(
+    {
+      title: { absolute: `${s.title} | AZPO Estate` },
+      description: s.description,
+      alternates: alternates(url, s.ruOnly ? ["ru"] : undefined),
+      openGraph: { title: s.title, description: s.description, url, images: [s.photo] },
+    },
+    await seoFor(url),
+  );
 }
 
 /** Catalogue landings that fit each service. */
-const related = (): Record<string, [string, string][]> => ({
-  "residence-permit": [
-    [tr("Квартиры под ВНЖ", "Apartments for a residence permit"), listingPath({ deal: "sale", type: "apartments", feature: "residence-permit" })],
-    [tr("Квартиры в Алании", "Apartments in Alanya"), listingPath({ city: "alanya", deal: "sale", type: "apartments" })],
-    [tr("Квартиры в Анталии", "Apartments in Antalya"), listingPath({ city: "antalya", deal: "sale", type: "apartments" })],
-  ],
-  "due-diligence": [
-    [tr("Вторичное жильё", "Resale homes"), listingPath({ deal: "sale", type: "apartments", feature: "resale" })],
-    [tr("Квартиры от застройщика", "Apartments from the developer"), listingPath({ deal: "sale", type: "apartments", feature: "from-developer" })],
-    [tr("Новостройки от застройщиков", "New builds from developers"), R.complexes],
-  ],
-  "after-sales": [
-    [tr("Квартиры для инвестиций", "Apartments for investment"), listingPath({ deal: "sale", type: "apartments", feature: "investment" })],
-    [tr("Квартиры 1+1", "1+1 apartments"), listingPath({ deal: "sale", type: "apartments", feature: "1-bedroom" })],
-    [tr("Квартиры с видом на море", "Apartments with a sea view"), listingPath({ deal: "sale", type: "apartments", feature: "sea-view" })],
-  ],
-});
+const related = (): Record<string, [string, string][]> => {
+  const apts = (feature?: string, city?: string) => listingPath({ city, deal: "sale", type: "apartments", feature });
+  return {
+    "viewing-tour": [
+      [tr("Квартиры в Алании", "Apartments in Alanya"), apts(undefined, "alanya")],
+      [tr("Квартиры в Анталии", "Apartments in Antalya"), apts(undefined, "antalya")],
+      [tr("Новостройки от застройщиков", "New builds from developers"), R.complexes],
+      [tr("Виллы", "Villas"), listingPath({ deal: "sale", type: "villas" })],
+    ],
+    "online-viewing": [
+      [tr("Квартиры от застройщика", "Apartments from the developer"), apts("from-developer")],
+      [tr("Вторичное жильё", "Resale homes"), apts("resale")],
+      [tr("Квартиры с видом на море", "Apartments with a sea view"), apts("sea-view")],
+      [tr("Новостройки от застройщиков", "New builds from developers"), R.complexes],
+    ],
+    "legal-consultation": [
+      [tr("Вторичное жильё", "Resale homes"), apts("resale")],
+      [tr("Квартиры под ВНЖ", "Apartments for a residence permit"), apts("residence-permit")],
+      [tr("Новостройки от застройщиков", "New builds from developers"), R.complexes],
+    ],
+    "residence-permit": [
+      [tr("Квартиры под ВНЖ", "Apartments for a residence permit"), apts("residence-permit")],
+      [tr("Квартиры в Алании", "Apartments in Alanya"), apts(undefined, "alanya")],
+      [tr("Квартиры в Анталии", "Apartments in Antalya"), apts(undefined, "antalya")],
+    ],
+    "due-diligence": [
+      [tr("Вторичное жильё", "Resale homes"), apts("resale")],
+      [tr("Квартиры от застройщика", "Apartments from the developer"), apts("from-developer")],
+      [tr("Новостройки от застройщиков", "New builds from developers"), R.complexes],
+    ],
+    "after-sales": [
+      [tr("Квартиры для инвестиций", "Apartments for investment"), apts("investment")],
+      [tr("Квартиры 1+1", "1+1 apartments"), apts("1-bedroom")],
+      [tr("Квартиры с видом на море", "Apartments with a sea view"), apts("sea-view")],
+    ],
+  };
+};
 
 export default async function ServicePage({ params }: Props) {
   const { lang, slug } = await params;
   setLang(lang);
-  const s = SERVICE_BY_SLUG[slug];
-  const RELATED = related();
-  if (!s || s.slug === "citizenship") notFound();
+  const s = find(slug);
+  if (!s) notFound();
   const url = R.service(s.slug);
-  const others = SERVICES.filter((x) => x.slug !== s.slug);
+  const rel = related()[s.slug];
+  const others = servicesHere().filter((x) => x.slug !== s.slug);
   const seo = await seoFor(url);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6">
-      <Breadcrumbs items={[{ name: tr("Главная", "Home"), href: R.home }, { name: tr("Услуги", "Services"), href: R.services }, { name: s.name, href: url }]} />
+    <div className="overflow-x-clip pb-16">
       <JsonLd data={serviceLd(s, url)} />
+      <div className="mx-auto max-w-[1600px] px-4 pt-5 sm:px-6 2xl:px-[50px]">
+        <Breadcrumbs items={[{ name: tr("Главная", "Home"), href: R.home }, { name: tr("Услуги", "Services"), href: R.services }, { name: s.name, href: url }]} />
+      </div>
 
-      {/* Hero */}
-      <section className="hatch-light relative isolate overflow-hidden rounded-[40px] bg-brand-500 px-6 py-12 text-white sm:px-12 sm:py-16 lg:rounded-[40px]">
-        <MarkShapes light className="pointer-events-none absolute -right-16 -top-10 -z-10 w-[360px] opacity-50 sm:w-[520px]" />
-        <p className="eyebrow animate-rise text-sky">{tr("Услуги AZPO", "AZPO services")}</p>
-        <h1 className="mt-3 max-w-3xl animate-rise text-balance text-4xl font-bold leading-[1] tracking-[-0.04em] [animation-delay:60ms] sm:text-6xl">{seo?.h1 ?? s.name}</h1>
-        <p className="mt-5 max-w-2xl animate-rise text-pretty text-lg text-white/85 [animation-delay:120ms]">{seo?.intro ?? s.lead}</p>
-        <div className="mt-8 flex animate-rise flex-col gap-3 [animation-delay:180ms] sm:flex-row">
-          <a href="#service-form" className="btn btn-sky">{tr("Получить консультацию", "Get a consultation")} <Arrow /></a>
-          <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="btn btn-ghost-light">{tr("Написать в WhatsApp", "Message on WhatsApp")}</a>
+      {/* ───────────── Hero ───────────── */}
+      <section className="px-2 sm:px-4">
+        <div className="mx-auto grid max-w-[1600px] gap-2 lg:grid-cols-[1.08fr_1fr]">
+          <div className="relative isolate flex flex-col justify-between overflow-hidden rounded-[32px] bg-brand-700 p-6 text-white sm:rounded-[40px] sm:p-10 lg:min-h-[620px] lg:p-14">
+            <div aria-hidden className="absolute -left-24 -top-24 -z-10 h-80 w-80 rounded-full bg-brand-500 blur-3xl" />
+            <div aria-hidden className="absolute -bottom-32 right-0 -z-10 h-80 w-80 rounded-full bg-sky/25 blur-3xl" />
+            <div>
+              <p className="eyebrow text-sky">{tr("Услуги AZPO", "AZPO services")}</p>
+              <h1 className="mt-4 text-balance text-4xl font-bold leading-[1.02] tracking-[-0.035em] sm:text-6xl">{seo?.h1 ?? s.name}</h1>
+              <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-white/85">{seo?.intro ?? s.lead}</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a href="#service-form" className="btn group bg-white text-brand-700 shadow-[0_14px_30px_-14px_rgb(0_0_0/0.6)] hover:bg-brand-50">
+                  {tr("Получить консультацию", "Get a consultation")}
+                  <ArrowDot className="transition-transform group-hover:translate-x-0.5" />
+                </a>
+                <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="btn text-white ring-1 ring-white/35 hover:bg-white/10">
+                  <MessengerIcon name="whatsapp" size={18} />WhatsApp
+                </a>
+              </div>
+            </div>
+            {s.facts && (
+              <dl className="mt-10 grid grid-cols-3 gap-3 border-t border-white/15 pt-6 sm:gap-6">
+                {s.facts.map(([v, l]) => (
+                  <div key={v}>
+                    <dt className="sr-only">{l}</dt>
+                    <dd className="text-lg font-bold leading-tight tracking-tight sm:text-2xl">{v}</dd>
+                    <dd className="mt-1 text-[13px] leading-snug text-white/70 sm:text-sm">{l}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+          <div className="relative min-h-[360px] overflow-hidden rounded-[32px] bg-brand-900 sm:min-h-[520px] sm:rounded-[40px]">
+            <Image src={s.photo} alt={s.photoAlt} fill priority sizes="(max-width: 1024px) 100vw, 780px" className="object-cover" />
+            {s.badge && (
+              <div className="absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-[22px] bg-white/92 p-3 pr-5 shadow-[0_16px_40px_-20px_rgb(0_0_0/0.6)] backdrop-blur sm:inset-x-auto sm:bottom-6 sm:left-6 sm:p-4 sm:pr-6">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-brand-500 text-white"><Check /></span>
+                <span>
+                  <span className="block font-bold leading-tight text-ink">{s.badge[0]}</span>
+                  <span className="block text-sm text-ink/65">{s.badge[1]}</span>
+                </span>
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
-      {/* What we check / what is included */}
-      {s.checks && (
-        <section aria-labelledby="checks-h" className="mt-16">
-          <h2 id="checks-h" className="mb-6 text-balance text-2xl font-bold tracking-tight text-ink sm:text-4xl">{s.checks.h}</h2>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {s.checks.items.map(([h, d], i) => (
-              <li key={h} className={`reveal bg-white p-6 shadow-[0_1px_2px_rgb(22_52_87/0.06),0_18px_40px_-30px_rgb(22_52_87/0.6)] ${i % 2 ? "rounded-[20px]" : "rounded-[20px]"}`}>
-                <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-sand text-brand-500"><Check /></span>
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
+        {/* ───────────── What is included ───────────── */}
+        {s.checks && (
+          <section className="pt-16 sm:pt-24">
+            <SectionHead title={s.checks.h} sub={s.checksSub} />
+            <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+              {s.checks.items.map(([h, d]) => (
+                <li key={h} className="reveal rounded-[28px] bg-white p-6 ring-1 ring-brand-500/8 sm:p-7">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-[16px] bg-brand-500 text-white"><Check /></span>
+                  <h3 className="mt-5 text-lg font-bold leading-snug text-ink">{h}</h3>
+                  <p className="mt-2 text-pretty text-[15px] leading-relaxed text-ink/70">{d}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* ───────────── Steps ───────────── */}
+        <section className="pt-16 sm:pt-24">
+          <SectionHead title={isEn() ? <>How we <span className="slant">work</span></> : <>Как мы <span className="slant">работаем</span></>} />
+          <ol className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+            {s.steps.map(([h, d], i) => (
+              <li key={h} className="reveal rounded-[28px] bg-white p-6 ring-1 ring-brand-500/8">
+                <span className="text-5xl font-bold tabular-nums leading-none tracking-tight text-sky">{String(i + 1).padStart(2, "0")}</span>
                 <h3 className="mt-4 text-lg font-bold text-ink">{h}</h3>
-                <p className="mt-2 text-pretty text-sm leading-relaxed text-slate-600">{d}</p>
+                <p className="mt-2 text-pretty text-[15px] leading-relaxed text-ink/70">{d}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* ───────────── Timing and cost ───────────── */}
+        {s.terms.length > 0 && (
+          <section className="pt-16 sm:pt-24">
+            <div className="grid gap-6 rounded-[32px] bg-sand p-6 sm:rounded-[40px] sm:p-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-10">
+              <div>
+                <h2 className="text-balance text-3xl font-bold leading-tight tracking-tight text-ink sm:text-[2.6rem]">{isEn() ? <>Timing and <span className="slant">cost</span></> : <>Сроки и <span className="slant">стоимость</span></>}</h2>
+                <p className="mt-3 max-w-sm text-pretty text-ink/70">{tr("Точные сроки и цену для вашего случая назовёт специалист AZPO на консультации.", "An AZPO specialist will give the exact timing and price for your case at the consultation.")}</p>
+              </div>
+              <dl className="grid gap-3 sm:grid-cols-2">
+                {s.terms.map(([h, d]) => (
+                  <div key={h} className="rounded-[24px] bg-white p-6">
+                    <dt className="eyebrow text-brand-500">{h}</dt>
+                    <dd className="mt-2 text-pretty leading-relaxed text-ink/85">{d}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </section>
+        )}
+
+        {/* ───────────── Matching properties ───────────── */}
+        {rel && (
+          <section className="pt-12">
+            <h2 className="mb-4 text-xl font-bold tracking-tight text-ink sm:text-2xl">{tr("Подходящие объекты", "Matching properties")}</h2>
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {rel.map(([l, h]) => (
+                <li key={h}>
+                  <Link href={h} className="group flex items-center justify-between gap-3 rounded-[20px] bg-white px-5 py-4 font-bold text-ink ring-1 ring-brand-500/10 transition-[color,box-shadow] duration-200 ease-out hover:text-brand-500 hover:ring-brand-500/40">
+                    {l}
+                    <ArrowDot className="shrink-0 transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* ───────────── Form ───────────── */}
+        <section id="service-form" className="scroll-mt-28 pt-16 sm:pt-24">
+          <div className="grid gap-4 lg:grid-cols-[1.3fr_0.7fr] lg:items-start">
+            <div className="rounded-[32px] bg-white p-5 sm:rounded-[40px] sm:p-9">
+              <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{tr("Обсудим вашу задачу", "Let's discuss your case")}</h2>
+              <p className="mb-6 mt-2 text-ink/65">{tr("Оставьте телефон: специалист AZPO ответит в WhatsApp или Telegram.", "Leave your phone number: an AZPO specialist will reply on WhatsApp or Telegram.")}</p>
+              <LeadForm context={s.name} />
+            </div>
+            <aside className="relative isolate overflow-hidden rounded-[32px] bg-brand-700 p-6 text-white sm:rounded-[40px] sm:p-8 lg:sticky lg:top-28">
+              <div aria-hidden className="absolute -right-20 -top-20 -z-10 h-56 w-56 rounded-full bg-sky/25 blur-3xl" />
+              <p className="text-xl font-bold">{tr("Удобнее написать?", "Prefer to message?")}</p>
+              <p className="mt-2 text-pretty text-white/80">{tr("Опишите задачу в мессенджере, и специалист AZPO ответит.", "Describe your case in a messenger, and an AZPO specialist will reply.")}</p>
+              <div className="mt-6 grid gap-2.5">
+                <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="btn justify-start bg-[#25d366] text-white hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />WhatsApp</a>
+                <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="btn justify-start bg-[#2aabee] text-white hover:brightness-105"><MessengerIcon name="telegram" size={18} />Telegram</a>
+                <a href={CONTACTS.phoneHref} className="btn justify-start bg-white/10 tabular-nums text-white ring-1 ring-white/25 hover:bg-white/15"><MessengerIcon name="phone" size={18} />{CONTACTS.phone}</a>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <Faq items={s.faq} />
+
+        {/* ───────────── Other services ───────────── */}
+        <section className="pt-16 sm:pt-20">
+          <SectionHead
+            title={isEn() ? <>Other <span className="slant">services</span></> : <>Другие <span className="slant">услуги</span></>}
+            action={<Link href={R.services} className="group inline-flex items-center gap-2 font-bold text-brand-500">{tr("Все услуги AZPO", "All AZPO services")}<ArrowDot className="transition-transform group-hover:translate-x-0.5" /></Link>}
+          />
+          <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {others.map((o) => (
+              <li key={o.slug}>
+                <Link href={serviceHref(o.slug, R)} className="group flex h-full flex-col overflow-hidden rounded-[24px] bg-white ring-1 ring-brand-500/8 transition-shadow duration-200 hover:shadow-[0_18px_40px_-26px_rgb(22_52_87/0.55)]">
+                  <span className="relative block aspect-[4/3] overflow-hidden bg-brand-900">
+                    <Image src={o.photo} alt="" fill sizes="(max-width: 1024px) 50vw, 300px" className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
+                  </span>
+                  <span className="flex flex-1 flex-col p-4 sm:p-5">
+                    <span className="font-bold leading-snug text-ink group-hover:text-brand-500">{o.menu ?? o.name}</span>
+                    {o.hint && <span className="mt-1 text-sm leading-snug text-ink/60">{o.hint}</span>}
+                  </span>
+                </Link>
               </li>
             ))}
           </ul>
         </section>
-      )}
 
-      {/* Steps */}
-      <section aria-labelledby="steps-h" className="mt-16">
-        <h2 id="steps-h" className="mb-6 text-balance text-2xl font-bold tracking-tight text-ink sm:text-4xl">{tr("Как мы работаем", "How we work")}</h2>
-        <ol className="grid gap-px overflow-hidden rounded-[20px] bg-brand-500/15 sm:grid-cols-2 lg:grid-cols-3">
-          {s.steps.map(([h, d], i) => (
-            <li key={h} className="bg-white p-6">
-              <span className="text-3xl font-bold tabular-nums tracking-tight text-brand-500">{String(i + 1).padStart(2, "0")}</span>
-              <h3 className="mt-2 font-bold text-ink">{h}</h3>
-              <p className="mt-1.5 text-pretty text-sm leading-relaxed text-slate-600">{d}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* Timing and cost */}
-      <section aria-labelledby="terms-h" className="mt-16 grid gap-4 lg:grid-cols-[1fr_2fr]">
-        <h2 id="terms-h" className="text-balance text-2xl font-bold tracking-tight text-ink sm:text-4xl">{tr("Сроки и стоимость", "Timing and cost")}</h2>
-        <dl className="grid gap-4 sm:grid-cols-2">
-          {s.terms.map(([h, d]) => (
-            <div key={h} className="rounded-[20px] bg-sand p-6">
-              <dt className="eyebrow text-brand-500">{h}</dt>
-              <dd className="mt-2 text-pretty leading-relaxed text-ink/85">{d}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      {/* Related catalogue landings */}
-      {RELATED[s.slug] && (
-        <section aria-labelledby="related-h" className="mt-12">
-          <h2 id="related-h" className="mb-4 flex items-center gap-3 text-xl font-bold tracking-tight text-ink sm:text-2xl">
-            {tr("Подходящие объекты", "Matching properties")}
-          </h2>
-          <ul className="flex flex-wrap gap-2 text-sm font-bold">
-            {RELATED[s.slug].map(([l, h]) => (
-              <li key={h}><Link href={h} className="inline-block rounded-full bg-white px-4 py-2.5 text-ink ring-1 ring-brand-500/10 transition-[color,box-shadow] duration-200 ease-out hover:text-brand-500 hover:ring-brand-500/40">{l}</Link></li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <Faq items={s.faq} />
-
-      {/* Form */}
-      <section id="service-form" aria-labelledby="form-h" className="mt-16 grid scroll-mt-24 overflow-hidden rounded-[40px] bg-brand-500 text-white lg:grid-cols-[1.2fr_1fr]">
-        <div className="hatch-light p-6 sm:p-10">
-          <h2 id="form-h" className="text-balance text-2xl font-bold tracking-tight sm:text-4xl">{tr("Обсудим вашу ситуацию", "Let's discuss your situation")}</h2>
-          <p className="mt-3 max-w-lg text-pretty text-white/80">{tr("Опишите задачу: специалист AZPO ответит в WhatsApp или Telegram и назовёт сроки и стоимость для вашего случая.", "Describe what you need: an AZPO specialist will reply on WhatsApp or Telegram with the timing and cost for your case.")}</p>
-        </div>
-        <div className="bg-brand-700/40 p-6 sm:p-10"><LeadForm dark context={s.name} /></div>
-      </section>
-
-      {/* Other services */}
-      <section aria-labelledby="other-h" className="mt-12">
-        <h2 id="other-h" className="mb-4 flex items-center gap-3 text-xl font-bold tracking-tight text-ink sm:text-2xl">
-          {tr("Другие услуги", "Other services")}
-        </h2>
-        <ul className="flex flex-wrap gap-2 text-sm font-bold">
-          {others.map((o) => (
-            <li key={o.slug}><Link href={R.service(o.slug)} className="inline-block rounded-full bg-white px-4 py-2.5 text-ink ring-1 ring-brand-500/10 transition-[color,box-shadow] duration-200 ease-out hover:text-brand-500 hover:ring-brand-500/40">{o.name}</Link></li>
-          ))}
-        </ul>
-      </section>
-
-      {s.draft && <p className="mt-10 text-xs text-slate-500">{tr("Текст страницы — черновик для демо, требует проверки юристами AZPO.", "This page is a draft for the demo and is pending review by AZPO lawyers.")}</p>}
+        {s.draft && <p className="mt-10 text-xs text-slate-500">{tr("Текст страницы — черновик для демо, требует проверки юристами AZPO.", "This page is a draft for the demo and is pending review by AZPO lawyers.")}</p>}
+      </div>
     </div>
   );
 }

@@ -3,11 +3,19 @@ import type { ServiceDef } from "./services";
 
 export const SERVICES_EN: Record<string, Partial<ServiceDef>> = {
   citizenship: {
+    photoAlt: "Istanbul, a view of the Bosphorus",
+    menu: "Citizenship",
+    hint: "A Turkish passport for property from $400,000",
     name: "Citizenship by investment",
     short: "A Turkish passport for the whole family when you buy property worth $400,000 or more.",
     title: "Turkish citizenship by investment in property",
   },
   "residence-permit": {
+    menu: "Residence permit",
+    hint: "A residence permit for the owner and family",
+    photoAlt: "Antalya, a view of the old town and the sea",
+    facts: [["Property check", "before the deposit"], ["Whole family", "spouse and children"], ["Filing", "with a lawyer"]],
+    badge: ["Does the property qualify?", "we check before you buy"],
     name: "Residence permit with a property purchase",
     short: "A residence permit for the owner: we check that the property qualifies and file the documents.",
     title: "Turkish residence permit through buying property",
@@ -45,6 +53,11 @@ export const SERVICES_EN: Record<string, Partial<ServiceDef>> = {
     ],
   },
   "due-diligence": {
+    menu: "Property check",
+    hint: "TAPU, debts and the developer before the deposit",
+    photoAlt: "A lawyer's office at AZPO in Antalya",
+    facts: [["Before the deposit", "we check in advance"], ["Own lawyer", "on AZPO's staff"], ["Report", "with risks and advice"]],
+    badge: ["A report before the deposit", "in plain words, no surprises"],
     name: "Legal due diligence",
     short: "TAPU, iskan, debts and encumbrances, the developer and the contract, before you pay a deposit.",
     title: "Checking property in Turkey before you buy",
@@ -83,6 +96,11 @@ export const SERVICES_EN: Record<string, Partial<ServiceDef>> = {
     ],
   },
   "after-sales": {
+    menu: "After-sales service",
+    hint: "Furniture, rentals, bills and care",
+    photoAlt: "Lounge in the AZPO office in Antalya",
+    facts: [["Keys", "we receive them for you"], ["Rentals", "and management"], ["Reports", "photo and video"]],
+    badge: ["While you are away", "your apartment is looked after"],
     name: "After-sales service",
     short: "Renovation, furniture, rentals, utility bills and management while you are away from Turkey.",
     title: "After-sales service for property in Turkey",
@@ -114,6 +132,16 @@ export const SERVICES_EN: Record<string, Partial<ServiceDef>> = {
       { q: "Who pays the bills while I'm away from Turkey?", a: "You can set up automatic payments through a Turkish bank or have AZPO pay them as part of property management." },
       { q: "Can the apartment be furnished remotely?", a: "Yes. We agree the furniture and appliance package with you, arrange delivery and assembly and send you photo and video reports." },
       { q: "Do you help sell property?", a: "Yes, AZPO helps with resale: valuation, preparing the apartment, viewings and supporting the deal." },
+      { q: "Can I take over the apartment without travelling to Turkey?", a: "Yes. With a power of attorney, an AZPO specialist receives the keys, checks the apartment against the handover act and sends you photos and video." },
+      { q: "Will you help with a residence permit after the purchase?", a: "Yes. The service includes help with the residence permit documents and their renewal." },
     ],
+  },
+  transfer: {
+    menu: "VIP transfer",
+    hint: "Airport, Mercedes minivans",
+    photoAlt: "A Mercedes minivan at the airport",
+    name: "VIP transfer",
+    short: "Meet and greet at Antalya and Gazipaşa airports in Mercedes minivans, child seats, return trips.",
+    title: "VIP airport transfer",
   },
 };

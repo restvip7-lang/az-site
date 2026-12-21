@@ -6,7 +6,7 @@ import "../globals.css";
 import { notFound } from "next/navigation";
 import { LANGS, OG_LOCALE, isLang } from "@/lib/i18n";
 import { setLang, tr } from "@/lib/lang";
-import Header, { type MenuCity, type MenuPick, type MenuType } from "@/components/Header";
+import Header, { type MenuCity, type MenuPick, type MenuService, type MenuType } from "@/components/Header";
 import { getAllProperties } from "@/lib/api";
 import { INDEX_MIN, TYPES, geoIndex, listingPath, select, type Query } from "@/lib/catalog";
 import { cityName, districtName } from "@/lib/geo";
@@ -18,6 +18,7 @@ import RatesSeed from "@/components/RatesSeed";
 import { getEurPerUsd } from "@/lib/fx";
 import Consent from "@/components/Consent";
 import { R } from "@/lib/routes";
+import { serviceHref, servicesHere } from "@/lib/services";
 import { INDEXABLE, JsonLd, SITE_NAME, SITE_URL, organizationLd } from "@/lib/site";
 
 // Lato is the brand typeface. These are the Lato 2.0 files from the azpo.ru source,
@@ -100,6 +101,9 @@ export default async function RootLayout({ children, params }: { children: React
     })
     .filter((p) => p.count >= INDEX_MIN);
   const projects = all.filter((p) => p.isProject).length;
+  const services: MenuService[] = servicesHere()
+    .filter((s) => s.slug !== "citizenship")
+    .map((s) => ({ slug: s.slug, href: serviceHref(s.slug, R), label: s.menu ?? s.name, hint: s.hint ?? "" }));
   const eurPerUsd = await getEurPerUsd();
   return (
     <html lang={lang}>
@@ -108,7 +112,7 @@ export default async function RootLayout({ children, params }: { children: React
           {tr("Перейти к содержанию", "Skip to content")}
         </a>
         <RatesSeed eurPerUsd={eurPerUsd} />
-        <Header cities={menu} types={types} picks={picks} projects={projects} />
+        <Header cities={menu} types={types} picks={picks} projects={projects} services={services} />
         <main id="main" className="flex-1">{children}</main>
         <Footer />
         <FloatingContact />

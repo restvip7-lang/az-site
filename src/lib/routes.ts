@@ -20,6 +20,7 @@ export function routes(lang: Lang) {
     privacy: `${p}/privacy/`,
     search: `${p}/search/`,
     transfer: `${p}/transfer/`,
+    faq: `${p}/faq/`,
   };
 }
 

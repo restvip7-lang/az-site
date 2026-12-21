@@ -15,6 +15,27 @@ import { MessengerIcon } from "./icons";
 export interface MenuCity { href: string; label: string; count: number; districts: { href: string; label: string }[] }
 export interface MenuType { href: string; label: string; count: number }
 export interface MenuPick { href: string; label: string; count: number }
+export interface MenuService { slug: string; href: string; label: string; hint: string }
+
+/** Line icons of the services menu (24×24, stroke). */
+const SERVICE_ICON: Record<string, string> = {
+  "viewing-tour": "M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  "online-viewing": "M3 7.5A1.5 1.5 0 0 1 4.5 6h9A1.5 1.5 0 0 1 15 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 3 16.5zM15 10.5l6-3.5v10l-6-3.5",
+  "due-diligence": "M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3zm-3 9 2 2 4-4",
+  "legal-consultation": "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",
+  "residence-permit": "M3 6h18v12H3zM8.5 12.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5.5 16c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4M14 10h4M14 13.5h3",
+  "after-sales": "M4 11 12 4l8 7v9H4zM9.5 20v-5h5v5",
+  "sell-property": "M3.5 12.5 12 4h7a1 1 0 0 1 1 1v7l-8.5 8.5a1.4 1.4 0 0 1-2 0l-6-6a1.4 1.4 0 0 1 0-2zM16 8.5h.01",
+  transfer: "M4 13l2-6h12l2 6v4H4zM4 13h16M6 17v2M18 17v2M7.5 15h.01M16.5 15h.01",
+};
+
+export function ServiceIcon({ slug, className = "" }: { slug: string; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
+      <path d={SERVICE_ICON[slug] ?? SERVICE_ICON["due-diligence"]} />
+    </svg>
+  );
+}
 
 /** Opens the property page by its number (the "Поиск ID" box of azpo.ru), in the phone menu. */
 function IdSearch({ onDone }: { onDone?: () => void }) {
@@ -53,6 +74,8 @@ const navLink =
   "relative flex h-full items-center whitespace-nowrap text-[14px] font-bold text-ink transition-colors hover:text-brand-500 aria-[current=page]:text-brand-500 xl:text-[15px] " +
   "after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-full after:bg-brand-500 after:opacity-0 after:transition-opacity hover:after:opacity-100 aria-[current=page]:after:opacity-100";
 const colTitle = "mb-3 text-xs font-bold uppercase tracking-[0.18em] text-muted";
+const panel =
+  "invisible absolute inset-x-0 top-full -mt-px translate-y-1 opacity-0 transition-[opacity,translate,visibility] duration-200 ease-out motion-reduce:transition-none";
 const colLink = "flex items-baseline justify-between gap-3 py-1 text-[15px] text-ink transition-colors hover:text-brand-500";
 
 /**
@@ -60,7 +83,7 @@ const colLink = "flex items-baseline justify-between gap-3 py-1 text-[15px] text
  * (desktop only), then the white menu without arrows. "Купить" opens a full-width panel with cities,
  * areas, property types and ready-made collections. On a phone: logo, favourites, WhatsApp and the menu.
  */
-export default function Header({ cities, types, picks, projects }: { cities: MenuCity[]; types: MenuType[]; picks: MenuPick[]; projects: number }) {
+export default function Header({ cities, types, picks, projects, services }: { cities: MenuCity[]; types: MenuType[]; picks: MenuPick[]; projects: number; services: MenuService[] }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const path = usePathname();
@@ -71,7 +94,8 @@ export default function Header({ cities, types, picks, projects }: { cities: Men
   const NAV = [
     { href: R.complexes, label: t("Новостройки", "New builds") },
     { href: R.service("citizenship"), label: t("Гражданство", "Citizenship") },
-    { href: R.transfer, label: t("Трансфер", "Transfer") },
+  ];
+  const NAV_END = [
     { href: R.about, label: t("О компании", "About us") },
     ...(en ? [] : [{ href: R.blog, label: "Блог" }]),
     { href: R.contacts, label: t("Контакты", "Contacts") },
@@ -88,6 +112,7 @@ export default function Header({ cities, types, picks, projects }: { cities: Men
     return () => removeEventListener("scroll", on);
   }, []);
   const active = (href: string) => path.startsWith(href);
+  const inServices = (active(R.services) && !active(R.service("citizenship"))) || active(R.transfer);
   const first = cities[0];
 
   return (
@@ -109,7 +134,7 @@ export default function Header({ cities, types, picks, projects }: { cities: Men
           <nav aria-label={t("Основное меню", "Main menu")} className="hidden h-full items-center gap-5 lg:flex xl:gap-7">
             <div className="group/menu flex h-full items-center">
               <Link href={R.sale} aria-haspopup="true" aria-current={active(R.catalog) ? "page" : undefined} className={navLink}>{t("Купить", "Buy")}</Link>
-              <div className="invisible absolute inset-x-0 top-full -mt-px translate-y-1 opacity-0 transition-[opacity,translate,visibility] duration-200 ease-out group-focus-within/menu:visible group-focus-within/menu:translate-y-0 group-focus-within/menu:opacity-100 group-hover/menu:visible group-hover/menu:translate-y-0 group-hover/menu:opacity-100 motion-reduce:transition-none">
+              <div className={`${panel} group-focus-within/menu:visible group-focus-within/menu:translate-y-0 group-focus-within/menu:opacity-100 group-hover/menu:visible group-hover/menu:translate-y-0 group-hover/menu:opacity-100`}>
                 <div className="mx-auto grid max-w-[1600px] grid-cols-[repeat(4,minmax(0,1fr))_280px] gap-8 rounded-b-[30px] border-t border-line bg-white px-6 py-7 shadow-[0_30px_50px_-30px_rgb(22_52_87/0.45)] 2xl:px-[50px]">
                   <nav aria-label={t("Города", "Cities")}>
                     <p className={colTitle}>{t("Города", "Cities")}</p>
@@ -143,6 +168,42 @@ export default function Header({ cities, types, picks, projects }: { cities: Men
               </div>
             </div>
             {NAV.map((n) => <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined} className={navLink}>{n.label}</Link>)}
+            <div className="group/svc flex h-full items-center">
+              <Link href={R.services} aria-haspopup="true" aria-current={inServices ? "page" : undefined} className={navLink}>{t("Услуги", "Services")}</Link>
+              <div className={`${panel} group-focus-within/svc:visible group-focus-within/svc:translate-y-0 group-focus-within/svc:opacity-100 group-hover/svc:visible group-hover/svc:translate-y-0 group-hover/svc:opacity-100`}>
+                <div className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)_300px] gap-8 rounded-b-[30px] border-t border-line bg-white px-6 py-7 shadow-[0_30px_50px_-30px_rgb(22_52_87/0.45)] 2xl:px-[50px]">
+                  <div>
+                    <p className={colTitle}>{t("Услуги AZPO", "AZPO services")}</p>
+                    <ul className="grid grid-cols-2 gap-1 xl:grid-cols-4">
+                      {services.map((sv) => (
+                        <li key={sv.href}>
+                          <Link href={sv.href} aria-current={active(sv.href) ? "page" : undefined} className="group/s flex h-full items-start gap-3 rounded-[16px] p-3 transition-colors hover:bg-sand">
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-sand text-brand-500 transition-colors group-hover/s:bg-brand-500 group-hover/s:text-white"><ServiceIcon slug={sv.slug} /></span>
+                            <span>
+                              <span className="block font-bold leading-snug text-ink transition-colors group-hover/s:text-brand-500">{sv.label}</span>
+                              {sv.hint && <span className="mt-0.5 block text-sm leading-snug text-muted">{sv.hint}</span>}
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-4 flex gap-6 border-t border-line px-3 pt-4 text-[15px] font-bold">
+                      <Link href={R.services} className="text-brand-500 transition-colors hover:text-brand-700">{t("Все услуги →", "All services →")}</Link>
+                      {!en && <Link href={R.faq} className="text-ink transition-colors hover:text-brand-500">Вопросы и ответы →</Link>}
+                    </div>
+                  </div>
+                  <Link href={R.transfer} className="group/promo relative h-full min-h-[220px] overflow-hidden rounded-[20px]">
+                    <Image src="/img/transfer/vip-minivan.webp" alt="" fill sizes="300px" className="object-cover object-[50%_62%] transition-transform duration-500 group-hover/promo:scale-105" />
+                    <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,rgb(14_32_56/0.85))]" />
+                    <span className="absolute inset-x-4 bottom-4 text-white">
+                      <span className="block text-xs font-bold uppercase tracking-[0.18em] text-white/80">{t("Mercedes · лицензия", "Mercedes · licensed")}</span>
+                      <span className="mt-1 block text-lg font-bold leading-tight">{t("VIP-трансфер из аэропорта →", "VIP airport transfer →")}</span>
+                    </span>
+                  </Link>
+                </div>
+              </div>
+            </div>
+            {NAV_END.map((n) => <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined} className={navLink}>{n.label}</Link>)}
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
@@ -167,13 +228,23 @@ export default function Header({ cities, types, picks, projects }: { cities: Men
           <div id="mobile-menu" className="fixed inset-x-0 bottom-0 top-16 z-40 flex animate-fade flex-col overflow-y-auto bg-white px-4 pb-24 pt-4 lg:hidden">
             <IdSearch onDone={() => setOpen(false)} />
             <nav aria-label={t("Мобильное меню", "Mobile menu")} className="mt-2 flex flex-col divide-y divide-line">
-              {[{ href: R.sale, label: t("Купить", "Buy") }, ...NAV].map((n) => (
+              {[{ href: R.sale, label: t("Купить", "Buy") }, ...NAV, { href: R.services, label: t("Услуги", "Services") }, ...NAV_END].map((n) => (
                 <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined} className="flex items-center justify-between py-3.5 text-[17px] font-bold text-ink aria-[current=page]:text-brand-500">
                   {n.label}
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden className="text-brand-500"><path d="m9 6 6 6-6 6" /></svg>
                 </Link>
               ))}
             </nav>
+            <p className={`${colTitle} mt-5`}>{t("Услуги", "Services")}</p>
+            <ul className="grid grid-cols-2 gap-2">
+              {services.map((sv) => (
+                <li key={sv.href}>
+                  <Link href={sv.href} className="flex h-full items-center gap-2.5 rounded-[16px] bg-sand px-3 py-2.5 text-sm font-bold leading-snug text-ink">
+                    <ServiceIcon slug={sv.slug} className="h-[18px] w-[18px] shrink-0 text-brand-500" />{sv.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
             <p className={`${colTitle} mt-5`}>{t("Города", "Cities")}</p>
             <ul className="flex flex-wrap gap-2">
               {cities.map((c) => (

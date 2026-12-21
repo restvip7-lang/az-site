@@ -1,6 +1,6 @@
 "use client";
 // Language switcher: plain links to the same page in the other language (spec 4.4: an <a href>, not a script
-// that swaps texts in place). Pages that have no English version (the blog) lead to the other language's home.
+// that swaps texts in place). Pages that have no English version (the blog, FAQ, new services) lead to the other language's home.
 // The reader stays at the same place of the page: the scroll position goes along in sessionStorage.
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
@@ -12,8 +12,8 @@ const LABEL: Record<Lang, { short: string; name: string }> = {
   en: { short: "EN", name: "English" },
 };
 
-/** Sections that exist in Russian only. */
-const RU_ONLY = /^\/blog\//;
+/** Sections that exist in Russian only (the services marked ruOnly in lib/services). */
+const RU_ONLY = /^\/(blog|faq|services\/(viewing-tour|online-viewing|legal-consultation|sell-property))\//;
 
 export function langHref(path: string, to: Lang) {
   const rest = path.replace(/^\/(ru|en)(?=\/|$)/, "") || "/";

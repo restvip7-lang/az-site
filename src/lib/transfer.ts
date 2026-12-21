@@ -1,0 +1,13 @@
+// Questions about the transfer: on /transfer/ and in the general FAQ.
+import { tr } from "./lang";
+
+export const transferFaq = () => [
+  { q: tr("Что если рейс задержится?", "What if my flight is delayed?"), a: tr("Водитель следит за рейсом по номеру и приезжает к фактическому времени прилёта.", "The driver follows the flight by its number and comes for the actual arrival time.") },
+  { q: tr("Как найти водителя в аэропорту?", "How do I find the driver at the airport?"), a: tr("Водитель встречает в зоне прилёта с табличкой с вашим именем. Перед поездкой диспетчер пришлёт его имя, номер машины и телефон.", "The driver meets you in arrivals with a sign with your name. Before the trip, the dispatcher sends the driver's name, car number and phone.") },
+  { q: tr("Сколько стоит трансфер?", "How much does a transfer cost?"), a: tr("Цена зависит от маршрута, числа пассажиров и багажа. Диспетчер называет её до поездки, и она не меняется.", "The price depends on the route, passengers and luggage. The dispatcher confirms it before the trip and it does not change.") },
+  { q: tr("Кто везёт: AZPO или сторонний перевозчик?", "Who drives: AZPO or a third-party carrier?"), a: tr("Водители AZPO на машинах компании. У AZPO своя лицензия на перевозку пассажиров, заказы мы не перепродаём.", "AZPO drivers in company cars. AZPO holds its own passenger transport licence, and we don't resell orders.") },
+  { q: tr("Есть ли детские кресла?", "Do you have child seats?"), a: tr("Да. Отметьте «Нужно детское кресло» в заявке или напишите возраст ребёнка в комментарии: поставим кресло или бустер.", "Yes. Tick “Child seat needed” in the form or write the child's age in the comment, and we will fit a seat or a booster.") },
+  { q: tr("Можно ли сразу заказать обратную дорогу в аэропорт?", "Can I book the return trip to the airport too?"), a: tr("Да. Отметьте «Нужен обратный трансфер» и укажите дату и время, или напишите диспетчеру позже в WhatsApp или Telegram.", "Yes. Tick “Return transfer needed” and give the date and time, or message the dispatcher later on WhatsApp or Telegram.") },
+  { q: tr("Возите ли вы не только из аэропорта?", "Do you drive only from the airport?"), a: tr("Нет. Кроме аэропортов Анталии и Газипаши, возим между Аланией, Анталией, Сиде, Белеком и Кемером и в клиники AZPO Health.", "No. Besides Antalya and Gazipaşa airports, we drive between Alanya, Antalya, Side, Belek and Kemer, and to AZPO Health clinics.") },
+  { q: tr("Можно ли заказать машину на просмотр объектов?", "Can I book a car for property viewings?"), a: tr("Да. Покупателям AZPO на ознакомительный тур машина с водителем предоставляется по договорённости с экспертом.", "Yes. For AZPO buyers on a viewing trip, a car with a driver is arranged with the expert.") },
+];

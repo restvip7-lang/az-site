@@ -4,7 +4,7 @@ import { CONTACTS } from "@/lib/contacts";
 import { objects } from "@/lib/format";
 import { cityName, districtName } from "@/lib/geo";
 import { R } from "@/lib/routes";
-import { SERVICES } from "@/lib/services";
+import { serviceHref, servicesHere } from "@/lib/services";
 import { SITE_URL } from "@/lib/site";
 import { withLang } from "@/lib/lang";
 
@@ -24,7 +24,7 @@ export async function GET() {
   const lines: string[] = [
     "# AZPO Estate",
     "",
-    `> Агентство недвижимости в Турции с офисами в Алании и Анталии. Продаёт квартиры, виллы и новостройки турецких застройщиков, сопровождает сделку (юридическая проверка, ТАПУ), оформляет ВНЖ и гражданство за инвестиции, оказывает сервис после покупки. AZPO не застройщик: проекты в каталоге принадлежат застройщикам-партнёрам.`,
+    `> Агентство недвижимости в Турции с офисами в Алании и Анталии. Продаёт квартиры, виллы и новостройки турецких застройщиков, сопровождает сделку (юридическая проверка, ТАПУ), оформляет ВНЖ и гражданство за инвестиции, оказывает сервис после покупки, возит клиентов на своих машинах (VIP-трансфер). AZPO не застройщик: проекты в каталоге принадлежат застройщикам-партнёрам.`,
     "",
     `Контакты: ${CONTACTS.phone}, ${CONTACTS.email}, WhatsApp ${CONTACTS.whatsapp}.`,
     "",
@@ -32,7 +32,8 @@ export async function GET() {
     "",
     `- [Каталог недвижимости в Турции](${u(R.catalog)}): ${objects(total.n)}`,
     `- [Новостройки от застройщиков](${u(R.complexes)})`,
-    ...SERVICES.map((s) => `- [${s.name}](${u(R.service(s.slug))}): ${s.short}`),
+    ...servicesHere().map((s) => `- [${s.name}](${u(serviceHref(s.slug, R))}): ${s.short}`),
+    `- [Вопросы и ответы](${u(R.faq)})`,
     `- [О компании](${u(R.about)})`,
     `- [Отзывы клиентов](${u(R.reviews)})`,
     `- [Контакты и офисы](${u(R.contacts)})`,
@@ -42,7 +43,7 @@ export async function GET() {
     ...withLang("en", () => [
       `- [Property in Turkey](${u(R.catalog)}): ${objects(total.n)}`,
       `- [New builds from developers](${u(R.complexes)})`,
-      ...SERVICES.map((s) => `- [${s.name}](${u(R.service(s.slug))}): ${s.short}`),
+      ...servicesHere().map((s) => `- [${s.name}](${u(serviceHref(s.slug, R))}): ${s.short}`),
       `- [About AZPO](${u(R.about)})`,
       `- [Contacts and offices](${u(R.contacts)})`,
     ]),

@@ -15,9 +15,11 @@ const buyer = (): [string, string][] => [
   [R.service("citizenship"), tr("Гражданство за инвестиции", "Citizenship by investment")],
   [R.service("residence-permit"), tr("ВНЖ при покупке", "Residence permit with a purchase")],
   [R.service("due-diligence"), tr("Юридическая проверка", "Legal due diligence")],
+  ...(isEn() ? [] : ([[R.service("viewing-tour"), "Ознакомительный тур"]] as [string, string][])),
   [R.service("after-sales"), tr("Сервис после покупки", "After-sales service")],
-  [R.complexes, tr("Новостройки от застройщиков", "New builds from developers")],
-  [R.transfer, tr("Трансфер из аэропорта", "Airport transfer")],
+  [R.transfer, tr("VIP-трансфер из аэропорта", "VIP airport transfer")],
+  ...(isEn() ? [] : ([[R.faq, "Вопросы и ответы"]] as [string, string][])),
+  [R.services, tr("Все услуги", "All services")],
 ];
 const company = (): [string, string][] => [
   [R.about, tr("О компании", "About us")],

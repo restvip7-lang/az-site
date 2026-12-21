@@ -48,7 +48,8 @@ export function sitemapIndex() {
  */
 export async function groupPaths(group: Group): Promise<Entry[]> {
   if (group === "static") {
-    return [R.home, R.services, ...SERVICES.map((s) => R.service(s.slug)), R.transfer, R.about, R.team, R.member(LEADER_SLUG), R.reviews, R.contacts, R.privacy];
+    const services: Entry[] = SERVICES.filter((s) => s.slug !== "transfer").map((s) => (s.ruOnly ? { path: R.service(s.slug), langs: ["ru"] } : R.service(s.slug)));
+    return [R.home, R.services, ...services, R.transfer, { path: R.faq, langs: ["ru"] }, R.about, R.team, R.member(LEADER_SLUG), R.reviews, R.contacts, R.privacy];
   }
   if (group === "blog") {
     // The blog is Russian only.

@@ -105,29 +105,38 @@ export function SeoText({ blocks }: { blocks: SeoBlock[] }) {
   );
 }
 
-export function Faq({ items, title = tr("Частые вопросы", "Frequently asked questions") }: { items: { q: string; a: string }[]; title?: string }) {
+type QA = { q: string; a: string };
+
+/** Questions as an accordion of <details>, without markup. */
+export function FaqList({ items }: { items: QA[] }) {
+  return (
+    <div className="grid gap-3">
+      {items.map((f) => (
+        <details key={f.q} className="group rounded-[20px] bg-white p-5 ring-1 ring-brand-500/8 open:ring-brand-500/25 sm:p-6">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-ink [&::-webkit-details-marker]:hidden">
+            <h3 className="text-pretty text-base sm:text-lg">{f.q}</h3>
+            <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-sand text-brand-500 transition-transform duration-200 ease-out group-open:rotate-45">+</span>
+          </summary>
+          <p className="mt-3 text-pretty leading-relaxed text-ink/80">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  );
+}
+
+export const faqLd = (items: QA[]) => ({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+});
+
+export function Faq({ items, title = tr("Частые вопросы", "Frequently asked questions") }: { items: QA[]; title?: string }) {
   if (!items.length) return null;
   return (
     <section aria-labelledby="faq-h" className="mt-16">
       <h2 id="faq-h" className="mb-6 text-balance text-2xl font-bold tracking-tight text-ink sm:text-4xl">{title}</h2>
-      <div className="grid gap-3">
-        {items.map((f) => (
-          <details key={f.q} className="group rounded-[20px] bg-white p-5 ring-1 ring-brand-500/8 open:ring-brand-500/25 sm:p-6">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-ink [&::-webkit-details-marker]:hidden">
-              <h3 className="text-pretty text-base sm:text-lg">{f.q}</h3>
-              <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-sand text-brand-500 transition-transform duration-200 ease-out group-open:rotate-45">+</span>
-            </summary>
-            <p className="mt-3 text-pretty leading-relaxed text-ink/80">{f.a}</p>
-          </details>
-        ))}
-      </div>
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-        }}
-      />
+      <FaqList items={items} />
+      <JsonLd data={faqLd(items)} />
     </section>
   );
 }
