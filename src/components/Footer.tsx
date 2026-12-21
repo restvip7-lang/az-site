@@ -17,6 +17,8 @@ const buyer = (): [string, string][] => [
   [R.service("after-sales"), tr("Сервис после покупки", "After-sales service")],
   [R.complexes, tr("Новостройки от застройщиков", "New builds from developers")],
   [R.transfer, tr("Трансфер из аэропорта", "Airport transfer")],
+];
+const company = (): [string, string][] => [
   [R.about, tr("О компании", "About us")],
   [R.team, tr("Команда", "Team")],
   [R.reviews, tr("Отзывы клиентов", "Client reviews")],
@@ -27,97 +29,85 @@ const buyer = (): [string, string][] => [
 function Col({ title, links }: { title: string; links: [string, string][] }) {
   return (
     <nav aria-label={title}>
-      <h3 className="mb-3 text-sm font-bold text-white">{title}</h3>
-      <ul className="space-y-2 text-sm">
+      <h3 className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-white/60">{title}</h3>
+      <ul className="space-y-2.5 text-[15px]">
         {links.map(([href, label]) => (
-          <li key={href}><Link href={href} className="text-white/80 transition-colors hover:text-sky">{label}</Link></li>
+          <li key={href}><Link href={href} className="text-white/90 transition-colors hover:text-sky">{label}</Link></li>
         ))}
       </ul>
     </nav>
   );
 }
 
-const pill = "flex h-11 items-center justify-between gap-3 rounded-full bg-sand px-4 text-sm font-bold text-brand-500 transition-colors hover:bg-white sm:w-60";
+const round = "flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/25 transition-colors hover:bg-white/20";
 
 /**
- * Footer of azpo.ru (photo under a brand-blue veil, rounded top, contacts, offices, AZPO Health),
- * plus the link columns of the SEO spec (6.3): top landings of Alanya, top districts, buyer pages.
+ * A contact band above a solid dark-blue footer: logo, offices, phone and messengers on the left,
+ * the link columns of the SEO spec (6.3) on the right: top landings of Alanya, top areas, buyer pages, company.
  */
 export default async function Footer() {
   const all = await getAllProperties();
   const geo = geoIndex(all);
-  const alanya: LinkItem[] = all.length ? popular(all, { city: "alanya", page: 1 }, geo).slice(0, 8) : [];
+  const alanya: LinkItem[] = all.length ? popular(all, { city: "alanya", page: 1 }, geo).slice(0, 7) : [];
   const districts = [...geo.cities]
     .flatMap(([city, c]) => [...c.districts].map(([d, v]) => ({ city, d, name: v.name, count: v.count })))
     .sort((a, b) => b.count - a.count)
-    .slice(0, 8);
+    .slice(0, 7);
 
   return (
-    <footer className="relative isolate mt-20 overflow-hidden rounded-t-[40px] text-white">
-      <Image src="/img/about/cover.webp" alt="" fill loading="lazy" sizes="100vw" quality={60} className="-z-20 object-cover" />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[#2E5A90D4]" />
+    <footer className="mt-24 px-2 sm:px-5">
+      <div className="relative z-10 mx-auto -mb-16 max-w-[1280px] rounded-[30px] bg-brand-500 px-6 py-8 text-white shadow-[0_30px_60px_-30px_rgb(22_52_87/0.8)] sm:rounded-[40px] sm:px-12 sm:py-10">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center">
+          <div className="lg:flex-1">
+            <p className="text-balance text-[26px] font-bold leading-tight sm:text-[32px]">{tr("Подберём недвижимость под вашу задачу", "We will find a property for your goal")}</p>
+            <p className="mt-2 text-white/85">{tr("Напишите в мессенджер или позвоните, эксперт ответит и пришлёт варианты.", "Message us or call: an expert will reply and send you options.")}</p>
+          </div>
+          <div className="grid grid-cols-1 gap-2 font-bold sm:grid-cols-3 lg:w-[540px]">
+            <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#25d366] transition-[filter] hover:brightness-95"><MessengerIcon name="whatsapp" />WhatsApp</a>
+            <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#2aabee] transition-[filter] hover:brightness-95"><MessengerIcon name="telegram" />Telegram</a>
+            <a href={CONTACTS.phoneHref} className="flex h-12 items-center justify-center gap-2 rounded-full bg-white text-brand-500 transition-colors hover:bg-sand"><MessengerIcon name="phone" />{tr("Позвонить", "Call")}</a>
+          </div>
+        </div>
+      </div>
 
-      <div className="mx-auto max-w-[1600px] px-5 pb-6 pt-10 sm:px-10 2xl:px-20">
-        <div className="grid gap-10 md:grid-cols-2 xl:grid-cols-[1fr_1.4fr_1.1fr]">
-          <div className="space-y-4">
+      <div className="mx-auto max-w-[1600px] rounded-t-[30px] bg-brand-900 px-5 pb-6 pt-28 text-white sm:rounded-t-[40px] sm:px-10 2xl:px-20">
+        <div className="grid gap-10 lg:grid-cols-[340px_1fr] lg:gap-16">
+          <div className="space-y-6">
             <Logo light lang={isEn() ? "en" : "ru"} />
-            <a href={CONTACTS.phoneHref} className={pill}>
-              <MessengerIcon name="phone" /> <span className="tabular-nums">{CONTACTS.phone}</span>
-            </a>
-            <a href={`mailto:${CONTACTS.email}`} className={pill}>
-              <MessengerIcon name="mail" /> <span>{CONTACTS.email}</span>
-            </a>
-            <ul className="flex gap-2 pt-1">
-              {([["Telegram", CONTACTS.telegram, "telegram"], ["WhatsApp", CONTACTS.whatsapp, "whatsapp"]] as const).map(([l, h, icon]) => (
-                <li key={l}>
-                  <a href={h} target="_blank" rel="noopener" aria-label={l} className="flex h-9 w-9 items-center justify-center rounded-full bg-sand text-brand-500 transition-colors hover:bg-white">
-                    <MessengerIcon name={icon} />
-                  </a>
-                </li>
-              ))}
-              {[["Instagram", CONTACTS.instagram, "IG"], ["YouTube", CONTACTS.youtube, "YT"]].map(([l, h, s]) => (
-                <li key={l}>
-                  <a href={h} target="_blank" rel="noopener" aria-label={l} className="flex h-9 w-9 items-center justify-center rounded-full bg-sand text-[11px] font-bold text-brand-500 transition-colors hover:bg-white">{s}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="mb-4 font-bold">{tr("Наши офисы", "Our offices")}</h3>
-            <ul className="space-y-4 text-sm">
+            <p className="max-w-xs text-[15px] text-white/80">{tr("Помогаем купить недвижимость в Турции с 2003 года: подбор, проверка, сделка и сервис после покупки.", "Helping people buy property in Turkey since 2003: search, checks, the deal and after-sales service.")}</p>
+            <ul className="space-y-3 text-[14px]">
               {CONTACTS.offices.map((o) => (
-                <li key={o.city} className="flex gap-3">
-                  <FactIcon name="pin" size={22} className="mt-0.5 shrink-0" />
-                  <span><b className="block">{tr(o.city, o.cityEn)}</b><span className="text-white/85">{o.address}</span></span>
+                <li key={o.city} className="flex gap-2.5">
+                  <FactIcon name="pin" size={20} className="mt-0.5 shrink-0 text-sky" />
+                  <span><b>{tr(o.city, o.cityEn)}</b><br /><span className="text-white/75">{o.address}</span></span>
                 </li>
               ))}
             </ul>
+            <p>
+              <a href={CONTACTS.phoneHref} className="text-xl font-bold tabular-nums hover:text-sky">{CONTACTS.phone}</a><br />
+              <a href={`mailto:${CONTACTS.email}`} className="text-[15px] text-white/75 hover:text-white">{CONTACTS.email}</a>
+            </p>
+            <ul className="flex flex-wrap gap-2">
+              <li><a href={CONTACTS.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp" className={round}><MessengerIcon name="whatsapp" size={18} /></a></li>
+              <li><a href={CONTACTS.telegram} target="_blank" rel="noopener" aria-label="Telegram" className={round}><MessengerIcon name="telegram" size={18} /></a></li>
+              <li><a href={CONTACTS.instagram} target="_blank" rel="noopener" aria-label="Instagram" className={`${round} text-xs font-bold`}>IG</a></li>
+              <li><a href={CONTACTS.youtube} target="_blank" rel="noopener" aria-label="YouTube" className={`${round} text-xs font-bold`}>YT</a></li>
+            </ul>
           </div>
-
-          {/* Sister company, as on azpo.ru: "Другие отделы" → AZPO Health */}
-          <div className="flex flex-col items-center text-center xl:items-start xl:text-left">
-            <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-sand p-1"><Image src="/brand/azpo-health.webp" alt="" width={32} height={32} /></span>
-              <span className="leading-none"><span className="block text-xl font-bold">AZPO</span><span className="block text-xs font-bold uppercase tracking-[0.2em]">Health</span></span>
-            </div>
-            <p className="mt-3 max-w-xs font-bold leading-snug">{tr("Ищете первоклассную медицинскую помощь во время отпуска в Турции?", "Looking for first-class medical care during your holiday in Turkey?")}</p>
-            <p className="mt-3 text-sm font-bold uppercase">{tr("Другие отделы", "Other divisions")}</p>
-            <a href="https://azpohealth.com" target="_blank" rel="noopener" className="mt-3 flex h-11 w-full max-w-xs items-center justify-center rounded-full border border-[#9d9d9d] bg-sand font-bold text-[#00797c] transition-colors hover:bg-[#00979A] hover:text-white">
-              AZPOhealth.com
-            </a>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
+            <Col title={tr("Недвижимость в Алании", "Property in Alanya")} links={alanya.map((l) => [l.href, l.label.replace(/ (в Алании|in Alanya)$/, "")])} />
+            <Col title={tr("Районы", "Areas")} links={districts.map((d) => [listingPath({ city: d.city, district: d.d }), `${districtName(d.d, d.name)}, ${cityName(d.city)}`])} />
+            <Col title={tr("Покупателю", "For buyers")} links={buyer()} />
+            <Col title={tr("Компания", "Company")} links={company()} />
           </div>
         </div>
 
-        <div className="mt-10 grid gap-8 border-t border-white/25 pt-8 sm:grid-cols-3">
-          <Col title={tr("Недвижимость в Алании", "Property in Alanya")} links={alanya.map((l) => [l.href, l.label.replace(/ (в Алании|in Alanya)$/, "")])} />
-          <Col title={tr("Районы", "Areas")} links={districts.map((d) => [listingPath({ city: d.city, district: d.d }), `${districtName(d.d, d.name)}, ${cityName(d.city)}`])} />
-          <Col title={tr("Покупателю", "For buyers")} links={buyer()} />
-        </div>
-
-        <div className="mt-8 flex flex-col gap-2 border-t border-white/25 pt-5 text-sm text-white/85 sm:flex-row sm:justify-between">
-          <span>Azpo Estate {new Date().getFullYear()}&nbsp;&nbsp;{tr("ИНН компании", "Company tax no.")}: 1270957690</span>
-          <Link href={R.privacy} className="underline underline-offset-2 transition-colors hover:text-sky">{tr("Политика конфиденциальности", "Privacy policy")}</Link>
+        <div className="mt-10 flex flex-col gap-3 border-t border-white/15 pt-5 text-[13px] text-white/70 sm:flex-row sm:items-center">
+          <span>© AZPO Estate, {tr("с 2003 года", "since 2003")} · {tr("ИНН", "Tax no.")} 1270957690</span>
+          <Link href={R.privacy} className="underline-offset-2 hover:text-white hover:underline sm:ml-auto">{tr("Политика конфиденциальности", "Privacy policy")}</Link>
+          <a href="https://azpohealth.com" target="_blank" rel="noopener" className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 transition-colors hover:bg-white/20">
+            <Image src="/brand/azpo-health.webp" alt="" width={18} height={18} />AZPO Health · {tr("медицина в Турции", "medical care in Turkey")}
+          </a>
         </div>
       </div>
     </footer>
