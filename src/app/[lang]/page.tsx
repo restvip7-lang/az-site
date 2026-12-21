@@ -242,10 +242,15 @@ export default async function Home({ params }: Props) {
     <>
       {/* ───────────── Hero: photo of Alanya, title and facts at the bottom left, search as one row along the bottom ───────────── */}
       <section className="px-2 pt-1 sm:px-5">
-        <div className="relative mx-auto max-w-[1600px]">
-          <div className="relative isolate flex min-h-[400px] flex-col justify-end overflow-hidden rounded-[30px] px-5 pb-20 pt-16 sm:min-h-[460px] sm:rounded-[40px] sm:px-10 lg:min-h-[740px] lg:px-14 lg:pb-[296px]">
-            <Image src="/img/dest/alanya.webp" alt={tr("Алания, вид на пляж и город", "Alanya, the beach and the town")} fill priority fetchPriority="high" sizes="100vw" quality={70} className="-z-30 object-cover" />
-            <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(14_32_56/0.15)_0%,rgb(14_32_56/0.25)_35%,rgb(14_32_56/0.82)_100%)]" />
+        {/* On a phone the photo holds the title and the search card overlaps its bottom edge; on a computer the photo
+            covers the whole block and the search sits in the flow under the facts, so extra filters push the title up
+            instead of covering it. */}
+        <div className="relative isolate mx-auto flex max-w-[1600px] flex-col lg:min-h-[740px] lg:justify-end lg:px-14 lg:pb-10">
+          <div className="relative isolate flex min-h-[400px] flex-col justify-end px-5 pb-20 pt-16 sm:min-h-[460px] sm:px-10 lg:static lg:min-h-0 lg:px-0 lg:pb-0">
+            <div className="absolute inset-0 -z-10 overflow-hidden rounded-[30px] sm:rounded-[40px]">
+              <Image src="/img/dest/alanya.webp" alt={tr("Алания, вид на пляж и город", "Alanya, the beach and the town")} fill priority fetchPriority="high" sizes="100vw" quality={70} className="object-cover" />
+              <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgb(14_32_56/0.15)_0%,rgb(14_32_56/0.25)_35%,rgb(14_32_56/0.82)_100%)]" />
+            </div>
             <p className="animate-rise text-xs font-bold uppercase tracking-[0.18em] text-white/90 sm:text-sm">{tr("AZPO Estate · Алания и Анталия", "AZPO Estate · Alanya and Antalya")}</p>
             <h1 className="mt-3 max-w-3xl animate-rise text-balance text-[32px] font-bold leading-[1.08] text-white [animation-delay:80ms] sm:text-5xl lg:text-[56px]">
               {seo?.h1 ?? tr("Недвижимость в Турции с полным сопровождением", "Property in Turkey with full support")}
@@ -260,7 +265,7 @@ export default async function Home({ params }: Props) {
               ))}
             </ul>
           </div>
-          <div className="relative z-10 -mt-16 px-2 sm:px-6 lg:absolute lg:inset-x-14 lg:bottom-10 lg:mt-0 lg:px-0 animate-rise [animation-delay:240ms]">
+          <div className="relative z-10 -mt-16 px-2 sm:px-6 lg:mt-10 lg:px-0 animate-rise [animation-delay:240ms]">
             <HeroSearch options={options} vocab={vocab} />
           </div>
         </div>
