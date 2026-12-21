@@ -14,7 +14,6 @@ import { seoFor, withSeo } from "@/lib/admin/seo";
 import PropertyCard from "@/components/PropertyCard";
 import HeroSearch, { type HeroOptions } from "@/components/HeroSearch";
 import { Faq } from "@/components/catalog-blocks";
-import HeroVideo from "@/components/HeroVideo";
 import { Cover, articleDate } from "@/components/blog";
 import { ArrowDot, SectionHead } from "@/components/ui";
 import SelectionForm from "@/components/home/SelectionForm";
@@ -95,7 +94,7 @@ function pickBest(all: Property[], n: number) {
   return out;
 }
 
-const TEAM_HOME = ["resul", "hayri-yildirim", "muslim", "bahtiyar-akif", "nataliya-yudakova", "elena-gecher"];
+const TEAM_HOME = ["resul", "hayri-yildirim", "muslim", "bahtiyar-akif", "nataliya-yudakova", "elena-gecher", "gulnara-kaya", "grigory-lazarev"];
 
 function homeFaqEn(all: Property[]) {
   const st = stats(all);
@@ -241,11 +240,10 @@ export default async function Home({ params }: Props) {
 
   return (
     <>
-      {/* ───────────── Hero (azpo.ru: film in a rounded frame, AZPO, slogan, citizenship pill, search) ───────────── */}
+      {/* ───────────── Hero (azpo.ru: photo of Alanya in a rounded frame, AZPO, slogan, citizenship pill, search) ───────────── */}
       <section className="px-2 pt-1 sm:px-5">
         <div className="relative isolate mx-auto flex min-h-[calc(100svh-76px)] max-w-[1600px] flex-col items-center justify-center overflow-hidden rounded-[30px] px-3 pb-6 pt-12 sm:min-h-[720px] sm:rounded-[40px] sm:px-10">
-          <Image src="/img/home/hero.webp" alt={tr("Стамбул, Айя-София на закате", "Istanbul, Hagia Sophia at sunset")} fill priority fetchPriority="high" sizes="100vw" quality={70} className="-z-30 object-cover" />
-          <HeroVideo src="/video/hero.mp4" />
+          <Image src="/img/dest/alanya.webp" alt={tr("Алания, вид на пляж и город", "Alanya, the beach and the town")} fill priority fetchPriority="high" sizes="100vw" quality={70} className="-z-30 object-cover" />
           <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(14_32_56/0.55)_0%,rgb(14_32_56/0.25)_45%,rgb(14_32_56/0.55)_100%)]" />
 
           <p aria-hidden className="flex animate-rise items-center gap-4 text-[28px] font-bold text-white sm:text-[40px]">
@@ -256,8 +254,8 @@ export default async function Home({ params }: Props) {
           </h1>
           {/* As on azpo.ru: on hover the blue circle grows over the whole pill, the arrow slides to the right end. */}
           <Link href={R.service("citizenship")} className="group relative mt-5 flex h-12 w-64 animate-rise items-center overflow-hidden rounded-full pl-12 pr-6 font-bold text-brand-500 [animation-delay:180ms] focus-visible:outline-offset-4">
-            {/* White glass in its own layer that fades out on hover, so no white rim shows around the blue fill. */}
-            <span aria-hidden className="absolute inset-0 rounded-full bg-[linear-gradient(90deg,rgb(255_255_255/0.95),rgb(255_255_255/0.55))] transition-opacity duration-300 group-hover:opacity-0 group-focus-visible:opacity-0 motion-reduce:transition-none" />
+            {/* White layer that fades out on hover, so no white rim shows around the blue fill. */}
+            <span aria-hidden className="absolute inset-0 rounded-full bg-white shadow-[0_10px_30px_-12px_rgb(0_0_0/0.55)] transition-opacity duration-300 group-hover:opacity-0 group-focus-visible:opacity-0 motion-reduce:transition-none" />
             <span aria-hidden className="absolute inset-y-0 left-0 w-12 rounded-full bg-brand-500 transition-[width] duration-300 ease-out group-hover:w-full group-focus-visible:w-full motion-reduce:transition-none" />
             <span aria-hidden className="absolute inset-y-0 left-0 flex w-12 items-center justify-center text-white transition-[left] duration-300 ease-out group-hover:left-[calc(100%-3rem)] group-focus-visible:left-[calc(100%-3rem)] motion-reduce:transition-none"><ArrowDot size={20} /></span>
             <span className="relative flex-1 text-center transition-colors duration-300 group-hover:text-white group-focus-visible:text-white">{tr("Гражданство", "Citizenship")}</span>

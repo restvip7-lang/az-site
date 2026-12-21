@@ -7,6 +7,7 @@ import { objects } from "@/lib/api";
 import { R } from "@/lib/routes";
 import type { Member } from "@/lib/content";
 import { ArrowDot, Check, SectionHead } from "@/components/ui";
+import Shuffle from "@/components/Shuffle";
 
 const sec = "mx-auto max-w-[1280px] px-4 pt-14 sm:px-6 sm:pt-24";
 
@@ -168,12 +169,14 @@ export function SafeDeal({ facts }: { facts: [string, string][] }) {
 export function TeamStrip({ people, en }: { people: Member[]; en: boolean }) {
   return (
     <>
-      <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:gap-4 lg:mx-0 lg:grid lg:grid-cols-6 lg:overflow-visible lg:px-0">
+      <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:gap-4 lg:mx-0 lg:grid lg:grid-cols-8 lg:overflow-visible lg:px-0">
+        {/* The owner stays first; the sales team comes in a new order on every visit. */}
+        <Shuffle keep={1}>
         {people.map((m) => (
           <li key={m.photo} className="w-[44%] shrink-0 snap-start sm:w-[30%] lg:w-auto">
             <figure>
               <div className="relative aspect-[4/5] overflow-hidden rounded-[20px] bg-brand-100">
-                <Image src={m.photo} alt={en ? m.nameEn : m.name} fill sizes="(max-width: 640px) 44vw, (max-width: 1024px) 30vw, 200px" className="object-cover object-top" />
+                <Image src={m.photo} alt={en ? m.nameEn : m.name} fill sizes="(max-width: 640px) 44vw, (max-width: 1024px) 30vw, 160px" className="object-cover object-top" />
               </div>
               <figcaption className="mt-2.5">
                 <span className="block text-[15px] font-bold leading-tight text-ink">{en ? m.nameEn : m.name}</span>
@@ -182,6 +185,7 @@ export function TeamStrip({ people, en }: { people: Member[]; en: boolean }) {
             </figure>
           </li>
         ))}
+        </Shuffle>
       </ul>
       <MoreLink href={R.team}>{tr("Вся команда AZPO", "The whole AZPO team")}</MoreLink>
     </>
