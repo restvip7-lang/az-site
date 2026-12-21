@@ -19,6 +19,7 @@ export function routes(lang: Lang) {
     favorites: `${p}/favorites/`,
     privacy: `${p}/privacy/`,
     search: `${p}/search/`,
+    transfer: `${p}/transfer/`,
   };
 }
 

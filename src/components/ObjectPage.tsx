@@ -157,6 +157,7 @@ export default function ObjectPage({ d, all, geo, rates }: { d: Details; all: Pr
   const conv = !sold && p.price && rates ? converted(p.price, p.currency, rates) : null;
   const perM2 = !sold && !p.priceMax && p.priceEur && p.area ? formatPrice(Math.round(p.priceEur / p.area), "EUR") : null;
   const instalments = !sold && !!p.price && (p.isProject || FEATURES.some((f) => (f.slug === "from-developer" || f.slug === "new") && f.test(p)));
+  const layouts = p.isProject ? (d.facts.find(([k]) => k === tr("Планировки", "Layouts"))?.[1]?.split(", ").filter(Boolean) ?? []) : [];
   const waText = encodeURIComponent(tr(`Здравствуйте! Интересует объект ID ${p.id}`, `Hello! I am interested in property ID ${p.id}`));
   const h2 = "mb-4 text-lg font-bold text-brand-500 sm:text-xl";
   const where = p.districtSlug ? districtName(p.districtSlug, p.district) : cityName(p.city);
@@ -198,7 +199,7 @@ export default function ObjectPage({ d, all, geo, rates }: { d: Details; all: Pr
           </p>
           {!sold && <div className="mt-4"><FavButton id={p.id} variant="page" /></div>}
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            {(t?.sg || p.isProject) && <span className="rounded-full bg-brand-500 px-4 py-1.5 text-sm text-white">{p.isProject ? tr("Проект", "Project") : t?.sg}</span>}
+            {(t?.sg || p.isProject) && <span className="rounded-full bg-brand-500 px-4 py-1.5 text-sm text-white">{p.isProject ? tr("Жилой комплекс", "Residential complex") : t?.sg}</span>}
             {sold ? (
               <p className="text-3xl font-bold text-slate-500">{tr("Продано", "Sold")}</p>
             ) : (
@@ -245,6 +246,27 @@ export default function ObjectPage({ d, all, geo, rates }: { d: Details; all: Pr
               ))}
             </dl>
           </section>
+          {layouts.length > 0 && (
+            <section aria-labelledby="layouts-h" className="mt-6 rounded-[32px] bg-white p-5 sm:rounded-[40px] sm:p-8">
+              <h2 id="layouts-h" className={h2}>{tr("Планировки в комплексе", "Layouts in the complex")}</h2>
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {layouts.map((l) => (
+                  <li key={l}>
+                    <a
+                      href={`${CONTACTS.whatsapp}?text=${encodeURIComponent(tr(`Здравствуйте! Пришлите планировку ${l} и цены в комплексе ID ${p.id}`, `Hello! Please send the ${l} layout and prices for complex ID ${p.id}`))}`}
+                      target="_blank"
+                      rel="noopener"
+                      className="group flex h-full flex-col rounded-[20px] border border-line p-4 transition-colors hover:border-brand-500"
+                    >
+                      <span className="text-2xl font-bold tabular-nums text-brand-500">{l}</span>
+                      <span className="mt-1 text-[13px] text-slate-600">{/^0\+1|студ/i.test(l) ? tr("студия", "studio") : tr(`${l.split("+")[0]} спальн. и гостиная`, `${l.split("+")[0]} bed + living room`)}</span>
+                      <span className="mt-3 text-[13px] font-bold text-[#128c4a] group-hover:underline">{tr("Планировка и цена в WhatsApp", "Layout and price on WhatsApp")}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {instalments && <InstallmentCalc price={p.price!} currency={p.currency} id={p.id} />}
           {d.features.length > 0 && (
             <section className="mt-6 rounded-[40px] bg-white p-6 sm:p-8">

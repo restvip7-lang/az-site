@@ -16,6 +16,7 @@ const buyer = (): [string, string][] => [
   [R.service("due-diligence"), tr("Юридическая проверка", "Legal due diligence")],
   [R.service("after-sales"), tr("Сервис после покупки", "After-sales service")],
   [R.complexes, tr("Новостройки от застройщиков", "New builds from developers")],
+  [R.transfer, tr("Трансфер из аэропорта", "Airport transfer")],
   [R.about, tr("О компании", "About us")],
   [R.team, tr("Команда", "Team")],
   [R.reviews, tr("Отзывы клиентов", "Client reviews")],
