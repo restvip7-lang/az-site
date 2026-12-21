@@ -13,6 +13,7 @@ import { cityName, districtName } from "@/lib/geo";
 import Footer from "@/components/Footer";
 import FloatingContact from "@/components/FloatingContact";
 import ScrollTop from "@/components/ScrollTop";
+import FavToast from "@/components/FavToast";
 import Consent from "@/components/Consent";
 import { R } from "@/lib/routes";
 import { INDEXABLE, JsonLd, SITE_NAME, SITE_URL, organizationLd } from "@/lib/site";
@@ -108,6 +109,7 @@ export default async function RootLayout({ children, params }: { children: React
         <Footer />
         <FloatingContact />
         <ScrollTop />
+        <FavToast />
         <JsonLd data={organizationLd} />
         <Analytics />
         <SpeedInsights />
