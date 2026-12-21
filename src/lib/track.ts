@@ -3,7 +3,7 @@
 // counter is on) and to Vercel Web Analytics (cookieless). Goal names are the same in both.
 import { track as vercelTrack } from "@vercel/analytics";
 
-export type Goal = "lead_sent" | "lead_error" | "whatsapp_click" | "telegram_click" | "phone_click" | "email_click" | "favorite_add";
+export type Goal = "lead_sent" | "lead_error" | "whatsapp_click" | "telegram_click" | "phone_click" | "email_click" | "favorite_add" | "ai_search";
 
 declare global {
   interface Window { ym?: (id: number, method: string, ...args: unknown[]) => void }

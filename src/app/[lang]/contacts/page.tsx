@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   setLang((await params).lang);
   return {
     title: tr("Контакты", "Contacts"),
-    description: tr("Офисы AZPO Estate в Алании, Анталии и Стамбуле. Телефон, WhatsApp, Telegram и адреса.", "AZPO Estate offices in Alanya, Antalya and Istanbul. Phone, WhatsApp, Telegram and addresses."),
+    description: tr("Офисы AZPO Estate в Алании и Анталии. Телефон, WhatsApp, Telegram и адреса.", "AZPO Estate offices in Alanya and Antalya. Phone, WhatsApp, Telegram and addresses."),
     alternates: alternates(R.contacts),
   };
 }
@@ -21,7 +21,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const MAPS: Record<string, [string, string]> = {
   "Алания": ["https://maps.app.goo.gl/dGDjgEvqdE6rVY8C8", "/img/about/maps/alanyamap.webp"],
   "Анталия": ["https://maps.app.goo.gl/uEwvNmATVzCg7hXm6", "/img/about/maps/antalyamap.webp"],
-  "Стамбул": ["https://maps.app.goo.gl/D1cz5L6KG3MvNjZJ9", "/img/about/maps/istanbulmap.webp"],
 };
 const IN: Record<string, string> = { "Алания": "Алании", "Анталия": "Анталии", "Стамбул": "Стамбуле" };
 

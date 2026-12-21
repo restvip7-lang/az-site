@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAllProperties, toCard } from "@/lib/api";
-import { PAGE_SIZE, geoIndex, parseSegments, select } from "@/lib/catalog";
+import { FEATURE_BY_SLUG, PAGE_SIZE, geoIndex, parseSegments, select } from "@/lib/catalog";
 import { applyFilters, parseFilters } from "@/lib/listing";
 import { withLang } from "@/lib/lang";
 
@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
   const parsed = parseSegments(m[2].split("/").filter(Boolean), geoIndex(all));
   if (!parsed || parsed.kind !== "listing") return NextResponse.json({ error: "not a listing" }, { status: 404 });
 
-  const items = applyFilters(select(all, parsed.q), parseFilters(sp));
+  const items = applyFilters(select(all, parsed.q), parseFilters(sp), (t) => FEATURE_BY_SLUG[t]?.test);
   const page = Math.max(1, Number(sp.get("page")) || 1);
   // The teasers' names, links and chips follow the language of the page that asks.
   const slice = withLang(m[1], () => items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((p) => toCard(p, 1)));

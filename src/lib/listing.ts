@@ -1,4 +1,4 @@
-// GET filters on top of a landing page (?price_from=&price_to=&rooms=&sort=&q=).
+// GET filters on top of a landing page (?price_from=&price_to=&rooms=&sort=&q=&tags=).
 // They never create indexable URLs: such pages are noindex with a canonical to the clean URL.
 import type { Property } from "./api";
 
@@ -22,9 +22,11 @@ export interface Filters {
   rooms?: number;
   sort?: Sort;
   q?: string;
+  /** Extra landing features on top of the page's own, e.g. "sea-view,citizenship" (from the AI search). */
+  tags?: string[];
 }
 
-export const FILTER_KEYS = ["price_from", "price_to", "rooms", "sort", "q"] as const;
+export const FILTER_KEYS = ["price_from", "price_to", "rooms", "sort", "q", "tags"] as const;
 
 export function parseFilters(sp: URLSearchParams): Filters {
   const num = (k: string) => {
@@ -38,10 +40,13 @@ export function parseFilters(sp: URLSearchParams): Filters {
     rooms: sp.get("rooms") === "0" ? 0 : num("rooms"),
     sort: sort && sort in SORTS ? (sort as Sort) : undefined,
     q: sp.get("q")?.trim().toLowerCase() || undefined,
+    tags: sp.get("tags")?.split(",").map((t) => t.trim()).filter(Boolean).slice(0, 6) || undefined,
   };
 }
 
-export function applyFilters(items: Property[], f: Filters) {
+/** featureTest: the test of a landing feature by slug; kept as a parameter so this file stays light for the client. */
+export function applyFilters(items: Property[], f: Filters, featureTest?: (slug: string) => ((p: Property) => boolean) | undefined) {
+  const tests = (f.tags ?? []).map((t) => featureTest?.(t)).filter((t): t is (p: Property) => boolean => !!t);
   const r = items.filter((p) => {
     if (f.price_from && (p.priceEur ?? 0) < f.price_from) return false;
     if (f.price_to && (!p.priceEur || p.priceEur > f.price_to)) return false;
@@ -50,6 +55,7 @@ export function applyFilters(items: Property[], f: Filters) {
       if (f.rooms >= 5 ? p.bedMax < 5 : !(p.bedMin <= f.rooms && p.bedMax >= f.rooms)) return false;
     }
     if (f.q && !`${p.id} ${p.title} ${p.district ?? ""}`.toLowerCase().includes(f.q)) return false;
+    if (!tests.every((t) => t(p))) return false;
     return true;
   });
   const by: Record<Sort, (a: Property, b: Property) => number> = {

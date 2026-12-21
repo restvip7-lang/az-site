@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // KVKK (Türkiye) and GDPR and fill in the legal entity before launch (the note at the bottom says so).
 const SECTIONS: [string, string[]][] = [
   ["1. Кто обрабатывает данные", [
-    "Оператор персональных данных — компания AZPO Estate (Турция), офисы в Алании, Анталии и Стамбуле. Полное наименование юридического лица и регистрационные данные будут указаны здесь.",
+    "Оператор персональных данных — компания AZPO Estate (Турция), офисы в Алании и Анталии. Полное наименование юридического лица и регистрационные данные будут указаны здесь.",
     `По вопросам обработки данных пишите на ${CONTACTS.email}.`,
   ]],
   ["2. Какие данные мы получаем", [
@@ -57,7 +57,7 @@ const SECTIONS: [string, string[]][] = [
 
 const SECTIONS_EN: [string, string[]][] = [
   ["1. Who processes the data", [
-    "The personal data controller is AZPO Estate (Turkey), with offices in Alanya, Antalya and Istanbul. The full name of the legal entity and its registration details will be given here.",
+    "The personal data controller is AZPO Estate (Turkey), with offices in Alanya and Antalya. The full name of the legal entity and its registration details will be given here.",
     `For questions about data processing, write to ${CONTACTS.email}.`,
   ]],
   ["2. What data we receive", [

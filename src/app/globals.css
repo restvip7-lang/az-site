@@ -128,7 +128,9 @@ body {
 
 /* Content reveals as it scrolls into view, where the browser supports scroll-driven animations. */
 @supports (animation-timeline: view()) {
-  .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 5% entry 40%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 5% entry 40%; }
+  }
 }
 
 /* FAQ answers ease in when a question opens (no height animation: nothing below jumps twice). */

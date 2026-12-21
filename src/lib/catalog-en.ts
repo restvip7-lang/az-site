@@ -160,7 +160,7 @@ export function seoTextEn(q: Query, items: Property[], st: Stats, geo?: GeoIndex
   out.push({
     h: "How to buy with AZPO",
     p: [
-      "AZPO has worked on the Turkish market for more than 25 years and has offices in Alanya, Antalya and Istanbul. A specialist selects properties for your budget and purpose, arranges viewings in person or by video call, and the legal department checks the title deed (TAPU), encumbrances, the occupancy permit (iskan) and any debts before you pay a deposit.",
+      "AZPO has worked on the Turkish market since 2003 and has offices in Alanya and Antalya. A specialist selects properties for your budget and purpose, arranges viewings in person or by video call, and the legal department checks the title deed (TAPU), encumbrances, the occupancy permit (iskan) and any debts before you pay a deposit.",
       "After the deal, AZPO helps with the residence permit, utility connections, renovation and furniture, and with renting the property out.",
     ],
   });

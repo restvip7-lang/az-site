@@ -30,7 +30,7 @@ export default async function Services({ params }: Props) {
       <header className="mb-10 sm:mb-14">
         <p className="eyebrow text-brand-500">{tr("Услуги AZPO", "AZPO services")}</p>
         <h1 className="mt-3 max-w-3xl text-balance text-4xl font-bold leading-[1] tracking-[-0.04em] text-ink sm:text-6xl">{isEn() ? <>Support with your purchase <span className="slant">until the keys</span> and beyond</> : <>Сопровождаем сделку <span className="slant">до ключей</span> и после</>}</h1>
-        <p className="mt-5 max-w-2xl text-pretty text-lg text-slate-600">{tr("Собственный юридический офис, отдел послепродажного обслуживания и специалисты по ВНЖ и гражданству в Алании, Анталии и Стамбуле.", "Our own legal office, an after-sales department and residence permit and citizenship specialists in Alanya, Antalya and Istanbul.")}</p>
+        <p className="mt-5 max-w-2xl text-pretty text-lg text-slate-600">{tr("Собственный юридический офис, отдел послепродажного обслуживания и специалисты по ВНЖ и гражданству в Алании и Анталии.", "Our own legal office, an after-sales department and residence permit and citizenship specialists in Alanya and Antalya.")}</p>
       </header>
       <ul className="grid gap-5 sm:grid-cols-2">
         {SERVICES.map((s, i) => (

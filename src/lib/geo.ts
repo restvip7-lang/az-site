@@ -185,6 +185,12 @@ export function districtName(slug: string, fallback?: string | null, lang: Lang 
   return D[slug]?.[0] ?? fallback ?? slug;
 }
 
+/** All spellings of a district (Russian, Russian locative, English, API name), for free-text search. */
+export function districtForms(slug: string, fallback?: string | null): string[] {
+  const d = D[slug];
+  return [d?.[0], d?.[1], D_EN[slug], fallback].filter((x): x is string => !!x);
+}
+
 export function districtIn(slug: string, fallback?: string | null) {
   if (isEn()) return districtName(slug, fallback);
   return D[slug]?.[1] ?? `районе ${districtName(slug, fallback)}`;

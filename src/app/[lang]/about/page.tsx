@@ -15,8 +15,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: tr("О компании Azpo", "About Azpo"),
     description: tr(
-      "Azpo — ваш надежный партнер в сфере недвижимости. Узнайте о нашей компании, команде профессионалов и офисах в Алании, Анталии и Стамбуле.",
-      "Azpo is your reliable partner in property. Learn about our company, our team of professionals and our offices in Alanya, Antalya and Istanbul.",
+      "Azpo — ваш надежный партнер в сфере недвижимости. Узнайте о нашей компании, команде профессионалов и офисах в Алании и Анталии.",
+      "Azpo is your reliable partner in property. Learn about our company, our team of professionals and our offices in Alanya and Antalya.",
     ),
     alternates: alternates(R.about),
     openGraph: { images: ["/img/about/cover.webp"] },
@@ -27,17 +27,6 @@ const OFFICE = ["p1", "p3", "p2", "p5", "p4", "p6"].map((n) => `/img/about/offic
 const GALLERY = ["p1", "armn-1", "p2", "armn-2", "p-4", "armn-3", "p3", "armn-4", "armn-5", "p-5", "armn-6", "armn-7", "armn-8", "p-6", "armn-9", "armn-10", "armn-11", "armn-12"].map((n) => `/img/about/gallery/${n}.webp`);
 
 const BRANCHES = [
-  {
-    id: "istanbul",
-    title: "Филиал в Стамбуле",
-    titleEn: "Istanbul branch",
-    descEn: "Istanbul is a city where history, culture and rapid growth come together. Thanks to its strategic location and rich architectural heritage, it opens wide prospects for property investment. Azpo specialists will find the ideal property for you, from stylish apartments in the centre to unique historic residences. We will help you unlock the full investment potential of this vibrant metropolis.",
-    desc: "Стамбул: город, в котором сочетаются история, культура и стремительное развитие. Благодаря своему стратегическому положению и богатому архитектурному наследию, он открывает широкие перспективы для инвестиций в недвижимость. Специалисты Azpo подберут для Вас идеальный объект — от стильных апартаментов в центре до уникальных исторических резиденций. Мы поможем Вам раскрыть весь инвестиционный потенциал этого яркого мегаполиса.",
-    address: "Kayabaşı Mahallesi, Adnan Menderes Bulvarı, No: 5/A, Blok: B3, Kat: 2, Daire: 12. Başakşehir/Istanbul",
-    map: "https://maps.app.goo.gl/D1cz5L6KG3MvNjZJ9",
-    mapImg: "/img/about/maps/istanbulmap.webp",
-    photos: [5, 9, 16, 2, 3, 4, 6, 7, 8, 10, 11, 12, 1, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25].map((n) => `/img/about/branch/istanbul/armn-${n}.webp`),
-  },
   {
     id: "antalya",
     title: "Филиал в Анталии",
@@ -104,9 +93,9 @@ export default async function About({ params }: Props) {
       <section id="company" className="mx-auto max-w-7xl scroll-mt-36 px-4 pt-16 sm:px-6 sm:pt-24">
         <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-start">
           <div>
-            <SectionHead n="01" kicker={tr("О компании", "About us")} title={en ? <>More than 25 years in the <span className="slant">Turkish</span> market</> : <>Более 25 лет на рынке <span className="slant">Турции</span></>} />
+            <SectionHead n="01" kicker={tr("О компании", "About us")} title={en ? <>In the <span className="slant">Turkish</span> market since 2003</> : <>На рынке <span className="slant">Турции</span> с 2003 года</>} />
             <p className="text-lg leading-relaxed text-brand-500 sm:text-xl">
-              {tr("Уже более 25 лет Azpo занимает лидирующие позиции на рынке недвижимости Турции, помогая тысячам клиентов приобретать дома мечты и делать прибыльные инвестиции. Выбирая Azpo, Вы доверяете не просто агентству — Вы становитесь партнёром команды, которая делает всё, чтобы Ваш путь к недвижимости был комфортным, безопасным и успешным.", "For more than 25 years Azpo has been a leader in the Turkish property market, helping thousands of clients buy their dream homes and make profitable investments. When you choose Azpo, you are not just trusting an agency: you become a partner of a team that does everything to make your path to property comfortable, safe and successful.")}
+              {tr("С 2003 года Azpo занимает лидирующие позиции на рынке недвижимости Турции, помогая тысячам клиентов приобретать дома мечты и делать прибыльные инвестиции. Выбирая Azpo, Вы доверяете не просто агентству — Вы становитесь партнёром команды, которая делает всё, чтобы Ваш путь к недвижимости был комфортным, безопасным и успешным.", "Since 2003 Azpo has been a leader in the Turkish property market, helping thousands of clients buy their dream homes and make profitable investments. When you choose Azpo, you are not just trusting an agency: you become a partner of a team that does everything to make your path to property comfortable, safe and successful.")}
             </p>
             <p className="mt-5 leading-relaxed text-ink/75">
               {tr("Мы понимаем, что покупка недвижимости — это важный этап в жизни, и стремимся сделать этот процесс максимально простым. От первого обращения и просмотров объектов до переговоров и оформления документов, мы сопровождаем Вас на каждом этапе, предоставляя поддержку и профессиональные рекомендации.", "We understand that buying property is an important step in life, and we aim to make the process as simple as possible. From your first enquiry and viewings to negotiations and paperwork, we support you at every stage with help and professional advice.")}

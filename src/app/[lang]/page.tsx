@@ -3,24 +3,24 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getAllProperties, objects, toCard, type Property } from "@/lib/api";
 import { publishedArticles } from "@/lib/admin/articles";
-import { FEATURES, INDEX_MIN, TYPES, geoIndex, listingPath, priceOf, select, stats, type Query } from "@/lib/catalog";
-import { CITIES, cityName, districtName } from "@/lib/geo";
+import { FEATURES, FEATURE_BY_SLUG, INDEX_MIN, TYPES, geoIndex, listingPath, priceOf, select, stats, type Query } from "@/lib/catalog";
+import { CITIES, cityName, districtForms, districtName } from "@/lib/geo";
 import { isEn, setLang, tr } from "@/lib/lang";
 import { alternates } from "@/lib/i18n";
 import { blogPath } from "@/lib/blog";
 import { R } from "@/lib/routes";
-import { REVIEWS } from "@/lib/content";
-import { SERVICES } from "@/lib/services";
+import { REVIEWS, TEAM } from "@/lib/content";
 import { seoFor, withSeo } from "@/lib/admin/seo";
 import PropertyCard from "@/components/PropertyCard";
-import HeroSearch, { type HeroOptions } from "@/components/HeroSearch";
-import LeadForm from "@/components/LeadForm";
-import { DEST_IMG } from "@/components/CatalogHeader";
-import { Faq, GeoCards } from "@/components/catalog-blocks";
+import type { HeroOptions } from "@/components/HeroSearch";
+import { Faq } from "@/components/catalog-blocks";
 import HeroVideo from "@/components/HeroVideo";
 import { Cover, articleDate } from "@/components/blog";
-import { ArrowDot } from "@/components/ui";
-import { SectionHead } from "@/components/ui";
+import { ArrowDot, SectionHead } from "@/components/ui";
+import AiSearch from "@/components/home/AiSearch";
+import SelectionForm from "@/components/home/SelectionForm";
+import { AreaPrices, BuySteps, GoalCollections, MoreLink, SafeDeal, Section, TeamStrip, type AreaRow, type Goal } from "@/components/home/sections";
+import type { AiVocab } from "@/lib/ai-search";
 
 export const revalidate = 600;
 
@@ -44,16 +44,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 // The texts below are functions: tr() needs the language of the request, set when the page renders.
-
-/** Popular property types: the photos are the ones azpo.ru uses for the same set. */
-const popularTypes = (): { t: string; q: Omit<Query, "page">; img: string }[] => [
-  { t: tr("Купить квартиру в Турции", "Buy an apartment in Turkey"), q: { deal: "sale", type: "apartments" }, img: "/img/types/pop1.webp" },
-  { t: tr("Купить виллу в Турции", "Buy a villa in Turkey"), q: { deal: "sale", type: "villas" }, img: "/img/types/pop2.webp" },
-  { t: tr("Купить квартиру в Алании", "Buy an apartment in Alanya"), q: { city: "alanya", deal: "sale", type: "apartments" }, img: "/img/types/pop3.webp" },
-  { t: tr("Купить квартиру в Анталии", "Buy an apartment in Antalya"), q: { city: "antalya", deal: "sale", type: "apartments" }, img: "/img/types/pop4.webp" },
-  { t: tr("Виллы в Анталии", "Villas in Antalya"), q: { city: "antalya", deal: "sale", type: "villas" }, img: "/img/types/pop5.webp" },
-  { t: tr("Купить виллу в Алании", "Buy a villa in Alanya"), q: { city: "alanya", deal: "sale", type: "villas" }, img: "/img/types/pop6.webp" },
-];
 
 /** Quick chips under the hero: the top landings of the spec (Б.1, item 2). */
 const quickLinks = (): [string, Omit<Query, "page">][] => [
@@ -88,6 +78,25 @@ function pickProjects(all: Property[], n: number) {
   }
   return out;
 }
+
+/** "Лучшие предложения недели": until managers pick them in the admin, ready homes with a sea view
+ * or for citizenship first, one per district, with enough photos. */
+function pickBest(all: Property[], n: number) {
+  const score = (p: Property) => (FEATURE_BY_SLUG["sea-view"].test(p) ? 2 : 0) + (FEATURE_BY_SLUG.citizenship.test(p) ? 1 : 0);
+  const pool = all.filter((p) => !p.isProject && p.images[0] && p.photoCount >= 6).sort((a, b) => score(b) - score(a) || b.id - a.id);
+  const seen = new Set<string>();
+  const out: Property[] = [];
+  for (const p of pool) {
+    const key = p.districtSlug ?? p.city;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(p);
+    if (out.length === n) break;
+  }
+  return out;
+}
+
+const TEAM_HOME = ["resul", "hayri-yildirim", "muslim", "bahtiyar-akif", "nataliya-yudakova", "elena-gecher"];
 
 function homeFaqEn(all: Property[]) {
   const st = stats(all);
@@ -161,8 +170,6 @@ export default async function Home({ params }: Props) {
   const total = all.length || 900;
 
   const cities = [...geo.cities.entries()].sort((a, b) => b[1].count - a[1].count);
-  const fallback: Record<string, string | undefined> = {};
-  for (const p of all) if (!fallback[p.city] && p.images[0] && p.photoCount > 8) fallback[p.city] = p.images[0];
 
   const options: HeroOptions = {
     cities: cities.filter(([k]) => CITIES[k]).map(([k]) => ({ value: k, label: cityName(k) })),
@@ -174,18 +181,52 @@ export default async function Home({ params }: Props) {
   };
 
   const quick = quickLinks().map(([label, q]) => ({ label, href: listingPath(q), n: count(q) })).filter((l) => l.n >= INDEX_MIN);
-  const latest = all.filter((p) => !p.isProject).slice(0, 8).map((p) => toCard(p));
+  const best = pickBest(all, 8).map((p) => toCard(p));
   const projects = pickProjects(all, 4).map((p) => toCard(p));
   const projectsTotal = count({ deal: "sale", complexes: true });
+  const photoOf = (q: Omit<Query, "page">) => select(all, q).find((p) => p.images[0] && p.photoCount > 5)?.images[0];
 
-  // Alanya districts with a listing photo each (spec Б.1, item 5).
-  const alanya = geo.cities.get("alanya");
-  const districts = [...(alanya?.districts ?? [])]
+  // The words the hero search understands: cities and districts in all their spellings, types, features.
+  const vocab: AiVocab = {
+    cities: cities.filter(([k]) => CITIES[k]).map(([k]) => ({ slug: k, label: cityName(k), forms: [CITIES[k].ru, CITIES[k].in, CITIES[k].en] })),
+    districts: cities.flatMap(([k, c]) => [...c.districts].map(([slug, d]) => ({ slug, city: k, label: districtName(slug, d.name), forms: districtForms(slug, d.name) }))),
+    types: TYPES.filter((t) => all.some((p) => p.types.includes(t.api))).map((t) => ({ slug: t.slug, label: t.name, residential: t.residential })),
+    features: FEATURES.filter((f) => !f.slug.startsWith("price-") && !/bedroom/.test(f.slug)).map((f) => ({ slug: f.slug, label: f.label })),
+  };
+  const heroQuick = [
+    { label: cityName("alanya"), href: listingPath({ city: "alanya" }) },
+    { label: cityName("antalya"), href: listingPath({ city: "antalya" }) },
+    { label: tr("Под гражданство", "For citizenship"), href: listingPath({ deal: "sale", type: "apartments", feature: "citizenship" }) },
+  ];
+
+  const goals: Goal[] = ([
+    [tr("Для гражданства", "For citizenship"), tr("Объекты от $400 000 под программу гражданства", "Properties from $400,000 that qualify for citizenship"), { deal: "sale", type: "apartments", feature: "citizenship" }, "/img/types/pop2.webp"],
+    [tr("Под ВНЖ", "For a residence permit"), tr("Подходят для вида на жительство в Турции", "Suitable for a Turkish residence permit"), { deal: "sale", type: "apartments", feature: "residence-permit" }, "/img/types/pop3.webp"],
+    [tr("Для инвестиций и аренды", "For investment and renting out"), tr("Рост цены и доход от сдачи", "Price growth and rental income"), { deal: "sale", type: "apartments", feature: "investment" }, "/img/types/pop4.webp"],
+    [tr("Первая линия у моря", "Beachfront"), tr("Между домом и пляжем только набережная", "Only a promenade between the house and the beach"), { deal: "sale", type: "apartments", feature: "first-line" }, "/img/types/pop1.webp"],
+    [tr("До 100 000 €", "Up to €100,000"), tr("Недорогой вход на рынок Турции", "An affordable way into the Turkish market"), { deal: "sale", type: "apartments", feature: "price-to-100000" }, "/img/types/pop5.webp"],
+    [tr("Для жизни с семьёй", "For family life"), tr("Квартиры 2+1 для круглогодичной жизни", "2+1 apartments for year-round living"), { deal: "sale", type: "apartments", feature: "2-bedrooms" }, "/img/types/pop6.webp"],
+  ] as [string, string, Omit<Query, "page">, string][])
+    .map(([title, note, q, img]) => ({ title, note, href: listingPath(q), n: count(q), img: photoOf(q) ?? img }))
+    .filter((g) => g.n >= INDEX_MIN);
+
+  const areaRows = (city: string, n: number): AreaRow[] => [...(geo.cities.get(city)?.districts ?? [])]
     .sort((a, b) => b[1].count - a[1].count)
-    .slice(0, 10)
-    .map(([slug, d]) => ({ href: listingPath({ city: "alanya", district: slug }), label: districtName(slug, d.name), count: d.count, slug }));
-  const districtImages: Record<string, string | undefined> = {};
-  for (const d of districts) districtImages[d.href] = all.find((p) => p.city === "alanya" && p.districtSlug === d.slug && p.images[0] && p.photoCount > 5)?.images[0];
+    .slice(0, n)
+    .map(([slug, d]) => {
+      const q = { city, district: slug };
+      const st = stats(select(all, q));
+      return { href: listingPath(q), name: districtName(slug, d.name), city: cityName(city), n: d.count, from: priceOf(st.min) || null, m2: st.avgM2 ? eur(st.avgM2) : null, img: photoOf(q) };
+    });
+  const areas = [...areaRows("alanya", 6), ...areaRows("antalya", 3)];
+  const cityPills = cities.filter(([k]) => CITIES[k]).map(([k, c]) => ({ href: listingPath({ city: k }), label: cityName(k), n: c.count }));
+  const team = TEAM_HOME.map((slug) => TEAM.find((m) => m.photo.endsWith(`/${slug}.webp`))).filter((m) => m !== undefined);
+  const facts: [string, string][] = [
+    ["2003", tr("год основания компании", "the year the company was founded")],
+    [`${total}+`, tr("объектов в каталоге", "properties in the catalogue")],
+    ["2", tr("офиса: Алания и Анталия", "offices: Alanya and Antalya")],
+    ["200+", tr("отзывов клиентов", "client reviews")],
+  ];
 
   const citizenship = [
     { t: cityName("alanya"), d: tr("Квартиры и виллы у моря, которые подходят под программу гражданства.", "Apartments and villas by the sea that qualify for the citizenship programme."), q: { city: "alanya", deal: "sale" as const, type: "apartments", feature: "citizenship" }, img: "/img/dest/antalya.webp" },
@@ -194,12 +235,15 @@ export default async function Home({ params }: Props) {
 
   const st = stats(all);
   const alaStats = stats(select(all, { city: "alanya" }));
-  const topDistricts = districts.slice(0, 4);
+  const topDistricts = [...(geo.cities.get("alanya")?.districts ?? [])]
+    .sort((a, b) => b[1].count - a[1].count)
+    .slice(0, 4)
+    .map(([slug, d]) => ({ href: listingPath({ city: "alanya", district: slug }), label: districtName(slug, d.name), slug }));
   const faq = homeFaq(all);
   const L = "font-bold text-brand-500 underline decoration-brand-500/30 decoration-2 underline-offset-4 transition-colors hover:decoration-brand-500";
 
-  const posts = articles.filter((a) => a.cover).slice(0, 4);
-  const sec = "mx-auto max-w-[1280px] px-4 pt-16 sm:px-6 sm:pt-24";
+  const posts = articles.filter((a) => a.cover).slice(0, 3);
+  const sec = "mx-auto max-w-[1280px] px-4 pt-14 sm:px-6 sm:pt-24";
 
   return (
     <>
@@ -224,8 +268,8 @@ export default async function Home({ params }: Props) {
             <span aria-hidden className="absolute inset-y-0 left-0 flex w-12 items-center justify-center text-white transition-[left] duration-300 ease-out group-hover:left-[calc(100%-3rem)] group-focus-visible:left-[calc(100%-3rem)] motion-reduce:transition-none"><ArrowDot size={20} /></span>
             <span className="relative flex-1 text-center transition-colors duration-300 group-hover:text-white group-focus-visible:text-white">{tr("Гражданство", "Citizenship")}</span>
           </Link>
-          <div className="mt-8 w-full max-w-[1300px] animate-rise [animation-delay:260ms]">
-            <HeroSearch options={options} />
+          <div className="mt-7 w-full max-w-[860px] animate-rise [animation-delay:260ms]">
+            <AiSearch vocab={vocab} options={options} quick={heroQuick} />
           </div>
         </div>
       </section>
@@ -245,80 +289,36 @@ export default async function Home({ params }: Props) {
         </nav>
       )}
 
-      {/* ───────────── Top searches: cities ───────────── */}
-      <section className={sec}>
-        <SectionHead title={tr("Топовые запросы", "Top searches")} sub={tr("Любимые направления инвесторов в недвижимость в Турции", "Investors' favourite destinations for property in Turkey")} />
-        <ul className="mx-auto flex max-w-[1000px] flex-wrap justify-center gap-4 sm:gap-5">
-          {cities.filter(([k]) => CITIES[k]).map(([k, c]) => {
-            const img = DEST_IMG[k] ?? fallback[k];
-            return (
-              <li key={k} className="w-full sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)]">
-                <Link href={listingPath({ city: k })} className="group flex h-[88px] items-center gap-3 rounded-[20px] bg-white px-3 transition-shadow duration-300 hover:shadow-[0_14px_30px_-18px_rgb(22_52_87/0.5)]">
-                  <span className="relative h-[64px] w-[64px] shrink-0 overflow-hidden rounded-[14px] bg-brand-100">
-                    {img && <Image src={img} alt="" fill sizes="64px" className="object-cover transition-transform duration-500 group-hover:scale-110" />}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <h3 className="text-lg font-normal text-[#333]">{cityName(k)}</h3>
-                    <span className="text-xs text-muted">{objects(c.count)}</span>
-                  </span>
-                  <span className="icon-btn !h-8 !w-8"><ArrowDot size={16} /></span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+      {/* ───────────── Best offers of the week (managers pick them in the admin) ───────────── */}
+      {best.length > 0 && (
+        <Section title={tr("Лучшие предложения недели", "Best offers of the week")} sub={tr("Объекты, которые эксперты AZPO советуют посмотреть первыми", "Properties AZPO experts suggest you see first")}>
+          <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+            {best.map((p, i) => <li key={p.id} className="w-[82%] shrink-0 snap-start sm:w-auto"><PropertyCard p={p} priority={i === 0} /></li>)}
+          </ul>
+          <MoreLink href={R.sale}>{tr("Весь каталог", "The whole catalogue")} · {total}</MoreLink>
+        </Section>
+      )}
 
-      {/* ───────────── Popular property types ───────────── */}
-      <section className={sec}>
-        <SectionHead title={tr("Самые популярные типы недвижимости", "The most popular property types")} sub={tr("Начните с выбора типа недвижимости, которая вам интересна", "Start by choosing the type of property you are interested in")} />
-        <ul className="mx-auto grid max-w-[1000px] gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-          {popularTypes().map((c) => (
-            <li key={c.t}>
-              <Link href={listingPath(c.q)} className="group relative isolate flex aspect-[343/225] items-end overflow-hidden rounded-[40px] p-5">
-                <Image src={c.img} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 340px" className="-z-20 object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
-                <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
-                <span className="flex w-full items-center justify-between gap-3 text-white">
-                  <span className="text-[15px] font-bold leading-tight">{c.t}<span className="mt-0.5 block text-xs font-normal text-white/80">{objects(count(c.q))}</span></span>
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-ink transition-transform duration-200 group-hover:translate-x-1"><ArrowDot size={16} /></span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* ───────────── Collections by purpose ───────────── */}
+      {goals.length > 0 && (
+        <Section title={tr("Подборки под вашу цель", "Collections for your goal")} sub={tr("Начните с того, зачем вы покупаете", "Start with why you are buying")}>
+          <GoalCollections goals={goals} />
+        </Section>
+      )}
 
-      {/* ───────────── Latest offers ───────────── */}
-      <section className={sec}>
-        <SectionHead title={tr("Предложения недвижимости в Турции", "Property for sale in Turkey")} sub={tr("Новые объекты каталога AZPO", "New listings in the AZPO catalogue")} />
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {latest.map((p) => <li key={p.id} className="reveal h-full"><PropertyCard p={p} /></li>)}
-        </ul>
-        <div className="mt-8 flex justify-center">
-          <Link href={R.sale} className="arrow-link"><span className="dot"><ArrowDot size={20} /></span>{tr("Показать больше объектов", "Show more properties")}</Link>
-        </div>
-      </section>
-
-      {/* ───────────── Free consultation ───────────── */}
-      <section id="consult" className={`${sec} scroll-mt-24`}>
-        <SectionHead title={tr("Запрос бесплатной консультации", "Request a free consultation")} />
-        <div className="mx-auto grid max-w-[1000px] items-center gap-8 lg:grid-cols-2">
-          <div className="relative hidden aspect-square max-h-[420px] overflow-hidden rounded-[40px] lg:block">
-            <Image src="/img/home/contactimg.webp" alt={tr("Специалист AZPO на связи", "An AZPO specialist")} fill sizes="480px" className="object-cover" />
-          </div>
-          <div className="rounded-[40px] bg-white/60 p-6 sm:p-8">
-            <p className="mb-5 text-center font-bold text-brand-500">{tr("Быстрая консультация", "Quick consultation")}</p>
-            <LeadForm context="подбор недвижимости" />
-          </div>
-        </div>
-      </section>
+      {/* ───────────── Cities and areas with prices ───────────── */}
+      {areas.length > 0 && (
+        <Section title={tr("Районы и цены", "Areas and prices")} sub={tr("Сколько стоит жильё в популярных районах Алании и Анталии", "What homes cost in the popular areas of Alanya and Antalya")}>
+          <AreaPrices cities={cityPills} areas={areas} compareHref={en ? undefined : `${blogPath("area-guides")}#compare`} />
+        </Section>
+      )}
 
       {/* ───────────── New builds from developers ───────────── */}
       {projects.length > 0 && (
         <section className={sec}>
           <SectionHead title={tr("Новостройки от застройщиков", "New builds from developers")} sub={tr("Проекты турецких застройщиков с рассрочкой до сдачи дома", "Projects by Turkish developers, often with instalments until completion")} />
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {projects.map((p) => <li key={p.id} className="reveal h-full"><PropertyCard p={p} /></li>)}
+          <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+            {projects.map((p) => <li key={p.id} className="w-[82%] shrink-0 snap-start sm:w-auto"><PropertyCard p={p} /></li>)}
           </ul>
           <div className="mt-8 flex justify-center">
             <Link href={R.complexes} className="arrow-link"><span className="dot"><ArrowDot size={20} /></span>{tr("Все новостройки", "All new builds")}{projectsTotal ? ` · ${projectsTotal}` : ""}</Link>
@@ -326,17 +326,10 @@ export default async function Home({ params }: Props) {
         </section>
       )}
 
-      {/* ───────────── Districts of Alanya ───────────── */}
-      {districts.length > 0 && (
-        <section className={sec}>
-          <SectionHead
-            title={tr("Районы Алании", "Areas of Alanya")}
-            sub={tr("У каждого района своя инфраструктура, расстояние до моря и уровень цен", "Each area has its own facilities, distance to the sea and price level")}
-            action={en ? undefined : <Link href={`${blogPath("area-guides")}#compare`} className="text-sm font-bold text-brand-500 underline underline-offset-4">Сравнить районы</Link>}
-          />
-          <GeoCards items={districts} images={districtImages} />
-        </section>
-      )}
+      {/* ───────────── How a purchase goes ───────────── */}
+      <Section title={tr("Как проходит покупка", "How the purchase goes")} sub={tr("Шесть шагов от заявки до ключей, на каждом с вами эксперт AZPO", "Six steps from the request to the keys, with an AZPO expert at each")}>
+        <BuySteps />
+      </Section>
 
       {/* ───────────── Citizenship ───────────── */}
       <section className="px-2 pt-16 sm:px-5 sm:pt-24">
@@ -368,21 +361,22 @@ export default async function Home({ params }: Props) {
         </div>
       </section>
 
-      {/* ───────────── Services ───────────── */}
-      <section className={sec} aria-labelledby="services-h">
-        <SectionHead title={<span id="services-h">{tr("Сопровождаем до ключей и после", "Support until the keys and beyond")}</span>} sub={tr("Юридическая проверка, ВНЖ, гражданство и сервис после покупки", "Legal checks, residence permits, citizenship and after-sales service")} />
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {SERVICES.map((s) => (
-            <li key={s.slug} className="reveal">
-              <Link href={R.service(s.slug)} className="group flex h-full flex-col rounded-[20px] bg-white p-6 transition-shadow duration-300 hover:shadow-[0_18px_40px_-24px_rgb(22_52_87/0.5)]">
-                <h3 className="text-balance text-lg font-bold leading-snug text-ink">{s.name}</h3>
-                <p className="mt-2 flex-1 text-pretty text-sm leading-relaxed text-slate-600">{s.short}</p>
-                <span className="mt-5 inline-flex items-center gap-3 text-sm font-bold text-brand-500"><span className="icon-btn !h-8 !w-8"><ArrowDot /></span>{tr("Подробнее", "Learn more")}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+      {/* ───────────── Safe deal ───────────── */}
+      <section className={sec}>
+        <SafeDeal facts={facts} />
       </section>
+
+      {/* ───────────── Personal selection (the lead form of the home page) ───────────── */}
+      <section id="consult" className="scroll-mt-24 px-2 pt-14 sm:px-5 sm:pt-24">
+        <div className="mx-auto max-w-[1600px]"><SelectionForm /></div>
+      </section>
+
+      {/* ───────────── Team ───────────── */}
+      {team.length > 0 && (
+        <Section title={tr("Эксперты AZPO", "AZPO experts")} sub={tr("Работаем в Турции с 2003 года, офисы в Алании и Анталии", "In Turkey since 2003, offices in Alanya and Antalya")}>
+          <TeamStrip people={team} en={en} />
+        </Section>
+      )}
 
       {/* ───────────── Reviews ───────────── */}
       <section className={sec}>
@@ -413,7 +407,7 @@ export default async function Home({ params }: Props) {
       {/* ───────────── AZPO Blog ───────────── */}
       {posts.length > 0 && (
         <section className={sec}>
-          <SectionHead title={tr("AZPO Блог", "AZPO Blog")} />
+          <SectionHead title={tr("Новости и статьи", "News and articles")} />
           <div className="grid items-center gap-8 lg:grid-cols-2">
             <Link href={blogPath(posts[0].category, posts[0].slug)} className="group relative block aspect-[4/3] overflow-hidden rounded-[40px] ring-[6px] ring-white">
               <Cover src={posts[0].cover!} alt="" sizes="(min-width:1024px) 600px, 100vw" className="transition-transform duration-700 group-hover:scale-105" />
@@ -444,14 +438,6 @@ export default async function Home({ params }: Props) {
         <div className="grid gap-8 rounded-[40px] bg-white p-6 sm:p-10 lg:grid-cols-[1fr_1.4fr]">
           <div>
             <h2 id="market-h" className="text-balance text-2xl font-bold leading-tight text-ink sm:text-3xl">{tr("Как купить недвижимость в Турции и не ошибиться", "How to buy property in Turkey without mistakes")}</h2>
-            <dl className="mt-8 grid grid-cols-2 gap-4">
-              {[["25+", tr("лет на рынке Турции", "years in the Turkish market")], [`${total}+`, tr("объектов в каталоге", "properties in the catalogue")], ["3", tr("офиса: Алания, Анталия, Стамбул", "offices: Alanya, Antalya, Istanbul")], ["200+", tr("отзывов клиентов", "client reviews")]].map(([v, l]) => (
-                <div key={l} className="flex flex-col-reverse rounded-[20px] bg-sand p-4">
-                  <dt className="mt-1 text-sm leading-snug text-slate-600">{l}</dt>
-                  <dd className="text-3xl font-bold tabular-nums text-brand-500">{v}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
           {en ? (
           <div className="space-y-4 text-pretty leading-relaxed text-ink/80">

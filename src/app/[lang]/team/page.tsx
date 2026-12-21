@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   setLang((await params).lang);
   return {
     title: { absolute: tr("Команда AZPO Estate: эксперты по недвижимости в Турции", "The AZPO Estate team: property experts in Turkey") },
-    description: tr("Эксперты по недвижимости, юристы, координаторы и специалисты по сервису AZPO Estate в Алании, Анталии и Стамбуле.", "AZPO Estate property experts, lawyers, coordinators and service specialists in Alanya, Antalya and Istanbul."),
+    description: tr("Эксперты по недвижимости, юристы, координаторы и специалисты по сервису AZPO Estate в Алании и Анталии.", "AZPO Estate property experts, lawyers, coordinators and service specialists in Alanya and Antalya."),
     alternates: alternates(R.team),
   };
 }

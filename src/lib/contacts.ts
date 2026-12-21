@@ -10,6 +10,5 @@ export const CONTACTS = {
   offices: [
     { city: "Алания", cityEn: "Alanya", address: "Cumhuriyet Mah., Keykubat Bulvarı 270A/14, Alanya/Antalya" },
     { city: "Анталия", cityEn: "Antalya", address: "Fener Mah., Bülent Ecevit Bulvarı, Özdemir Plaza № 42/1, 07230 Muratpaşa/Antalya" },
-    { city: "Стамбул", cityEn: "Istanbul", address: "Kayabaşı Mah., Adnan Menderes Bulvarı No: 5/A, Blok B3, Kat 2, Daire 12, Başakşehir/İstanbul" },
   ],
 };

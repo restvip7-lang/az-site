@@ -1,0 +1,189 @@
+// Home page blocks of the new azpo.ru (design stage, 2026-12). Server components; texts via tr().
+import Image from "next/image";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { tr } from "@/lib/lang";
+import { objects } from "@/lib/api";
+import { R } from "@/lib/routes";
+import type { Member } from "@/lib/content";
+import { ArrowDot, Check, SectionHead } from "@/components/ui";
+
+const sec = "mx-auto max-w-[1280px] px-4 pt-14 sm:px-6 sm:pt-24";
+
+export function Section({ id, title, sub, action, children, className = "" }: { id?: string; title: ReactNode; sub?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <section id={id} className={`${sec} ${id ? "scroll-mt-24" : ""} ${className}`}>
+      <SectionHead title={title} sub={sub} action={action} />
+      {children}
+    </section>
+  );
+}
+
+export function MoreLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <div className="mt-7 flex justify-center sm:mt-8">
+      <Link href={href} className="arrow-link"><span className="dot"><ArrowDot size={20} /></span>{children}</Link>
+    </div>
+  );
+}
+
+/* ───────────── Collections by purpose ───────────── */
+
+export interface Goal { title: string; note: string; href: string; n: number; img?: string }
+
+/** Two columns already on a phone: six purposes fit on one screen instead of six. */
+export function GoalCollections({ goals }: { goals: Goal[] }) {
+  return (
+    <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+      {goals.map((g) => (
+        <li key={g.href}>
+          <Link href={g.href} className="group relative isolate flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-[24px] p-3.5 text-white sm:aspect-[343/225] sm:rounded-[40px] sm:p-6">
+            {g.img && <Image src={g.img} alt="" fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 400px" className="-z-20 object-cover transition-transform duration-700 ease-out group-hover:scale-105" />}
+            <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[rgb(14_32_56/0.85)] via-[rgb(14_32_56/0.25)] to-transparent" />
+            <span className="mb-auto w-fit rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold tabular-nums text-brand-500 sm:text-xs">{objects(g.n)}</span>
+            <span className="text-balance text-[15px] font-bold leading-tight sm:text-xl">{g.title}</span>
+            <span className="mt-1 line-clamp-2 text-pretty text-xs text-white/85 sm:text-sm">{g.note}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* ───────────── Areas with prices ───────────── */
+
+export interface AreaRow { href: string; name: string; city: string; n: number; from: string | null; m2: string | null; img?: string }
+
+export function AreaPrices({ cities, areas, compareHref }: { cities: { href: string; label: string; n: number }[]; areas: AreaRow[]; compareHref?: string }) {
+  return (
+    <>
+      <ul className="no-scrollbar -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
+        {cities.map((c) => (
+          <li key={c.href} className="shrink-0">
+            <Link href={c.href} className="inline-flex h-10 items-center gap-2 rounded-full bg-brand-500 px-4 text-sm font-bold text-white transition-colors hover:bg-brand-600">
+              {c.label}<span className="text-xs font-normal tabular-nums text-white/75">{c.n}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <ul className="grid gap-2.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+        {areas.map((a) => (
+          <li key={a.href}>
+            <Link href={a.href} className="group flex items-center gap-3 rounded-[20px] bg-white p-2.5 pr-4 transition-shadow duration-300 hover:shadow-[0_14px_30px_-18px_rgb(22_52_87/0.5)]">
+              <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[14px] bg-brand-100">
+                {a.img && <Image src={a.img} alt="" fill sizes="64px" className="object-cover transition-transform duration-500 group-hover:scale-110" />}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-baseline justify-between gap-2">
+                  <span className="truncate font-bold text-ink">{a.name}</span>
+                  <span className="shrink-0 text-xs tabular-nums text-muted">{objects(a.n)}</span>
+                </span>
+                <span className="mt-0.5 block text-xs text-muted">{a.city}</span>
+                <span className="mt-1 flex flex-wrap gap-x-3 text-[13px] tabular-nums text-brand-500">
+                  {a.from && <span>{tr("от", "from")} <b>{a.from}</b></span>}
+                  {a.m2 && <span>≈ {a.m2}/{tr("м²", "m²")}</span>}
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {compareHref && (
+        <p className="mt-5 text-center text-sm"><Link href={compareHref} className="font-bold text-brand-500 underline decoration-brand-500/30 decoration-2 underline-offset-4 hover:decoration-brand-500">{tr("Сравнить районы Алании: море, инфраструктура, цены", "Compare the areas of Alanya: sea, facilities, prices")}</Link></p>
+      )}
+    </>
+  );
+}
+
+/* ───────────── How a purchase goes ───────────── */
+
+const steps = () => [
+  [tr("Заявка и подбор", "Request and selection"), tr("Уточняем задачу и бюджет, присылаем варианты с ценами и планировками", "We clarify your goal and budget and send options with prices and layouts")],
+  [tr("Показ", "Viewing"), tr("Вживую или по видеосвязи, если вы ещё не в Турции", "In person or by video call if you are not in Turkey yet")],
+  [tr("Проверка объекта", "Property check"), tr("Юрист проверяет ТАПУ, искан, долги и застройщика", "A lawyer checks the title deed, iskan, debts and the developer")],
+  [tr("Договор и задаток", "Contract and deposit"), tr("Фиксируем цену и график платежей, переводим договор", "We fix the price and payment schedule and translate the contract")],
+  [tr("Оформление ТАПУ", "Title deed"), tr("Налоговый номер, счёт, оценка, регистрация в кадастре", "Tax number, bank account, valuation, land registry")],
+  [tr("Ключи и сервис", "Keys and service"), tr("ВНЖ, подключение счётчиков, мебель, сдача в аренду", "Residence permit, utilities, furniture, renting out")],
+];
+
+/** Six steps in one line on a computer, a short timeline on a phone. */
+export function BuySteps() {
+  return (
+    <ol className="relative grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:gap-4">
+      <span aria-hidden className="absolute left-[27px] top-6 bottom-6 w-px bg-brand-200 sm:hidden lg:left-6 lg:right-6 lg:top-[27px] lg:bottom-auto lg:block lg:h-px lg:w-auto" />
+      {steps().map(([t, d], i) => (
+        <li key={t} className="relative flex gap-4 rounded-[20px] bg-white p-3 pr-4 sm:block sm:p-5">
+          <span className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-500 text-sm font-bold tabular-nums text-white ring-4 ring-white">{i + 1}</span>
+          <span className="block sm:mt-4">
+            <span className="block font-bold leading-snug text-ink">{t}</span>
+            <span className="mt-1 block text-pretty text-[13px] leading-relaxed text-slate-600">{d}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/* ───────────── Safe deal ───────────── */
+
+export function SafeDeal({ facts }: { facts: [string, string][] }) {
+  const items: [string, string, string][] = [
+    [tr("Проверяем объект до задатка", "We check before the deposit"), tr("ТАПУ, искан, долги, обременения и сам застройщик", "Title deed, iskan, debts, encumbrances and the developer"), R.service("due-diligence")],
+    [tr("Договор через юриста", "Contract via a lawyer"), tr("Перевод на русский, график платежей и условия возврата", "Translation, payment schedule and refund terms"), R.service("due-diligence")],
+    [tr("ВНЖ и гражданство", "Residence permit and citizenship"), tr("Проверяем, подходит ли объект, и ведём документы", "We check that the property qualifies and handle the papers"), R.service("residence-permit")],
+    [tr("Сервис после покупки", "After-sales service"), tr("Ремонт, мебель, счета, сдача в аренду", "Renovation, furniture, bills, renting out"), R.service("after-sales")],
+  ];
+  return (
+    <div className="grid gap-6 rounded-[32px] bg-white p-5 sm:rounded-[40px] sm:p-10 lg:grid-cols-[1fr_1.5fr] lg:items-center">
+      <div>
+        <h2 className="text-balance text-2xl font-bold leading-tight text-ink sm:text-3xl">{tr("Безопасная сделка: за что отвечаем мы", "A safe deal: what we take care of")}</h2>
+        <dl className="mt-6 grid grid-cols-2 gap-3">
+          {facts.map(([v, l]) => (
+            <div key={l} className="flex flex-col-reverse rounded-[20px] bg-sand p-4">
+              <dt className="mt-1 text-[13px] leading-snug text-slate-600">{l}</dt>
+              <dd className="text-2xl font-bold tabular-nums text-brand-500 sm:text-3xl">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {items.map(([t, d, href]) => (
+          <li key={t}>
+            <Link href={href} className="group flex h-full gap-3 rounded-[20px] border border-line p-4 transition-colors hover:border-brand-500">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-500"><Check className="h-4 w-4" /></span>
+              <span>
+                <span className="block font-bold leading-snug text-ink group-hover:text-brand-500">{t}</span>
+                <span className="mt-1 block text-pretty text-[13px] text-slate-600">{d}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* ───────────── Team ───────────── */
+
+export function TeamStrip({ people, en }: { people: Member[]; en: boolean }) {
+  return (
+    <>
+      <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:gap-4 lg:mx-0 lg:grid lg:grid-cols-6 lg:overflow-visible lg:px-0">
+        {people.map((m) => (
+          <li key={m.photo} className="w-[44%] shrink-0 snap-start sm:w-[30%] lg:w-auto">
+            <figure>
+              <div className="relative aspect-[4/5] overflow-hidden rounded-[20px] bg-brand-100">
+                <Image src={m.photo} alt={en ? m.nameEn : m.name} fill sizes="(max-width: 640px) 44vw, (max-width: 1024px) 30vw, 200px" className="object-cover object-top" />
+              </div>
+              <figcaption className="mt-2.5">
+                <span className="block text-[15px] font-bold leading-tight text-ink">{en ? m.nameEn : m.name}</span>
+                <span className="mt-0.5 block text-pretty text-xs leading-snug text-slate-600">{en ? m.roleEn : m.role}</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+      <MoreLink href={R.team}>{tr("Вся команда AZPO", "The whole AZPO team")}</MoreLink>
+    </>
+  );
+}
