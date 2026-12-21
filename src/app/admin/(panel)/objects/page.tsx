@@ -106,10 +106,10 @@ export default async function Objects({ searchParams }: { searchParams: Promise<
                     <td className="whitespace-nowrap tabular-nums">{o.price ? `${o.is_project ? "от " : ""}${formatPrice(Number(o.price), o.currency)}` : "по запросу"}</td>
                     <td>
                       {o.published && o.sold_at
-                        ? <a href={cardPath({ id: o.id, city: o.city, districtSlug: slug })} target="_blank" rel="noopener" className="adm-badge bg-amber-50 text-amber-800 hover:underline">Продан ↗</a>
+                        ? <a href={cardPath({ id: o.id, city: o.city, districtSlug: slug })} target="_blank" rel="noopener" className="adm-badge bg-amber-50 text-amber-800 hover:underline" data-tip="На сайте с пометкой «Продано», без цены. Открыть в новой вкладке">Продан ↗</a>
                         : o.published
-                        ? <a href={cardPath({ id: o.id, city: o.city, districtSlug: slug })} target="_blank" rel="noopener" className="adm-badge bg-emerald-50 text-emerald-800 hover:underline">На сайте ↗</a>
-                        : <span className="adm-badge bg-slate-100 text-slate-600">Черновик</span>}
+                        ? <a href={cardPath({ id: o.id, city: o.city, districtSlug: slug })} target="_blank" rel="noopener" className="adm-badge bg-emerald-50 text-emerald-800 hover:underline" data-tip="Опубликован. Открыть на сайте в новой вкладке">На сайте ↗</a>
+                        : <span className="adm-badge bg-slate-100 text-slate-600" data-tip="Не виден на сайте, пока не опубликован">Черновик</span>}
                     </td>
                     <td className="whitespace-nowrap text-slate-500">{fmtDate(o.updated_at)}</td>
                   </tr>

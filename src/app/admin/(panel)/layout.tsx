@@ -25,7 +25,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             <p className="text-white/60">{roleName(me.role)}</p>
           </div>
           <div className="flex gap-2 lg:flex-col">
-            <a href="/ru/" target="_blank" rel="noopener" className="rounded-full px-3 py-1.5 font-bold text-white/80 ring-1 ring-white/30 transition-colors duration-150 hover:bg-white/10 hover:text-white">Сайт ↗</a>
+            <a href="/ru/" target="_blank" rel="noopener" className="rounded-full px-3 py-1.5 font-bold text-white/80 ring-1 ring-white/30 transition-colors duration-150 hover:bg-white/10 hover:text-white" data-tip="Открыть сайт в новой вкладке">Сайт ↗</a>
             <form action={logoutAction}>
               <button type="submit" className="w-full rounded-full px-3 py-1.5 text-left font-bold text-white/80 ring-1 ring-white/30 transition-colors duration-150 hover:bg-white/10 hover:text-white">Выйти</button>
             </form>

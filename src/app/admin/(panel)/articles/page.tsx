@@ -44,8 +44,8 @@ export default async function Articles() {
                   <td className="whitespace-nowrap">{CATEGORY_BY_SLUG[a.category]?.name}</td>
                   <td>
                     {a.published
-                      ? <a href={blogPath(a.category, a.slug)} target="_blank" rel="noopener" className="adm-badge bg-emerald-50 text-emerald-800 hover:underline">На сайте ↗</a>
-                      : <span className="adm-badge bg-slate-100 text-slate-600">Черновик</span>}
+                      ? <a href={blogPath(a.category, a.slug)} target="_blank" rel="noopener" className="adm-badge bg-emerald-50 text-emerald-800 hover:underline" data-tip="Опубликована. Открыть на сайте в новой вкладке">На сайте ↗</a>
+                      : <span className="adm-badge bg-slate-100 text-slate-600" data-tip="Не видна на сайте, пока не опубликована">Черновик</span>}
                   </td>
                   <td className="whitespace-nowrap text-slate-500">{fmtDate(a.published_at ?? a.updated_at)}</td>
                 </tr>

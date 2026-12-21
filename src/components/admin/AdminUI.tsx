@@ -150,9 +150,9 @@ export function PhotoField({ name, initial, folder, multiple = true, label }: { 
               <img src={src} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
               {multiple && i === 0 && <span className="absolute left-2 top-2 rounded-full bg-brand-500 px-2.5 py-1 text-[11px] font-bold text-white">Главное фото</span>}
               <div className="absolute inset-x-0 bottom-0 flex justify-end gap-1 bg-gradient-to-t from-black/60 to-transparent p-2">
-                {multiple && <button type="button" onClick={() => move(i, i - 1)} disabled={i === 0} className="adm-icon" aria-label="Сдвинуть влево">←</button>}
-                {multiple && <button type="button" onClick={() => move(i, i + 1)} disabled={i === photos.length - 1} className="adm-icon" aria-label="Сдвинуть вправо">→</button>}
-                <button type="button" onClick={() => setPhotos((p) => p.filter((x) => x !== src))} className="adm-icon" aria-label="Убрать фото">×</button>
+                {multiple && <button type="button" onClick={() => move(i, i - 1)} disabled={i === 0} className="adm-icon" aria-label="Сдвинуть влево" data-tip="Сдвинуть левее. Первое фото — главное">←</button>}
+                {multiple && <button type="button" onClick={() => move(i, i + 1)} disabled={i === photos.length - 1} className="adm-icon" aria-label="Сдвинуть вправо" data-tip="Сдвинуть правее" data-tip-end="">→</button>}
+                <button type="button" onClick={() => setPhotos((p) => p.filter((x) => x !== src))} className="adm-icon" aria-label="Убрать фото" data-tip="Убрать фото из галереи" data-tip-end="">×</button>
               </div>
             </li>
           ))}
