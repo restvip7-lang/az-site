@@ -17,7 +17,6 @@ export const TEAM: Member[] = [
   ["Эрхан Гюнал", "Менеджер по логистике", "erhan-gunal", "Erhan Günal", "Logistics manager"],
   ["Джафер Дуран", "Специалист по послепродажному обслуживанию", "cafer-duran", "Cafer Duran", "After-sales specialist"],
   ["Андрей Касимов", "Видеооператор", "andrey-kasimov", "Andrey Kasimov", "Videographer"],
-  ["Асель Усманова", "Отдел аренды", "usmanova-asel", "Asel Usmanova", "Rentals department"],
   ["Абдулла Дурсун", "Водитель", "abdullah-dursun", "Abdullah Dursun", "Driver"],
   ["Бахтияр Акиф", "Руководитель отдела продаж в Анталии", "bahtiyar-akif", "Bahtiyar Akif", "Head of sales in Antalya"],
   ["Гульнара Кая", "Эксперт по недвижимости", "gulnara-kaya", "Gulnara Kaya", "Property expert"],
