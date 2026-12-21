@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getAllProperties, objects, toCard, type Property } from "@/lib/api";
 import { publishedArticles } from "@/lib/admin/articles";
-import { FEATURES, FEATURE_BY_SLUG, INDEX_MIN, TYPES, geoIndex, listingPath, priceOf, select, stats, type Query } from "@/lib/catalog";
+import { TYPED_FEATURES, FEATURE_BY_SLUG, INDEX_MIN, TYPES, geoIndex, listingPath, priceOf, select, stats, type Query } from "@/lib/catalog";
 import { CITIES, cityName, districtForms, districtName } from "@/lib/geo";
 import { isEn, setLang, tr } from "@/lib/lang";
 import { alternates } from "@/lib/i18n";
@@ -50,7 +50,7 @@ const quickLinks = (): [string, Omit<Query, "page">][] => [
   [tr("С видом на море", "Sea view"), { deal: "sale", type: "apartments", feature: "sea-view" }],
   [tr("На первой линии", "Beachfront"), { deal: "sale", type: "apartments", feature: "first-line" }],
   [tr("Новостройки от застройщиков", "New builds from developers"), { deal: "sale", complexes: true }],
-  [tr("Под гражданство", "For citizenship"), { deal: "sale", type: "apartments", feature: "citizenship" }],
+  [tr("Под гражданство", "For citizenship"), { deal: "sale", feature: "citizenship" }],
   [tr("Квартиры до 100 000 €", "Apartments up to €100,000"), { deal: "sale", type: "apartments", feature: "price-to-100000" }],
   [tr("Квартиры 1+1", "1+1 apartments"), { deal: "sale", type: "apartments", feature: "1-bedroom" }],
   [tr("Квартиры в Анталии", "Apartments in Antalya"), { city: "antalya", deal: "sale", type: "apartments" }],
@@ -175,7 +175,7 @@ export default async function Home({ params }: Props) {
       .map(([slug, d]) => ({ value: slug, label: `${districtName(slug, d.name)} (${d.count})` }))
       .sort((a, b) => a.label.localeCompare(b.label, en ? "en" : "ru"))])),
     types: TYPES.filter((t) => all.some((p) => p.types.includes(t.api))).map((t) => ({ value: t.slug, label: t.name, residential: t.residential })),
-    features: FEATURES.filter((f) => !f.slug.startsWith("price-") && !/bedroom/.test(f.slug)).map((f) => ({ value: f.slug, label: f.label })),
+    features: TYPED_FEATURES.filter((f) => !f.slug.startsWith("price-") && !/bedroom/.test(f.slug)).map((f) => ({ value: f.slug, label: f.label })),
   };
 
   const quick = quickLinks().map(([label, q]) => ({ label, href: listingPath(q), n: count(q) })).filter((l) => l.n >= INDEX_MIN);
@@ -189,13 +189,13 @@ export default async function Home({ params }: Props) {
     cities: cities.filter(([k]) => CITIES[k]).map(([k]) => ({ slug: k, label: cityName(k), forms: [CITIES[k].ru, CITIES[k].in, CITIES[k].en] })),
     districts: cities.flatMap(([k, c]) => [...c.districts].map(([slug, d]) => ({ slug, city: k, label: districtName(slug, d.name), forms: districtForms(slug, d.name) }))),
     types: TYPES.filter((t) => all.some((p) => p.types.includes(t.api))).map((t) => ({ slug: t.slug, label: t.name, residential: t.residential })),
-    features: FEATURES.filter((f) => !f.slug.startsWith("price-") && !/bedroom/.test(f.slug)).map((f) => ({ slug: f.slug, label: f.label })),
+    features: TYPED_FEATURES.filter((f) => !f.slug.startsWith("price-") && !/bedroom/.test(f.slug)).map((f) => ({ slug: f.slug, label: f.label })),
   };
 
   const goals: Goal[] = ([
-    [tr("Для гражданства", "For citizenship"), tr("Объекты от $400 000 под программу гражданства", "Properties from $400,000 that qualify for citizenship"), { deal: "sale", type: "apartments", feature: "citizenship" }, "/img/types/pop2.webp"],
-    [tr("Под ВНЖ", "For a residence permit"), tr("Подходят для вида на жительство в Турции", "Suitable for a Turkish residence permit"), { deal: "sale", type: "apartments", feature: "residence-permit" }, "/img/types/pop3.webp"],
-    [tr("Для инвестиций и аренды", "For investment and renting out"), tr("Рост цены и доход от сдачи", "Price growth and rental income"), { deal: "sale", type: "apartments", feature: "investment" }, "/img/types/pop4.webp"],
+    [tr("Для гражданства", "For citizenship"), tr("Объекты от $400 000 под программу гражданства", "Properties from $400,000 that qualify for citizenship"), { deal: "sale", feature: "citizenship" }, "/img/types/pop2.webp"],
+    [tr("Под ВНЖ", "For a residence permit"), tr("Подходят для вида на жительство в Турции", "Suitable for a Turkish residence permit"), { deal: "sale", feature: "residence-permit" }, "/img/types/pop3.webp"],
+    [tr("Для инвестиций и аренды", "For investment and renting out"), tr("Рост цены и доход от сдачи", "Price growth and rental income"), { deal: "sale", feature: "investment" }, "/img/types/pop4.webp"],
     [tr("Первая линия у моря", "Beachfront"), tr("Между домом и пляжем только набережная", "Only a promenade between the house and the beach"), { deal: "sale", type: "apartments", feature: "first-line" }, "/img/types/pop1.webp"],
     [tr("До 100 000 €", "Up to €100,000"), tr("Недорогой вход на рынок Турции", "An affordable way into the Turkish market"), { deal: "sale", type: "apartments", feature: "price-to-100000" }, "/img/types/pop5.webp"],
     [tr("Для жизни с семьёй", "For family life"), tr("Квартиры 2+1 для круглогодичной жизни", "2+1 apartments for year-round living"), { deal: "sale", type: "apartments", feature: "2-bedrooms" }, "/img/types/pop6.webp"],
@@ -222,8 +222,8 @@ export default async function Home({ params }: Props) {
   ];
 
   const citizenship = [
-    { t: cityName("alanya"), d: tr("Квартиры и виллы у моря, которые подходят под программу гражданства.", "Apartments and villas by the sea that qualify for the citizenship programme."), q: { city: "alanya", deal: "sale" as const, type: "apartments", feature: "citizenship" }, img: "/img/dest/antalya.webp" },
-    { t: cityName("istanbul"), d: tr("Проекты и готовое жильё на обоих берегах Босфора.", "Projects and ready homes on both shores of the Bosphorus."), q: { city: "istanbul", deal: "sale" as const, type: "apartments", feature: "citizenship" }, img: "/img/dest/istanbul.webp" },
+    { t: cityName("alanya"), d: tr("Квартиры и виллы у моря, которые подходят под программу гражданства.", "Apartments and villas by the sea that qualify for the citizenship programme."), q: { city: "alanya", deal: "sale" as const, feature: "citizenship" }, img: "/img/dest/antalya.webp" },
+    { t: cityName("istanbul"), d: tr("Проекты и готовое жильё на обоих берегах Босфора.", "Projects and ready homes on both shores of the Bosphorus."), q: { city: "istanbul", deal: "sale" as const, feature: "citizenship" }, img: "/img/dest/istanbul.webp" },
   ].map((c) => ({ ...c, n: count(c.q), href: listingPath(c.q) }));
 
   const st = stats(all);

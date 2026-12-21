@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { SOLD_DAYS, getAllProperties, getPropertyDetails, getRemovedObject, priceInEur, toCard, type Property } from "@/lib/api";
 import {
-  FEATURES, PAGE_SIZE, TYPES, cardPath, childGeo, crumbs, faq, geoIndex, geoOf, h1, isHub, isIndexable, kindOf, lead,
+  FEATURE_BY_SLUG, PAGE_SIZE, TYPED_FEATURES, TYPELESS_FEATURES, TYPES, cardPath, childGeo, crumbs, faq, geoIndex, geoOf, h1, isHub, isIndexable, kindOf, lead,
   listingPath, metaDescription, metaTitle, neighbourHubs, otherTypes, parseSegments, phrase, popular, priceOf, refine,
   sameElsewhere, select, seoText, stats, type GeoIndex, type Query,
 } from "@/lib/catalog";
@@ -24,6 +24,7 @@ import { getRubRates } from "@/lib/fx";
 import ObjectPage, { objectH1 } from "@/components/ObjectPage";
 import { GuideTeaser } from "@/components/blog";
 import { blogPath } from "@/lib/blog";
+import { landingOf, type Landing } from "@/lib/landings";
 import { Breadcrumbs, Faq, GeoCards, LinkBlock, PriceStats, SeoText } from "@/components/catalog-blocks";
 
 // Landing pages and cards are regenerated in the background every 10 minutes (ISR);
@@ -166,8 +167,10 @@ function Listing({ q, all, geo, seo, guide }: { q: Query; all: Property[]; geo: 
     districts: q.city
       ? [...(geo.cities.get(q.city)?.districts ?? [])].sort((a, b) => b[1].count - a[1].count).map(([d, v]) => ({ value: d, label: `${districtName(d, v.name)} (${v.count})`, href: listingPath({ city: q.city, district: d, ...rest }) }))
       : [],
-    types: TYPES.filter((t) => all.some((p) => p.types.includes(t.api))).map((t) => ({ value: t.slug, label: t.name, href: listingPath({ city: q.city, district: q.district, deal: "sale", type: t.slug, feature: t.residential ? q.feature : undefined }) })),
-    features: q.type && !q.complexes ? FEATURES.map((f) => ({ value: f.slug, label: f.label, href: listingPath({ city: q.city, district: q.district, deal: "sale", type: q.type, feature: f.slug }) })) : [],
+    types: TYPES.filter((t) => all.some((p) => p.types.includes(t.api))).map((t) => ({ value: t.slug, label: t.name, href: listingPath({ city: q.city, district: q.district, deal: "sale", type: t.slug, feature: t.residential && !(q.feature && FEATURE_BY_SLUG[q.feature].onlyTypeless) ? q.feature : undefined }) })),
+    features: q.complexes ? [] : q.type
+      ? TYPED_FEATURES.map((f) => ({ value: f.slug, label: f.label, href: listingPath({ city: q.city, district: q.district, deal: "sale", type: q.type, feature: f.slug }) }))
+      : TYPELESS_FEATURES.map((f) => ({ value: f.slug, label: f.label, href: listingPath({ city: q.city, district: q.district, deal: "sale", feature: f.slug }) })),
     current: { city: q.city, district: q.district, type: q.type, feature: q.feature },
     reset: listingPath({ city: q.city, district: q.district, deal: q.deal }),
   };
@@ -199,12 +202,17 @@ function Listing({ q, all, geo, seo, guide }: { q: Query; all: Property[]; geo: 
   };
 
   const parent = crumbs(q, geo).slice(-2)[0];
+  const landing = landingOf(q);
+  const faqItems = landing
+    ? [...landing.faq, ...faq(q, st, geo).filter((i) => !landing.skip?.test(i.q))].slice(0, 8)
+    : faq(q, st, geo);
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 pb-10 pt-5 sm:px-6">
       <Breadcrumbs items={crumbs(q, geo)} current={q.page > 1 ? tr(`Страница ${q.page}`, `Page ${q.page}`) : undefined} />
       <JsonLd data={itemListLd} />
       <CatalogHeader title={seo?.h1 ?? h1(q, geo)} sub={seo?.intro ?? lead(q, st, geo)} img={img} eyebrow={q.page > 1 ? tr(`Страница ${q.page} из ${pages}`, `Page ${q.page} of ${pages}`) : tr("Каталог AZPO", "AZPO catalogue")} />
+      {landing && q.page === 1 && <LandingTerms l={landing} />}
       {children.length > 0 && <GeoCards title={q.city ? tr(`Районы: ${cityName(q.city)}`, `Districts of ${cityName(q.city)}`) : tr("Города", "Cities")} items={children} images={childImages} />}
       {k === "city" && q.city === "alanya" && q.page === 1 && !isEn() && (
         <p className="-mt-6 mb-10">
@@ -232,7 +240,7 @@ function Listing({ q, all, geo, seo, guide }: { q: Query; all: Property[]; geo: 
       {guide && <GuideTeaser a={guide} />}
       {q.page === 1 && <SeoText blocks={seoText(q, items, st, geo)} />}
       {q.page === 1 && isHub(k) && <PriceStats title={tr(`Цены на недвижимость ${g.in}`, `Property prices ${g.in}`)} rows={typeRows} />}
-      {q.page === 1 && <Faq items={faq(q, st, geo)} />}
+      {q.page === 1 && <Faq items={faqItems} />}
 
       <LinkBlock id="neighbours-h" title={tr("Соседние районы", "Neighbouring districts")} items={neighbourHubs(all, q, geo)} />
       <LinkBlock id="types-h" title={tr(`Другие типы ${g.in}`, `Other property types ${g.in}`)} items={otherTypes(all, q)} />
@@ -259,13 +267,40 @@ function Listing({ q, all, geo, seo, guide }: { q: Query; all: Property[]; geo: 
         </ul>
       </section>
 
-      <section className="mt-16 grid overflow-hidden rounded-[40px] bg-brand-500 text-white lg:grid-cols-[1.2fr_1fr]" aria-labelledby="cta-h">
+      <section id="request" className="mt-16 grid scroll-mt-28 overflow-hidden rounded-[40px] bg-brand-500 text-white lg:grid-cols-[1.2fr_1fr]" aria-labelledby="cta-h">
         <div className="hatch-light p-6 sm:p-10">
-          <h2 id="cta-h" className="text-balance text-2xl font-bold tracking-tight sm:text-4xl">{tr("Не нашли подходящий вариант? Подберём по запросу", "Haven't found the right property? We'll find one for you")}</h2>
-          <p className="mt-3 max-w-lg text-pretty text-white/80">{tr("Расскажите о бюджете и задачах: специалист AZPO пришлёт подборку в WhatsApp или Telegram, включая объекты, которых ещё нет на сайте.", "Tell us your budget and goals: an AZPO specialist will send a selection via WhatsApp or Telegram, including properties not yet on the website.")}</p>
+          <h2 id="cta-h" className="text-balance text-2xl font-bold tracking-tight sm:text-4xl">{landing?.cta ?? tr("Не нашли подходящий вариант? Подберём по запросу", "Haven't found the right property? We'll find one for you")}</h2>
+          <p className="mt-3 max-w-lg text-pretty text-white/80">{landing?.ctaSub ?? tr("Расскажите о бюджете и задачах: специалист AZPO пришлёт подборку в WhatsApp или Telegram, включая объекты, которых ещё нет на сайте.", "Tell us your budget and goals: an AZPO specialist will send a selection via WhatsApp or Telegram, including properties not yet on the website.")}</p>
         </div>
         <div className="bg-brand-700/40 p-6 sm:p-10"><LeadForm dark context={h1(q, geo)} /></div>
       </section>
     </div>
+  );
+}
+
+/** Terms of a landing across all types (citizenship, residence permit, investment, hot offers): facts, service link, form. */
+function LandingTerms({ l }: { l: Landing }) {
+  const more = l.service && <Link href={R.service(l.service)} className="btn btn-ghost !px-4 !py-2.5 text-sm">{l.serviceLabel}</Link>;
+  const get = <a href="#request" className="btn btn-primary shrink-0 !px-4 !py-2.5 text-sm">{tr("Получить подборку", "Get a selection")}</a>;
+  return (
+    <section aria-labelledby="terms-h" className="mb-8 rounded-[30px] bg-white p-5 ring-1 ring-brand-500/8 sm:p-7">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="terms-h" className="text-xl font-bold tracking-tight text-ink sm:text-2xl">{l.title}</h2>
+        <div className="hidden gap-2 sm:flex">{more}{get}</div>
+      </div>
+      {/* Phone: the facts scroll sideways, so the listings stay near the top. */}
+      <dl className={`no-scrollbar -mx-5 mt-4 flex snap-x gap-3 overflow-x-auto px-5 sm:mx-0 sm:mt-5 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 ${l.facts.length > 3 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+        {l.facts.map(([k, v]) => (
+          <div key={k} className="w-[230px] shrink-0 snap-start rounded-[20px] bg-brand-50 p-4 sm:w-auto">
+            <dt className="text-lg font-bold tracking-tight text-brand-500">{k}</dt>
+            <dd className="mt-1 text-pretty text-sm leading-snug text-ink/75">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-4 flex items-center gap-4 sm:hidden">
+        {get}
+        {l.service && <Link href={R.service(l.service)} className="text-sm font-bold leading-tight text-brand-500 underline decoration-brand-500/30 underline-offset-4">{l.serviceLabel}</Link>}
+      </div>
+    </section>
   );
 }

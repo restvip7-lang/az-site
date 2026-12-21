@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Property } from "@/lib/api";
 import { CONTACTS, toCard } from "@/lib/api";
 import {
-  FEATURES, INDEX_MIN, TYPES, crumbs, listingPath, select, type GeoIndex, type Query,
+  INDEX_MIN, TYPED_FEATURES, TYPES, crumbs, listingPath, select, type GeoIndex, type Query,
 } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 import type { RubRates } from "@/lib/fx";
@@ -107,7 +107,7 @@ export default function ObjectPage({ d, all, geo, rates }: { d: Details; all: Pr
     p.districtSlug && { href: listingPath(geoQ), label: `${tr("Недвижимость", "Property")}: ${districtName(p.districtSlug, p.district)}` },
     t && landing({ type: t.slug }, `${t.name}: ${p.districtSlug ? districtName(p.districtSlug, p.district) : cityName(p.city)}`),
     ...(t?.residential
-      ? FEATURES.filter((f) => !f.slug.startsWith("price-") && f.test(p)).slice(0, 6).map((f) => landing({ type: t.slug, feature: f.slug }, f.label))
+      ? TYPED_FEATURES.filter((f) => !f.slug.startsWith("price-") && f.test(p)).slice(0, 6).map((f) => landing({ type: t.slug, feature: f.slug }, f.label))
       : []),
     p.isProject && landing({ complexes: true }, tr("Новостройки от застройщиков", "New builds from developers")),
   ].filter((x): x is { href: string; label: string } => !!x);
@@ -158,7 +158,7 @@ export default function ObjectPage({ d, all, geo, rates }: { d: Details; all: Pr
   const sim = similar(all, p).map((x) => toCard(x, 1));
   const conv = !sold && p.price && rates ? converted(p.price, p.currency, rates) : null;
   const perM2 = !sold && !p.priceMax && p.priceEur && p.area ? formatPrice(Math.round(p.priceEur / p.area), "EUR") : null;
-  const instalments = !sold && !!p.price && (p.isProject || FEATURES.some((f) => (f.slug === "from-developer" || f.slug === "new") && f.test(p)));
+  const instalments = !sold && !!p.price && (p.isProject || TYPED_FEATURES.some((f) => (f.slug === "from-developer" || f.slug === "new") && f.test(p)));
   const layouts = p.isProject ? (d.facts.find(([k]) => k === tr("Планировки", "Layouts"))?.[1]?.split(", ").filter(Boolean) ?? []) : [];
   const waText = tr(`Здравствуйте! Интересует объект ID ${p.id}`, `Hello! I am interested in property ID ${p.id}`);
   const h2 = "mb-4 text-xl font-bold text-ink";

@@ -181,7 +181,7 @@ export default function CatalogListing({
       {select(t("Город", "City"), nav.cities, nav.current.city, t("Вся Турция", "All of Turkey"))}
       {select(t("Район", "Area"), nav.districts, nav.current.district, nav.current.city ? t("Все районы", "All areas") : t("Сначала город", "Choose a city first"), !nav.current.city)}
       {select(t("Тип", "Type"), nav.types, nav.current.type, t("Любой тип", "Any type"))}
-      {select(t("Особенность", "Feature"), nav.features, nav.current.feature, nav.current.type ? t("Любая", "Any") : t("Сначала тип", "Choose a type first"), !nav.features.length)}
+      {select(t("Особенность", "Feature"), nav.features, nav.current.feature, nav.features.length ? t("Любая", "Any") : t("Сначала тип", "Choose a type first"), !nav.features.length)}
       <label className="block">
         <span className={label}>{t("Цена от, €", "Price from, €")}</span>
         <input inputMode="numeric" className={`${ctl} !pr-4`} placeholder="0" defaultValue={params.price_from}

@@ -104,6 +104,12 @@ export interface FeatureDef {
   suffix?: string; // "квартиры с видом на море"
   test: (p: Property) => boolean;
   about: string;
+  /** Also a landing across all property types: /turkey[/city]/sale/<slug>/ ("Недвижимость под гражданство"). */
+  typeless?: boolean;
+  /** Only that landing: no "Квартиры …" pages, filters or chips (hot offers change too often). */
+  onlyTypeless?: boolean;
+  /** Noun of the typeless landing, when "Недвижимость <suffix>" does not fit. */
+  noun?: string;
 }
 
 const tag = (...names: string[]) => (p: Property) => p.tags.some((t) => names.includes(t));
@@ -121,11 +127,11 @@ const FEATURES_RU: FeatureDef[] = [
     about: "Первая линия означает, что между домом и пляжем нет других жилых зданий, обычно только дорога или набережная. Таких объектов немного, они дороже остальных, но стабильно востребованы у арендаторов.",
   },
   {
-    slug: "citizenship", label: "Под гражданство", suffix: "под гражданство", test: tag("Под Гражданство"),
+    slug: "citizenship", label: "Под гражданство", suffix: "под гражданство", test: tag("Под Гражданство"), typeless: true,
     about: "Гражданство Турции можно получить при покупке недвижимости стоимостью от $400 000 с обязательством не продавать её три года. В подборку входят объекты, которые подходят под эту программу; юристы AZPO проверяют оценку и сопровождают оформление.",
   },
   {
-    slug: "residence-permit", label: "Под ВНЖ", suffix: "под ВНЖ", test: tag("Под ВНЖ"),
+    slug: "residence-permit", label: "Под ВНЖ", suffix: "под ВНЖ", test: tag("Под ВНЖ"), typeless: true,
     about: "Собственная недвижимость в Турции — основание для вида на жительство. Требования к стоимости объекта и району периодически меняются, поэтому перед покупкой юристы AZPO проверяют, подходит ли конкретный объект.",
   },
   {
@@ -149,8 +155,12 @@ const FEATURES_RU: FeatureDef[] = [
     about: "Недорогие объекты — удобный вход на рынок Турции для отдыха, сдачи в аренду или будущего переезда. Невысокая цена не означает риск: каждый объект проходит юридическую проверку.",
   },
   {
-    slug: "investment", label: "Для инвестиций", suffix: "для инвестиций", test: tag("Инвестиции"),
+    slug: "investment", label: "Для инвестиций", suffix: "для инвестиций", test: tag("Инвестиции"), typeless: true,
     about: "Инвестиционные объекты специалисты AZPO отбирают по потенциалу роста цены и доходу от аренды: локация, ликвидность и стадия строительства.",
+  },
+  {
+    slug: "hot", label: "Горячие предложения", noun: "Горячие предложения недвижимости", test: tag("Горячее предложение"), typeless: true, onlyTypeless: true,
+    about: "Горячие предложения — объекты, которые эксперты AZPO отметили как самые выгодные сейчас: цена ниже рынка, особые условия от застройщика или собственника. Подборка меняется часто, поэтому условия по конкретному объекту лучше уточнить у эксперта сразу.",
   },
   ...[1, 2, 3, 4].map((n): FeatureDef => ({
     slug: n === 1 ? "1-bedroom" : `${n}-bedrooms`,
@@ -172,13 +182,14 @@ const eurEn = (n: number) => `€${n.toLocaleString("en-US")}`;
 const FEATURE_EN: Record<string, Partial<FeatureDef>> = {
   "sea-view": { label: "Sea view", suffix: "with sea view", about: "A sea view is one of the main price factors: such properties cost more but rent out and resell faster. Before buying, it is worth checking whether future construction could block the view; AZPO specialists will advise on each property." },
   "first-line": { label: "Beachfront", suffix: "on the first line", about: "First line means there are no other residential buildings between the house and the beach, usually only a road or a promenade. There are few such properties; they cost more but are always in demand with tenants." },
-  citizenship: { label: "For citizenship", suffix: "for Turkish citizenship", about: "Turkish citizenship can be obtained by buying property worth at least $400,000 and committing not to sell it for three years. The selection includes properties that qualify for this programme; AZPO lawyers check the valuation and handle the application." },
+  citizenship: { label: "For citizenship", suffix: "for Turkish citizenship", noun: "Property for citizenship", about: "Turkish citizenship can be obtained by buying property worth at least $400,000 and committing not to sell it for three years. The selection includes properties that qualify for this programme; AZPO lawyers check the valuation and handle the application." },
   "residence-permit": { label: "For residence permit", suffix: "for a residence permit", about: "Owning property in Turkey is a basis for a residence permit. Requirements for the property value and the district change from time to time, so AZPO lawyers check whether a particular property qualifies before you buy." },
   "from-developer": { label: "From the developer", suffix: "from the developer", about: "Buying from a developer during construction is usually cheaper than buying a finished home, and payment is often possible in instalments. The developer, permits and contract need to be checked: AZPO's legal department does this." },
   resale: { label: "Resale", prefix: "Resale", suffix: undefined, about: "A resale home can be viewed in person, moved into right after the deal and rented out at once. Before buying, the title deed (TAPU), the occupancy permit (iskan) and any utility or aidat debts are checked." },
   new: { label: "New builds", prefix: "New-build", suffix: undefined, about: "New builds are apartments in recently completed or under-construction complexes with pools, gyms and security. Buyers get a home with no wear, and at early stages of construction a lower price too." },
   luxury: { label: "Luxury", prefix: "Luxury", about: "Luxury property means premium-class homes: the best locations, quality materials, extended complex facilities and views." },
   cheap: { label: "Affordable", prefix: "Affordable", about: "Affordable properties are an easy way into the Turkish market for holidays, renting out or a future move. A low price does not mean a risk: every property goes through a legal check." },
+  hot: { label: "Hot offers", noun: "Hot property offers", about: "Hot offers are properties that AZPO experts have marked as the best deals right now: a price below the market or special terms from the developer or owner. The selection changes often, so it is best to check the terms of a property with an expert right away." },
   investment: { label: "For investment", suffix: "for investment", about: "AZPO specialists select investment properties by their potential for price growth and rental income: location, liquidity and construction stage." },
   ...Object.fromEntries([1, 2, 3, 4].map((n) => [n === 1 ? "1-bedroom" : `${n}-bedrooms`, {
     prefix: `${n}+1`, suffix: undefined,
@@ -192,6 +203,10 @@ const FEATURE_EN: Record<string, Partial<FeatureDef>> = {
 
 export const FEATURES: FeatureDef[] = FEATURES_RU.map((f) => localized(f, FEATURE_EN[f.slug]));
 export const FEATURE_BY_SLUG = Object.fromEntries(FEATURES.map((f) => [f.slug, f]));
+/** Features that make "Квартиры …" landings, filters and chips. */
+export const TYPED_FEATURES = FEATURES.filter((f) => !f.onlyTypeless);
+/** Features with a landing across all property types. */
+export const TYPELESS_FEATURES = FEATURES.filter((f) => f.typeless);
 
 /* ───────────────────────── Query and URLs ───────────────────────── */
 
@@ -260,7 +275,9 @@ export function parseSegments(seg: string[], geo: GeoIndex): Parsed {
       i++;
     } else if (s[i] && TYPE_BY_SLUG[s[i]]) {
       q.type = s[i++];
-      if (s[i] && FEATURE_BY_SLUG[s[i]] && TYPE_BY_SLUG[q.type].residential) q.feature = s[i++];
+      if (s[i] && FEATURE_BY_SLUG[s[i]] && !FEATURE_BY_SLUG[s[i]].onlyTypeless && TYPE_BY_SLUG[q.type].residential) q.feature = s[i++];
+    } else if (s[i] && FEATURE_BY_SLUG[s[i]]?.typeless) {
+      q.feature = s[i++];
     }
   }
   const page = s[i]?.match(/^page-(\d+)$/);
@@ -280,6 +297,7 @@ export function listingPath(q: Omit<Partial<Query>, "page"> & { page?: number },
   if (q.deal || q.type || q.complexes || q.feature) parts.push("sale");
   if (q.complexes) parts.push("complexes");
   else if (q.type) parts.push(q.type, q.feature);
+  else if (q.feature) parts.push(q.feature);
   const path = `/${lang}/turkey/${parts.filter(Boolean).map((p) => `${p}/`).join("")}`;
   return q.page && q.page > 1 ? `${path}page-${q.page}/` : path;
 }
@@ -355,7 +373,7 @@ export function phrase(q: Query, geo?: GeoIndex) {
   if (q.complexes) return `Новостройки от застройщиков ${g}`;
   const t = q.type ? TYPE_BY_SLUG[q.type] : null;
   const f = q.feature ? FEATURE_BY_SLUG[q.feature] : null;
-  if (!t) return `Недвижимость ${g}`;
+  if (!t) return f ? `${f.noun ?? `Недвижимость ${f.suffix}`} ${g}` : `Недвижимость ${g}`;
   if (f?.prefix) return `${f.prefix} ${t.lower} ${g}`;
   return `${t.name}${f?.suffix ? ` ${f.suffix}` : ""} ${g}`;
 }
@@ -411,7 +429,8 @@ export function lead(q: Query, st: Stats, geo?: GeoIndex) {
   const k = kindOf(q);
   const g = geoOf(q, geo).in;
   if (!st.n) return `Сейчас в этой подборке нет объектов. Ниже похожие варианты, а специалист AZPO подберёт объект под ваш запрос.`;
-  const from = st.min ? ` от ${priceOf(st.min)}` : "";
+  // Citizenship asks for $400 000 in total, which can be several objects: a "from" price below it confuses.
+  const from = st.min && q.feature !== "citizenship" ? ` от ${priceOf(st.min)}` : "";
   if (isHub(k)) return `${objectsN(st.n)} ${g}: квартиры, виллы и новостройки${from}. Подбор, проверка документов и сопровождение сделки до получения ТАПУ.`;
   if (k === "deal") return `${objectsN(st.n)} на продажу ${g}${from}.`;
   if (k === "type") {
@@ -584,7 +603,7 @@ export function popular(all: Property[], q: Query, geo: GeoIndex): LinkItem[] {
     [{ ...base, deal: "sale", type: "apartments", feature: "luxury" }, "Элитные квартиры"],
     [{ ...base, deal: "sale", type: "apartments", feature: "from-developer" }, "Квартиры от застройщика"],
     [{ ...base, deal: "sale", type: "apartments", feature: "resale" }, "Вторичное жильё"],
-    [{ ...base, deal: "sale", type: "apartments", feature: "citizenship" }, "Под гражданство"],
+    [{ ...base, deal: "sale", feature: "citizenship" }, "Под гражданство"],
     [{ ...base, deal: "sale", complexes: true }, "Новостройки от застройщиков"],
     [{ ...base, deal: "sale", type: "penthouses" }, `Пентхаусы ${g}`],
     [{ ...base, deal: "sale", type: "duplexes" }, `Дуплексы ${g}`],
@@ -596,8 +615,17 @@ export function popular(all: Property[], q: Query, geo: GeoIndex): LinkItem[] {
 /** "Уточнить запрос": feature landings of this type in this geo; for deal pages — types. */
 export function refine(all: Property[], q: Query): LinkItem[] {
   const base = geoQ(q);
+  const f = !q.type && q.feature ? FEATURE_BY_SLUG[q.feature] : null;
+  if (f && !f.onlyTypeless)
+    return TYPES.filter((t) => t.residential)
+      .map((t) => withCount(all, { ...base, deal: "sale", type: t.slug, feature: f.slug }, phrase({ ...base, deal: "sale", type: t.slug, feature: f.slug, page: 1 }).replace(/ (в|на|in) .*$/, "")))
+      .filter(indexable);
+  if (f)
+    return TYPELESS_FEATURES.filter((x) => x.slug !== f.slug)
+      .map((x) => withCount(all, { ...base, deal: "sale", feature: x.slug }, x.label))
+      .filter(indexable);
   if (q.type && TYPE_BY_SLUG[q.type].residential)
-    return FEATURES.filter((f) => f.slug !== q.feature)
+    return TYPED_FEATURES.filter((f) => f.slug !== q.feature)
       .map((f) => withCount(all, { ...base, deal: "sale", type: q.type, feature: f.slug }, f.label))
       .filter(indexable);
   return TYPES.map((t) => withCount(all, { ...base, deal: "sale", type: t.slug }, t.name)).filter(indexable);
@@ -652,6 +680,7 @@ export function crumbs(q: Query, geo?: GeoIndex): Crumb[] {
   if (q.deal) out.push({ name: tr("Продажа", "For sale"), href: listingPath({ ...base, deal: "sale" }) });
   if (q.complexes) out.push({ name: tr("Новостройки", "New builds"), href: listingPath({ ...base, complexes: true }) });
   if (q.type) out.push({ name: TYPE_BY_SLUG[q.type].name, href: listingPath({ ...base, type: q.type }) });
+  if (!q.type && q.feature) out.push({ name: FEATURE_BY_SLUG[q.feature].label, href: listingPath({ ...base, feature: q.feature }) });
   if (q.type && q.feature) out.push({ name: phrase({ ...base, type: q.type, feature: q.feature, page: 1 }, geo).replace(/ (в|на|in) (?!Turkey).*$| in Turkey$| в Турции$/, ""), href: listingPath({ ...base, type: q.type, feature: q.feature }) });
   return out;
 }
@@ -675,8 +704,9 @@ export function allListings(all: Property[], geo: GeoIndex) {
       if (!inType.length) continue;
       out.push({ q: { ...g, deal: "sale", type: t.slug, page: 1 }, count: inType.length, hub: false });
       if (!t.residential) continue;
-      for (const f of FEATURES) out.push({ q: { ...g, deal: "sale", type: t.slug, feature: f.slug, page: 1 }, count: inType.filter(f.test).length, hub: false });
+      for (const f of TYPED_FEATURES) out.push({ q: { ...g, deal: "sale", type: t.slug, feature: f.slug, page: 1 }, count: inType.filter(f.test).length, hub: false });
     }
+    for (const f of TYPELESS_FEATURES) out.push({ q: { ...g, deal: "sale", feature: f.slug, page: 1 }, count: inGeo.filter(f.test).length, hub: false });
   }
   return out;
 }

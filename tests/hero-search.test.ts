@@ -14,6 +14,9 @@ describe("classicHref", () => {
     expect(classicHref({ ...EMPTY, city: "alanya", type: "apartments", max: "150 000" }, types, "ru")).toBe("/ru/turkey/alanya/sale/apartments/price-to-150000/");
     expect(classicHref({ ...EMPTY, city: "alanya", type: "apartments", max: "120000" }, types, "ru")).toBe("/ru/turkey/alanya/sale/apartments/?price_to=120000");
   });
+  it("citizenship without a type has its own landing", () => {
+    expect(classicHref({ ...EMPTY, city: "alanya", feature: "citizenship" }, types, "ru")).toBe("/ru/turkey/alanya/sale/citizenship/");
+  });
   it("a feature without a type lands under apartments, rooms then go to a parameter", () => {
     expect(classicHref({ ...EMPTY, city: "antalya", feature: "sea-view", rooms: "3" }, types, "en")).toBe("/en/turkey/antalya/sale/apartments/sea-view/?rooms=3");
   });

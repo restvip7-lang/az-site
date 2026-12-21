@@ -57,4 +57,10 @@ describe("catalogue URLs", () => {
     expect(listingPath({ city: "alanya", page: 3 })).toBe("/ru/turkey/alanya/page-3/");
     expect(cardPath({ id: 1046, city: "antalya", districtSlug: "konyaalti" })).toBe("/ru/turkey/antalya/konyaalti/sale/id1046/");
   });
+  it("has landings across all types for citizenship, residence permit, investment and hot offers", () => {
+    expect(parseSegments(["alanya", "sale", "citizenship"], geo)).toEqual({ kind: "listing", q: { page: 1, city: "alanya", deal: "sale", feature: "citizenship" } });
+    expect(listingPath({ deal: "sale", feature: "hot" })).toBe("/ru/turkey/sale/hot/");
+    expect(parseSegments(["sale", "apartments", "hot"], geo)).toBeNull();
+    expect(parseSegments(["sale", "sea-view"], geo)).toBeNull();
+  });
 });

@@ -23,7 +23,7 @@ export function phraseEn(q: Query, geo?: GeoIndex) {
   if (q.complexes) return `New-build projects ${g}`;
   const t = q.type ? TYPE_BY_SLUG[q.type] : null;
   const f = q.feature ? FEATURE_BY_SLUG[q.feature] : null;
-  if (!t) return `Property ${g}`;
+  if (!t) return f ? `${f.noun ?? `Property ${f.suffix}`} ${g}` : `Property ${g}`;
   if (f?.prefix) return `${f.prefix} ${t.lower} ${g}`;
   return `${t.name}${f?.suffix ? ` ${f.suffix}` : ""} ${g}`;
 }
@@ -74,7 +74,7 @@ export function leadEn(q: Query, st: Stats, geo?: GeoIndex) {
   const k = kindOf(q);
   const g = geoOf(q, geo).in;
   if (!st.n) return "There are no properties in this selection right now. Similar options are below, and an AZPO specialist will find a property for your request.";
-  const from = st.min ? ` from ${priceOf(st.min)}` : "";
+  const from = st.min && q.feature !== "citizenship" ? ` from ${priceOf(st.min)}` : "";
   if (isHub(k)) return `${objectsN(st.n)} ${g}: apartments, villas and new builds${from}. Selection, document checks and support until you receive the title deed (TAPU).`;
   if (k === "deal") return `${objectsN(st.n)} for sale ${g}${from}.`;
   if (k === "type") return `${typeN(st.n, q)} for sale ${g}${from}.`;
