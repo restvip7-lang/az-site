@@ -218,7 +218,7 @@ export default async function Home({ params }: Props) {
     ["2003", tr("год основания компании", "the year the company was founded")],
     [`${total}+`, tr("объектов в каталоге", "properties in the catalogue")],
     ["2", tr("офиса: Алания и Анталия", "offices: Alanya and Antalya")],
-    ["200+", tr("отзывов клиентов", "client reviews")],
+    [tr("4,7–5,0", "4.7–5.0"), tr("оценка офисов на Google Картах", "office rating on Google Maps")],
   ];
 
   const citizenship = [
@@ -391,7 +391,7 @@ export default async function Home({ params }: Props) {
           </ul>
           <Link href={R.reviews} className="group relative isolate mx-auto flex aspect-[4/3] w-full max-w-[420px] items-end justify-end overflow-hidden rounded-[40px] p-5">
             <Image src="/img/types/pop2.webp" alt="" fill sizes="420px" className="-z-10 object-cover transition-transform duration-700 group-hover:scale-105" />
-            <span className="flex items-center gap-2 rounded-[14px] bg-brand-100/90 px-4 py-2 text-lg font-bold text-brand-500 backdrop-blur">+200 <span className="text-sm font-normal">{tr("отзывов", "reviews")}</span></span>
+            <span className="flex items-center gap-2 rounded-[14px] bg-white/95 px-4 py-2 text-lg font-bold text-ink backdrop-blur"><span className="text-[#f5b301]" aria-hidden>★</span>{tr("4,7–5,0", "4.7–5.0")} <span className="text-sm font-normal text-muted">{tr("на Google Картах", "on Google Maps")}</span></span>
           </Link>
         </div>
       </section>

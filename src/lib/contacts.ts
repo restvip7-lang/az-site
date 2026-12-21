@@ -20,3 +20,13 @@ export const CONTACTS = {
     },
   ],
 };
+
+/** Ratings of the offices on the maps, checked on 21.12.2026. Later the admin keeps them up to date. */
+export const RATINGS = [
+  { id: "google-alanya", src: "Google", srcEn: "Google", city: "Алания", cityEn: "Alanya", value: 5.0, count: 17, reviews: true, url: "https://www.google.com/maps/search/?api=1&query=AZPO+GROUP&query_place_id=ChIJ44KtgQ6Z3BQRGI0h7bZUHDM" },
+  { id: "google-antalya", src: "Google", srcEn: "Google", city: "Анталия", cityEn: "Antalya", value: 4.7, count: 15, reviews: true, url: "https://www.google.com/maps/search/?api=1&query=AZPO+GROUP&query_place_id=ChIJt5nLRfuTwxQROvzf8XqGpc0" },
+  { id: "yandex-alanya", src: "Яндекс", srcEn: "Yandex", city: "Алания", cityEn: "Alanya", value: 4.4, count: 43, reviews: false, url: "https://yandex.ru/maps/org/azpo_group/132821999791/" },
+];
+
+/** Video reviews of clients on the AZPO YouTube channel. */
+export const VIDEO_REVIEWS = ["5BJmAzgsDPY", "k_mQkthx6p8", "sJ4FiOORlzs", "7xTiMMHhbF8", "T688ZzBmlxQ", "WsJILAMZ3Ds", "MZacSG2miRA"];

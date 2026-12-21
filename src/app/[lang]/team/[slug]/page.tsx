@@ -40,7 +40,7 @@ const FACTS = (total: number) => [
   ["2003", tr("год основания AZPO", "the year AZPO was founded")],
   [`${total}+`, tr("объектов в каталоге", "properties in the catalogue")],
   ["2", tr("офиса: Алания и Анталия", "offices: Alanya and Antalya")],
-  ["200+", tr("отзывов клиентов", "client reviews")],
+  [tr("4,7–5,0", "4.7–5.0"), tr("оценка офисов на Google Картах", "office rating on Google Maps")],
 ];
 
 export default async function Member({ params }: Props) {
