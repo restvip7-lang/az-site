@@ -6,9 +6,9 @@ import "../globals.css";
 import { notFound } from "next/navigation";
 import { LANGS, OG_LOCALE, isLang } from "@/lib/i18n";
 import { setLang, tr } from "@/lib/lang";
-import Header, { type MenuCity, type MenuType } from "@/components/Header";
+import Header, { type MenuCity, type MenuPick, type MenuType } from "@/components/Header";
 import { getAllProperties } from "@/lib/api";
-import { TYPES, geoIndex, listingPath } from "@/lib/catalog";
+import { INDEX_MIN, TYPES, geoIndex, listingPath, select, type Query } from "@/lib/catalog";
 import { cityName, districtName } from "@/lib/geo";
 import Footer from "@/components/Footer";
 import FloatingContact from "@/components/FloatingContact";
@@ -83,13 +83,26 @@ export default async function RootLayout({ children, params }: { children: React
       districts: [...c.districts].sort((a, b) => b[1].count - a[1].count).slice(0, 5)
         .map(([d, v]) => ({ href: listingPath({ city, district: d }), label: districtName(d, v.name) })),
     }));
+  const picks: MenuPick[] = ([
+    [tr("С видом на море", "Sea view"), "sea-view"],
+    [tr("Первая линия", "Beachfront"), "first-line"],
+    [tr("Под гражданство", "For citizenship"), "citizenship"],
+    [tr("Под ВНЖ", "For a residence permit"), "residence-permit"],
+    [tr("До 100 000 €", "Up to €100,000"), "price-to-100000"],
+  ] as [string, string][])
+    .map(([label, feature]) => {
+      const q: Omit<Query, "page"> = { deal: "sale", type: "apartments", feature };
+      return { label, href: listingPath(q), count: select(all, q).length };
+    })
+    .filter((p) => p.count >= INDEX_MIN);
+  const projects = all.filter((p) => p.isProject).length;
   return (
     <html lang={lang}>
       <body className={`${lato.variable} flex min-h-screen flex-col pb-16 antialiased md:pb-0`}>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2">
           {tr("Перейти к содержанию", "Skip to content")}
         </a>
-        <Header cities={menu} types={types} />
+        <Header cities={menu} types={types} picks={picks} projects={projects} />
         <main id="main" className="flex-1">{children}</main>
         <Footer />
         <FloatingContact />

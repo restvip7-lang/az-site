@@ -47,7 +47,7 @@ export function FavLink() {
   const label = trIn(lang, "Избранное", "Favourites");
   return (
     <Link href={routes(lang).favorites} aria-label={n ? `${label}: ${n}` : label}
-      className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white text-brand-500 transition-colors duration-150 hover:text-[#e0475b]">
+      className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand-500 ring-1 ring-line transition-colors duration-150 hover:text-[#e0475b]">
       <Heart filled={n > 0} size={17} />
       {n > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-sky px-1 text-[11px] font-bold tabular-nums text-ink">{n}</span>}
     </Link>
