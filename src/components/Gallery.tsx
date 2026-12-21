@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { trIn } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 
@@ -21,88 +21,163 @@ function Cross() {
   );
 }
 
-export default function Gallery({ images, title }: { images: string[]; title: string }) {
-  const lang = useLang();
-  const t = (ru: string, en: string) => trIn(lang, ru, en);
-  const [i, setI] = useState(0);
-  const [full, setFull] = useState(false);
-  const [touchX, setTouchX] = useState<number | null>(null);
-  const swipe = {
-    onTouchStart: (e: React.TouchEvent) => setTouchX(e.touches[0].clientX),
+function GridIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <rect x="3" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" />
+    </svg>
+  );
+}
+
+const MAIN = "(max-width: 640px) 100vw, 640px";
+
+/** Horizontal swipe (and, in the viewer, a downward swipe to close) for touch screens. */
+function useSwipe(onSide: (d: 1 | -1) => void, onDown?: () => void) {
+  const start = useRef<{ x: number; y: number } | null>(null);
+  return {
+    onTouchStart: (e: React.TouchEvent) => { start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; },
     onTouchEnd: (e: React.TouchEvent) => {
-      if (touchX === null) return;
-      const dx = e.changedTouches[0].clientX - touchX;
-      if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
-      setTouchX(null);
+      const s = start.current;
+      start.current = null;
+      if (!s) return;
+      const dx = e.changedTouches[0].clientX - s.x;
+      const dy = e.changedTouches[0].clientY - s.y;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) onSide(dx < 0 ? 1 : -1);
+      else if (onDown && dy > 90) onDown();
     },
   };
+}
+
+/**
+ * Full-screen photo viewer: arrows, keys (← → Esc), swipe, a counter and a strip of thumbnails.
+ * The page under it does not scroll, focus goes to "Закрыть" and back to the photo that opened it.
+ */
+function Viewer({ images, title, start, onClose }: { images: string[]; title: string; start: number; onClose: () => void }) {
+  const lang = useLang();
+  const t = (ru: string, en: string) => trIn(lang, ru, en);
   const n = images.length;
-  const mosaic = n >= 5;
-  const arrow = "absolute top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-brand-700 shadow-[0_4px_14px_-6px_rgb(22_52_87/0.6)] backdrop-blur transition-[background-color,scale] duration-150 ease-out hover:bg-white active:scale-95";
-  const dark = "absolute flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white transition-[background-color] duration-150 hover:bg-white/20";
+  const [i, setI] = useState(start);
   const go = useCallback((d: number) => setI((v) => (v + d + n) % n), [n]);
+  const close = useRef<HTMLButtonElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
+  const swipe = useSwipe(go, onClose);
+
   useEffect(() => {
-    if (!full) return;
+    const opener = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    close.current?.focus();
+    return () => {
+      document.body.style.overflow = overflow;
+      opener?.focus?.();
+    };
+  }, []);
+
+  useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setFull(false);
+      if (e.key === "Escape") onClose();
       if (e.key === "ArrowRight") go(1);
       if (e.key === "ArrowLeft") go(-1);
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
-  }, [full, go]);
-  if (!n) return <div className="aspect-[16/9] rounded-[40px] bg-brand-100" />;
+  }, [go, onClose]);
+
+  useEffect(() => {
+    strip.current?.querySelector<HTMLElement>(`[data-k="${i}"]`)?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+  }, [i]);
+
+  const round = "flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white transition-colors duration-150 hover:bg-white/20";
+  // The current photo and its neighbours are mounted, so the next one is already loaded when the visitor moves on.
+  const near = new Set([i, (i + 1) % n, (i - 1 + n) % n]);
   return (
-    <div>
-      {/* azpo.ru layout on wide screens: the main photo plus four tiles; on phones a swipeable slider. */}
-      <div className={mosaic ? "grid gap-2 lg:h-[480px] lg:grid-cols-[2fr_1fr_1fr] lg:grid-rows-2" : ""}>
-      <div className={`relative aspect-[4/3] overflow-hidden rounded-[30px] bg-brand-100 sm:aspect-[16/10] sm:rounded-[40px] ${mosaic ? "lg:row-span-2 lg:aspect-auto" : ""}`} {...swipe}>
-        <Image
-          src={images[i]}
-          alt={t(`${title} — фото ${i + 1}`, `${title}, photo ${i + 1}`)}
-          fill
-          priority={i === 0}
-          fetchPriority={i === 0 ? "high" : "auto"}
-          sizes={mosaic ? "(max-width: 1024px) 100vw, 560px" : "(max-width: 1024px) 100vw, 860px"}
-          className="cursor-zoom-in object-cover"
-          onClick={() => setFull(true)}
-        />
-        <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-3 py-1 text-xs text-white">{i + 1} / {n}</span>
+    <div role="dialog" aria-modal="true" aria-label={t("Просмотр фото", "Photo viewer")} className="fixed inset-0 z-[70] flex flex-col bg-[#0b1220] text-white">
+      <div className="flex h-16 shrink-0 items-center gap-4 px-4 sm:px-6">
+        <span className="text-sm font-bold tabular-nums">{i + 1} / {n}</span>
+        <span className="hidden min-w-0 flex-1 truncate text-sm text-white/70 sm:block">{title}</span>
+        <button ref={close} type="button" onClick={onClose} aria-label={t("Закрыть", "Close")} className={`${round} ml-auto`}><Cross /></button>
+      </div>
+      <div className="relative min-h-0 flex-1" {...swipe} onClick={(e) => e.target === e.currentTarget && onClose()}>
+        {images.map((src, k) => near.has(k) && (
+          <Image
+            key={src + k}
+            src={src}
+            alt={k === i ? t(`${title} — фото ${k + 1}`, `${title}, photo ${k + 1}`) : ""}
+            fill
+            sizes="100vw"
+            quality={85}
+            loading="eager"
+            className={`pointer-events-none object-contain px-2 transition-opacity duration-200 sm:px-20 ${k === i ? "opacity-100" : "opacity-0"}`}
+          />
+        ))}
         {n > 1 && (
           <>
-            <button type="button" onClick={() => go(-1)} aria-label={t("Назад", "Previous")} className={`${arrow} left-3`}><Chevron dir="left" /></button>
-            <button type="button" onClick={() => go(1)} aria-label={t("Вперёд", "Next")} className={`${arrow} right-3`}><Chevron dir="right" /></button>
+            <button type="button" onClick={() => go(-1)} aria-label={t("Предыдущее фото", "Previous photo")} className={`${round} absolute left-4 top-1/2 hidden -translate-y-1/2 sm:flex`}><Chevron dir="left" size={26} /></button>
+            <button type="button" onClick={() => go(1)} aria-label={t("Следующее фото", "Next photo")} className={`${round} absolute right-4 top-1/2 hidden -translate-y-1/2 sm:flex`}><Chevron dir="right" size={26} /></button>
           </>
         )}
       </div>
-        {mosaic && images.slice(1, 5).map((src, k) => (
-          <button key={src + k} type="button" onClick={() => { setI(k + 1); setFull(true); }} aria-label={t(`Открыть фото ${k + 2}`, `Open photo ${k + 2}`)} className="relative hidden overflow-hidden rounded-[40px] bg-brand-100 lg:block">
-            <Image src={src} alt="" fill sizes="280px" className="object-cover transition-transform duration-500 hover:scale-105" />
-            {k === 3 && n > 5 && <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-2xl font-bold text-white">+{n - 5}</span>}
-          </button>
-        ))}
-      </div>
-      <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
-        {images.map((src, k) => (
-          <button key={src + k} onClick={() => setI(k)} aria-label={t(`Фото ${k + 1}`, `Photo ${k + 1}`)} className={`h-16 w-24 shrink-0 overflow-hidden rounded-lg ring-2 transition-[opacity,box-shadow] duration-150 ease-out ${k === i ? "ring-brand-500" : "ring-transparent opacity-70 hover:opacity-100"}`}>
-            <Image src={src} alt="" width={96} height={64} sizes="96px" fetchPriority="low" className="h-full w-full object-cover" />
-          </button>
-        ))}
-      </div>
-      {full && (
-        <div role="dialog" aria-modal="true" aria-label={t("Просмотр фото", "Photo viewer")} className="fixed inset-0 z-[60] flex items-center justify-center bg-black/95" onClick={() => setFull(false)} {...swipe}>
-          <div className="relative h-[90vh] w-[95vw]" onClick={(e) => e.stopPropagation()}>
-            <Image src={images[i]} alt={t(`${title} — фото ${i + 1}`, `${title}, photo ${i + 1}`)} fill sizes="95vw" quality={85} className="object-contain" />
-          </div>
-          {n > 1 && (
-            <>
-              <button type="button" onClick={(e) => { e.stopPropagation(); go(-1); }} aria-label={t("Назад", "Previous")} className={`${dark} left-3 top-1/2 -translate-y-1/2 sm:left-5`}><Chevron dir="left" size={26} /></button>
-              <button type="button" onClick={(e) => { e.stopPropagation(); go(1); }} aria-label={t("Вперёд", "Next")} className={`${dark} right-3 top-1/2 -translate-y-1/2 sm:right-5`}><Chevron dir="right" size={26} /></button>
-            </>
-          )}
-          <button type="button" onClick={() => setFull(false)} aria-label={t("Закрыть", "Close")} className={`${dark} right-3 top-3 sm:right-5 sm:top-5`}><Cross /></button>
+      {n > 1 && (
+        <div ref={strip} className="no-scrollbar flex h-24 shrink-0 items-center gap-2 overflow-x-auto px-4 sm:justify-center-safe sm:px-6">
+          {images.map((src, k) => (
+            <button key={src + k} data-k={k} type="button" onClick={() => setI(k)} aria-label={t(`Фото ${k + 1}`, `Photo ${k + 1}`)} aria-current={k === i}
+              className={`h-14 w-20 shrink-0 overflow-hidden rounded-lg ring-2 transition-[opacity,box-shadow] duration-150 ${k === i ? "ring-white" : "opacity-50 ring-transparent hover:opacity-90"}`}>
+              <Image src={src} alt="" width={80} height={56} sizes="80px" className="h-full w-full object-cover" />
+            </button>
+          ))}
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Object photos. Wide screens: one large photo and four smaller ones with "Все N фото"; phones: a swipeable
+ * photo with a counter. A click on any photo opens it full screen.
+ */
+export default function Gallery({ images, title }: { images: string[]; title: string }) {
+  const lang = useLang();
+  const t = (ru: string, en: string) => trIn(lang, ru, en);
+  const n = images.length;
+  const [i, setI] = useState(0);
+  const [open, setOpen] = useState<number | null>(null);
+  const go = useCallback((d: number) => setI((v) => (v + d + n) % n), [n]);
+  const swipe = useSwipe(go);
+  if (!n) return <div className="h-[300px] rounded-[30px] bg-brand-100 sm:h-[460px]" />;
+
+  const mosaic = n >= 5;
+  const arrow = "absolute top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-brand-700 shadow-[0_4px_14px_-6px_rgb(22_52_87/0.6)] backdrop-blur transition-[background-color,scale] duration-150 ease-out hover:bg-white active:scale-95";
+  const alt = (k: number) => t(`${title} — фото ${k + 1}`, `${title}, photo ${k + 1}`);
+  return (
+    <div className="relative">
+      <div className={`grid h-[300px] gap-2 overflow-hidden rounded-[30px] sm:h-[460px] ${mosaic ? "sm:grid-cols-4 sm:grid-rows-2" : ""}`}>
+        {/* The large photo: on phones it is the swipeable slider, on wide screens the first photo. */}
+        <div className={`relative bg-brand-100 ${mosaic ? "sm:col-span-2 sm:row-span-2" : ""}`} {...swipe}>
+          <button type="button" onClick={() => setOpen(i)} aria-label={t("Открыть фото на весь экран", "Open the photo full screen")} className="absolute inset-0 cursor-zoom-in">
+            <Image src={images[i]} alt={alt(i)} fill priority={i === 0} fetchPriority={i === 0 ? "high" : "auto"} sizes={mosaic ? MAIN : "(max-width: 1280px) 100vw, 1240px"} className={`object-cover ${mosaic ? "sm:hidden" : ""}`} />
+            {/* Same sizes as the phone photo: while it shows photo 1, both are one download. */}
+            {mosaic && <Image src={images[0]} alt={alt(0)} fill priority sizes={MAIN} className="hidden object-cover sm:block" />}
+          </button>
+          {n > 1 && (
+            <span className={mosaic ? "sm:hidden" : ""}>
+              <button type="button" onClick={() => go(-1)} aria-label={t("Предыдущее фото", "Previous photo")} className={`${arrow} left-3 max-sm:hidden`}><Chevron dir="left" /></button>
+              <button type="button" onClick={() => go(1)} aria-label={t("Следующее фото", "Next photo")} className={`${arrow} right-3 max-sm:hidden`}><Chevron dir="right" /></button>
+              <span className="absolute bottom-4 right-4 rounded-full bg-black/55 px-3 py-1 text-xs font-bold tabular-nums text-white backdrop-blur-sm">{i + 1} / {n}</span>
+            </span>
+          )}
+        </div>
+        {mosaic && images.slice(1, 5).map((src, k) => (
+          <button key={src + k} type="button" onClick={() => setOpen(k + 1)} aria-label={t(`Открыть фото ${k + 2}`, `Open photo ${k + 2}`)} className="group relative hidden cursor-zoom-in overflow-hidden bg-brand-100 sm:block">
+            <Image src={src} alt="" fill sizes="320px" className="object-cover transition-transform duration-500 ease-out group-hover:scale-105" />
+          </button>
+        ))}
+      </div>
+      {n > 1 && (
+        <button type="button" onClick={() => setOpen(0)} className="absolute bottom-4 left-4 flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-ink shadow-[0_6px_18px_-8px_rgb(0_0_0/0.5)] transition-colors hover:bg-sand">
+          <GridIcon />{t(`Все ${n} фото`, `All ${n} photos`)}
+        </button>
+      )}
+      {open !== null && <Viewer images={images} title={title} start={open} onClose={() => setOpen(null)} />}
     </div>
   );
 }

@@ -12,7 +12,7 @@ import { R } from "@/lib/routes";
 import { JsonLd, SITE_URL } from "@/lib/site";
 import { isEn, tr } from "@/lib/lang";
 import Gallery from "./Gallery";
-import ConsultCard from "./ConsultCard";
+import { PriceCard, SectionTabs, ShareButton } from "./object-parts";
 import Collapsible from "./Collapsible";
 import { FactIcon, MessengerIcon, type FactIconName } from "./icons";
 import { experts } from "@/lib/content";
@@ -158,18 +158,45 @@ export default function ObjectPage({ d, all, geo, rates }: { d: Details; all: Pr
   const perM2 = !sold && !p.priceMax && p.priceEur && p.area ? formatPrice(Math.round(p.priceEur / p.area), "EUR") : null;
   const instalments = !sold && !!p.price && (p.isProject || FEATURES.some((f) => (f.slug === "from-developer" || f.slug === "new") && f.test(p)));
   const layouts = p.isProject ? (d.facts.find(([k]) => k === tr("Планировки", "Layouts"))?.[1]?.split(", ").filter(Boolean) ?? []) : [];
-  const waText = encodeURIComponent(tr(`Здравствуйте! Интересует объект ID ${p.id}`, `Hello! I am interested in property ID ${p.id}`));
-  const h2 = "mb-4 text-lg font-bold text-brand-500 sm:text-xl";
+  const waText = tr(`Здравствуйте! Интересует объект ID ${p.id}`, `Hello! I am interested in property ID ${p.id}`);
+  const h2 = "mb-4 text-xl font-bold text-ink";
+  const box = "scroll-mt-36 rounded-[30px] bg-white p-6 sm:p-8";
   const where = p.districtSlug ? districtName(p.districtSlug, p.district) : cityName(p.city);
+  const fact = (ru: string, en: string) => d.facts.find(([k]) => k === tr(ru, en))?.[1] ?? null;
+
+  // Five tiles under the photos: the facts a buyer compares first, the ones this object has.
+  const floor = fact("Этаж", "Floor");
+  const floors = fact("Этажность", "Floors in building");
+  const year = d.facts.find(([k]) => k === tr("Год сдачи", "Completion") || k === tr("Год постройки", "Year built"));
+  const tiles = ([
+    [roomsLabel(p) || null, tr("планировка", "layout")],
+    [p.area ? `${p.areaMax ? `${p.area}–${p.areaMax}` : p.area} ${tr("м²", "m²")}` : null, tr("площадь", "area")],
+    [floor ? (floors ? tr(`${floor} из ${floors}`, `${floor} of ${floors}`) : floor) : null, tr("этаж", "floor")],
+    [fact("До моря", "To the sea"), tr("до моря", "to the sea")],
+    [year?.[1] ?? null, year ? year[0].toLowerCase() : ""],
+    [p.bathrooms ? (p.bathroomsMax ? `${p.bathrooms}–${p.bathroomsMax}` : String(p.bathrooms)) : null, tr("санузлы", "bathrooms")],
+    [fact("Мебель", "Furniture") ? tr("Есть", "Yes") : null, tr("мебель", "furniture")],
+  ] as [string | null, string][]).filter(([v]) => v).slice(0, 5);
+
+  const tabs = [
+    d.description && { id: "about", label: tr("Описание", "Description") },
+    { id: "facts", label: tr("Характеристики", "Details") },
+    layouts.length > 0 && { id: "layouts", label: tr("Планировки", "Layouts") },
+    d.features.length > 0 && { id: "infra", label: tr("Инфраструктура", "Facilities") },
+    instalments && { id: "instalments", label: tr("Рассрочка", "Instalments") },
+    d.map && { id: "location", label: tr("Расположение", "Location") },
+    !sold && sim.length > 0 && { id: "similar", label: tr("Похожие", "Similar") },
+  ].filter((x): x is { id: string; label: string } => !!x);
+
   const similarBlock = sim.length > 0 && (
-    <section className={sold ? "mb-12" : "mt-20"} aria-label={tr("Похожие объекты", "Similar properties")}>
+    <section id="similar" className={`scroll-mt-36 ${sold ? "mb-12" : "mt-20"}`} aria-label={tr("Похожие объекты", "Similar properties")}>
       <SectionHead title={isEn() ? <>Similar <span className="slant">properties</span></> : <>Похожие <span className="slant">объекты</span></>} action={t && q.city ? <Link href={listingPath({ city: p.city, deal: "sale", type: t.slug })} className="btn btn-ghost">{tr(`Все ${t.lower} в ${cityIn(p.city)}`, `All ${t.lower} in ${cityIn(p.city)}`)}</Link> : undefined} />
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{sim.map((s) => <li key={s.id}><PropertyCard p={s} /></li>)}</ul>
     </section>
   );
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 pb-8 pt-5 sm:px-6">
+    <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-5 sm:px-6">
       <JsonLd data={listingLd} />
       <Breadcrumbs items={crumbs(q, geo)} current={`ID ${p.id}`} />
       {sold && (
@@ -188,37 +215,50 @@ export default function ObjectPage({ d, all, geo, rates }: { d: Details; all: Pr
           {similarBlock}
         </>
       )}
-      <Gallery images={p.images} title={name} />
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="min-w-0">
-          <h1 className="text-balance text-2xl font-bold leading-tight text-ink sm:text-[28px]">{objectH1(p)}</h1>
-          {(isEn() ? d.titleEn : p.title) && <p className="mt-3 text-pretty text-lg text-ink/75">{isEn() ? d.titleEn : p.title}</p>}
-          <p className="mt-2 flex items-center gap-2 font-bold text-brand-500">
-            {cityName(p.city)}{p.districtSlug ? `, ${districtName(p.districtSlug, p.district)}` : ""}
-            <span className="font-normal tabular-nums text-slate-500">· ID {p.id}</span>
+
+      {/* Title row: H1, where and ID, the staff's own title; favourites and sharing on the right. */}
+      <div className="mt-3 flex flex-wrap items-end gap-x-6 gap-y-3">
+        <div className="mr-auto min-w-0">
+          <h1 className="text-balance text-[26px] font-bold leading-tight text-ink sm:text-[32px]">{objectH1(p)}</h1>
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[15px] text-slate-600">
+            <FactIcon name="pin" size={16} className="text-brand-500" />{where}{p.districtSlug ? `, ${cityName(p.city)}` : ""}<span className="tabular-nums">· ID {p.id}</span>
           </p>
-          {!sold && <div className="mt-4"><FavButton id={p.id} variant="page" /></div>}
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            {(t?.sg || p.isProject) && <span className="rounded-full bg-brand-500 px-4 py-1.5 text-sm text-white">{p.isProject ? tr("Жилой комплекс", "Residential complex") : t?.sg}</span>}
-            {sold ? (
-              <p className="text-3xl font-bold text-slate-500">{tr("Продано", "Sold")}</p>
-            ) : (
-              <div>
-                <p className="text-3xl font-bold tabular-nums text-brand-500">
-                  {formatPrice(p.price, p.currency)}{p.priceMax ? <> – {formatPrice(p.priceMax, p.currency)}</> : null}
-                </p>
-                {(conv || perM2) && (
-                  <p className="mt-1 text-sm tabular-nums text-slate-600">
-                    {conv && <>{p.priceMax ? tr("от ", "from ") : ""}≈ {conv.join(" · ")}</>}
-                    {conv && perM2 ? " · " : ""}
-                    {perM2 && <>{perM2}/{tr("м²", "m²")}</>}
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
+          {(isEn() ? d.titleEn : p.title) && <p className="mt-1 text-pretty text-[15px] text-ink/70">{isEn() ? d.titleEn : p.title}</p>}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {!sold && <FavButton id={p.id} variant="page" />}
+          <ShareButton title={name} />
+        </div>
+      </div>
+
+      <div className="mt-5"><Gallery images={p.images} title={name} /></div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div id="lead" className="h-fit scroll-mt-28 lg:sticky lg:top-24 lg:order-last">
+          <PriceCard
+            sold={!!sold}
+            price={p.price ? `${p.priceMax ? tr("от ", "from ") : ""}${formatPrice(p.price, p.currency)}` : null}
+            note={[conv && `≈ ${conv.slice(0, 2).join(" · ")}`, perM2 && `${perM2}/${tr("м²", "m²")}`].filter(Boolean).join(" · ") || null}
+            instalments={instalments}
+            experts={experts(isEn())}
+            waText={sold ? tr(`Здравствуйте! Ищу объект, похожий на проданный ID ${p.id}`, `Hello! I am looking for a property similar to the sold ID ${p.id}`) : waText}
+            context={sold ? `похожий на проданный объект ID ${p.id} — ${p.title}` : `просмотр объекта ID ${p.id} — ${p.title}`}
+          />
+        </div>
+
+        <div className="min-w-0">
+          {tiles.length > 0 && (
+            <ul className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-5 sm:px-0">
+              {tiles.map(([v, l]) => (
+                <li key={l} className="min-w-[112px] shrink-0 rounded-[20px] bg-white px-4 py-3">
+                  <b className="block text-[20px] leading-tight tabular-nums text-ink">{v}</b>
+                  <span className="text-[13px] text-slate-600">{l}</span>
+                </li>
+              ))}
+            </ul>
+          )}
           {chips.length > 0 && (
-            <ul className="mt-5 flex flex-wrap gap-2" aria-label={tr("Подборки с этим объектом", "Selections with this property")}>
+            <ul className="mt-4 flex flex-wrap gap-2" aria-label={tr("Подборки с этим объектом", "Selections with this property")}>
               {chips.map((c) => (
                 <li key={c.href + c.label}>
                   <Link href={c.href} className={`inline-block rounded-full px-3.5 py-2 text-xs font-bold transition-[box-shadow,color,filter] ${HIGHLIGHT[c.label] ? `${HIGHLIGHT[c.label]} hover:brightness-110` : "bg-white text-brand-500 ring-1 ring-brand-500/15 hover:ring-brand-500/50"}`}>{c.label}</Link>
@@ -226,73 +266,81 @@ export default function ObjectPage({ d, all, geo, rates }: { d: Details; all: Pr
               ))}
             </ul>
           )}
-          {d.description && (
-            <section aria-labelledby="desc-h" className="mt-6 rounded-[40px] bg-white p-6 sm:p-8">
-              <h2 id="desc-h" className={h2}>{tr("Описание", "Description")}</h2>
-              <Collapsible><div className="max-w-none whitespace-pre-line text-pretty text-[15px] leading-relaxed text-ink/85">{d.description}</div></Collapsible>
-            </section>
-          )}
-          <section aria-labelledby="facts-h" className="mt-6 rounded-[40px] bg-white p-6 sm:p-8">
-            <h2 id="facts-h" className={h2}>{tr("Краткая информация", "Key facts")}</h2>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 xl:grid-cols-4">
-              {facts.filter(([, v]) => v).map(([k, v]) => (
-                <div key={k} className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-sand text-brand-500"><FactIcon name={factIcon(k)} /></span>
-                  <span className="min-w-0">
-                    <dt className="text-sm font-bold text-ink">{k}</dt>
-                    <dd className="mt-0.5 text-sm tabular-nums text-slate-600">{v}</dd>
-                  </span>
-                </div>
-              ))}
-            </dl>
-          </section>
-          {layouts.length > 0 && (
-            <section aria-labelledby="layouts-h" className="mt-6 rounded-[32px] bg-white p-5 sm:rounded-[40px] sm:p-8">
-              <h2 id="layouts-h" className={h2}>{tr("Планировки в комплексе", "Layouts in the complex")}</h2>
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {layouts.map((l) => (
-                  <li key={l}>
-                    <a
-                      href={`${CONTACTS.whatsapp}?text=${encodeURIComponent(tr(`Здравствуйте! Пришлите планировку ${l} и цены в комплексе ID ${p.id}`, `Hello! Please send the ${l} layout and prices for complex ID ${p.id}`))}`}
-                      target="_blank"
-                      rel="noopener"
-                      className="group flex h-full flex-col rounded-[20px] border border-line p-4 transition-colors hover:border-brand-500"
-                    >
-                      <span className="text-2xl font-bold tabular-nums text-brand-500">{l}</span>
-                      <span className="mt-1 text-[13px] text-slate-600">{/^0\+1|студ/i.test(l) ? tr("студия", "studio") : tr(`${l.split("+")[0]} спальн. и гостиная`, `${l.split("+")[0]} bed + living room`)}</span>
-                      <span className="mt-3 text-[13px] font-bold text-[#128c4a] group-hover:underline">{tr("Планировка и цена в WhatsApp", "Layout and price on WhatsApp")}</span>
-                    </a>
-                  </li>
+
+          <div className="mt-5"><SectionTabs items={tabs} /></div>
+
+          <div className="mt-3 space-y-5">
+            {d.description && (
+              <section id="about" aria-labelledby="about-h" className={box}>
+                <h2 id="about-h" className={h2}>{tr("Описание", "Description")}</h2>
+                <Collapsible><div className="max-w-none whitespace-pre-line text-pretty text-[15px] leading-relaxed text-ink/85">{d.description}</div></Collapsible>
+              </section>
+            )}
+            <section id="facts" aria-labelledby="facts-h" className={box}>
+              <h2 id="facts-h" className={h2}>{tr("Характеристики", "Details")}</h2>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
+                {facts.filter(([, v]) => v).map(([k, v]) => (
+                  <div key={k} className="flex items-start gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-sand text-brand-500"><FactIcon name={factIcon(k)} /></span>
+                    <span className="min-w-0">
+                      <dt className="text-sm font-bold text-ink">{k}</dt>
+                      <dd className="mt-0.5 text-sm tabular-nums text-slate-600">{v}</dd>
+                    </span>
+                  </div>
                 ))}
-              </ul>
+              </dl>
             </section>
-          )}
-          {instalments && <InstallmentCalc price={p.price!} currency={p.currency} id={p.id} />}
-          {d.features.length > 0 && (
-            <section className="mt-6 rounded-[40px] bg-white p-6 sm:p-8">
-              <h2 className={h2}>{tr("Инфраструктура", "Facilities")}</h2>
-              <ul className="flex flex-wrap gap-2">
-                {d.features.map((f) => <li key={f} className="rounded-full bg-sand px-4 py-2 text-sm text-brand-700">{f}</li>)}
-              </ul>
+            {layouts.length > 0 && (
+              <section id="layouts" aria-labelledby="layouts-h" className={box}>
+                <h2 id="layouts-h" className={h2}>{tr("Планировки в комплексе", "Layouts in the complex")}</h2>
+                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {layouts.map((l) => (
+                    <li key={l}>
+                      <a
+                        href={`${CONTACTS.whatsapp}?text=${encodeURIComponent(tr(`Здравствуйте! Пришлите планировку ${l} и цены в комплексе ID ${p.id}`, `Hello! Please send the ${l} layout and prices for complex ID ${p.id}`))}`}
+                        target="_blank"
+                        rel="noopener"
+                        className="group flex h-full flex-col rounded-[20px] border border-line p-4 transition-colors hover:border-brand-500"
+                      >
+                        <span className="text-2xl font-bold tabular-nums text-brand-500">{l}</span>
+                        <span className="mt-1 text-[13px] text-slate-600">{/^0\+1|студ/i.test(l) ? tr("студия", "studio") : tr(`${l.split("+")[0]} спальн. и гостиная`, `${l.split("+")[0]} bed + living room`)}</span>
+                        <span className="mt-3 text-[13px] font-bold text-[#128c4a] group-hover:underline">{tr("Планировка и цена в WhatsApp", "Layout and price on WhatsApp")}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {d.features.length > 0 && (
+              <section id="infra" aria-labelledby="infra-h" className={box}>
+                <h2 id="infra-h" className={h2}>{tr("Инфраструктура", "Facilities")}</h2>
+                <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                  {d.features.map((f) => (
+                    <li key={f} className="flex items-center gap-2 rounded-[14px] bg-sand px-3 py-2.5 text-sm text-ink">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-permit" aria-hidden><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>{f}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {instalments && <div id="instalments" className="scroll-mt-36 [&>section]:mt-0"><InstallmentCalc price={p.price!} currency={p.currency} id={p.id} /></div>}
+            {d.map && (
+              <section id="location" aria-labelledby="location-h" className={box}>
+                <h2 id="location-h" className={h2}>{tr("Расположение", "Location")}</h2>
+                <p className="text-pretty text-[15px] text-ink/80">{where}{p.districtSlug ? `, ${cityName(p.city)}` : ""}. {tr("Точный адрес и время до моря, магазинов и аэропорта эксперт расскажет на просмотре.", "The expert will give the exact address and the time to the sea, shops and airport at the viewing.")}</p>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <a href={d.map} target="_blank" rel="noopener" className="btn btn-primary">{tr("Открыть на карте", "Open the map")}</a>
+                  {p.districtSlug && <Link href={listingPath(geoQ)} className="btn btn-ghost">{tr("Все объекты района", "All properties in the area")}</Link>}
+                </div>
+              </section>
+            )}
+            <section aria-labelledby="safe-h" className={box}>
+              <h2 id="safe-h" className={h2}>{tr("Купить безопасно", "Buy safely")}</h2>
+              <p className="max-w-2xl text-pretty text-ink/80">
+                {tr("До задатка юристы AZPO проверяют ТАПУ, обременения, искан и долги по объекту, а у новостроек — застройщика и разрешения на строительство.", "Before you pay a deposit, AZPO lawyers check the title deed (TAPU), encumbrances, the occupancy permit (iskan) and any debts, and for new builds the developer and the building permits.")}
+              </p>
+              <Link href={R.service("due-diligence")} className="mt-4 inline-flex items-center gap-2 font-bold text-brand-500 underline decoration-sky decoration-2 underline-offset-4">{tr("Как проходит проверка", "How the check works")}</Link>
             </section>
-          )}
-          {d.map && (
-            <a href={d.map} target="_blank" rel="noopener" className="btn btn-ghost mt-8">{tr("Район на карте", "Area on the map")}</a>
-          )}
-          <section aria-labelledby="safe-h" className="mt-6 rounded-[40px] bg-white p-6 sm:p-8">
-            <h2 id="safe-h" className="text-xl font-bold tracking-tight text-ink sm:text-2xl">{tr("Купить безопасно", "Buy safely")}</h2>
-            <p className="mt-2 max-w-2xl text-pretty text-ink/80">
-              {tr("До задатка юристы AZPO проверяют ТАПУ, обременения, искан и долги по объекту, а у новостроек — застройщика и разрешения на строительство.", "Before you pay a deposit, AZPO lawyers check the title deed (TAPU), encumbrances, the occupancy permit (iskan) and any debts, and for new builds the developer and the building permits.")}
-            </p>
-            <Link href={R.service("due-diligence")} className="mt-4 inline-flex items-center gap-2 font-bold text-brand-500 underline decoration-sky decoration-2 underline-offset-4">{tr("Как проходит проверка", "How the check works")}</Link>
-          </section>
-        </div>
-        <div id="lead" className="h-fit scroll-mt-28 space-y-3 lg:sticky lg:top-[84px]">
-          <ConsultCard sticky={false} experts={experts(isEn())} context={sold ? `похожий на проданный объект ID ${p.id} — ${p.title}` : `объект ID ${p.id} — ${p.title}`} />
-          <div className="grid grid-cols-3 gap-2">
-            <a href={`${CONTACTS.whatsapp}?text=${encodeURIComponent(sold ? tr(`Здравствуйте! Ищу объект, похожий на проданный ID ${p.id}`, `Hello! I am looking for a property similar to the sold ID ${p.id}`) : tr(`Здравствуйте! Интересует объект ID ${p.id}`, `Hello! I am interested in property ID ${p.id}`))}`} target="_blank" rel="noopener" className="flex h-11 items-center justify-center gap-2 rounded-full bg-[#25D366] text-sm font-bold text-white transition hover:brightness-105"><MessengerIcon name="whatsapp" />WhatsApp</a>
-            <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="flex h-11 items-center justify-center gap-2 rounded-full bg-[#229ED9] text-sm font-bold text-white transition hover:brightness-105"><MessengerIcon name="telegram" />Telegram</a>
-            <a href={CONTACTS.phoneHref} className="flex h-11 items-center justify-center gap-2 rounded-full border-2 border-brand-500 text-sm font-bold text-brand-500 transition-colors hover:bg-brand-500 hover:text-white"><MessengerIcon name="phone" />{tr("Звонок", "Call")}</a>
           </div>
         </div>
       </div>
@@ -303,13 +351,11 @@ export default function ObjectPage({ d, all, geo, rates }: { d: Details; all: Pr
         <nav aria-label={tr("Связаться по объекту", "Ask about this property")} className="fixed inset-x-0 bottom-0 z-50 flex items-center gap-2 border-t border-black/5 bg-white px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-16px_rgb(22_52_87/0.5)] md:hidden">
           <a href="#lead" className="min-w-0 flex-1">
             <span className="block truncate text-lg font-bold leading-tight tabular-nums text-brand-500">{p.priceMax ? tr("от ", "from ") : ""}{formatPrice(p.price, p.currency)}</span>
-            <span className="block text-xs text-slate-500">ID {p.id} · {tr("оставить заявку", "send a request")}</span>
+            <span className="block text-xs text-slate-500">ID {p.id} · {tr("записаться на просмотр", "book a viewing")}</span>
           </a>
-          <a href={`${CONTACTS.whatsapp}?text=${waText}`} target="_blank" rel="noopener" aria-label="WhatsApp" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white"><MessengerIcon name="whatsapp" /></a>
+          <a href={`${CONTACTS.whatsapp}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener" aria-label="WhatsApp" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white"><MessengerIcon name="whatsapp" /></a>
           <a href={CONTACTS.telegram} target="_blank" rel="noopener" aria-label="Telegram" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#2AABEE] text-white"><MessengerIcon name="telegram" /></a>
-          <a href={CONTACTS.phoneHref} aria-label={tr("Позвонить", "Call")} className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-500 text-white">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" /></svg>
-          </a>
+          <a href={CONTACTS.phoneHref} aria-label={tr("Позвонить", "Call")} className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-500 text-white"><MessengerIcon name="phone" size={19} /></a>
         </nav>
       )}
     </div>

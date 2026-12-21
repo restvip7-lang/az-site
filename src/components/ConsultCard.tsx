@@ -1,10 +1,10 @@
 "use client";
 import Image from "next/image";
-import { useEffect, useState } from "react";
 import LeadForm from "./LeadForm";
 import { ArrowDot } from "./ui";
 import { useLang } from "@/lib/use-lang";
 import { trIn } from "@/lib/lang";
+import { useRotation } from "@/lib/use-rotation";
 
 export interface Expert { name: string; role: string; photo: string }
 
@@ -17,35 +17,12 @@ export interface Expert { name: string; role: string; photo: string }
 export default function ConsultCard({ experts, context, sticky = true }: { experts: Expert[]; context?: string; sticky?: boolean }) {
   const lang = useLang();
   const t = (ru: string, en: string) => trIn(lang, ru, en);
-  const n = experts.length;
-  const [i, setI] = useState(0);
-  const [ready, setReady] = useState(false);
-  const [auto, setAuto] = useState(true);
-  const [paused, setPaused] = useState(false);
-  const e = experts[i % n];
-  const step = (d: number) => {
-    setAuto(false);
-    setI((v) => (v + d + n) % n);
-  };
-
-  useEffect(() => {
-    setI(Math.floor(Math.random() * n));
-    setReady(true);
-  }, [n]);
-
-  useEffect(() => {
-    if (!auto || paused || n < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = setInterval(() => setI((v) => (v + 1) % n), 6000);
-    return () => clearInterval(id);
-  }, [auto, paused, n]);
-
+  const { i, ready, auto, step, hold } = useRotation(experts.length);
+  const e = experts[i];
   return (
     <aside
       aria-label={t("Форма консультации", "Consultation form")}
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={(ev) => !ev.currentTarget.contains(ev.relatedTarget as Node | null) && setPaused(false)}
+      {...hold}
       className={`${sticky ? "lg:sticky lg:top-[84px]" : ""} rounded-[40px] bg-white px-5 pb-6 sm:px-7`}
     >
       <p className="mx-auto -mt-px w-fit rounded-b-[24px] bg-brand-500 px-8 py-2.5 text-center font-bold text-white">{t("Форма консультации", "Consultation form")}</p>
