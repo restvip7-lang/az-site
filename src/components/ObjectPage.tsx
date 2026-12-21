@@ -5,6 +5,7 @@ import {
   FEATURES, INDEX_MIN, TYPES, crumbs, listingPath, select, type GeoIndex, type Query,
 } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
+import type { RubRates } from "@/lib/fx";
 import { cityIn, cityName, districtName } from "@/lib/geo";
 import { objectName, roomsLabel } from "@/lib/paths";
 import { R } from "@/lib/routes";
@@ -18,6 +19,7 @@ import { experts } from "@/lib/content";
 import FavButton from "./FavButton";
 import PropertyCard, { HIGHLIGHT } from "./PropertyCard";
 import { Breadcrumbs } from "./catalog-blocks";
+import InstallmentCalc from "./InstallmentCalc";
 import { SectionHead } from "./ui";
 
 export type Details = {
@@ -67,7 +69,18 @@ function factIcon(label: string): FactIconName {
   return "type";
 }
 
-export default function ObjectPage({ d, all, geo }: { d: Details; all: Property[]; geo: GeoIndex }) {
+/** "≈ 14,3 млн ₽ · 85,2 млн ₸ · 165 000 $": the price in the buyers' own currencies (Bank of Russia rates). */
+function converted(price: number, currency: "USD" | "EUR", r: RubRates) {
+  const en = isEn();
+  const rub = price * r[currency];
+  const big = (n: number, sign: string) => en
+    ? `${sign} ${(n / 1e6).toLocaleString("en-US", { maximumFractionDigits: 1 })}m`
+    : `${(n / 1e6).toLocaleString("ru-RU", { maximumFractionDigits: 1 })} млн ${sign}`;
+  const other = currency === "EUR" ? formatPrice(Math.round(rub / r.USD / 1000) * 1000, "USD") : formatPrice(Math.round(rub / r.EUR / 1000) * 1000, "EUR");
+  return [big(rub, en ? "RUB" : "₽"), big(rub / r.KZT, en ? "KZT" : "₸"), other];
+}
+
+export default function ObjectPage({ d, all, geo, rates }: { d: Details; all: Property[]; geo: GeoIndex; rates?: RubRates | null }) {
   const p = d.property;
   const t = typeOf(p);
   // Crumbs only through listings that exist: a sold object may have been the last one of its district.
@@ -141,6 +154,10 @@ export default function ObjectPage({ d, all, geo }: { d: Details; all: Property[
     },
   };
   const sim = similar(all, p).map((x) => toCard(x, 1));
+  const conv = !sold && p.price && rates ? converted(p.price, p.currency, rates) : null;
+  const perM2 = !sold && !p.priceMax && p.priceEur && p.area ? formatPrice(Math.round(p.priceEur / p.area), "EUR") : null;
+  const instalments = !sold && !!p.price && (p.isProject || FEATURES.some((f) => (f.slug === "from-developer" || f.slug === "new") && f.test(p)));
+  const waText = encodeURIComponent(tr(`Здравствуйте! Интересует объект ID ${p.id}`, `Hello! I am interested in property ID ${p.id}`));
   const h2 = "mb-4 text-lg font-bold text-brand-500 sm:text-xl";
   const where = p.districtSlug ? districtName(p.districtSlug, p.district) : cityName(p.city);
   const similarBlock = sim.length > 0 && (
@@ -185,9 +202,18 @@ export default function ObjectPage({ d, all, geo }: { d: Details; all: Property[
             {sold ? (
               <p className="text-3xl font-bold text-slate-500">{tr("Продано", "Sold")}</p>
             ) : (
-              <p className="text-3xl font-bold tabular-nums text-brand-500">
-                {formatPrice(p.price, p.currency)}{p.priceMax ? <> – {formatPrice(p.priceMax, p.currency)}</> : null}
-              </p>
+              <div>
+                <p className="text-3xl font-bold tabular-nums text-brand-500">
+                  {formatPrice(p.price, p.currency)}{p.priceMax ? <> – {formatPrice(p.priceMax, p.currency)}</> : null}
+                </p>
+                {(conv || perM2) && (
+                  <p className="mt-1 text-sm tabular-nums text-slate-600">
+                    {conv && <>{p.priceMax ? tr("от ", "from ") : ""}≈ {conv.join(" · ")}</>}
+                    {conv && perM2 ? " · " : ""}
+                    {perM2 && <>{perM2}/{tr("м²", "m²")}</>}
+                  </p>
+                )}
+              </div>
             )}
           </div>
           {chips.length > 0 && (
@@ -219,6 +245,7 @@ export default function ObjectPage({ d, all, geo }: { d: Details; all: Property[
               ))}
             </dl>
           </section>
+          {instalments && <InstallmentCalc price={p.price!} currency={p.currency} id={p.id} />}
           {d.features.length > 0 && (
             <section className="mt-6 rounded-[40px] bg-white p-6 sm:p-8">
               <h2 className={h2}>{tr("Инфраструктура", "Facilities")}</h2>
@@ -248,6 +275,21 @@ export default function ObjectPage({ d, all, geo }: { d: Details; all: Property[
         </div>
       </div>
       {!sold && similarBlock}
+
+      {/* Phone: a bar about this object over the site-wide one, with its price and the ways to ask about it. */}
+      {!sold && (
+        <nav aria-label={tr("Связаться по объекту", "Ask about this property")} className="fixed inset-x-0 bottom-0 z-50 flex items-center gap-2 border-t border-black/5 bg-white px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-16px_rgb(22_52_87/0.5)] md:hidden">
+          <a href="#lead" className="min-w-0 flex-1">
+            <span className="block truncate text-lg font-bold leading-tight tabular-nums text-brand-500">{p.priceMax ? tr("от ", "from ") : ""}{formatPrice(p.price, p.currency)}</span>
+            <span className="block text-xs text-slate-500">ID {p.id} · {tr("оставить заявку", "send a request")}</span>
+          </a>
+          <a href={`${CONTACTS.whatsapp}?text=${waText}`} target="_blank" rel="noopener" aria-label="WhatsApp" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white"><MessengerIcon name="whatsapp" /></a>
+          <a href={CONTACTS.telegram} target="_blank" rel="noopener" aria-label="Telegram" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#2AABEE] text-white"><MessengerIcon name="telegram" /></a>
+          <a href={CONTACTS.phoneHref} aria-label={tr("Позвонить", "Call")} className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-500 text-white">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" /></svg>
+          </a>
+        </nav>
+      )}
     </div>
   );
 }

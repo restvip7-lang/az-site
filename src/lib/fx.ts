@@ -16,3 +16,22 @@ async function loadRate(): Promise<number> {
 }
 
 export const getEurPerUsd = unstable_cache(loadRate, ["eur-per-usd"], { revalidate: 86_400 });
+
+/** Roubles per unit of a currency from the Bank of Russia (EUR, USD, KZT, TRY), or null when it can't be reached. */
+export type RubRates = Record<"EUR" | "USD" | "KZT" | "TRY", number>;
+
+async function loadRub(): Promise<RubRates> {
+  const res = await fetch("https://www.cbr.ru/scripts/XML_daily.asp", { signal: AbortSignal.timeout(5_000) });
+  const xml = await res.text();
+  const rate = (code: string) => {
+    const m = xml.match(new RegExp(`<CharCode>${code}</CharCode>\\s*<Nominal>(\\d+)</Nominal>[\\s\\S]*?<Value>([\\d,]+)</Value>`));
+    return m ? Number(m[2].replace(",", ".")) / Number(m[1]) : NaN;
+  };
+  const r = { EUR: rate("EUR"), USD: rate("USD"), KZT: rate("KZT"), TRY: rate("TRY") };
+  if (!Object.values(r).every((v) => v > 0)) throw new Error("cbr: no rates");
+  return r;
+}
+
+// A failure is not cached: the next request tries again, and the page shows no conversion meanwhile.
+const cachedRub = unstable_cache(loadRub, ["rub-rates"], { revalidate: 43_200 });
+export const getRubRates = () => cachedRub().catch(() => null);

@@ -1,4 +1,5 @@
 "use client";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { PropertyCard as Card } from "@/lib/api";
@@ -78,6 +79,15 @@ export default function CatalogListing({
   const [params, setParams] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
+  // The sheet closes with Esc, and the page under it does not scroll.
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", esc);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", esc); document.body.style.overflow = overflow; };
+  }, [open]);
   const view = useSyncExternalStore(onView, readView, () => "grid" as View);
   const firstNew = useRef(0);
   // Only the latest request may update the list: when filters change quickly, an older, slower
@@ -118,6 +128,8 @@ export default function CatalogListing({
   }, []);
 
   const filtered = Object.keys(params).length > 0;
+  const tags = (params.tags ?? "").split(",").filter(Boolean);
+  const tagLabel = (slug: string) => nav.features.find((o) => o.value === slug)?.label ?? slug;
   const setParam = (k: string, v: string) => {
     const next = { ...params, [k]: v };
     if (!v) delete next[k];
@@ -199,9 +211,9 @@ export default function CatalogListing({
   return (
     <section aria-labelledby="listing-h" className="scroll-mt-28" id="listing">
       <h2 id="listing-h" className="sr-only">{t("Объекты", "Properties")}</h2>
-      <div className="mb-6 rounded-[20px] bg-white p-4 shadow-[0_1px_2px_rgb(22_52_87/0.06),0_18px_40px_-34px_rgb(22_52_87/0.6)] sm:p-6">
+      <div className="mb-6 rounded-[20px] bg-white p-4 shadow-[0_1px_2px_rgb(22_52_87/0.06),0_18px_40px_-34px_rgb(22_52_87/0.6)] max-lg:sticky max-lg:top-[64px] max-lg:z-30 sm:p-6">
         <div className="flex items-center justify-between gap-3 lg:hidden">
-          <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="filters" className="btn btn-primary !py-2.5 text-sm">
+          <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="filters-sheet" className="btn btn-primary !py-2.5 text-sm">
             {t("Фильтры", "Filters")}
           </button>
           <ViewToggle view={view} lang={lang} />
@@ -213,7 +225,36 @@ export default function CatalogListing({
           </p>
           <SortSelect lang={lang} value={params.sort} onChange={(v) => setParam("sort", v)} />
         </div>
-        <div id="filters" className={`${open ? "mt-4 block" : "hidden"} lg:block`}>{panel}</div>
+        {tags.length > 0 && (
+          <ul className="mt-3 flex flex-wrap gap-2 lg:order-last" aria-label={t("Дополнительные условия", "Extra conditions")}>
+            {tags.map((tag) => (
+              <li key={tag}>
+                <button type="button" onClick={() => setParam("tags", tags.filter((x) => x !== tag).join(","))} aria-label={t(`Убрать: ${tagLabel(tag)}`, `Remove: ${tagLabel(tag)}`)} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand-50 px-3 text-[13px] font-bold text-brand-500 ring-1 ring-brand-500/20 hover:ring-brand-500">
+                  {tagLabel(tag)}<span aria-hidden className="text-muted">×</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {/* Computer: filters always open in the card. Phone: they slide up as a sheet over the page
+            (in a portal, so the sticky card's stacking does not put the sheet under the header). */}
+        <div id="filters" className="hidden lg:mt-4 lg:block">{panel}</div>
+        {open && createPortal(
+          <>
+            <div aria-hidden className="fixed inset-0 z-[60] bg-black/40 lg:hidden" onClick={() => setOpen(false)} />
+            <div id="filters-sheet" role="dialog" aria-modal="true" aria-label={t("Фильтры", "Filters")} className="fixed inset-x-0 bottom-0 z-[61] max-h-[85svh] overflow-y-auto rounded-t-[28px] bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl lg:hidden">
+              <div className="mb-4 flex items-center justify-between">
+                <p className="text-lg font-bold text-ink">{t("Фильтры", "Filters")}</p>
+                <button type="button" onClick={() => setOpen(false)} aria-label={t("Закрыть", "Close")} className="flex h-10 w-10 items-center justify-center rounded-full bg-sand text-xl text-brand-500">×</button>
+              </div>
+              {panel}
+              <button type="button" onClick={() => setOpen(false)} className="btn btn-primary mt-5 w-full">
+                {loading ? t("Загружаем…", "Loading…") : t(`Показать ${objects(count, "ru")}`, `Show ${objects(count, "en")}`)}
+              </button>
+            </div>
+          </>,
+          document.body,
+        )}
         <div className="mt-4 hidden items-center justify-between gap-4 border-t border-slate-100 pt-4 lg:flex">
           <p className="text-sm font-bold tabular-nums text-slate-600" aria-live="polite">
             {loading ? t("Загружаем…", "Loading…") : objects(count, lang)}

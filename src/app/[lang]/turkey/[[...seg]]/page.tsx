@@ -20,6 +20,7 @@ import { experts } from "@/lib/content";
 import CatalogHeader, { DEST_IMG } from "@/components/CatalogHeader";
 import CatalogListing, { type Nav } from "@/components/CatalogListing";
 import LeadForm from "@/components/LeadForm";
+import { getRubRates } from "@/lib/fx";
 import ObjectPage, { objectH1 } from "@/components/ObjectPage";
 import { GuideTeaser } from "@/components/blog";
 import { blogPath } from "@/lib/blog";
@@ -137,7 +138,7 @@ export default async function Catalog({ params }: Props) {
     const canonical = cardPath(p);
     const asked = `${R.catalog}${(seg ?? []).join("/")}/`;
     if (decodeURIComponent(asked) !== canonical) permanentRedirect(canonical);
-    return <ObjectPage d={{ ...d, property: p }} all={all} geo={geo} />;
+    return <ObjectPage d={{ ...d, property: p }} all={all} geo={geo} rates={await getRubRates()} />;
   }
 
   const q = parsed.q;

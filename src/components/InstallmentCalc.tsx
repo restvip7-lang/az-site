@@ -1,0 +1,48 @@
+"use client";
+import { useId, useState } from "react";
+import { formatPrice } from "@/lib/format";
+import { trIn } from "@/lib/lang";
+import { useLang } from "@/lib/use-lang";
+
+/**
+ * Rough instalment plan for a new build: first payment and the monthly sum until completion.
+ * Developers set their own terms, so the result is a guide and the expert sends the real schedule.
+ */
+export default function InstallmentCalc({ price, currency, id }: { price: number; currency: "USD" | "EUR"; id: number }) {
+  const lang = useLang();
+  const t = (ru: string, en: string) => trIn(lang, ru, en);
+  const uid = useId();
+  const [first, setFirst] = useState(50);
+  const [months, setMonths] = useState(24);
+  const down = Math.round((price * first) / 100);
+  const monthly = Math.round((price - down) / months);
+  const money = (n: number) => formatPrice(n, currency, lang);
+
+  return (
+    <section aria-labelledby={`${uid}-h`} className="mt-6 rounded-[32px] bg-white p-5 sm:rounded-[40px] sm:p-8">
+      <h2 id={`${uid}-h`} className="text-xl font-bold tracking-tight text-ink sm:text-2xl">{t("Рассрочка от застройщика", "Developer instalment plan")}</h2>
+      <p className="mt-1 text-pretty text-sm text-slate-600">{t("Примерный расчёт: условия у каждого застройщика свои.", "A rough estimate: every developer has its own terms.")}</p>
+      <div className="mt-5 grid gap-5 sm:grid-cols-2">
+        <label className="block">
+          <span className="flex justify-between text-sm font-bold text-ink">{t("Первый взнос", "First payment")}<span className="tabular-nums text-brand-500">{first}%</span></span>
+          <input type="range" min={20} max={80} step={5} value={first} onChange={(e) => setFirst(Number(e.target.value))} className="mt-3 w-full accent-[var(--color-brand-500)]" />
+        </label>
+        <label className="block">
+          <span className="flex justify-between text-sm font-bold text-ink">{t("Срок", "Term")}<span className="tabular-nums text-brand-500">{months} {t("мес.", "mo")}</span></span>
+          <input type="range" min={6} max={48} step={6} value={months} onChange={(e) => setMonths(Number(e.target.value))} className="mt-3 w-full accent-[var(--color-brand-500)]" />
+        </label>
+      </div>
+      <dl className="mt-5 grid grid-cols-2 gap-3" aria-live="polite">
+        <div className="rounded-[20px] bg-sand p-4">
+          <dt className="text-[13px] text-slate-600">{t("Сразу", "Upfront")}</dt>
+          <dd className="mt-1 text-xl font-bold tabular-nums text-brand-500 sm:text-2xl">{money(down)}</dd>
+        </div>
+        <div className="rounded-[20px] bg-sand p-4">
+          <dt className="text-[13px] text-slate-600">{t("В месяц", "Per month")}</dt>
+          <dd className="mt-1 text-xl font-bold tabular-nums text-brand-500 sm:text-2xl">{money(monthly)}</dd>
+        </div>
+      </dl>
+      <a href="#lead" className="mt-4 inline-flex font-bold text-brand-500 underline decoration-sky decoration-2 underline-offset-4">{t(`Запросить точный график по ID ${id}`, `Ask for the exact schedule for ID ${id}`)}</a>
+    </section>
+  );
+}
