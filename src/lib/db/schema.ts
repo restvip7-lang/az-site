@@ -3,6 +3,7 @@
 import type { TransactionSql } from "postgres";
 import guides from "@/content/area-guides.json";
 import guideFixes from "@/content/area-guides-fixes.json";
+import oldBlog from "@/content/old-blog.json";
 
 export type Migration = string | ((tx: TransactionSql) => Promise<unknown>);
 
@@ -219,4 +220,17 @@ export const MIGRATIONS: Migration[] = [
     add column if not exists title_en text,
     add column if not exists description_en text;
   `,
+  // 11: the posts of the old azpo.ru blog (/ru/blog/, WordPress) in the news section, with 301s from their old
+  // addresses and from the old blog's category and tag pages.
+  async (tx) => {
+    for (const a of oldBlog) {
+      await tx`
+        insert into articles (category, slug, title, excerpt, body, cover, author, seo_title, seo_description, published, published_at, source_url)
+        values ('news', ${a.slug}, ${a.title}, ${a.excerpt}, ${a.body}, ${a.cover}, 'AZPO Estate', ${a.seo_title}, ${a.seo_description}, true, ${new Date(a.published_at)}, ${`https://azpo.ru${a.from}`})
+        on conflict (category, slug) do nothing`;
+      await tx`insert into redirects (from_path, to_path) values (${a.from.toLowerCase()}, ${`/ru/blog/news/${a.slug}/`}) on conflict (from_path) do nothing`;
+    }
+    const old = ["category/турция", "category/анкара", "category/анталья", "category/белек", "category/бодрум", "category/измир", "category/мерсин", "category/стамбул", "category/фетхие", "category/uncategorized", "tag/design", "tag/development", "tag/life-style", "tag/web-design"];
+    for (const p of old) await tx`insert into redirects (from_path, to_path) values (${`/ru/blog/${p}/`}, '/ru/blog/news/') on conflict (from_path) do nothing`;
+  },
 ];

@@ -90,6 +90,10 @@ export default async function ArticlePage({ params }: Props) {
   const url = blogPath(a.category, a.slug);
   const blocks = parseBlocks(a.body);
   const toc = outline(blocks);
+  // Posts moved from WordPress often have the opening paragraph as their excerpt: show it once.
+  const first = blocks.find((b) => b.t === "p");
+  const squash = (t: string) => plainText(t).replace(/…$/, "").replace(/\s+/g, " ").trim();
+  const lead = a.excerpt && !(first?.t === "p" && squash(first.text).startsWith(squash(a.excerpt))) ? a.excerpt : null;
   const related = relatedTo(a, await publishedArticles());
 
   // Objects of the place the article is about: the guide ends with what can be bought there.
@@ -138,7 +142,7 @@ export default async function ArticlePage({ params }: Props) {
 
         <div className="mx-auto mt-10 grid max-w-6xl gap-10 lg:grid-cols-[1fr_300px]">
           <div className="min-w-0 rounded-[40px] bg-white px-5 py-8 sm:px-10 sm:py-10">
-            {a.excerpt && <p className="mb-8 text-pretty text-xl font-bold leading-relaxed text-ink">{a.excerpt}</p>}
+            {lead && <p className="mb-8 text-pretty text-xl font-bold leading-relaxed text-ink">{lead}</p>}
             <Markdown blocks={blocks} />
           </div>
           <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
