@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import BranchTabs from "@/components/BranchTabs";
 import { SectionHead } from "@/components/ui";
 import { CONTACTS } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
@@ -28,18 +29,9 @@ const GALLERY = ["p1", "armn-1", "p2", "armn-2", "armn-3", "p3", "armn-5", "p-5"
 
 const BRANCHES = [
   {
-    id: "antalya",
-    title: "Филиал в Анталии",
-    titleEn: "Antalya branch",
-    descEn: "Antalya is the pearl of the Mediterranean, with a picturesque coastline, a mild climate and a special cosy atmosphere. The region combines the comfort of resort life with great opportunities for profitable property investment. Azpo's Antalya office will help you choose the property that fully matches your expectations and goals.",
-    desc: "Анталия: жемчужина Средиземноморья с живописной береговой линией, мягким климатом и особой атмосферой уюта. Этот регион гармонично сочетает комфорт курортной жизни с широкими возможностями для выгодных инвестиций в недвижимость. Офис Azpo в Анталии поможет Вам подобрать оптимальный объект, полностью соответствующий Вашим ожиданиям и целям.",
-    address: "Fener mahallesi Bülent Ecevit Bulvarı Özdemir Plaza № 42/1, 07230 Muratpaşa/Antalya",
-    map: "https://maps.app.goo.gl/uEwvNmATVzCg7hXm6",
-    mapImg: "/img/about/maps/antalyamap.webp",
-    photos: [1, 5, 4, 7, 8, 15, 14, 13, 12, 11, 10, 3, 2, 6].map((n) => `/img/about/branch/antalya/antalya-${n}.webp`),
-  },
-  {
     id: "alanya",
+    city: "Алания",
+    cityEn: "Alanya",
     title: "Филиал в Алании",
     titleEn: "Alanya branch",
     descEn: "Alanya, known for its warm climate and high quality of life, is a real magnet for property investment. Our team makes sure you get access to the best properties this beautiful region has to offer.",
@@ -48,6 +40,19 @@ const BRANCHES = [
     map: "https://maps.app.goo.gl/dGDjgEvqdE6rVY8C8",
     mapImg: "/img/about/maps/alanyamap.webp",
     photos: [15, 3, 1, 13, 16, 17, 14].map((n) => `/img/about/branch/alanya/${n}.webp`),
+  },
+  {
+    id: "antalya",
+    city: "Анталия",
+    cityEn: "Antalya",
+    title: "Филиал в Анталии",
+    titleEn: "Antalya branch",
+    descEn: "Antalya is the pearl of the Mediterranean, with a picturesque coastline, a mild climate and a special cosy atmosphere. The region combines the comfort of resort life with great opportunities for profitable property investment. Azpo's Antalya office will help you choose the property that fully matches your expectations and goals.",
+    desc: "Анталия: жемчужина Средиземноморья с живописной береговой линией, мягким климатом и особой атмосферой уюта. Этот регион гармонично сочетает комфорт курортной жизни с широкими возможностями для выгодных инвестиций в недвижимость. Офис Azpo в Анталии поможет Вам подобрать оптимальный объект, полностью соответствующий Вашим ожиданиям и целям.",
+    address: "Fener mahallesi Bülent Ecevit Bulvarı Özdemir Plaza № 42/1, 07230 Muratpaşa/Antalya",
+    map: "https://maps.app.goo.gl/uEwvNmATVzCg7hXm6",
+    mapImg: "/img/about/maps/antalyamap.webp",
+    photos: [1, 5, 4, 7, 8, 15, 14, 13, 12, 11, 10, 3, 2, 6].map((n) => `/img/about/branch/antalya/antalya-${n}.webp`),
   },
 ];
 
@@ -58,7 +63,7 @@ const tabs = () => [["#company", tr("О компании", "About us")], ["#bran
 export default async function About({ params }: Props) {
   setLang((await params).lang);
   const en = isEn();
-  const branches = BRANCHES.map((b) => (en ? { ...b, title: b.titleEn, desc: b.descEn } : b));
+  const branches = BRANCHES.map((b) => (en ? { ...b, city: b.cityEn, title: b.titleEn, desc: b.descEn } : b));
   return (
     <div className="overflow-x-clip">
       {/* ───────────── Hero ───────────── */}
@@ -79,7 +84,7 @@ export default async function About({ params }: Props) {
       </section>
 
       {/* ───────────── Section tabs ───────────── */}
-      <nav aria-label={tr("Разделы страницы", "Page sections")} className="sticky top-[80px] z-30 mx-auto mt-6 flex max-w-7xl justify-center px-4 sm:px-6">
+      <nav aria-label={tr("Разделы страницы", "Page sections")} className="mx-auto mt-6 flex max-w-7xl justify-center px-4 sm:px-6">
         <ul className="no-scrollbar flex gap-1 overflow-x-auto rounded-full bg-white/90 p-1.5 shadow-[0_10px_30px_-18px_rgb(22_52_87/0.5)] ring-1 ring-brand-500/10 backdrop-blur">
           {tabs().map(([href, label]) => (
             <li key={href}>
@@ -113,15 +118,17 @@ export default async function About({ params }: Props) {
 
       {/* ───────────── Video ───────────── */}
       <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 sm:pt-28">
-        <SectionHead n="02" kicker={tr("Вводное видео о Azpo", "An introduction to Azpo")} title={en ? <>The stages of buying <span className="slant">property</span></> : <>Этапы приобретения <span className="slant">недвижимости</span></>} align="right" />
-        {/* The intro video file is missing on api.azpo.ru (azpo.ru shows an empty player), so the block leads to the AZPO YouTube channel. */}
-        <a href={CONTACTS.youtube} target="_blank" rel="noopener" className="group relative block aspect-video overflow-hidden rounded-[40px] bg-ink lg:rounded-[40px]">
-          <Image src="/img/about/video.webp" alt={tr("Видео о компании AZPO", "Video about AZPO")} fill sizes="(max-width: 1280px) 100vw, 1232px" className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
-          <span className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent" />
+        <SectionHead n="02" kicker={tr("AZPO на YouTube", "AZPO on YouTube")} title={en ? <>Property tours and client <span className="slant">reviews</span></> : <>Обзоры объектов и <span className="slant">отзывы</span> клиентов</>} align="right" />
+        <a href={CONTACTS.youtube} target="_blank" rel="noopener" className="group relative block aspect-[4/3] overflow-hidden rounded-[40px] bg-ink sm:aspect-video">
+          <Image src="/img/about/branch/antalya/antalya-4.webp" alt={tr("Офис AZPO в Анталии", "AZPO office in Antalya")} fill sizes="(max-width: 1280px) 100vw, 1232px" className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+          <span className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/15 to-transparent" />
           <span className="absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[20px] bg-white text-brand-500 shadow-2xl transition-[background-color,color,scale] duration-200 ease-out group-hover:scale-105 group-hover:bg-sky group-hover:text-ink sm:h-24 sm:w-24">
             <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden><path d="M8 5.5v13l11-6.5z" /></svg>
           </span>
-          <span className="absolute bottom-5 left-6 font-bold text-white sm:bottom-8 sm:left-10 sm:text-xl">{tr("Смотреть видео на YouTube-канале AZPO", "Watch the video on AZPO's YouTube channel")}</span>
+          <span className="absolute inset-x-6 bottom-5 text-white sm:inset-x-10 sm:bottom-8">
+            <span className="block font-bold sm:text-xl">{tr("Смотреть видео на YouTube-канале AZPO", "Watch videos on AZPO's YouTube channel")}</span>
+            <span className="mt-1 block text-sm text-white/80 sm:text-base">{tr("Квартиры и комплексы, районы Алании и Анталии, отзывы покупателей", "Apartments and complexes, districts of Alanya and Antalya, buyer reviews")}</span>
+          </span>
         </a>
       </section>
 
@@ -157,13 +164,12 @@ export default async function About({ params }: Props) {
           title={en ? <>Two offices on the <span className="slant">coast</span></> : <>Два офиса на <span className="slant">побережье</span></>}
           sub={tr("Наши обязательства не заканчиваются после покупки недвижимости. Мы предоставляем широкий спектр послепродажных услуг, включая управление недвижимостью, координацию ремонта и помощь с юридическими документами. В Azpo мы не просто продаём квартиры — мы строим долгосрочные отношения, основанные на доверии, внимании к деталям и искренней заботе о Ваших интересах.", "Our commitment doesn't end when you buy a property. We offer a wide range of after-sales services, including property management, renovation coordination and help with legal documents. At Azpo we don't just sell apartments: we build long-term relationships based on trust, attention to detail and genuine care for your interests.")}
         />
-        <div className="grid gap-10 sm:gap-14">
-          {branches.map((b, i) => (
-            <article key={b.id} id={b.id} className="reveal scroll-mt-36 overflow-hidden rounded-[40px] bg-white">
-              <div className={`grid lg:grid-cols-2 ${i % 2 ? "lg:[&>*:first-child]:order-2" : ""}`}>
+        <BranchTabs label={tr("Офисы", "Offices")} tabs={branches.map((b) => ({ id: b.id, label: b.city }))}>
+          {branches.map((b) => (
+            <article key={b.id} className="overflow-hidden rounded-[40px] bg-white">
+              <div className="grid lg:grid-cols-2">
                 <div className="p-6 sm:p-10">
-                  <p className="eyebrow text-brand-500/70">0{i + 1} / 0{branches.length}</p>
-                  <h3 className="mt-2 text-3xl font-bold tracking-tight text-ink sm:text-4xl">{b.title}</h3>
+                  <h3 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">{b.title}</h3>
                   <p className="mt-4 leading-relaxed text-ink/75">{b.desc}</p>
                   <dl className="mt-6 space-y-3 text-sm">
                     <div>
@@ -190,7 +196,7 @@ export default async function About({ params }: Props) {
               </ul>
             </article>
           ))}
-        </div>
+        </BranchTabs>
       </section>
 
       {/* ───────────── Team ───────────── */}
