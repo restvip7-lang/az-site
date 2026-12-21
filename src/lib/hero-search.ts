@@ -2,8 +2,9 @@
 import type { AiResult } from "./ai-search";
 import type { Lang } from "./lang";
 
-export interface Classic { city: string; district: string; type: string; feature: string; rooms: string; min: string; max: string; id: string }
-export const EMPTY: Classic = { city: "", district: "", type: "", feature: "", rooms: "", min: "", max: "", id: "" };
+/** complexes: "1" for the "Новостройки" tab (developers' projects), "" otherwise. */
+export interface Classic { city: string; district: string; type: string; feature: string; rooms: string; min: string; max: string; id: string; complexes: string }
+export const EMPTY: Classic = { city: "", district: "", type: "", feature: "", rooms: "", min: "", max: "", id: "", complexes: "" };
 const LANDING_BUDGETS = [100_000, 150_000, 200_000];
 /** Features with a landing across all property types (catalog TYPELESS_FEATURES). */
 const TYPELESS = ["citizenship", "residence-permit", "investment"];
@@ -15,6 +16,13 @@ export const digits = (v: string) => Number(v.replace(/\D/g, "")) || 0;
  */
 export function classicHref(s: Classic, types: { value: string; residential: boolean }[], lang: Lang) {
   const params = new URLSearchParams();
+  if (s.complexes) {
+    if (s.rooms) params.set("rooms", s.rooms);
+    if (digits(s.min)) params.set("price_from", String(digits(s.min)));
+    if (digits(s.max)) params.set("price_to", String(digits(s.max)));
+    const path = `/${lang}/turkey/${[s.city, s.city && s.district, "sale", "complexes"].filter(Boolean).map((p) => `${p}/`).join("")}`;
+    return params.size ? `${path}?${params}` : path;
+  }
   // Citizenship, residence permit and investment have landings across all types; other features only under
   // a property type, and apartments are most of the catalogue.
   const all = !s.type && TYPELESS.includes(s.feature);

@@ -240,27 +240,27 @@ export default async function Home({ params }: Props) {
 
   return (
     <>
-      {/* ───────────── Hero (azpo.ru: photo of Alanya in a rounded frame, AZPO, slogan, citizenship pill, search) ───────────── */}
+      {/* ───────────── Hero: photo of Alanya, title and facts at the bottom left, search as one row along the bottom ───────────── */}
       <section className="px-2 pt-1 sm:px-5">
-        <div className="relative isolate mx-auto flex min-h-[calc(100svh-76px)] max-w-[1600px] flex-col items-center justify-center overflow-hidden rounded-[30px] px-3 pb-6 pt-12 sm:min-h-[720px] sm:rounded-[40px] sm:px-10">
-          <Image src="/img/dest/alanya.webp" alt={tr("Алания, вид на пляж и город", "Alanya, the beach and the town")} fill priority fetchPriority="high" sizes="100vw" quality={70} className="-z-30 object-cover" />
-          <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(14_32_56/0.55)_0%,rgb(14_32_56/0.25)_45%,rgb(14_32_56/0.55)_100%)]" />
-
-          <p aria-hidden className="flex animate-rise items-center gap-4 text-[28px] font-bold text-white sm:text-[40px]">
-            <span className="h-px w-10 bg-white/80 sm:w-24" />AZPO<span className="h-px w-10 bg-white/80 sm:w-24" />
-          </p>
-          <h1 className="mt-2 max-w-4xl animate-rise text-balance text-center text-lg font-bold leading-snug text-white [animation-delay:100ms] sm:text-xl lg:text-[22px]">
-            {seo?.h1 ?? tr("Недвижимость в Турции: ваш ключ к успешным инвестициям с полным сопровождением", "Property in Turkey: your key to successful investment with full support")}
-          </h1>
-          {/* As on azpo.ru: on hover the blue circle grows over the whole pill, the arrow slides to the right end. */}
-          <Link href={R.service("citizenship")} className="group relative mt-5 flex h-12 w-64 animate-rise items-center overflow-hidden rounded-full pl-12 pr-6 font-bold text-brand-500 [animation-delay:180ms] focus-visible:outline-offset-4">
-            {/* White layer that fades out on hover, so no white rim shows around the blue fill. */}
-            <span aria-hidden className="absolute inset-0 rounded-full bg-white shadow-[0_10px_30px_-12px_rgb(0_0_0/0.55)] transition-opacity duration-300 group-hover:opacity-0 group-focus-visible:opacity-0 motion-reduce:transition-none" />
-            <span aria-hidden className="absolute inset-y-0 left-0 w-12 rounded-full bg-brand-500 transition-[width] duration-300 ease-out group-hover:w-full group-focus-visible:w-full motion-reduce:transition-none" />
-            <span aria-hidden className="absolute inset-y-0 left-0 flex w-12 items-center justify-center text-white transition-[left] duration-300 ease-out group-hover:left-[calc(100%-3rem)] group-focus-visible:left-[calc(100%-3rem)] motion-reduce:transition-none"><ArrowDot size={20} /></span>
-            <span className="relative flex-1 text-center transition-colors duration-300 group-hover:text-white group-focus-visible:text-white">{tr("Гражданство", "Citizenship")}</span>
-          </Link>
-          <div className="mt-7 w-full max-w-[1000px] animate-rise [animation-delay:260ms]">
+        <div className="relative mx-auto max-w-[1600px]">
+          <div className="relative isolate flex min-h-[400px] flex-col justify-end overflow-hidden rounded-[30px] px-5 pb-20 pt-16 sm:min-h-[460px] sm:rounded-[40px] sm:px-10 lg:min-h-[740px] lg:px-14 lg:pb-[296px]">
+            <Image src="/img/dest/alanya.webp" alt={tr("Алания, вид на пляж и город", "Alanya, the beach and the town")} fill priority fetchPriority="high" sizes="100vw" quality={70} className="-z-30 object-cover" />
+            <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(14_32_56/0.15)_0%,rgb(14_32_56/0.25)_35%,rgb(14_32_56/0.82)_100%)]" />
+            <p className="animate-rise text-xs font-bold uppercase tracking-[0.18em] text-white/90 sm:text-sm">{tr("AZPO Estate · Алания и Анталия", "AZPO Estate · Alanya and Antalya")}</p>
+            <h1 className="mt-3 max-w-3xl animate-rise text-balance text-[32px] font-bold leading-[1.08] text-white [animation-delay:80ms] sm:text-5xl lg:text-[56px]">
+              {seo?.h1 ?? tr("Недвижимость в Турции с полным сопровождением", "Property in Turkey with full support")}
+            </h1>
+            <ul className="mt-5 grid max-w-md animate-rise grid-cols-3 gap-x-4 text-white [animation-delay:160ms] sm:flex sm:max-w-none sm:gap-x-8">
+              {([
+                [tr("с 2003", "since 2003"), tr("года на рынке", "in the market")],
+                [String(total), tr("объектов в каталоге", "properties listed")],
+                [tr("2 офиса", "2 offices"), tr("Алания и Анталия", "Alanya and Antalya")],
+              ] as const).map(([a, b]) => (
+                <li key={b}><b className="block whitespace-nowrap text-xl leading-none tabular-nums sm:text-[28px]">{a}</b><span className="mt-1 block text-xs leading-snug text-white/80 sm:text-[13px]">{b}</span></li>
+              ))}
+            </ul>
+          </div>
+          <div className="relative z-10 -mt-16 px-2 sm:px-6 lg:absolute lg:inset-x-14 lg:bottom-10 lg:mt-0 lg:px-0 animate-rise [animation-delay:240ms]">
             <HeroSearch options={options} vocab={vocab} />
           </div>
         </div>
