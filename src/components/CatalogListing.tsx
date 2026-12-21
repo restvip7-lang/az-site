@@ -6,7 +6,7 @@ import type { PropertyCard as Card } from "@/lib/api";
 import { objects } from "@/lib/format";
 import { trIn, type Lang } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
-import { FILTER_KEYS, SORTS, SORTS_EN } from "@/lib/listing";
+import { FILTER_KEYS, SORTS, SORTS_EN, pageList } from "@/lib/listing";
 import PropertyCard from "./PropertyCard";
 import ComplexCard from "./ComplexCard";
 
@@ -295,7 +295,9 @@ export default function CatalogListing({
 
       {!filtered && pages > 1 && (
         <nav aria-label={t("Страницы каталога", "Listing pages")} className="mt-8 flex flex-wrap justify-center gap-2">
-          {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+          {pageList(page, pages).map((n, i) => n === 0 ? (
+            <span key={`gap${i}`} aria-hidden className="flex h-10 w-6 items-end justify-center pb-2 text-muted">…</span>
+          ) : (
             <a
               key={n}
               href={pagePath(basePath, n)}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { REVIEWS } from "@/lib/content";
+import { CONTACTS } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
 import { isEn, setLang, tr } from "@/lib/lang";
@@ -34,7 +35,15 @@ export default async function Reviews({ params }: Props) {
         <p className="mt-5 flex items-center gap-3 text-lg text-slate-600">
           <span className="text-2xl font-bold tabular-nums text-ink">{avg.toFixed(1)}</span>
           <span className="tracking-widest text-[#f5b301]" role="img" aria-label={tr(`Средняя оценка ${avg.toFixed(1)} из 5`, `Average rating ${avg.toFixed(1)} out of 5`)}>★★★★★</span>
-          <span className="tabular-nums">{tr(`${REVIEWS.length} отзыва`, `${REVIEWS.length} reviews`)}</span>
+          <span>{tr("оценка в отзывах на сайте", "rating in the reviews on this site")}</span>
+        </p>
+        <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px] text-slate-600">
+          {tr("AZPO на Google Картах:", "AZPO on Google Maps:")}
+          {CONTACTS.offices.map((o) => (
+            <a key={o.id} href={o.map} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 font-bold text-brand-500 underline decoration-brand-500/30 decoration-2 underline-offset-4 hover:decoration-brand-500">
+              {en ? o.cityEn : o.city}
+            </a>
+          ))}
         </p>
       </header>
 

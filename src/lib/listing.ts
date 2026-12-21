@@ -66,3 +66,14 @@ export function applyFilters(items: Property[], f: Filters, featureTest?: (slug:
   };
   return r.sort(by[f.sort ?? "new"]);
 }
+
+/** Page numbers with gaps (0) so the row fits a phone: 1 2 3 … 8, 1 … 4 5 6 … 8. */
+export function pageList(page: number, pages: number): number[] {
+  if (pages <= 7) return Array.from({ length: pages }, (_, i) => i + 1);
+  const keep = new Set([1, pages, page - 1, page, page + 1]);
+  if (page <= 3) [2, 3, 4].forEach((n) => keep.add(n));
+  if (page >= pages - 2) [pages - 3, pages - 2, pages - 1].forEach((n) => keep.add(n));
+  const nums = [...keep].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+  // A gap of one page shows that page instead of an ellipsis.
+  return nums.flatMap((n, i) => (!i || n - nums[i - 1] === 1 ? [n] : n - nums[i - 1] === 2 ? [n - 1, n] : [0, n]));
+}

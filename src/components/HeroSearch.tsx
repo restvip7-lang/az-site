@@ -46,7 +46,13 @@ function useCount(href: string | null) {
 }
 
 type Tab = "buy" | "new" | "citizenship" | "investment";
-const TABS: [Tab, string, string][] = [["buy", "Купить", "Buy"], ["new", "Новостройки", "New builds"], ["citizenship", "Под гражданство", "For citizenship"], ["investment", "Для инвестиций", "For investment"]];
+// The last two strings are shorter labels for phones, so the fourth tab peeks out and the row reads as scrollable.
+const TABS: [Tab, string, string, string, string][] = [
+  ["buy", "Купить", "Buy", "Купить", "Buy"],
+  ["new", "Новостройки", "New builds", "Новостройки", "New builds"],
+  ["citizenship", "Под гражданство", "For citizenship", "Гражданство", "Citizenship"],
+  ["investment", "Для инвестиций", "For investment", "Инвестиции", "Investment"],
+];
 const TAB_FEATURES = ["citizenship", "investment"];
 
 const ROOMS: [string, string, string][] = [["0", "Студия", "Studio"], ["1", "1+1", "1+1"], ["2", "2+1", "2+1"], ["3", "3+1", "3+1"], ["4", "4+1", "4+1"], ["5", "5+1 и больше", "5+1 and more"]];
@@ -145,7 +151,7 @@ export default function HeroSearch({ options, vocab }: { options: HeroOptions; v
     <form onSubmit={submit} role="search" aria-label={t("Поиск недвижимости", "Property search")} className="text-left">
       <div className="no-scrollbar -mx-3 mb-3 overflow-x-auto px-3 sm:mx-0 sm:px-0">
         <div role="group" aria-label={t("Что ищете", "What are you looking for")} className="inline-flex gap-1 rounded-full bg-[rgb(14_32_56/0.45)] p-1 ring-1 ring-white/25 backdrop-blur-md">
-          {TABS.map(([v, ru, en]) => (
+          {TABS.map(([v, ru, en, ruShort, enShort]) => (
             <button
               key={v}
               type="button"
@@ -153,7 +159,8 @@ export default function HeroSearch({ options, vocab }: { options: HeroOptions; v
               onClick={() => pick(v)}
               className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold transition-colors duration-150 ${tab === v ? "bg-white text-brand-500 shadow-sm" : "text-white hover:bg-white/15"}`}
             >
-              {t(ru, en)}
+              <span className="sm:hidden">{t(ruShort, enShort)}</span>
+              <span className="max-sm:hidden">{t(ru, en)}</span>
             </button>
           ))}
         </div>

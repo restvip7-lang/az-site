@@ -6,6 +6,7 @@ import { CONTACTS } from "@/lib/contacts";
 import { cityName, districtName } from "@/lib/geo";
 import { R } from "@/lib/routes";
 import { isEn, tr } from "@/lib/lang";
+import FooterBandText from "./FooterBandText";
 import Logo from "./Logo";
 import { FactIcon, MessengerIcon } from "./icons";
 
@@ -58,10 +59,7 @@ export default async function Footer() {
     <footer className="mt-24 px-2 sm:px-5">
       <div className="relative z-10 mx-auto -mb-16 max-w-[1280px] rounded-[30px] bg-brand-500 px-6 py-8 text-white shadow-[0_30px_60px_-30px_rgb(22_52_87/0.8)] sm:rounded-[40px] sm:px-12 sm:py-10">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center">
-          <div className="lg:flex-1">
-            <p className="text-balance text-[26px] font-bold leading-tight sm:text-[32px]">{tr("Подберём недвижимость под вашу задачу", "We will find a property for your goal")}</p>
-            <p className="mt-2 text-white/85">{tr("Напишите в мессенджер или позвоните, эксперт ответит и пришлёт варианты.", "Message us or call: an expert will reply and send you options.")}</p>
-          </div>
+          <FooterBandText />
           <div className="grid grid-cols-1 gap-2 font-bold sm:grid-cols-3 lg:w-[540px]">
             <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#25d366] transition-[filter] hover:brightness-95"><MessengerIcon name="whatsapp" />WhatsApp</a>
             <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#2aabee] transition-[filter] hover:brightness-95"><MessengerIcon name="telegram" />Telegram</a>

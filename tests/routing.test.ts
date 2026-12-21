@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 import { middleware } from "@/middleware";
 import { listingPath, parseSegments, type GeoIndex } from "@/lib/catalog";
 import { cardPath } from "@/lib/paths";
+import { pageList } from "@/lib/listing";
 
 const req = (path: string) => new NextRequest(new URL(path, "https://azpo.ru"));
 const location = (path: string) => middleware(req(path)).headers.get("location");
@@ -62,5 +63,19 @@ describe("catalogue URLs", () => {
     expect(listingPath({ deal: "sale", feature: "hot" })).toBe("/ru/turkey/sale/hot/");
     expect(parseSegments(["sale", "apartments", "hot"], geo)).toBeNull();
     expect(parseSegments(["sale", "sea-view"], geo)).toBeNull();
+  });
+});
+
+describe("pageList", () => {
+  it("shows every page up to seven", () => {
+    expect(pageList(1, 5)).toEqual([1, 2, 3, 4, 5]);
+  });
+  it("puts gaps (0) around the current page", () => {
+    expect(pageList(1, 8)).toEqual([1, 2, 3, 4, 0, 8]);
+    expect(pageList(5, 12)).toEqual([1, 0, 4, 5, 6, 0, 12]);
+    expect(pageList(8, 8)).toEqual([1, 0, 5, 6, 7, 8]);
+  });
+  it("shows a single skipped page instead of a gap", () => {
+    expect(pageList(5, 8)).toEqual([1, 0, 4, 5, 6, 7, 8]);
   });
 });

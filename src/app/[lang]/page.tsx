@@ -222,8 +222,8 @@ export default async function Home({ params }: Props) {
   ];
 
   const citizenship = [
-    { t: cityName("alanya"), d: tr("Квартиры и виллы у моря, которые подходят под программу гражданства.", "Apartments and villas by the sea that qualify for the citizenship programme."), q: { city: "alanya", deal: "sale" as const, feature: "citizenship" }, img: "/img/dest/antalya.webp" },
-    { t: cityName("istanbul"), d: tr("Проекты и готовое жильё на обоих берегах Босфора.", "Projects and ready homes on both shores of the Bosphorus."), q: { city: "istanbul", deal: "sale" as const, feature: "citizenship" }, img: "/img/dest/istanbul.webp" },
+    { t: cityName("alanya"), d: tr("Квартиры и виллы у моря, которые подходят под программу гражданства.", "Apartments and villas by the sea that qualify for the citizenship programme."), q: { city: "alanya", deal: "sale" as const, feature: "citizenship" }, img: "/img/dest/alanya.webp" },
+    { t: cityName("antalya"), d: tr("Квартиры в Ларе, Коньяалты и центре большого города у моря.", "Apartments in Lara, Konyaaltı and the centre of a big city by the sea."), q: { city: "antalya", deal: "sale" as const, feature: "citizenship" }, img: "/img/dest/antalya.webp" },
   ].map((c) => ({ ...c, n: count(c.q), href: listingPath(c.q) }));
 
   const st = stats(all);
@@ -333,9 +333,9 @@ export default async function Home({ params }: Props) {
             <div>
               <h2 className="text-balance text-2xl font-bold sm:text-3xl">{tr("Гражданство Турции за инвестиции в недвижимость", "Turkish citizenship by investing in property")}</h2>
               <p className="mt-4 max-w-md text-pretty text-white/85">{tr("Паспорт для всей семьи при покупке недвижимости от $400 000. Подберём объект, проверим документы и проведём через все этапы.", "A passport for the whole family when you buy property worth $400,000 or more. We will find the property, check the documents and guide you through every step.")}</p>
-              <Link href={R.service("citizenship")} className="group mt-6 inline-flex h-12 items-center gap-4 rounded-full bg-white pl-1.5 pr-6 font-bold text-brand-500">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-500 text-white transition-transform group-hover:translate-x-0.5"><ArrowDot /></span>
+              <Link href={R.service("citizenship")} className="btn group mt-6 bg-white text-brand-700 shadow-[0_12px_28px_-14px_rgb(0_0_0/0.6)] hover:bg-brand-50">
                 {tr("Как получить гражданство", "How to get citizenship")}
+                <ArrowDot className="transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
