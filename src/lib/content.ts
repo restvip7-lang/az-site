@@ -8,18 +8,12 @@ export const TEAM: Member[] = [
   ["Шуле Гюнал", "Бухгалтер", "sule", "Şule Günal", "Accountant"],
   ["Наталия Юдакова", "Эксперт по недвижимости", "nataliya-yudakova", "Nataliya Yudakova", "Property expert"],
   ["Хайри Йылдырым", "Директор Аланийского офиса", "hayri-yildirim", "Hayri Yıldırım", "Director of the Alanya office"],
-  ["Ирина Кулагина", "Отдел социальных сетей", "irina-kulagina", "Irina Kulagina", "Social media department"],
-  ["Рамазан Илькджан Шенсой", "Бухгалтер", "ramazan", "Ramazan İlkcan Şensoy", "Accountant"],
   ["Умут Гюнал", "Координатор объектов", "umut", "Umut Günal", "Property coordinator"],
-  ["Хюсейн Джанданай", "Координатор объектов", "hcanada", "Hüseyin Candanay", "Property coordinator"],
   ["Елена Гечер", "Эксперт по недвижимости", "elena-gecher", "Elena Geçer", "Property expert"],
-  ["Мехмет Наструла", "Водитель", "mehmet-nastrulla", "Mehmet Nastrulla", "Driver"],
-  ["Эрхан Гюнал", "Менеджер по логистике", "erhan-gunal", "Erhan Günal", "Logistics manager"],
   ["Джафер Дуран", "Специалист по послепродажному обслуживанию", "cafer-duran", "Cafer Duran", "After-sales specialist"],
   ["Андрей Касимов", "Видеооператор", "andrey-kasimov", "Andrey Kasimov", "Videographer"],
   ["Абдулла Дурсун", "Водитель", "abdullah-dursun", "Abdullah Dursun", "Driver"],
   ["Бахтияр Акиф", "Руководитель отдела продаж в Анталии", "bahtiyar-akif", "Bahtiyar Akif", "Head of sales in Antalya"],
-  ["Гульнара Кая", "Эксперт по недвижимости", "gulnara-kaya", "Gulnara Kaya", "Property expert"],
   ["Григорий Лазарев", "Эксперт по недвижимости", "grigory-lazarev", "Grigory Lazarev", "Property expert"],
   ["Муслим Шаруддин", "Директор офиса в Анталии", "muslim", "Muslim Sharuddin", "Director of the Antalya office"],
   ["Магомед Оздомиров", "Экономист", "magomed-ozdomirov", "Magomed Ozdomirov", "Economist"],
@@ -40,7 +34,7 @@ export const REVIEWS: Review[] = [
 
 /** Property experts shown in the consultation form of the catalogue and property pages (as on azpo.ru). */
 export function experts(en: boolean) {
-  const ids = ["nataliya-yudakova", "elena-gecher", "gulnara-kaya", "grigory-lazarev", "bahtiyar-akif"];
+  const ids = ["nataliya-yudakova", "elena-gecher", "grigory-lazarev", "bahtiyar-akif"];
   return ids
     .map((id) => TEAM.find((m) => m.photo.endsWith(`/${id}.webp`)))
     .filter((m): m is Member => Boolean(m))

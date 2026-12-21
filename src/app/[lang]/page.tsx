@@ -94,7 +94,7 @@ function pickBest(all: Property[], n: number) {
   return out;
 }
 
-const TEAM_HOME = ["resul", "hayri-yildirim", "muslim", "bahtiyar-akif", "nataliya-yudakova", "elena-gecher", "gulnara-kaya", "grigory-lazarev"];
+const TEAM_HOME = ["resul", "hayri-yildirim", "muslim", "bahtiyar-akif", "nataliya-yudakova", "elena-gecher", "grigory-lazarev"];
 
 function homeFaqEn(all: Property[]) {
   const st = stats(all);
