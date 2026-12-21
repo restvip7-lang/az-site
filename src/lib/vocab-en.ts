@@ -18,5 +18,5 @@ export const HEATING_EN: Record<string, string> = {
 export const TAG_EN: Record<string, string> = {
   "Новостройка": "New build", "Вторичное жилье": "Resale", "От застройщика": "From the developer", "От собственника": "From the owner",
   "Под Гражданство": "For citizenship", "Под ВНЖ": "For residence permit", "Вид на море": "Sea view", "Первая линия": "Beachfront",
-  "Элитное": "Luxury", "Премиум класс": "Premium", "Эксклюзив": "Exclusive", "Инвестиции": "Investment", "недорого": "Affordable",
+  "Элитное": "Luxury", "Премиум класс": "Premium", "Эксклюзив": "Exclusive", "Инвестиции": "Investment", "недорого": "Affordable", "Горячее предложение": "Hot offer",
 };

@@ -8,24 +8,14 @@ import { trIn } from "@/lib/lang";
 import FavButton from "./FavButton";
 import { FactIcon, MessengerIcon } from "./icons";
 import { CONTACTS } from "@/lib/contacts";
+import { badgesOf } from "@/lib/badges";
+import Badge from "./Badge";
 
 /** Coloured chips that always show: citizenship in red, residence permit in green. */
 export const HIGHLIGHT: Record<string, string> = {
   "Под гражданство": "bg-alert text-white",
   "Под ВНЖ": "bg-permit text-white",
 };
-const CHIP_TAGS: [string, string, string][] = [
-  ["Под Гражданство", "Под гражданство", "Citizenship"],
-  ["Под ВНЖ", "Под ВНЖ", "Residence permit"],
-];
-
-/** Marks on the photo: a new build, citizenship in red, residence permit in green. */
-export function flags(p: Card, t: (ru: string, en: string) => string) {
-  const f: [string, string][] = [];
-  if (p.isProject) f.push([t("Новостройка", "New build"), "bg-white text-brand-700"]);
-  for (const [tag, ru, en] of CHIP_TAGS) if (p.tags.includes(tag)) f.push([t(ru, en), HIGHLIGHT[ru]]);
-  return f;
-}
 
 /**
  * Catalogue teaser: photo with marks and the favourite button; area and ID, title, three fact tiles
@@ -57,7 +47,7 @@ export default function PropertyCard({ p, priority = false, list = false }: { p:
               />
             )}
             <span className="absolute left-2.5 top-2.5 flex max-w-[calc(100%-3.5rem)] flex-wrap gap-1.5">
-              {flags(p, t).map(([label, cls]) => <span key={label} className={`rounded-full px-2.5 py-1 text-[11px] font-bold shadow-sm ${cls}`}>{label}</span>)}
+              {badgesOf(p).map((b) => <Badge key={b.key} b={b} lang={lang} />)}
             </span>
             <span className="absolute bottom-2.5 right-2.5 rounded-full bg-black/45 px-2 py-0.5 text-[11px] font-bold tabular-nums text-white backdrop-blur-sm">
               {p.photoCount} {t("фото", p.photoCount === 1 ? "photo" : "photos")}

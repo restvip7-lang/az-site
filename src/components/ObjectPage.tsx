@@ -13,6 +13,8 @@ import { JsonLd, SITE_URL } from "@/lib/site";
 import { isEn, tr } from "@/lib/lang";
 import Gallery from "./Gallery";
 import { PriceCard, SectionTabs, ShareButton } from "./object-parts";
+import Badge from "./Badge";
+import { badgesOf } from "@/lib/badges";
 import Collapsible from "./Collapsible";
 import { FactIcon, MessengerIcon, type FactIconName } from "./icons";
 import { experts } from "@/lib/content";
@@ -162,6 +164,7 @@ export default function ObjectPage({ d, all, geo, rates }: { d: Details; all: Pr
   const h2 = "mb-4 text-xl font-bold text-ink";
   const box = "scroll-mt-36 rounded-[30px] bg-white p-6 sm:p-8";
   const where = p.districtSlug ? districtName(p.districtSlug, p.district) : cityName(p.city);
+  const marks = badgesOf(p, 5);
   const fact = (ru: string, en: string) => d.facts.find(([k]) => k === tr(ru, en))?.[1] ?? null;
 
   // Five tiles under the photos: the facts a buyer compares first, the ones this object has.
@@ -219,6 +222,7 @@ export default function ObjectPage({ d, all, geo, rates }: { d: Details; all: Pr
       {/* Title row: H1, where and ID, the staff's own title; favourites and sharing on the right. */}
       <div className="mt-3 flex flex-wrap items-end gap-x-6 gap-y-3">
         <div className="mr-auto min-w-0">
+          {!sold && marks.length > 0 && <div className="mb-3 flex flex-wrap gap-1.5">{marks.map((b) => <Badge key={b.key} b={b} lang={isEn() ? "en" : "ru"} size="md" />)}</div>}
           <h1 className="text-balance text-[26px] font-bold leading-tight text-ink sm:text-[32px]">{objectH1(p)}</h1>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[15px] text-slate-600">
             <FactIcon name="pin" size={16} className="text-brand-500" />{where}{p.districtSlug ? `, ${cityName(p.city)}` : ""}<span className="tabular-nums">· ID {p.id}</span>

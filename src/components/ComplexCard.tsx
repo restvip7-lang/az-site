@@ -7,7 +7,8 @@ import { cityName, districtName } from "@/lib/geo";
 import { trIn } from "@/lib/lang";
 import FavButton from "./FavButton";
 import { FactIcon, MessengerIcon } from "./icons";
-import { flags } from "./PropertyCard";
+import { badgesOf } from "@/lib/badges";
+import Badge from "./Badge";
 
 /** Layouts of a project as chips: "Студия", "1+1" … from its bedroom range. */
 function layouts(p: Card, t: (ru: string, en: string) => string) {
@@ -28,7 +29,6 @@ export default function ComplexCard({ p, priority = false }: { p: Card; priority
   const place = `${p.districtSlug ? `${districtName(p.districtSlug, p.district, lang)}, ` : ""}${cityName(p.city, lang)}`;
   const area = p.area ? (p.areaMax && p.areaMax > p.area ? t(`от ${p.area} до ${p.areaMax} м²`, `${p.area}–${p.areaMax} m²`) : `${p.area} ${t("м²", "m²")}`) : null;
   const wa = `${CONTACTS.whatsapp}?text=${encodeURIComponent(t(`Здравствуйте! Пришлите планировки и цены в комплексе ID ${p.id}`, `Hello! Please send the layouts and prices for complex ID ${p.id}`))}`;
-  const marks = flags(p, t).filter(([label]) => label !== t("Новостройка", "New build"));
   const rooms = layouts(p, t);
   return (
     <article className="group relative">
@@ -37,7 +37,7 @@ export default function ComplexCard({ p, priority = false }: { p: Card; priority
           {p.images[0] && <Image src={p.images[0]} alt={t(`${p.name} — фото`, `${p.name}, photo`)} fill priority={priority} sizes="(max-width: 768px) 100vw, 640px" className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />}
           <span className="absolute left-4 top-4 flex max-w-[calc(100%-4.5rem)] flex-wrap gap-1.5">
             <span className="rounded-full bg-white px-3 py-1 text-[12px] font-bold text-brand-700 shadow-sm">{t("Новостройка от застройщика", "New build from the developer")}</span>
-            {marks.map(([label, cls]) => <span key={label} className={`rounded-full px-3 py-1 text-[12px] font-bold shadow-sm ${cls}`}>{label}</span>)}
+            {badgesOf(p, 2, ["new"]).map((b) => <Badge key={b.key} b={b} lang={lang} />)}
           </span>
           <span className="absolute bottom-3 right-3 rounded-full bg-black/45 px-2.5 py-0.5 text-[12px] font-bold tabular-nums text-white backdrop-blur-sm">{p.photoCount} {t("фото", p.photoCount === 1 ? "photo" : "photos")}</span>
         </Link>
