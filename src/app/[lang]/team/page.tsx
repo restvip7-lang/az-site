@@ -1,6 +1,8 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { TEAM } from "@/lib/content";
+import { LEADER_SLUG } from "@/lib/leader";
 import { alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
 import { isEn, setLang, tr } from "@/lib/lang";
@@ -44,14 +46,14 @@ export default async function Team({ params }: Props) {
       </header>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
         {members().map(({ name, role, photo }, i) => (
-          <li key={photo} className="reveal group">
+          <li key={photo} className="reveal group relative">
             <div className={`relative aspect-[4/5] overflow-hidden bg-brand-100 outline-1 -outline-offset-1 outline-ink/5 ${i % 2 ? "rounded-[20px]" : "rounded-[20px]"}`}>
               <Image src={photo} alt={name} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px" className="object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
             </div>
             <h2 className="mt-3 flex items-start gap-2 text-base font-bold leading-tight text-ink">
-              {name}
+              {photo.endsWith("/resul.webp") ? <Link href={R.member(LEADER_SLUG)} className="after:absolute after:inset-0 group-hover:text-brand-500">{name}</Link> : name}
             </h2>
-            <p className="mt-1 pl-3.5 text-sm text-slate-600">{role}</p>
+            <p className="mt-1 text-sm text-slate-600">{role}</p>
           </li>
         ))}
       </ul>

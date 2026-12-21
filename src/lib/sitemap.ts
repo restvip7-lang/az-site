@@ -6,6 +6,7 @@ import { LANGS, inLang, languageAlternates, stripLang, type Lang } from "./i18n"
 import { cardPath } from "./paths";
 import { R } from "./routes";
 import { SERVICES } from "./services";
+import { LEADER_SLUG } from "./leader";
 import { SITE_URL } from "./site";
 import { publishedArticles } from "./admin/articles";
 import { englishObjectIds } from "./admin/objects";
@@ -47,7 +48,7 @@ export function sitemapIndex() {
  */
 export async function groupPaths(group: Group): Promise<Entry[]> {
   if (group === "static") {
-    return [R.home, R.services, ...SERVICES.map((s) => R.service(s.slug)), R.transfer, R.about, R.team, R.reviews, R.contacts, R.privacy];
+    return [R.home, R.services, ...SERVICES.map((s) => R.service(s.slug)), R.transfer, R.about, R.team, R.member(LEADER_SLUG), R.reviews, R.contacts, R.privacy];
   }
   if (group === "blog") {
     // The blog is Russian only.

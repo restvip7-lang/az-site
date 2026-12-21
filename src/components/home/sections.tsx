@@ -8,6 +8,7 @@ import { R } from "@/lib/routes";
 import type { Member } from "@/lib/content";
 import { ArrowDot, Check, SectionHead } from "@/components/ui";
 import Shuffle from "@/components/Shuffle";
+import { LEADER_SLUG, leader } from "@/lib/leader";
 
 const sec = "mx-auto max-w-[1280px] px-4 pt-14 sm:px-6 sm:pt-24";
 
@@ -127,7 +128,9 @@ export function BuySteps() {
 
 /* ───────────── Safe deal ───────────── */
 
+/** "Почему нам доверяют": the company's numbers, what AZPO takes care of, and the head of the company. */
 export function SafeDeal({ facts }: { facts: [string, string][] }) {
+  const l = leader();
   const items: [string, string, string][] = [
     [tr("Проверяем объект до задатка", "We check before the deposit"), tr("ТАПУ, искан, долги, обременения и сам застройщик", "Title deed, iskan, debts, encumbrances and the developer"), R.service("due-diligence")],
     [tr("Договор через юриста", "Contract via a lawyer"), tr("Перевод на русский, график платежей и условия возврата", "Translation, payment schedule and refund terms"), R.service("due-diligence")],
@@ -135,31 +138,47 @@ export function SafeDeal({ facts }: { facts: [string, string][] }) {
     [tr("Сервис после покупки", "After-sales service"), tr("Ремонт, мебель, счета, сдача в аренду", "Renovation, furniture, bills, renting out"), R.service("after-sales")],
   ];
   return (
-    <div className="grid gap-6 rounded-[32px] bg-white p-5 sm:rounded-[40px] sm:p-10 lg:grid-cols-[1fr_1.5fr] lg:items-center">
+    <div className="grid gap-6 rounded-[32px] bg-white p-5 sm:rounded-[40px] sm:p-8 lg:grid-cols-[1fr_340px] lg:p-10">
       <div>
-        <h2 className="text-balance text-2xl font-bold leading-tight text-ink sm:text-3xl">{tr("Безопасная сделка: за что отвечаем мы", "A safe deal: what we take care of")}</h2>
-        <dl className="mt-6 grid grid-cols-2 gap-3">
-          {facts.map(([v, l]) => (
-            <div key={l} className="flex flex-col-reverse rounded-[20px] bg-sand p-4">
-              <dt className="mt-1 text-[13px] leading-snug text-slate-600">{l}</dt>
+        <p className="eyebrow text-brand-500/70">{tr("Репутация AZPO", "AZPO's reputation")}</p>
+        <h2 className="mt-2 text-balance text-2xl font-bold leading-tight text-ink sm:text-4xl">{tr("Почему нам доверяют покупку недвижимости в Турции", "Why people trust us with buying property in Turkey")}</h2>
+        <p className="mt-4 max-w-2xl text-pretty leading-relaxed text-slate-600">{tr("AZPO Estate работает в Турции с 2003 года. Мы проверяем объект и документы до задатка, ведём сделку до получения ТАПУ и помогаем после покупки: с ВНЖ, коммунальными услугами, ремонтом и арендой.", "AZPO Estate has worked in Turkey since 2003. We check the property and its documents before the deposit, take the deal through to the title deed and help after the purchase: residence permit, utilities, renovation and renting out.")}</p>
+        <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {facts.map(([v, k]) => (
+            <div key={k} className="flex flex-col-reverse justify-end rounded-[20px] bg-sand p-4">
+              <dt className="mt-1 text-[13px] leading-snug text-slate-600">{k}</dt>
               <dd className="text-2xl font-bold tabular-nums text-brand-500 sm:text-3xl">{v}</dd>
             </div>
           ))}
         </dl>
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+          {items.map(([t, d, href]) => (
+            <li key={t}>
+              <Link href={href} className="group flex h-full gap-3 rounded-[20px] border border-line p-4 transition-colors hover:border-brand-500">
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-500"><Check className="h-4 w-4" /></span>
+                <span>
+                  <span className="block font-bold leading-snug text-ink group-hover:text-brand-500">{t}</span>
+                  <span className="mt-1 block text-pretty text-[13px] text-slate-600">{d}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
-      <ul className="grid gap-3 sm:grid-cols-2">
-        {items.map(([t, d, href]) => (
-          <li key={t}>
-            <Link href={href} className="group flex h-full gap-3 rounded-[20px] border border-line p-4 transition-colors hover:border-brand-500">
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-500"><Check className="h-4 w-4" /></span>
-              <span>
-                <span className="block font-bold leading-snug text-ink group-hover:text-brand-500">{t}</span>
-                <span className="mt-1 block text-pretty text-[13px] text-slate-600">{d}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <Link href={R.member(LEADER_SLUG)} className="group flex flex-col overflow-hidden rounded-[28px] bg-brand-700 text-white sm:flex-row lg:flex-col">
+        <div className="relative aspect-[4/3] overflow-hidden sm:aspect-auto sm:w-56 sm:shrink-0 lg:aspect-[5/4] lg:w-auto">
+          <Image src={l.photo} alt={l.name} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 224px, 340px" className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
+        </div>
+        <div className="flex flex-1 flex-col p-5 sm:p-6">
+          <p className="text-xl font-bold leading-tight">{l.name}</p>
+          <p className="mt-1 text-sm font-bold text-sky">{l.role}</p>
+          <p className="mt-3 text-pretty text-sm leading-relaxed text-white/80">{l.short}</p>
+          <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-bold">
+            {tr("Познакомиться с руководителем", "Meet the head of AZPO")}
+            <span aria-hidden className="transition-transform duration-200 ease-out group-hover:translate-x-1">→</span>
+          </span>
+        </div>
+      </Link>
     </div>
   );
 }
@@ -179,7 +198,9 @@ export function TeamStrip({ people, en }: { people: Member[]; en: boolean }) {
                 <Image src={m.photo} alt={en ? m.nameEn : m.name} fill sizes="(max-width: 640px) 44vw, (max-width: 1024px) 30vw, 160px" className="object-cover object-top" />
               </div>
               <figcaption className="mt-2.5">
-                <span className="block text-[15px] font-bold leading-tight text-ink">{en ? m.nameEn : m.name}</span>
+                {m.photo.endsWith("/resul.webp")
+                  ? <Link href={R.member(LEADER_SLUG)} className="block text-[15px] font-bold leading-tight text-ink underline decoration-brand-500/30 underline-offset-4 hover:text-brand-500">{en ? m.nameEn : m.name}</Link>
+                  : <span className="block text-[15px] font-bold leading-tight text-ink">{en ? m.nameEn : m.name}</span>}
                 <span className="mt-0.5 block text-pretty text-xs leading-snug text-slate-600">{en ? m.roleEn : m.role}</span>
               </figcaption>
             </figure>
