@@ -39,7 +39,7 @@ function Col({ title, links }: { title: string; links: [string, string][] }) {
   );
 }
 
-const round = "flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/25 transition-colors hover:bg-white/20";
+const round = "flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/25 transition-colors";
 
 /**
  * A contact band above a solid dark-blue footer: logo, offices, phone and messengers on the left,
@@ -88,10 +88,10 @@ export default async function Footer() {
               <a href={`mailto:${CONTACTS.email}`} className="text-[15px] text-white/75 hover:text-white">{CONTACTS.email}</a>
             </p>
             <ul className="flex flex-wrap gap-2">
-              <li><a href={CONTACTS.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp" className={round}><MessengerIcon name="whatsapp" size={18} /></a></li>
-              <li><a href={CONTACTS.telegram} target="_blank" rel="noopener" aria-label="Telegram" className={round}><MessengerIcon name="telegram" size={18} /></a></li>
-              <li><a href={CONTACTS.instagram} target="_blank" rel="noopener" aria-label="Instagram" className={`${round} text-xs font-bold`}>IG</a></li>
-              <li><a href={CONTACTS.youtube} target="_blank" rel="noopener" aria-label="YouTube" className={`${round} text-xs font-bold`}>YT</a></li>
+              <li><a href={CONTACTS.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp" className={`${round} hover:bg-[#25d366] hover:ring-[#25d366]`}><MessengerIcon name="whatsapp" size={18} /></a></li>
+              <li><a href={CONTACTS.telegram} target="_blank" rel="noopener" aria-label="Telegram" className={`${round} hover:bg-[#229ed9] hover:ring-[#229ed9]`}><MessengerIcon name="telegram" size={18} /></a></li>
+              <li><a href={CONTACTS.instagram} target="_blank" rel="noopener" aria-label="Instagram" className={`${round} hover:bg-[#e1306c] hover:ring-[#e1306c]`}><MessengerIcon name="instagram" size={18} /></a></li>
+              <li><a href={CONTACTS.youtube} target="_blank" rel="noopener" aria-label="YouTube" className={`${round} hover:bg-[#ff0000] hover:ring-[#ff0000]`}><MessengerIcon name="youtube" size={20} /></a></li>
             </ul>
           </div>
           <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
