@@ -13,7 +13,7 @@ export const organizationLd = {
   name: "AZPO Estate",
   alternateName: "AZPO Group",
   url: SITE_URL,
-  logo: `${SITE_URL}/brand/azpo-mark.png`,
+  logo: `${SITE_URL}/icon-512.png`,
   telephone: CONTACTS.phone.replace(/\s/g, ""),
   email: CONTACTS.email,
   areaServed: "TR",
