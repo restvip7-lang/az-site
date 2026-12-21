@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import LeadForm from "@/components/LeadForm";
+import Offices from "@/components/Offices";
+import { Breadcrumbs } from "@/components/catalog-blocks";
+import { MessengerIcon } from "@/components/icons";
 import { CONTACTS } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
-import { isEn, setLang, tr } from "@/lib/lang";
-import { SectionHead } from "@/components/ui";
+import { setLang, tr } from "@/lib/lang";
 
 type Props = { params: Promise<{ lang: string }> };
 
@@ -18,56 +19,47 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-const MAPS: Record<string, [string, string]> = {
-  "Алания": ["https://maps.app.goo.gl/dGDjgEvqdE6rVY8C8", "/img/about/maps/alanyamap.webp"],
-  "Анталия": ["https://maps.app.goo.gl/uEwvNmATVzCg7hXm6", "/img/about/maps/antalyamap.webp"],
-};
-const IN: Record<string, string> = { "Алания": "Алании", "Анталия": "Анталии", "Стамбул": "Стамбуле" };
-
 export default async function Contacts({ params }: Props) {
   setLang((await params).lang);
-  const en = isEn();
+  const ways: { href: string; label: string; value: string; icon: "phone" | "whatsapp" | "telegram" | "mail"; tone: string; external?: boolean }[] = [
+    { href: CONTACTS.phoneHref, label: tr("Позвонить", "Call"), value: CONTACTS.phone, icon: "phone", tone: "bg-brand-500" },
+    { href: CONTACTS.whatsapp, label: "WhatsApp", value: tr("Написать в чат", "Open the chat"), icon: "whatsapp", tone: "bg-[#25d366]", external: true },
+    { href: CONTACTS.telegram, label: "Telegram", value: "@AZPOproperties", icon: "telegram", tone: "bg-[#229ed9]", external: true },
+    { href: `mailto:${CONTACTS.email}`, label: tr("Почта", "Email"), value: CONTACTS.email, icon: "mail", tone: "bg-sky" },
+  ];
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
-      <section className="hatch grid overflow-hidden rounded-[40px] bg-white lg:grid-cols-[1.2fr_1fr]">
-        <div className="p-6 sm:p-12">
-          <p className="eyebrow text-brand-500">AZPO Estate</p>
-          <h1 className="mt-3 text-5xl font-bold leading-[0.95] tracking-[-0.045em] text-ink sm:text-7xl">
-            <span className="slant">{tr("Контакты", "Contacts")}</span>
-          </h1>
-          <a href={CONTACTS.phoneHref} className="mt-8 block text-3xl font-bold tabular-nums tracking-tight text-brand-500 sm:text-4xl">{CONTACTS.phone}</a>
-          <a href={`mailto:${CONTACTS.email}`} className="mt-2 block text-lg font-bold text-ink/70 hover:text-brand-500">{CONTACTS.email}</a>
-          <div className="mt-6 flex flex-wrap gap-2">
-            <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="btn bg-[#1f9e52] text-white hover:brightness-110">WhatsApp</a>
-            <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="btn bg-[#1a7fb0] text-white hover:brightness-110">Telegram</a>
-            <a href={CONTACTS.instagram} target="_blank" rel="noopener" className="btn btn-ghost">Instagram</a>
-          </div>
-          <div className="mt-10 max-w-md">
-            <p className="mb-4 text-xl font-bold text-ink">{tr("Напишите нам удобным для вас способом", "Contact us whichever way suits you")}</p>
-            <LeadForm context="консультация" />
-          </div>
+    <div className="mx-auto max-w-7xl px-4 pb-6 pt-6 sm:px-6">
+      <Breadcrumbs items={[{ name: tr("Главная", "Home"), href: R.home }, { name: tr("Контакты", "Contacts"), href: R.contacts }]} />
+
+      <section className="grid gap-5 lg:grid-cols-[1.15fr_1fr]">
+        <div className="rounded-[32px] bg-white p-6 sm:p-10 lg:rounded-[40px]">
+          <p className="eyebrow text-brand-500/70">AZPO Estate</p>
+          <h1 className="mt-2 text-balance text-3xl font-bold leading-tight tracking-tight text-ink sm:text-5xl">{tr("Свяжитесь с нами", "Get in touch")}</h1>
+          <p className="mt-4 max-w-lg text-pretty leading-relaxed text-slate-600">{tr("Два офиса на побережье: Алания и Анталия. Отвечаем по телефону, в WhatsApp и Telegram, а встретиться можно в любом из офисов.", "Two offices on the coast, in Alanya and Antalya. We answer by phone, WhatsApp and Telegram, and you can meet us at either office.")}</p>
+          <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+            {ways.map((w) => (
+              <li key={w.label}>
+                <a href={w.href} {...(w.external ? { target: "_blank", rel: "noopener" } : {})} className="group flex h-full items-center gap-4 rounded-[22px] border border-line p-4 transition-colors hover:border-brand-500">
+                  <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white ${w.tone}`}><MessengerIcon name={w.icon} size={22} /></span>
+                  <span className="min-w-0">
+                    <span className="block text-[13px] font-bold text-slate-600">{w.label}</span>
+                    <span className="block truncate text-[17px] font-bold tabular-nums text-ink group-hover:text-brand-500">{w.value}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="relative min-h-[320px]">
-          <Image src="/img/home/contactimg.webp" alt={tr("Специалист AZPO на связи", "An AZPO specialist")} fill priority sizes="(max-width: 1024px) 100vw, 560px" className="object-cover lg:[clip-path:polygon(18%_0,100%_0,100%_100%,0_100%)]" />
+        <div className="rounded-[32px] bg-brand-500 p-6 text-white sm:p-10 lg:rounded-[40px]">
+          <h2 className="text-balance text-2xl font-bold tracking-tight sm:text-3xl">{tr("Оставьте заявку", "Leave a request")}</h2>
+          <p className="mt-3 text-pretty text-white/80">{tr("Эксперт AZPO свяжется с вами в WhatsApp, Telegram или по телефону, как вам удобнее.", "An AZPO expert will contact you by WhatsApp, Telegram or phone, whichever you prefer.")}</p>
+          <div className="mt-6"><LeadForm dark context={tr("Контакты", "Contacts")} /></div>
         </div>
       </section>
 
-      <section className="pt-20">
-        <SectionHead n="01" kicker={tr("Офисы", "Offices")} title={en ? <>Come and <span className="slant">visit</span> us</> : <>Приходите в <span className="slant">гости</span></>} />
-        <div className="grid gap-5 md:grid-cols-3">
-          {CONTACTS.offices.map((o, i) => (
-            <a key={o.city} href={MAPS[o.city]?.[0]} target="_blank" rel="noopener" className={`group overflow-hidden bg-white ${i % 2 ? "rounded-[40px]" : "rounded-[40px]"}`}>
-              <div className="relative aspect-[16/10] bg-brand-100">
-                {MAPS[o.city] && <Image src={MAPS[o.city][1]} alt="" fill sizes="(max-width: 768px) 100vw, 400px" className="object-cover transition-transform duration-700 ease-out group-hover:scale-105" />}
-              </div>
-              <div className="p-6">
-                <h2 className="text-2xl font-bold tracking-tight text-ink">{en ? `${o.cityEn} office` : `Офис в ${IN[o.city] ?? o.city}`}</h2>
-                <p className="mt-2 text-sm text-ink/70">{o.address}</p>
-                <span className="mt-4 inline-block font-bold text-brand-500 underline decoration-sky decoration-2 underline-offset-4">{tr("Открыть на карте", "Open the map")}</span>
-              </div>
-            </a>
-          ))}
-        </div>
+      <section aria-labelledby="offices-h" className="pt-14 sm:pt-20">
+        <h2 id="offices-h" className="mb-5 text-balance text-2xl font-bold tracking-tight text-ink sm:text-4xl">{tr("Наши офисы", "Our offices")}</h2>
+        <Offices />
       </section>
     </div>
   );

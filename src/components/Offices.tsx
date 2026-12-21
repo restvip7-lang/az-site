@@ -1,0 +1,100 @@
+"use client";
+import Image from "next/image";
+import { useState } from "react";
+import { CONTACTS } from "@/lib/contacts";
+import { useTr } from "@/lib/use-lang";
+import { MessengerIcon } from "./icons";
+
+type Office = (typeof CONTACTS.offices)[number];
+
+/** Contacts page: Alanya / Antalya switch, the office card and its map side by side. */
+export default function Offices() {
+  const t = useTr();
+  const [id, setId] = useState<string>(CONTACTS.offices[0].id);
+  const o = CONTACTS.offices.find((x) => x.id === id) ?? CONTACTS.offices[0];
+  return (
+    <div>
+      <div role="tablist" aria-label={t("Офисы", "Offices")} className="inline-flex gap-1 rounded-full bg-white p-1 ring-1 ring-brand-500/10">
+        {CONTACTS.offices.map((x) => (
+          <button
+            key={x.id}
+            type="button"
+            role="tab"
+            id={`office-tab-${x.id}`}
+            aria-selected={x.id === id}
+            aria-controls="office-panel"
+            onClick={() => setId(x.id)}
+            className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-[15px] font-bold transition-colors duration-150 ${x.id === id ? "bg-brand-500 text-white shadow-sm" : "text-brand-500 hover:bg-brand-50"}`}
+          >
+            <Pin />{t(x.city, x.cityEn)}
+          </button>
+        ))}
+      </div>
+
+      <div id="office-panel" role="tabpanel" aria-labelledby={`office-tab-${o.id}`} className="mt-5 grid overflow-hidden rounded-[32px] bg-white lg:grid-cols-[440px_1fr] lg:rounded-[40px]">
+        <Card o={o} />
+        <a href={o.map} target="_blank" rel="noopener" aria-label={t(`Офис в ${o.city === "Алания" ? "Алании" : "Анталии"} на карте`, `${o.cityEn} office on the map`)} className="group relative order-first block min-h-[280px] overflow-hidden bg-brand-100 lg:order-none lg:min-h-[560px]">
+          <Image key={o.mapImg} src={o.mapImg} alt="" fill sizes="(max-width: 1024px) 100vw, 800px" className="animate-fade object-cover object-[60%_50%]" />
+          <span className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-bold text-brand-500 shadow-[0_10px_30px_-12px_rgb(22_52_87/0.6)] transition-colors group-hover:bg-brand-500 group-hover:text-white">
+            {t("Открыть в Google Maps", "Open in Google Maps")} <span aria-hidden>↗</span>
+          </span>
+        </a>
+      </div>
+    </div>
+  );
+}
+
+function Card({ o }: { o: Office }) {
+  const t = useTr();
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(o.address);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {}
+  };
+  const route = "inline-flex items-center gap-1.5 text-sm font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500";
+  return (
+    <div className="flex flex-col p-5 sm:p-8">
+      <div className="relative aspect-[16/9] overflow-hidden rounded-[20px] bg-brand-100">
+        <Image key={o.photo} src={o.photo} alt={t(`Офис AZPO, ${o.city}`, `AZPO office, ${o.cityEn}`)} fill sizes="(max-width: 1024px) 100vw, 380px" className="animate-fade object-cover" />
+      </div>
+      <h3 className="mt-5 text-2xl font-bold tracking-tight text-ink">{t(`Офис в ${o.city === "Алания" ? "Алании" : "Анталии"}`, `${o.cityEn} office`)}</h3>
+      <dl className="mt-4 space-y-4 text-[15px]">
+        <div>
+          <dt className="eyebrow text-brand-500/70">{t("Адрес", "Address")}</dt>
+          <dd className="mt-1 font-bold leading-snug text-ink">{t(o.addressRu, o.address)}</dd>
+          {t(o.address, "") && <dd className="mt-1 text-[13px] text-slate-600">{o.address}</dd>}
+          <dd className="mt-2">
+            <button type="button" onClick={copy} className="inline-flex h-9 items-center gap-2 rounded-full bg-brand-50 px-3.5 text-[13px] font-bold text-brand-500 transition-colors hover:bg-brand-100">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg>
+              <span aria-live="polite">{copied ? t("Скопировано", "Copied") : t("Скопировать адрес для такси", "Copy the address for a taxi")}</span>
+            </button>
+          </dd>
+        </div>
+        <div>
+          <dt className="eyebrow text-brand-500/70">{t("Телефон", "Phone")}</dt>
+          <dd className="mt-1"><a href={CONTACTS.phoneHref} className="text-lg font-bold tabular-nums text-ink hover:text-brand-500">{CONTACTS.phone}</a></dd>
+        </div>
+        <div>
+          <dt className="eyebrow text-brand-500/70">{t("Как добраться", "Directions")}</dt>
+          <dd className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
+            <a href={o.map} target="_blank" rel="noopener" className={route}>Google Maps</a>
+            <a href={`https://yandex.ru/maps/?text=${encodeURIComponent(o.address)}`} target="_blank" rel="noopener" className={route}>{t("Яндекс Карты", "Yandex Maps")}</a>
+          </dd>
+        </div>
+      </dl>
+      <div className="mt-6 flex gap-2 lg:mt-auto lg:pt-6">
+        <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="btn h-12 flex-1 !px-4 !py-0 bg-[#25d366] text-white hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />WhatsApp</a>
+        <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="btn h-12 flex-1 !px-4 !py-0 bg-[#229ed9] text-white hover:brightness-105"><MessengerIcon name="telegram" size={18} />Telegram</a>
+      </div>
+    </div>
+  );
+}
+
+const Pin = () => (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" />
+  </svg>
+);
