@@ -36,7 +36,7 @@ const BRANCHES = [
     address: "Fener mahallesi Bülent Ecevit Bulvarı Özdemir Plaza № 42/1, 07230 Muratpaşa/Antalya",
     map: "https://maps.app.goo.gl/uEwvNmATVzCg7hXm6",
     mapImg: "/img/about/maps/antalyamap.webp",
-    photos: [14, 1, 4, 2, 3, 5, 6, 10, 11, 12, 13, 15].map((n) => `/img/about/branch/antalya/antalya-${n}.webp`),
+    photos: [1, 5, 4, 7, 8, 15, 14, 13, 12, 11, 10, 3, 2, 6].map((n) => `/img/about/branch/antalya/antalya-${n}.webp`),
   },
   {
     id: "alanya",

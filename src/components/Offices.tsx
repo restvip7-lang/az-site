@@ -32,7 +32,7 @@ export default function Offices() {
       </div>
 
       <div id="office-panel" role="tabpanel" aria-labelledby={`office-tab-${o.id}`} className="mt-5 grid overflow-hidden rounded-[32px] bg-white lg:grid-cols-[440px_1fr] lg:rounded-[40px]">
-        <Card o={o} />
+        <Card key={o.id} o={o} />
         <a href={o.map} target="_blank" rel="noopener" aria-label={t(`Офис в ${o.city === "Алания" ? "Алании" : "Анталии"} на карте`, `${o.cityEn} office on the map`)} className="group relative order-first block min-h-[280px] overflow-hidden bg-brand-100 lg:order-none lg:min-h-[560px]">
           <Image key={o.mapImg} src={o.mapImg} alt="" fill sizes="(max-width: 1024px) 100vw, 800px" className="animate-fade object-cover object-[60%_50%]" />
           <span className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-bold text-brand-500 shadow-[0_10px_30px_-12px_rgb(22_52_87/0.6)] transition-colors group-hover:bg-brand-500 group-hover:text-white">
@@ -47,6 +47,7 @@ export default function Offices() {
 function Card({ o }: { o: Office }) {
   const t = useTr();
   const [copied, setCopied] = useState(false);
+  const [shot, setShot] = useState(0);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(o.address);
@@ -58,7 +59,14 @@ function Card({ o }: { o: Office }) {
   return (
     <div className="flex flex-col p-5 sm:p-8">
       <div className="relative aspect-[16/9] overflow-hidden rounded-[20px] bg-brand-100">
-        <Image key={o.photo} src={o.photo} alt={t(`Офис AZPO, ${o.city}`, `AZPO office, ${o.cityEn}`)} fill sizes="(max-width: 1024px) 100vw, 380px" className="animate-fade object-cover" />
+        <Image key={o.photos[shot]} src={o.photos[shot]} alt={t(`Офис AZPO, ${o.city}`, `AZPO office, ${o.cityEn}`)} fill sizes="(max-width: 1024px) 100vw, 380px" className="animate-fade object-cover" />
+      </div>
+      <div className="mt-2 grid grid-cols-4 gap-2">
+        {o.photos.map((src, i) => (
+          <button key={src} type="button" onClick={() => setShot(i)} aria-pressed={i === shot} aria-label={t(`Фото офиса ${i + 1} из ${o.photos.length}`, `Office photo ${i + 1} of ${o.photos.length}`)} className="relative aspect-[4/3] overflow-hidden rounded-[10px] bg-brand-100 ring-2 ring-transparent transition-[box-shadow,opacity] aria-[pressed=false]:opacity-70 aria-[pressed=false]:hover:opacity-100 aria-[pressed=true]:ring-brand-500">
+            <Image src={src} alt="" fill sizes="90px" className="object-cover" />
+          </button>
+        ))}
       </div>
       <h3 className="mt-5 text-2xl font-bold tracking-tight text-ink">{t(`Офис в ${o.city === "Алания" ? "Алании" : "Анталии"}`, `${o.cityEn} office`)}</h3>
       <dl className="mt-4 space-y-4 text-[15px]">
@@ -81,8 +89,9 @@ function Card({ o }: { o: Office }) {
           <dt className="eyebrow text-brand-500/70">{t("Как добраться", "Directions")}</dt>
           <dd className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
             <a href={o.map} target="_blank" rel="noopener" className={route}>Google Maps</a>
-            <a href={`https://yandex.ru/maps/?text=${encodeURIComponent(o.address)}`} target="_blank" rel="noopener" className={route}>{t("Яндекс Карты", "Yandex Maps")}</a>
+            <a href={o.yandex} target="_blank" rel="noopener" className={route}>{t("Яндекс Карты", "Yandex Maps")}</a>
           </dd>
+          {o.note && <dd className="mt-2 text-[13px] text-slate-600">{t(o.note.ru, o.note.en)}</dd>}
         </div>
       </dl>
       <div className="mt-6 flex gap-2 lg:mt-auto lg:pt-6">

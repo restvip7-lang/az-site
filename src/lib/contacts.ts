@@ -12,11 +12,17 @@ export const CONTACTS = {
       id: "alanya", city: "Алания", cityEn: "Alanya", address: "Cumhuriyet Mah., Keykubat Bulvarı 270A/14, Alanya/Antalya",
       addressRu: "мкр. Джумхуриет, бульвар Кейкубат, 270A/14, Алания",
       map: "https://maps.app.goo.gl/dGDjgEvqdE6rVY8C8", mapImg: "/img/about/maps/alanyamap.webp", photo: "/img/about/branch/alanya/14.webp",
+      yandex: "https://yandex.ru/maps/org/azpo_group/132821999791/",
+      photos: [14, 3, 1, 15].map((n) => `/img/about/branch/alanya/${n}.webp`),
+      note: null as null | { ru: string; en: string },
     },
     {
       id: "antalya", city: "Анталия", cityEn: "Antalya", address: "Fener Mah., Bülent Ecevit Bulvarı, Özdemir Plaza № 42/1, 07230 Muratpaşa/Antalya",
       addressRu: "мкр. Фенер, бульвар Бюлента Эджевита, Özdemir Plaza, 42/1, Муратпаша, Анталия",
       map: "https://maps.app.goo.gl/uEwvNmATVzCg7hXm6", mapImg: "/img/about/maps/antalyamap.webp", photo: "/img/about/branch/antalya/antalya-1.webp",
+      yandex: "https://yandex.ru/maps/org/azpo_group/127980511778/",
+      photos: [1, 5, 4, 8].map((n) => `/img/about/branch/antalya/antalya-${n}.webp`),
+      note: { ru: "У входа гостевая парковка.", en: "Guest parking at the entrance." } as null | { ru: string; en: string },
     },
   ],
 };
