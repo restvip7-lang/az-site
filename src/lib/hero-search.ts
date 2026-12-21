@@ -1,0 +1,45 @@
+// Hero search on the home page: the classic form's catalogue address and its link with the AI search.
+import type { AiResult } from "./ai-search";
+import type { Lang } from "./lang";
+
+export interface Classic { city: string; district: string; type: string; feature: string; rooms: string; min: string; max: string; id: string }
+export const EMPTY: Classic = { city: "", district: "", type: "", feature: "", rooms: "", min: "", max: "", id: "" };
+const LANDING_BUDGETS = [100_000, 150_000, 200_000];
+export const digits = (v: string) => Number(v.replace(/\D/g, "")) || 0;
+
+/**
+ * Catalogue address of the classic form: the clean landing URL where one exists
+ * (/ru/turkey/alanya/sale/apartments/2-bedrooms/), GET parameters only for the rest.
+ */
+export function classicHref(s: Classic, types: { value: string; residential: boolean }[], lang: Lang) {
+  const params = new URLSearchParams();
+  // Features have landings only under a property type; apartments are most of the catalogue.
+  const ty = types.find((x) => x.value === (s.type || (s.feature ? "apartments" : "")));
+  let feat = s.feature;
+  if (!feat && ty?.residential && Number(s.rooms) >= 1 && Number(s.rooms) <= 4) feat = s.rooms === "1" ? "1-bedroom" : `${s.rooms}-bedrooms`;
+  else if (s.rooms) params.set("rooms", s.rooms);
+  const maxN = digits(s.max);
+  const minN = digits(s.min);
+  if (ty?.residential && !feat && maxN && !minN && LANDING_BUDGETS.includes(maxN)) feat = `price-to-${maxN}`;
+  else {
+    if (minN) params.set("price_from", String(minN));
+    if (maxN) params.set("price_to", String(maxN));
+  }
+  const parts = [s.city, s.city && s.district, (ty || params.size) && "sale", ty?.value, ty && feat].filter(Boolean);
+  const path = `/${lang}/turkey/${parts.map((p) => `${p}/`).join("")}`;
+  return params.size ? `${path}?${params}` : path;
+}
+
+/** The fields of the classic form filled from what the AI search understood. */
+export function fromAi(r: AiResult): Classic {
+  return {
+    ...EMPTY,
+    city: r.city ?? "",
+    district: r.district ?? "",
+    type: r.type ?? "",
+    feature: r.features[0] ?? "",
+    rooms: r.rooms === undefined ? "" : String(Math.min(r.rooms, 5)),
+    min: r.priceFrom ? String(r.priceFrom) : "",
+    max: r.priceTo ? String(r.priceTo) : "",
+  };
+}

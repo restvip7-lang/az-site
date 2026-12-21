@@ -1,7 +1,13 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import AiPanel from "@/components/home/AiSearch";
+import { parseRequest, requestHref, withoutChips, type AiVocab, type ChipKey } from "@/lib/ai-search";
+import { EMPTY, classicHref, digits, fromAi, type Classic } from "@/lib/hero-search";
+import { objects } from "@/lib/format";
 import { trIn } from "@/lib/lang";
+import { track } from "@/lib/track";
 import { useLang } from "@/lib/use-lang";
 
 export interface HeroOptions {
@@ -13,123 +19,238 @@ export interface HeroOptions {
   features: { value: string; label: string }[];
 }
 
-const LANDING_BUDGETS = [100_000, 150_000, 200_000];
-const ROOMS = ["0", "1", "2", "3", "4", "5"];
+/** Number of properties behind a catalogue address, from the cached listing API (null while unknown). */
+async function countOf(href: string, signal?: AbortSignal) {
+  const [path, qs = ""] = href.split("?");
+  try {
+    const r = await fetch(`/api/listing/?count=1&path=${encodeURIComponent(path)}${qs ? `&${qs}` : ""}`, { signal });
+    return r.ok ? ((await r.json()) as { total: number }).total : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Live count for the search button; keeps the last number while the next one loads. */
+function useCount(href: string | null) {
+  const [count, setCount] = useState<{ href: string; n: number | null } | null>(null);
+  useEffect(() => {
+    if (!href) return;
+    const ac = new AbortController();
+    const timer = setTimeout(async () => {
+      const n = await countOf(href, ac.signal);
+      if (!ac.signal.aborted) setCount({ href, n });
+    }, 250);
+    return () => { clearTimeout(timer); ac.abort(); };
+  }, [href]);
+  return href && count ? count.n : null;
+}
+
+const ROOMS: [string, string, string][] = [["0", "Студия", "Studio"], ["1", "1+1", "1+1"], ["2", "2+1", "2+1"], ["3", "3+1", "3+1"], ["4", "4+1", "4+1"], ["5", "5+1 и больше", "5+1 and more"]];
 
 /**
- * Hero search in the layout of azpo.ru (location, district, type, advantage, price, rooms).
- * Unlike azpo.ru it sends the visitor to the matching clean landing URL
- * (/ru/turkey/alanya/sale/apartments/2-bedrooms/), never to a ?query of the catalogue,
- * and adds GET parameters only for what has no landing page.
+ * Hero search: the classic filters of azpo.ru with a live count on the button, and next to it
+ * an "AI search" button that turns the same card into one line in the visitor's own words.
+ * Going back to the filters fills them with what the AI understood.
  */
-export default function HeroSearch({ options }: { options: HeroOptions }) {
+export default function HeroSearch({ options, vocab }: { options: HeroOptions; vocab: AiVocab }) {
   const router = useRouter();
   const lang = useLang();
   const t = (ru: string, en: string) => trIn(lang, ru, en);
-  const [city, setCity] = useState("");
-  const [district, setDistrict] = useState("");
-  const districts = city ? options.districts[city] ?? [] : [];
-  const [type, setType] = useState("");
-  const [feature, setFeature] = useState("");
-  const [rooms, setRooms] = useState("");
-  const [min, setMin] = useState("");
-  const [max, setMax] = useState("");
+  const uid = useId();
+  const aiInput = useRef<HTMLInputElement>(null);
 
-  const go = (e: React.FormEvent) => {
-    e.preventDefault();
-    const params = new URLSearchParams();
-    // Features have landings only under a property type; apartments are most of the catalogue.
-    const ty = options.types.find((x) => x.value === (type || (feature ? "apartments" : "")));
-    let feat = feature;
-    if (!feat && ty?.residential && Number(rooms) >= 1 && Number(rooms) <= 4) feat = rooms === "1" ? "1-bedroom" : `${rooms}-bedrooms`;
-    else if (rooms) params.set("rooms", rooms);
-    const maxN = Number(max.replace(/\D/g, ""));
-    const minN = Number(min.replace(/\D/g, ""));
-    if (ty?.residential && !feat && maxN && !minN && LANDING_BUDGETS.includes(maxN)) feat = `price-to-${maxN}`;
-    else {
-      if (maxN) params.set("price_to", String(maxN));
-      if (minN) params.set("price_from", String(minN));
+  const [mode, setMode] = useState<"classic" | "ai">("classic");
+  const [s, setS] = useState<Classic>(EMPTY);
+  const [more, setMore] = useState(false);
+  const [filled, setFilled] = useState(false);
+  const set = (patch: Partial<Classic>) => { setS((v) => ({ ...v, ...patch })); setFilled(false); };
+
+  const [text, setText] = useState("");
+  const [off, setOff] = useState<Set<ChipKey>>(new Set());
+  const [tried, setTried] = useState(false);
+  const [busy, setBusy] = useState(false);
+  // No exact match: the request without one of its conditions, with counts.
+  const [near, setNear] = useState<{ label: string; href: string; n: number }[] | null>(null);
+  const parsed = useMemo(() => parseRequest(text, vocab, lang), [text, vocab, lang]);
+  const result = useMemo(() => withoutChips(parsed, off), [parsed, off]);
+
+  const id = s.id.replace(/\D/g, "");
+  const href = mode === "classic" ? (id ? null : classicHref(s, options.types, lang)) : result.chips.length ? requestHref(result, vocab, lang) : null;
+  const n = useCount(href);
+  const districts = s.city ? options.districts[s.city] ?? [] : [];
+  const dirty = Object.values(s).some(Boolean);
+
+  // Render the AI field within the tap itself, so phones open the keyboard on focus.
+  const toAi = () => {
+    flushSync(() => setMode("ai"));
+    aiInput.current?.focus();
+  };
+  const toClassic = () => {
+    if (result.chips.length) {
+      setS(fromAi(result));
+      setFilled(true);
+      if (result.features.length || result.district) setMore(true);
     }
-    const parts = [city, city && district, (ty || params.size) && "sale", ty?.value, ty && feat].filter(Boolean);
-    const path = `/${lang}/turkey/${parts.map((p) => `${p}/`).join("")}`;
-    router.push(params.size ? `${path}?${params}` : path);
+    setMode("classic");
   };
 
-  const label = "mb-1.5 block text-[13px] font-bold text-white sm:text-ink";
-  const sel = "field select-chevron cursor-pointer pr-9 disabled:cursor-not-allowed disabled:bg-[#e1e8f0]";
-  const money = (v: string) => (v ? Number(v.replace(/\D/g, "")).toLocaleString(lang === "en" ? "en-GB" : "ru-RU") : "");
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (mode === "classic") return router.push(id ? `/${lang}/property-turkey/${id}/` : href!);
+    setTried(true);
+    setNear(null);
+    if (!href || busy) return;
+    track("ai_search", { q: text.slice(0, 120), chips: result.chips.length });
+    setBusy(true);
+    const total = n ?? (await countOf(href));
+    if (total !== 0) return router.push(href);
+    // Nothing matches all conditions: offer the request without one of them, the fullest lists first.
+    const alts = await Promise.all(result.chips.filter((c) => c.key !== "city").map(async (c) => {
+      const h = requestHref(withoutChips(result, new Set([...off, c.key])), vocab, lang);
+      return { label: c.label, href: h, n: (await countOf(h)) ?? 0 };
+    }));
+    setNear(alts.filter((o) => o.n > 0).sort((a, b) => b.n - a.n).slice(0, 3));
+    setBusy(false);
+  };
+
+  const label = "mb-1.5 block text-[13px] font-bold text-ink";
+  const sel = "field select-chevron cursor-pointer pr-9 disabled:cursor-not-allowed disabled:bg-[#eef2f6] disabled:text-muted";
+  const money = (v: string) => (v ? digits(v).toLocaleString(lang === "en" ? "en-GB" : "ru-RU") : "");
+  // On a phone the button is half the width: the number alone, without "объектов".
+  const [go, goShort] = id
+    ? [t(`Открыть ID ${id}`, `Open ID ${id}`), t(`Открыть ID ${id}`, `Open ID ${id}`)]
+    : mode === "ai" && !href ? [t("Найти", "Search"), t("Найти", "Search")]
+    : n === null ? [t("Показать объекты", "Show properties"), t("Показать", "Show")]
+    : n === 0 ? [t("Нет объектов", "No properties"), t("Нет объектов", "None found")]
+    : [t(`Показать ${objects(n, lang)}`, `Show ${objects(n, lang)}`), t(`Показать ${n}`, `Show ${n}`)];
 
   return (
     <form
-      onSubmit={go}
+      onSubmit={submit}
       role="search"
       aria-label={t("Поиск недвижимости", "Property search")}
-      className="rounded-[30px] bg-white/15 p-4 ring-1 ring-white/40 backdrop-blur-xl sm:bg-white/60 sm:p-6 lg:rounded-[40px] lg:px-8"
+      className="rounded-[30px] bg-white p-4 text-left shadow-[0_30px_60px_-30px_rgb(14_32_56/0.7)] sm:p-6 lg:rounded-[40px] lg:px-8"
     >
-      <div className="grid gap-x-5 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
-        <label className="block">
-          <span className={label}>{t("Местоположение", "Location")}</span>
-          <select value={city} onChange={(e) => { setCity(e.target.value); setDistrict(""); }} className={sel}>
-            <option value="">{t("Город", "City")}</option>
-            {options.cities.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-          </select>
-        </label>
-        <label className="block">
-          <span className={label}>{t("Район", "Area")}</span>
-          <select value={district} onChange={(e) => setDistrict(e.target.value)} disabled={!districts.length} className={sel}>
-            <option value="">{city ? t("Все районы", "All areas") : t("Районы", "Areas")}</option>
-            {districts.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
-          </select>
-        </label>
-        <label className="block">
-          <span className={label}>{t("Тип объекта", "Property type")}</span>
-          <select value={type} onChange={(e) => setType(e.target.value)} className={sel}>
-            <option value="">{t("Тип объекта", "Property type")}</option>
-            {options.types.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </select>
-        </label>
-        <label className="block">
-          <span className={label}>{t("Преимущество", "Advantage")}</span>
-          <select value={feature} onChange={(e) => setFeature(e.target.value)} className={sel}>
-            <option value="">{t("Преимущество", "Advantage")}</option>
-            {options.features.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </select>
-        </label>
-
-        <fieldset className="sm:col-span-2">
-          <legend className={label}>{t("Цена, €", "Price, €")}</legend>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="relative block">
-              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xs text-muted">{t("Мин", "Min")}</span>
-              <input inputMode="numeric" value={money(min)} onChange={(e) => setMin(e.target.value)} placeholder="0" aria-label={t("Цена от, €", "Price from, €")} className="field pl-12 tabular-nums" />
+      {mode === "classic" ? (
+        <>
+          {filled && (
+            <p role="status" className="mb-3 rounded-[16px] bg-brand-50 px-4 py-2.5 text-[13px] text-brand-700">
+              {t("Заполнили поля по вашему запросу. Проверьте и нажмите «Показать».", "We filled in the fields from your request. Check them and press “Show”.")}
+            </p>
+          )}
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-x-4">
+            <label className="block min-w-0">
+              <span className={label}>{t("Город", "City")}</span>
+              <select value={s.city} onChange={(e) => set({ city: e.target.value, district: "" })} className={sel}>
+                <option value="">{t("Все города", "All cities")}</option>
+                {options.cities.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+              </select>
             </label>
-            <label className="relative block">
-              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xs text-muted">{t("Макс", "Max")}</span>
-              <input inputMode="numeric" value={money(max)} onChange={(e) => setMax(e.target.value)} placeholder={t("без ограничений", "no limit")} aria-label={t("Цена до, €", "Price up to, €")} className="field pl-14 tabular-nums" />
+            <label className="block min-w-0">
+              <span className={label}>{t("Район", "Area")}</span>
+              <select value={s.district} onChange={(e) => set({ district: e.target.value })} disabled={!districts.length} className={sel}>
+                <option value="">{s.city ? t("Все районы", "All areas") : t("Сначала город", "Pick a city")}</option>
+                {districts.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
+              </select>
             </label>
-          </div>
-        </fieldset>
+            <label className="block min-w-0">
+              <span className={label}>{t("Тип объекта", "Property type")}</span>
+              <select value={s.type} onChange={(e) => set({ type: e.target.value })} className={sel}>
+                <option value="">{t("Любой", "Any")}</option>
+                {options.types.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            </label>
+            <label className="block min-w-0">
+              <span className={label}>{t("Комнаты", "Bedrooms")}</span>
+              <select value={s.rooms} onChange={(e) => set({ rooms: e.target.value })} className={sel}>
+                <option value="">{t("Любые", "Any")}</option>
+                {ROOMS.map(([v, ru, en]) => <option key={v} value={v}>{t(ru, en)}</option>)}
+              </select>
+            </label>
 
-        <fieldset className="sm:col-span-2">
-          <legend className={label}>{t("Всего комнат", "Bedrooms")}</legend>
-          <div className="flex h-12 items-center justify-between gap-1 rounded-full bg-white/70 px-1">
-            {ROOMS.map((r) => (
-              <button
-                key={r}
-                type="button"
-                aria-pressed={rooms === r}
-                onClick={() => setRooms(rooms === r ? "" : r)}
-                className="h-10 flex-1 rounded-full text-[13px] font-bold text-[#484848] transition-colors hover:text-brand-500 aria-pressed:bg-brand-500 aria-pressed:text-white sm:text-sm"
-              >
-                {r === "5" ? t("Более", "5+") : `${r}+1`}
-              </button>
-            ))}
+            <fieldset className="col-span-2 min-w-0">
+              <legend className={label}>{t("Цена, €", "Price, €")}</legend>
+              <div className="grid grid-cols-2 gap-3">
+                <input inputMode="numeric" value={money(s.min)} onChange={(e) => set({ min: e.target.value })} placeholder={t("от", "from")} aria-label={t("Цена от, €", "Price from, €")} className="field tabular-nums" />
+                <input inputMode="numeric" value={money(s.max)} onChange={(e) => set({ max: e.target.value })} placeholder={t("до", "up to")} aria-label={t("Цена до, €", "Price up to, €")} className="field tabular-nums" />
+              </div>
+            </fieldset>
+
+            <button
+              type="button"
+              onClick={() => setMore((v) => !v)}
+              aria-expanded={more}
+              aria-controls={`${uid}-more`}
+              className="col-span-2 -my-1 flex h-9 items-center gap-2 justify-self-start text-sm font-bold text-brand-500 lg:hidden"
+            >
+              <span aria-hidden className="flex h-5 w-5 items-center justify-center rounded-[6px] border-[1.5px] border-current text-xs leading-none">{more ? "−" : "+"}</span>
+              {t("Ещё: преимущество, ID объекта", "More: advantage, property ID")}
+            </button>
+            <div id={`${uid}-more`} className={more ? "contents" : "contents max-lg:hidden"}>
+              <label className="block min-w-0">
+                <span className={label}>{t("Преимущество", "Advantage")}</span>
+                <select value={s.feature} onChange={(e) => set({ feature: e.target.value })} className={sel}>
+                  <option value="">{t("Любое", "Any")}</option>
+                  {options.features.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>
+              </label>
+              <label className="block min-w-0">
+                <span className={label}>{t("ID объекта", "Property ID")}</span>
+                <input inputMode="numeric" autoComplete="off" value={s.id} onChange={(e) => set({ id: e.target.value })} placeholder={t("например, 1094", "e.g. 1094")} className="field tabular-nums" />
+              </label>
+            </div>
           </div>
-        </fieldset>
+        </>
+      ) : (
+        <AiPanel
+          lang={lang}
+          inputId={`${uid}-ai`}
+          inputRef={aiInput}
+          text={text}
+          onText={(v) => { setText(v); setOff(new Set()); setTried(false); setNear(null); }}
+          result={result}
+          onRemove={(k) => { setOff(new Set(off).add(k)); setNear(null); }}
+          tried={tried}
+          near={near}
+        />
+      )}
+
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
+        {mode === "ai" ? (
+          <button type="button" onClick={toClassic} className="flex h-10 items-center gap-2 text-sm font-bold text-brand-500 hover:text-brand-700">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
+            {result.chips.length ? t("Перенести в обычный поиск", "Move to the filters") : t("Обычный поиск", "Filters")}
+          </button>
+        ) : dirty ? (
+          <button type="button" onClick={() => { setS(EMPTY); setFilled(false); }} className="hidden h-10 text-sm text-muted underline underline-offset-4 hover:text-ink lg:block">
+            {t("Сбросить", "Reset")}
+          </button>
+        ) : null}
+        <div className="flex w-full gap-2 sm:ml-auto sm:w-auto">
+          {mode === "classic" && (
+            <button
+              type="button"
+              onClick={toAi}
+              className="btn h-12 shrink-0 !px-4 !py-0 bg-brand-50 text-brand-500 ring-1 ring-inset ring-brand-200 hover:bg-brand-100 sm:!px-5"
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden className="text-sky">
+                <path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z" /><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" />
+              </svg>
+              {t("ИИ-поиск", "AI search")}
+            </button>
+          )}
+          <button type="submit" aria-busy={busy} className="btn btn-primary h-12 min-w-0 flex-1 !px-5 !py-0 tabular-nums sm:min-w-[250px]">
+            <span className="truncate sm:hidden" aria-hidden>{goShort}</span>
+            <span className="truncate max-sm:sr-only">{go}</span>
+          </button>
+        </div>
       </div>
-      <div className="mt-4 flex justify-end">
-        <button className="btn btn-primary h-12 w-full !py-0 sm:w-56">{t("Поиск", "Search")}</button>
-      </div>
+      {mode === "classic" && n === 0 && (
+        <p role="status" className="mt-3 text-pretty text-[13px] text-ink">
+          {t("По этим условиям объектов нет. Уберите одно из условий, попробуйте ИИ-поиск или ", "Nothing matches these conditions. Drop one of them, try the AI search or ")}
+          <a href="#consult" className="font-bold text-brand-500 underline underline-offset-2">{t("попросите эксперта подобрать", "ask an expert to pick")}</a>.
+        </p>
+      )}
     </form>
   );
 }

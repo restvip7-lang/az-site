@@ -17,11 +17,14 @@ export async function GET(req: NextRequest) {
   if (!parsed || parsed.kind !== "listing") return NextResponse.json({ error: "not a listing" }, { status: 404 });
 
   const items = applyFilters(select(all, parsed.q), parseFilters(sp), (t) => FEATURE_BY_SLUG[t]?.test);
+  const cache = { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" };
+  // The hero search only needs the number for its button.
+  if (sp.get("count")) return NextResponse.json({ total: items.length }, { headers: cache });
   const page = Math.max(1, Number(sp.get("page")) || 1);
   // The teasers' names, links and chips follow the language of the page that asks.
   const slice = withLang(m[1], () => items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((p) => toCard(p, 1)));
   return NextResponse.json(
     { items: slice, total: items.length, page, pages: Math.max(1, Math.ceil(items.length / PAGE_SIZE)) },
-    { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" } },
+    { headers: cache },
   );
 }

@@ -12,12 +12,11 @@ import { R } from "@/lib/routes";
 import { REVIEWS, TEAM } from "@/lib/content";
 import { seoFor, withSeo } from "@/lib/admin/seo";
 import PropertyCard from "@/components/PropertyCard";
-import type { HeroOptions } from "@/components/HeroSearch";
+import HeroSearch, { type HeroOptions } from "@/components/HeroSearch";
 import { Faq } from "@/components/catalog-blocks";
 import HeroVideo from "@/components/HeroVideo";
 import { Cover, articleDate } from "@/components/blog";
 import { ArrowDot, SectionHead } from "@/components/ui";
-import AiSearch from "@/components/home/AiSearch";
 import SelectionForm from "@/components/home/SelectionForm";
 import { AreaPrices, BuySteps, GoalCollections, MoreLink, SafeDeal, Section, TeamStrip, type AreaRow, type Goal } from "@/components/home/sections";
 import type { AiVocab } from "@/lib/ai-search";
@@ -193,11 +192,6 @@ export default async function Home({ params }: Props) {
     types: TYPES.filter((t) => all.some((p) => p.types.includes(t.api))).map((t) => ({ slug: t.slug, label: t.name, residential: t.residential })),
     features: FEATURES.filter((f) => !f.slug.startsWith("price-") && !/bedroom/.test(f.slug)).map((f) => ({ slug: f.slug, label: f.label })),
   };
-  const heroQuick = [
-    { label: cityName("alanya"), href: listingPath({ city: "alanya" }) },
-    { label: cityName("antalya"), href: listingPath({ city: "antalya" }) },
-    { label: tr("Под гражданство", "For citizenship"), href: listingPath({ deal: "sale", type: "apartments", feature: "citizenship" }) },
-  ];
 
   const goals: Goal[] = ([
     [tr("Для гражданства", "For citizenship"), tr("Объекты от $400 000 под программу гражданства", "Properties from $400,000 that qualify for citizenship"), { deal: "sale", type: "apartments", feature: "citizenship" }, "/img/types/pop2.webp"],
@@ -268,8 +262,8 @@ export default async function Home({ params }: Props) {
             <span aria-hidden className="absolute inset-y-0 left-0 flex w-12 items-center justify-center text-white transition-[left] duration-300 ease-out group-hover:left-[calc(100%-3rem)] group-focus-visible:left-[calc(100%-3rem)] motion-reduce:transition-none"><ArrowDot size={20} /></span>
             <span className="relative flex-1 text-center transition-colors duration-300 group-hover:text-white group-focus-visible:text-white">{tr("Гражданство", "Citizenship")}</span>
           </Link>
-          <div className="mt-7 w-full max-w-[860px] animate-rise [animation-delay:260ms]">
-            <AiSearch vocab={vocab} options={options} quick={heroQuick} />
+          <div className="mt-7 w-full max-w-[1000px] animate-rise [animation-delay:260ms]">
+            <HeroSearch options={options} vocab={vocab} />
           </div>
         </div>
       </section>
