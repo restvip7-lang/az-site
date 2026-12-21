@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import LeadForm from "./LeadForm";
+import CurrencySwitch from "./CurrencySwitch";
+import Price from "./Price";
 import { MessengerIcon } from "./icons";
 import type { Expert } from "./ConsultCard";
 import { CONTACTS } from "@/lib/contacts";
@@ -15,8 +17,8 @@ import { useRotation } from "@/lib/use-rotation";
  * visit, then in turn, so all of them are shown equally) and the ways to ask about the object. "Записаться
  * на просмотр" opens the request form right in the card.
  */
-export function PriceCard({ price, note, sold, instalments, experts, waText, context }: {
-  price: string | null; note: string | null; sold: boolean; instalments: boolean;
+export function PriceCard({ value, currency, from, note, sold, instalments, experts, waText, context }: {
+  value: number | null; currency: "USD" | "EUR"; from: boolean; note: string | null; sold: boolean; instalments: boolean;
   experts: Expert[]; waText: string; context: string;
 }) {
   const lang = useLang();
@@ -31,8 +33,12 @@ export function PriceCard({ price, note, sold, instalments, experts, waText, con
         <p className="text-[28px] font-bold leading-none text-slate-500">{t("Продано", "Sold")}</p>
       ) : (
         <>
-          <p className="text-[32px] font-bold leading-none tabular-nums text-brand-500">{price ?? t("Цена по запросу", "Price on request")}</p>
+          <p className="text-[32px] font-bold leading-none tabular-nums text-brand-500">
+            {from && value ? <span className="mr-1.5 text-lg font-normal text-muted">{t("от", "from")}</span> : null}
+            <Price value={value} currency={currency} />
+          </p>
           {note && <p className="mt-2 text-sm tabular-nums text-slate-600">{note}</p>}
+          {value ? <CurrencySwitch variant="chips" className="mt-3" /> : null}
           {instalments && <a href="#instalments" className="mt-2 inline-block text-sm font-bold text-brand-500 underline decoration-sky decoration-2 underline-offset-4">{t("Рассчитать рассрочку", "Instalment calculator")}</a>}
         </>
       )}

@@ -3,13 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { getAllProperties, getPropertyDetails, toCard, type Property } from "@/lib/api";
 import { listingPath } from "@/lib/catalog";
-import { formatPrice, objects } from "@/lib/format";
+import { objects } from "@/lib/format";
 import { cityName, districtName } from "@/lib/geo";
 import { cardPath, objectName, roomsLabel } from "@/lib/paths";
 import { R } from "@/lib/routes";
 import { isEn, setLang, tr } from "@/lib/lang";
 import { TAG_EN } from "@/lib/vocab-en";
 import PropertyCard from "@/components/PropertyCard";
+import Price from "@/components/Price";
 import { Breadcrumbs } from "@/components/catalog-blocks";
 import { FavActions, FavCompare, FavEmptyGate, FavSync, type CmpItem } from "@/components/FavTools";
 
@@ -126,7 +127,7 @@ export default async function Favorites({ params, searchParams }: Props) {
         </>
       ),
       cells: [
-        <>{p.priceMax ? tr("от ", "from ") : ""}{formatPrice(p.price, p.currency)}</>,
+        <>{p.priceMax ? tr("от ", "from ") : ""}<Price value={p.price} currency={p.currency} /></>,
         pm ? `${pm.toLocaleString(en ? "en-GB" : "ru-RU")} €` : "—",
         <Link key="d" href={listingPath({ city: p.city, district: p.districtSlug ?? undefined })} className="font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500">
           {p.districtSlug ? `${where}, ${cityName(p.city)}` : where}

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { PropertyCard as Card } from "@/lib/api";
-import { formatPrice } from "@/lib/format";
+import Price from "./Price";
 import { cityName, districtName } from "@/lib/geo";
 import { roomsLabel } from "@/lib/paths";
 import { trIn } from "@/lib/lang";
@@ -70,7 +70,7 @@ export default function PropertyCard({ p, priority = false, list = false }: { p:
           <div className="mt-auto flex items-center gap-2 pt-4">
             <p className="mr-auto min-w-0 text-[20px] font-bold leading-none tabular-nums text-brand-500">
               {p.priceMax ? <span className="mr-1 text-[13px] font-normal text-muted">{t("от", "from")}</span> : null}
-              {formatPrice(p.price, p.currency, lang)}
+              <Price value={p.price} currency={p.currency} />
             </p>
             <a href={wa} target="_blank" rel="noopener" aria-label={t(`Спросить про ID ${p.id} в WhatsApp`, `Ask about ID ${p.id} on WhatsApp`)} className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#25d366] text-white transition-[filter] hover:brightness-95"><MessengerIcon name="whatsapp" /></a>
             <a href={CONTACTS.telegram} target="_blank" rel="noopener" aria-label="Telegram" className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2aabee] text-white transition-[filter] hover:brightness-95"><MessengerIcon name="telegram" /></a>

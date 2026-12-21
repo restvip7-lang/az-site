@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { PropertyCard as Card } from "@/lib/api";
 import { CONTACTS } from "@/lib/contacts";
-import { formatPrice } from "@/lib/format";
+import Price from "./Price";
 import { cityName, districtName } from "@/lib/geo";
 import { trIn } from "@/lib/lang";
 import FavButton from "./FavButton";
@@ -47,7 +47,7 @@ export default function ComplexCard({ p, priority = false }: { p: Card; priority
             <Link href={p.href} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{p.title}</Link>
           </h3>
           <p className="mt-3 text-[24px] font-bold leading-tight tabular-nums text-brand-500">
-            {p.price ? <>{p.priceMax ? <span className="mr-1 text-[15px] font-normal text-muted">{t("от", "from")}</span> : null}{formatPrice(p.price, p.currency, lang)}{p.priceMax ? <span className="text-[16px] font-normal text-muted"> – {formatPrice(p.priceMax, p.currency, lang)}</span> : null}</> : t("Цена по запросу", "Price on request")}
+            {p.price ? <>{p.priceMax ? <span className="mr-1 text-[15px] font-normal text-muted">{t("от", "from")}</span> : null}<Price value={p.price} currency={p.currency} />{p.priceMax ? <span className="text-[16px] font-normal text-muted"> – <Price value={p.priceMax} currency={p.currency} /></span> : null}</> : t("Цена по запросу", "Price on request")}
           </p>
           {area && <p className="mt-1 text-sm text-slate-600">{t("Площадь", "Area")}: {area}</p>}
           {rooms.length > 0 && (

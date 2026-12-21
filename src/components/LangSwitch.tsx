@@ -13,7 +13,7 @@ const LABEL: Record<Lang, { short: string; name: string }> = {
 };
 
 /** Sections that exist in Russian only. */
-const RU_ONLY = /^\/(blog|team\/[^/]+)\//;
+const RU_ONLY = /^\/blog\//;
 
 export function langHref(path: string, to: Lang) {
   const rest = path.replace(/^\/(ru|en)(?=\/|$)/, "") || "/";

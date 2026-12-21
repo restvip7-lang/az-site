@@ -5,6 +5,7 @@ import {
   INDEX_MIN, TYPED_FEATURES, TYPES, crumbs, listingPath, select, type GeoIndex, type Query,
 } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
+import Price from "./Price";
 import type { RubRates } from "@/lib/fx";
 import { cityIn, cityName, districtName } from "@/lib/geo";
 import { objectName, roomsLabel } from "@/lib/paths";
@@ -241,7 +242,9 @@ export default function ObjectPage({ d, all, geo, rates }: { d: Details; all: Pr
         <div id="lead" className="h-fit scroll-mt-28 lg:sticky lg:top-24 lg:order-last">
           <PriceCard
             sold={!!sold}
-            price={p.price ? `${p.priceMax ? tr("от ", "from ") : ""}${formatPrice(p.price, p.currency)}` : null}
+            value={p.price}
+            currency={p.currency}
+            from={!!p.priceMax}
             note={[conv && `≈ ${conv.slice(0, 2).join(" · ")}`, perM2 && `${perM2}/${tr("м²", "m²")}`].filter(Boolean).join(" · ") || null}
             instalments={instalments}
             experts={experts(isEn())}
@@ -354,7 +357,7 @@ export default function ObjectPage({ d, all, geo, rates }: { d: Details; all: Pr
       {!sold && (
         <nav aria-label={tr("Связаться по объекту", "Ask about this property")} className="fixed inset-x-0 bottom-0 z-50 flex items-center gap-2 border-t border-black/5 bg-white px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-16px_rgb(22_52_87/0.5)] md:hidden">
           <a href="#lead" className="min-w-0 flex-1">
-            <span className="block truncate text-lg font-bold leading-tight tabular-nums text-brand-500">{p.priceMax ? tr("от ", "from ") : ""}{formatPrice(p.price, p.currency)}</span>
+            <span className="block truncate text-lg font-bold leading-tight tabular-nums text-brand-500">{p.priceMax ? tr("от ", "from ") : ""}<Price value={p.price} currency={p.currency} /></span>
             <span className="block text-xs text-slate-500">ID {p.id} · {tr("записаться на просмотр", "book a viewing")}</span>
           </a>
           <a href={`${CONTACTS.whatsapp}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener" aria-label="WhatsApp" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white"><MessengerIcon name="whatsapp" /></a>

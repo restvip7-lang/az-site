@@ -9,6 +9,7 @@ import { CONTACTS } from "@/lib/contacts";
 import { routes } from "@/lib/routes";
 import { useLang } from "@/lib/use-lang";
 import LangSwitch from "./LangSwitch";
+import CurrencySwitch from "./CurrencySwitch";
 import { MessengerIcon } from "./icons";
 
 export interface MenuCity { href: string; label: string; count: number; districts: { href: string; label: string }[] }
@@ -97,6 +98,7 @@ export default function Header({ cities, types, picks, projects }: { cities: Men
           <a href={CONTACTS.phoneHref} className="ml-auto flex items-center gap-1.5 font-bold tabular-nums text-white hover:text-sky"><MessengerIcon name="phone" size={14} />{CONTACTS.phone}</a>
           <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="flex items-center gap-1.5 hover:text-white"><MessengerIcon name="whatsapp" size={14} />WhatsApp</a>
           <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="flex items-center gap-1.5 hover:text-white"><MessengerIcon name="telegram" size={14} />Telegram</a>
+          <CurrencySwitch dark />
           <LangSwitch dark className="!text-[11px]" />
         </div>
       </div>
@@ -189,7 +191,7 @@ export default function Header({ cities, types, picks, projects }: { cities: Men
             </div>
             <div className="mt-5 flex items-center justify-between">
               <a href={`mailto:${CONTACTS.email}`} className="text-slate-600">{CONTACTS.email}</a>
-              <LangSwitch className="ring-1 ring-line" />
+              <div className="flex items-center gap-2"><CurrencySwitch /><LangSwitch className="ring-1 ring-line" /></div>
             </div>
           </div>
         )}
