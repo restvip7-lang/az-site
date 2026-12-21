@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { CONTACTS } from "@/lib/contacts";
 import { routes } from "@/lib/routes";
 import { trIn } from "@/lib/lang";
@@ -19,6 +19,18 @@ const PLACES: [string, string][] = [
   ["Другое место", "Another place"],
 ];
 
+const ROUTE_EVENT = "azpo:transfer-route";
+
+/** A route card button: fills "from" and "to" in the form below and scrolls to it. */
+export function RoutePick({ from, to, label, className }: { from: number; to: number; label: string; className?: string }) {
+  return (
+    <button type="button" className={className} onClick={() => {
+      window.dispatchEvent(new CustomEvent(ROUTE_EVENT, { detail: { from, to } }));
+      document.getElementById("book")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }}>{label}</button>
+  );
+}
+
 type State = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "error"; text: string };
 
 /**
@@ -34,6 +46,14 @@ export default function TransferForm() {
   const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState("");
   const [state, setState] = useState<State>({ kind: "idle" });
+  useEffect(() => {
+    const pick = (e: Event) => {
+      const { from, to } = (e as CustomEvent<{ from: number; to: number }>).detail;
+      setF((v) => ({ ...v, from: String(from), to: String(to) }));
+    };
+    window.addEventListener(ROUTE_EVENT, pick);
+    return () => window.removeEventListener(ROUTE_EVENT, pick);
+  }, []);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setF({ ...f, [k]: e.target instanceof HTMLInputElement && e.target.type === "checkbox" ? e.target.checked : e.target.value });
   const place = (i: string) => PLACES[Number(i)][0];
