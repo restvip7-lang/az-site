@@ -8,6 +8,7 @@ import { trIn, type Lang } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 import { FILTER_KEYS, SORTS, SORTS_EN } from "@/lib/listing";
 import PropertyCard from "./PropertyCard";
+import ComplexCard from "./ComplexCard";
 
 /** Tiles or a list: the visitor's choice, remembered in this browser. */
 type View = "grid" | "list";
@@ -67,8 +68,8 @@ const pagePath = (base: string, n: number) => (n > 1 ? `${base}page-${n}/` : bas
  * and moves the address to /page-N/.
  */
 export default function CatalogListing({
-  initial, total, page, pages, basePath, nav,
-}: { initial: Card[]; total: number; page: number; pages: number; basePath: string; nav: Nav }) {
+  initial, total, page, pages, basePath, nav, complexes = false,
+}: { initial: Card[]; total: number; page: number; pages: number; basePath: string; nav: Nav; complexes?: boolean }) {
   const router = useRouter();
   const lang = useLang();
   const t = (ru: string, en: string) => trIn(lang, ru, en);
@@ -261,17 +262,19 @@ export default function CatalogListing({
           </p>
           <div className="flex items-center gap-3">
             {filtered && <button type="button" className="text-sm font-bold text-brand-500 underline-offset-4 hover:underline" onClick={reset}>{t("Сбросить фильтры", "Reset filters")}</button>}
-            <ViewToggle view={view} lang={lang} />
+            {!complexes && <ViewToggle view={view} lang={lang} />}
             <SortSelect lang={lang} value={params.sort} onChange={(v) => setParam("sort", v)} />
           </div>
         </div>
       </div>
 
       {items.length ? (
-        <ul className={`grid transition-opacity duration-200 ${view === "list" ? "gap-4" : "gap-5 sm:grid-cols-2 2xl:grid-cols-3"} ${loading ? "opacity-60" : ""}`}>
+        <ul className={`grid transition-opacity duration-200 ${view === "list" || complexes ? "gap-4" : "gap-5 sm:grid-cols-2 2xl:grid-cols-3"} ${loading ? "opacity-60" : ""}`}>
           {items.map((p, i) => (
             <li key={p.id} className={i >= firstNew.current && firstNew.current > 0 ? "animate-rise" : ""} style={i >= firstNew.current && firstNew.current > 0 ? { animationDelay: `${Math.min(i - firstNew.current, 8) * 40}ms` } : undefined}>
-              <PropertyCard p={p} list={view === "list"} priority={i < 3 && page === 1 && !filtered} />
+              {complexes && p.isProject
+                ? <ComplexCard p={p} priority={i < 2 && page === 1 && !filtered} />
+                : <PropertyCard p={p} list={view === "list"} priority={i < 3 && page === 1 && !filtered} />}
             </li>
           ))}
         </ul>

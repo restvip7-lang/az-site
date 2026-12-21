@@ -215,7 +215,7 @@ function Listing({ q, all, geo, seo, guide }: { q: Query; all: Property[]; geo: 
       )}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
-        <CatalogListing key={basePath} initial={pageItems} total={items.length} page={q.page} pages={pages} basePath={basePath} nav={nav} />
+        <CatalogListing key={basePath} initial={pageItems} total={items.length} page={q.page} pages={pages} basePath={basePath} nav={nav} complexes={!!q.complexes} />
         <div className="hidden lg:block"><ConsultCard experts={experts(isEn())} context={h1(q, geo)} /></div>
       </div>
 

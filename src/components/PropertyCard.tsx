@@ -20,7 +20,7 @@ const CHIP_TAGS: [string, string, string][] = [
 ];
 
 /** Marks on the photo: a new build, citizenship in red, residence permit in green. */
-function flags(p: Card, t: (ru: string, en: string) => string) {
+export function flags(p: Card, t: (ru: string, en: string) => string) {
   const f: [string, string][] = [];
   if (p.isProject) f.push([t("Новостройка", "New build"), "bg-white text-brand-700"]);
   for (const [tag, ru, en] of CHIP_TAGS) if (p.tags.includes(tag)) f.push([t(ru, en), HIGHLIGHT[ru]]);
