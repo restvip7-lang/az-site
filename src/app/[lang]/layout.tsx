@@ -14,6 +14,8 @@ import Footer from "@/components/Footer";
 import FloatingContact from "@/components/FloatingContact";
 import ScrollTop from "@/components/ScrollTop";
 import FavToast from "@/components/FavToast";
+import RatesSeed from "@/components/RatesSeed";
+import { getEurPerUsd } from "@/lib/fx";
 import Consent from "@/components/Consent";
 import { R } from "@/lib/routes";
 import { INDEXABLE, JsonLd, SITE_NAME, SITE_URL, organizationLd } from "@/lib/site";
@@ -98,12 +100,14 @@ export default async function RootLayout({ children, params }: { children: React
     })
     .filter((p) => p.count >= INDEX_MIN);
   const projects = all.filter((p) => p.isProject).length;
+  const eurPerUsd = await getEurPerUsd();
   return (
     <html lang={lang}>
       <body className={`${lato.variable} flex min-h-screen flex-col pb-16 antialiased md:pb-0`}>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2">
           {tr("Перейти к содержанию", "Skip to content")}
         </a>
+        <RatesSeed eurPerUsd={eurPerUsd} />
         <Header cities={menu} types={types} picks={picks} projects={projects} />
         <main id="main" className="flex-1">{children}</main>
         <Footer />
