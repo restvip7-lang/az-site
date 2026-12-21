@@ -23,8 +23,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-const OFFICE = ["p1", "p3", "p2", "p5", "p4", "p6"].map((n) => `/img/about/office/${n}.webp`);
-const GALLERY = ["p1", "armn-1", "p2", "armn-2", "p-4", "armn-3", "p3", "armn-4", "armn-5", "p-5", "armn-6", "armn-7", "armn-8", "p-6", "armn-9", "armn-10", "armn-11", "armn-12"].map((n) => `/img/about/gallery/${n}.webp`);
+const OFFICE = ["gallery/armn-11", "office/p3", "gallery/armn-10", "gallery/p1"].map((n) => `/img/about/${n}.webp`);
+const GALLERY = ["p1", "armn-1", "p2", "armn-2", "armn-3", "p3", "armn-5", "p-5", "armn-6", "armn-7", "armn-8", "armn-12"].map((n) => `/img/about/gallery/${n}.webp`);
 
 const BRANCHES = [
   {
@@ -36,7 +36,7 @@ const BRANCHES = [
     address: "Fener mahallesi Bülent Ecevit Bulvarı Özdemir Plaza № 42/1, 07230 Muratpaşa/Antalya",
     map: "https://maps.app.goo.gl/uEwvNmATVzCg7hXm6",
     mapImg: "/img/about/maps/antalyamap.webp",
-    photos: [14, 9, 1, 4, 2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 15].map((n) => `/img/about/branch/antalya/antalya-${n}.webp`),
+    photos: [14, 1, 4, 2, 3, 5, 6, 10, 11, 12, 13, 15].map((n) => `/img/about/branch/antalya/antalya-${n}.webp`),
   },
   {
     id: "alanya",
@@ -154,7 +154,7 @@ export default async function About({ params }: Props) {
         <SectionHead
           n="05"
           kicker={tr("Наши отделения", "Our branches")}
-          title={en ? <>Three offices on the <span className="slant">coast</span> and in Istanbul</> : <>Три офиса на <span className="slant">побережье</span> и в Стамбуле</>}
+          title={en ? <>Two offices on the <span className="slant">coast</span></> : <>Два офиса на <span className="slant">побережье</span></>}
           sub={tr("Наши обязательства не заканчиваются после покупки недвижимости. Мы предоставляем широкий спектр послепродажных услуг, включая управление недвижимостью, координацию ремонта и помощь с юридическими документами. В Azpo мы не просто продаём квартиры — мы строим долгосрочные отношения, основанные на доверии, внимании к деталям и искренней заботе о Ваших интересах.", "Our commitment doesn't end when you buy a property. We offer a wide range of after-sales services, including property management, renovation coordination and help with legal documents. At Azpo we don't just sell apartments: we build long-term relationships based on trust, attention to detail and genuine care for your interests.")}
         />
         <div className="grid gap-10 sm:gap-14">
@@ -162,7 +162,7 @@ export default async function About({ params }: Props) {
             <article key={b.id} id={b.id} className="reveal scroll-mt-36 overflow-hidden rounded-[40px] bg-white">
               <div className={`grid lg:grid-cols-2 ${i % 2 ? "lg:[&>*:first-child]:order-2" : ""}`}>
                 <div className="p-6 sm:p-10">
-                  <p className="eyebrow text-brand-500/70">0{i + 1} / 03</p>
+                  <p className="eyebrow text-brand-500/70">0{i + 1} / 0{branches.length}</p>
                   <h3 className="mt-2 text-3xl font-bold tracking-tight text-ink sm:text-4xl">{b.title}</h3>
                   <p className="mt-4 leading-relaxed text-ink/75">{b.desc}</p>
                   <dl className="mt-6 space-y-3 text-sm">
