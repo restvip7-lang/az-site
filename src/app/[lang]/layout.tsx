@@ -12,6 +12,7 @@ import { INDEX_MIN, TYPES, geoIndex, listingPath, select, type Query } from "@/l
 import { cityName, districtName } from "@/lib/geo";
 import Footer from "@/components/Footer";
 import FloatingContact from "@/components/FloatingContact";
+import ScrollTop from "@/components/ScrollTop";
 import Consent from "@/components/Consent";
 import { R } from "@/lib/routes";
 import { INDEXABLE, JsonLd, SITE_NAME, SITE_URL, organizationLd } from "@/lib/site";
@@ -106,6 +107,7 @@ export default async function RootLayout({ children, params }: { children: React
         <main id="main" className="flex-1">{children}</main>
         <Footer />
         <FloatingContact />
+        <ScrollTop />
         <JsonLd data={organizationLd} />
         <Analytics />
         <SpeedInsights />
