@@ -3,7 +3,7 @@ import type { ServiceDef } from "./services";
 
 export const SERVICES_EN: Record<string, Partial<ServiceDef>> = {
   citizenship: {
-    photoAlt: "Istanbul, a view of the Bosphorus",
+    photoAlt: "The Turkish flag by the Ortaköy Mosque in Istanbul",
     menu: "Citizenship",
     hint: "A Turkish passport for property from $400,000",
     name: "Citizenship by investment",
@@ -13,7 +13,7 @@ export const SERVICES_EN: Record<string, Partial<ServiceDef>> = {
   "residence-permit": {
     menu: "Residence permit",
     hint: "A residence permit for the owner and family",
-    photoAlt: "Antalya, a view of the old town and the sea",
+    photoAlt: "A couple with keys moving into their own flat",
     facts: [["Property check", "before the deposit"], ["Whole family", "spouse and children"], ["Filing", "with a lawyer"]],
     badge: ["Does the property qualify?", "we check before you buy"],
     name: "Residence permit with a property purchase",
@@ -55,7 +55,7 @@ export const SERVICES_EN: Record<string, Partial<ServiceDef>> = {
   "due-diligence": {
     menu: "Property check",
     hint: "TAPU, debts and the developer before the deposit",
-    photoAlt: "A lawyer's office at AZPO in Antalya",
+    photoAlt: "A house model and a magnifying glass: checking a property before buying",
     facts: [["Before the deposit", "we check in advance"], ["Own lawyer", "on AZPO's staff"], ["Report", "with risks and advice"]],
     badge: ["A report before the deposit", "in plain words, no surprises"],
     name: "Legal due diligence",
@@ -98,7 +98,7 @@ export const SERVICES_EN: Record<string, Partial<ServiceDef>> = {
   "after-sales": {
     menu: "After-sales service",
     hint: "Furniture, rentals, bills and care",
-    photoAlt: "Lounge in the AZPO office in Antalya",
+    photoAlt: "A furnished flat with a sea view",
     facts: [["Keys", "we receive them for you"], ["Rentals", "and management"], ["Reports", "photo and video"]],
     badge: ["While you are away", "your apartment is looked after"],
     name: "After-sales service",
