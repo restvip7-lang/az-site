@@ -94,6 +94,9 @@ function pickBest(all: Property[], n: number) {
   return out;
 }
 
+// Card photo widths in the home carousels: a card is 82% of a phone screen, a quarter of the page on desktop.
+const CAROUSEL = "(max-width: 640px) 80vw, (max-width: 1024px) 50vw, 320px";
+
 const TEAM_HOME = ["resul", "hayri-yildirim", "muslim", "bahtiyar-akif", "nataliya-yudakova", "elena-gecher", "grigory-lazarev"];
 
 function homeFaqEn(all: Property[]) {
@@ -295,7 +298,7 @@ export default async function Home({ params }: Props) {
             {quick.map((l) => (
               <li key={l.href} className="shrink-0">
                 <Link href={l.href} className="inline-flex items-center gap-2 rounded-full border border-brand-500/25 bg-white px-4 py-2 text-sm text-brand-500 transition-colors hover:border-brand-500 hover:bg-brand-500 hover:text-white">
-                  {l.label}<span className="text-xs tabular-nums opacity-70">{l.n}</span>
+                  {l.label}<span className="text-xs tabular-nums opacity-90">{l.n}</span>
                 </Link>
               </li>
             ))}
@@ -307,7 +310,7 @@ export default async function Home({ params }: Props) {
       {best.length > 0 && (
         <Section title={tr("Лучшие предложения недели", "Best offers of the week")} sub={tr("Объекты, которые эксперты AZPO советуют посмотреть первыми", "Properties AZPO experts suggest you see first")}>
           <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-4">
-            {best.map((p, i) => <li key={p.id} className="w-[82%] shrink-0 snap-start sm:w-auto"><PropertyCard p={p} priority={i === 0} /></li>)}
+            {best.map((p, i) => <li key={p.id} className="w-[82%] shrink-0 snap-start sm:w-auto"><PropertyCard p={p} priority={i === 0} sizes={CAROUSEL} /></li>)}
           </ul>
           <MoreLink href={R.sale}>{tr("Весь каталог", "The whole catalogue")} · {total}</MoreLink>
         </Section>
@@ -332,7 +335,7 @@ export default async function Home({ params }: Props) {
         <section className={sec}>
           <SectionHead title={tr("Новостройки от застройщиков", "New builds from developers")} sub={tr("Проекты турецких застройщиков с рассрочкой до сдачи дома", "Projects by Turkish developers, often with instalments until completion")} />
           <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-4">
-            {projects.map((p) => <li key={p.id} className="w-[82%] shrink-0 snap-start sm:w-auto"><PropertyCard p={p} /></li>)}
+            {projects.map((p) => <li key={p.id} className="w-[82%] shrink-0 snap-start sm:w-auto"><PropertyCard p={p} sizes={CAROUSEL} /></li>)}
           </ul>
           <div className="mt-8 flex justify-center">
             <Link href={R.complexes} className="arrow-link"><span className="dot"><ArrowDot size={20} /></span>{tr("Все новостройки", "All new builds")}{projectsTotal ? ` · ${projectsTotal}` : ""}</Link>
@@ -413,7 +416,7 @@ export default async function Home({ params }: Props) {
           </ul>
           <Link href={R.reviews} className="group relative isolate mx-auto flex aspect-[4/3] w-full max-w-[420px] items-end justify-end overflow-hidden rounded-[40px] p-5">
             <Image src="/img/types/pop2.webp" alt="" fill sizes="420px" className="-z-10 object-cover transition-transform duration-700 group-hover:scale-105" />
-            <span className="flex items-center gap-2 rounded-[14px] bg-white/95 px-4 py-2 text-lg font-bold text-ink backdrop-blur"><span className="text-[#f5b301]" aria-hidden>★</span>{tr("4,7–5,0", "4.7–5.0")} <span className="text-sm font-normal text-muted">{tr("на Google Картах", "on Google Maps")}</span></span>
+            <span className="flex items-center gap-2 rounded-[14px] bg-white/95 px-4 py-2 text-lg font-bold text-ink backdrop-blur"><span className="text-[#f5b301]" aria-hidden>★</span>{tr("4,7–5,0", "4.7–5.0")} <span className="text-sm font-normal text-muted-ink">{tr("на Google Картах", "on Google Maps")}</span></span>
           </Link>
         </div>
       </section>
@@ -423,7 +426,7 @@ export default async function Home({ params }: Props) {
         <section className={sec}>
           <SectionHead title={tr("Новости и статьи", "News and articles")} />
           <div className="grid items-center gap-8 lg:grid-cols-2">
-            <Link href={blogPath(posts[0].category, posts[0].slug)} className="group relative block aspect-[4/3] overflow-hidden rounded-[40px] ring-[6px] ring-white">
+            <Link href={blogPath(posts[0].category, posts[0].slug)} tabIndex={-1} aria-hidden className="group relative block aspect-[4/3] overflow-hidden rounded-[40px] ring-[6px] ring-white">
               <Cover src={posts[0].cover!} alt="" sizes="(min-width:1024px) 600px, 100vw" className="transition-transform duration-700 group-hover:scale-105" />
             </Link>
             <div>
@@ -434,7 +437,7 @@ export default async function Home({ params }: Props) {
                     <Link href={blogPath(a.category, a.slug)} className="group flex items-start justify-between gap-4 py-4">
                       <span>
                         <span className="block font-bold leading-snug text-ink transition-colors group-hover:text-brand-500">{a.title}</span>
-                        <span className="mt-1 block text-xs text-muted">{articleDate(a.published_at)}</span>
+                        <span className="mt-1 block text-xs text-muted-ink">{articleDate(a.published_at)}</span>
                       </span>
                       <span className="icon-btn !h-8 !w-8 mt-0.5"><ArrowDot /></span>
                     </Link>

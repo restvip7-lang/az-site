@@ -119,7 +119,7 @@ export default function TransferForm() {
         <label className="block"><span className={lbl}>{t("Время подачи или прилёта", "Pickup or arrival time")}</span>
           <input type="time" required className="field" value={f.time} onChange={set("time")} />
         </label>
-        <label className="block"><span className={lbl}>{t("Номер рейса", "Flight number")} <span className="font-normal text-muted">{t("если из аэропорта", "if from the airport")}</span></span>
+        <label className="block"><span className={lbl}>{t("Номер рейса", "Flight number")} <span className="font-normal text-muted-ink">{t("если из аэропорта", "if from the airport")}</span></span>
           <input className="field uppercase" placeholder="TK 1234" value={f.flight} onChange={set("flight")} autoComplete="off" />
         </label>
         <div className="grid grid-cols-2 gap-3">

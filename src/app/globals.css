@@ -16,6 +16,7 @@
   --color-brand-900: #163457;
   --color-ink: #1c1c1c; /* azpo.ru sets headings in near-black */
   --color-muted: #9996a0; /* azpo.ru input borders and placeholders */
+  --color-muted-ink: #6f6c78; /* the same grey for text: 5:1 on white, 4.6:1 on the page background */
   --color-line: #dbe5f1;
   --color-sky: #3fb9e7;
   --color-sand: #edf4fc;
@@ -45,6 +46,16 @@
   @keyframes pop { 40% { transform: scale(1.28); } }
   @keyframes sheet { from { transform: translateY(100%); } }
 }
+
+/*
+ * Stand-ins for Lato while it loads (it is not preloaded, see [lang]/layout.tsx): Arial (Windows, Mac, iPhone)
+ * or Roboto (Android) scaled to Lato's width, so lines wrap the same and nothing jumps when Lato arrives.
+ * Widths measured on the site's own Russian and English text, per weight; heights are Lato's (98.7% / 21.3%).
+ */
+@font-face { font-family: "Lato Fallback Arial"; font-weight: 400; src: local("Arial"), local("ArialMT"); size-adjust: 99.45%; ascent-override: 99.25%; descent-override: 21.42%; line-gap-override: 0%; }
+@font-face { font-family: "Lato Fallback Arial"; font-weight: 700; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 95.00%; ascent-override: 103.89%; descent-override: 22.42%; line-gap-override: 0%; }
+@font-face { font-family: "Lato Fallback Roboto"; font-weight: 400; src: local("Roboto"), local("Roboto Regular"), local("Roboto-Regular"); size-adjust: 98.83%; ascent-override: 99.87%; descent-override: 21.55%; line-gap-override: 0%; }
+@font-face { font-family: "Lato Fallback Roboto"; font-weight: 700; src: local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 99.04%; ascent-override: 99.66%; descent-override: 21.51%; line-gap-override: 0%; }
 
 html { scroll-behavior: smooth; }
 body {

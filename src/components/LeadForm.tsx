@@ -60,7 +60,7 @@ export default function LeadForm({ form, context, dark = false, messengers = CON
     }
   };
 
-  const muted = dark ? "text-white/70" : "text-slate-600";
+  const muted = dark ? "text-white/85" : "text-slate-600";
   const link = dark ? "font-bold text-white underline underline-offset-2" : "font-bold text-brand-500 underline underline-offset-2";
 
   if (state.kind === "sent") {

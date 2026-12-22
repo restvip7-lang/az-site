@@ -148,7 +148,7 @@ export default async function Transfer({ params }: Props) {
               </div>
             </div>
             <div>
-              <p className="eyebrow text-brand-500/70">{tr("Автопарк AZPO", "AZPO fleet")}</p>
+              <p className="eyebrow text-brand-500/90">{tr("Автопарк AZPO", "AZPO fleet")}</p>
               <h2 className="mt-3 text-balance text-3xl font-bold leading-tight tracking-tight text-ink sm:text-[2.6rem]">{en ? <>Our own cars and <span className="slant">drivers</span></> : <>Свои машины и <span className="slant">водители</span></>}</h2>
               <p className="mt-4 text-pretty text-lg leading-relaxed text-ink/75">{tr("Чёрные минивэны Mercedes с просторным салоном для пассажиров и багажа. Это машины компании, которые стоят у наших офисов в Алании и Анталии.", "Black Mercedes minivans with a roomy cabin for passengers and luggage. These are company cars, parked at our offices in Alanya and Antalya.")}</p>
               <ul className="mt-6 grid gap-3">

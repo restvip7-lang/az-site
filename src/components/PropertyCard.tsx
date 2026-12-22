@@ -22,7 +22,11 @@ export const HIGHLIGHT: Record<string, string> = {
  * (layout, area, bathrooms), the price and WhatsApp / Telegram buttons. WhatsApp opens with the ID
  * already in the message. The whole card links to the property. `list` draws it as a wide row.
  */
-export default function PropertyCard({ p, priority = false, list = false }: { p: Card; priority?: boolean; list?: boolean }) {
+// Photo widths for a phone: a grid card is the screen minus the page and card padding (48px), so a
+// 412px phone at 1.75x gets the 640px file, not the 828px one.
+const GRID_SIZES = "(max-width: 640px) calc(100vw - 48px), (max-width: 1280px) 50vw, 380px";
+
+export default function PropertyCard({ p, priority = false, list = false, sizes = GRID_SIZES }: { p: Card; priority?: boolean; list?: boolean; sizes?: string }) {
   const lang = p.lang ?? "ru";
   const t = (ru: string, en: string) => trIn(lang, ru, en);
   const area = p.area ? (p.areaMax && p.areaMax > p.area ? `${p.area}–${p.areaMax}` : String(p.area)) : null;
@@ -42,7 +46,7 @@ export default function PropertyCard({ p, priority = false, list = false }: { p:
                 alt={t(`${p.name} — фото`, `${p.name}, photo`)}
                 fill
                 priority={priority}
-                sizes={list ? "(max-width: 640px) 42vw, 320px" : "(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 380px"}
+                sizes={list ? "(max-width: 640px) 42vw, 320px" : sizes}
                 className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
               />
             )}
@@ -69,7 +73,7 @@ export default function PropertyCard({ p, priority = false, list = false }: { p:
           </ul>
           <div className="mt-auto flex items-center gap-2 pt-4">
             <p className="mr-auto min-w-0 text-[20px] font-bold leading-none tabular-nums text-brand-500">
-              {p.priceMax ? <span className="mr-1 text-[13px] font-normal text-muted">{t("от", "from")}</span> : null}
+              {p.priceMax ? <span className="mr-1 text-[13px] font-normal text-muted-ink">{t("от", "from")}</span> : null}
               <Price value={p.price} currency={p.currency} />
             </p>
             <a href={wa} target="_blank" rel="noopener" aria-label={t(`Спросить про ID ${p.id} в WhatsApp`, `Ask about ID ${p.id} on WhatsApp`)} className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#25d366] text-white transition-[filter] hover:brightness-95"><MessengerIcon name="whatsapp" /></a>

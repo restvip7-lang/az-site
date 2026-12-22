@@ -41,14 +41,14 @@ export default async function Reviews({ params }: Props) {
                 <span className="min-w-0">
                   <span className="block text-sm tracking-widest text-[#f5b301]" aria-hidden>★★★★★</span>
                   <span className="block text-sm font-bold text-ink">{en ? `${r.srcEn} Maps, ${r.cityEn}` : `${r.src} Карты, ${r.city}`}</span>
-                  <span className="block text-xs text-muted">{r.reviews ? tr(`${r.count} ${plural(r.count, ["отзыв", "отзыва", "отзывов"])}`, `${r.count} reviews`) : tr(`${r.count} ${plural(r.count, ["оценка", "оценки", "оценок"])}`, `${r.count} ratings`)}</span>
+                  <span className="block text-xs text-muted-ink">{r.reviews ? tr(`${r.count} ${plural(r.count, ["отзыв", "отзыва", "отзывов"])}`, `${r.count} reviews`) : tr(`${r.count} ${plural(r.count, ["оценка", "оценки", "оценок"])}`, `${r.count} ratings`)}</span>
                 </span>
                 <span aria-hidden className="ml-auto text-brand-500 transition-transform group-hover:translate-x-0.5">→</span>
               </a>
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-xs text-muted">{tr("Оценки на картах на 21 декабря 2026 года.", "Map ratings as of 21 December 2026.")}</p>
+        <p className="mt-3 text-xs text-muted-ink">{tr("Оценки на картах на 21 декабря 2026 года.", "Map ratings as of 21 December 2026.")}</p>
       </header>
 
       <ul className="grid gap-5 sm:grid-cols-2">

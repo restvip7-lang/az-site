@@ -34,7 +34,7 @@ export function PriceCard({ value, currency, from, note, sold, instalments, expe
       ) : (
         <>
           <p className="text-[32px] font-bold leading-none tabular-nums text-brand-500">
-            {from && value ? <span className="mr-1.5 text-lg font-normal text-muted">{t("от", "from")}</span> : null}
+            {from && value ? <span className="mr-1.5 text-lg font-normal text-muted-ink">{t("от", "from")}</span> : null}
             <Price value={value} currency={currency} />
           </p>
           {note && <p className="mt-2 text-sm tabular-nums text-slate-600">{note}</p>}

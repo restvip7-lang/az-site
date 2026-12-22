@@ -33,7 +33,7 @@ export default async function Contacts({ params }: Props) {
 
       <section className="grid gap-5 lg:grid-cols-[1.15fr_1fr]">
         <div className="rounded-[32px] bg-white p-6 sm:p-10 lg:rounded-[40px]">
-          <p className="eyebrow text-brand-500/70">AZPO Estate</p>
+          <p className="eyebrow text-brand-500/90">AZPO Estate</p>
           <h1 className="mt-2 text-balance text-3xl font-bold leading-tight tracking-tight text-ink sm:text-5xl">{tr("Свяжитесь с нами", "Get in touch")}</h1>
           <p className="mt-4 max-w-lg text-pretty leading-relaxed text-slate-600">{tr("Два офиса на побережье: Алания и Анталия. Отвечаем по телефону, в WhatsApp и Telegram, а встретиться можно в любом из офисов.", "Two offices on the coast, in Alanya and Antalya. We answer by phone, WhatsApp and Telegram, and you can meet us at either office.")}</p>
           <ul className="mt-8 grid gap-3 sm:grid-cols-2">

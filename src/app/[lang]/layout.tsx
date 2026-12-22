@@ -37,7 +37,9 @@ const lato = localFont({
   // the first photo (the LCP element on the home page, landings and cards). The text shows in the fallback
   // font for a moment instead. Mobile LCP on a card: 4.1 s → 2.8 s in a local Lighthouse run.
   preload: false,
-  fallback: ["system-ui", "Segoe UI", "Arial"],
+  // Width-matched stand-ins from globals.css instead of Next's own (Arial only, measured on Latin text).
+  adjustFontFallback: false,
+  fallback: ["Lato Fallback Arial", "Lato Fallback Roboto", "system-ui", "Segoe UI", "Arial"],
 });
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {

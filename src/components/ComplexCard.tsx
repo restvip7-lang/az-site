@@ -34,7 +34,7 @@ export default function ComplexCard({ p, priority = false }: { p: Card; priority
     <article className="reveal group relative">
       <div className="grid overflow-hidden rounded-[30px] bg-white transition-shadow duration-300 ease-out group-hover:shadow-[0_18px_40px_-24px_rgb(22_52_87/0.55)] md:grid-cols-[1.1fr_1fr]">
         <Link href={p.href} tabIndex={-1} aria-hidden className="relative block min-h-[240px] overflow-hidden bg-brand-100 md:min-h-[320px]">
-          {p.images[0] && <Image src={p.images[0]} alt={t(`${p.name} — фото`, `${p.name}, photo`)} fill priority={priority} sizes="(max-width: 768px) 100vw, 640px" className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />}
+          {p.images[0] && <Image src={p.images[0]} alt={t(`${p.name} — фото`, `${p.name}, photo`)} fill priority={priority} sizes="(max-width: 768px) calc(100vw - 32px), 640px" className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />}
           <span className="absolute left-4 top-4 flex max-w-[calc(100%-4.5rem)] flex-wrap gap-1.5">
             <span className="rounded-full bg-white px-3 py-1 text-[12px] font-bold text-brand-700 shadow-sm">{t("Новостройка от застройщика", "New build from the developer")}</span>
             {badgesOf(p, 2, ["new"]).map((b) => <Badge key={b.key} b={b} lang={lang} accent={b.key === "hot"} />)}
@@ -47,12 +47,12 @@ export default function ComplexCard({ p, priority = false }: { p: Card; priority
             <Link href={p.href} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{p.title}</Link>
           </h3>
           <p className="mt-3 text-[24px] font-bold leading-tight tabular-nums text-brand-500">
-            {p.price ? <>{p.priceMax ? <span className="mr-1 text-[15px] font-normal text-muted">{t("от", "from")}</span> : null}<Price value={p.price} currency={p.currency} />{p.priceMax ? <span className="text-[16px] font-normal text-muted"> – <Price value={p.priceMax} currency={p.currency} /></span> : null}</> : t("Цена по запросу", "Price on request")}
+            {p.price ? <>{p.priceMax ? <span className="mr-1 text-[15px] font-normal text-muted-ink">{t("от", "from")}</span> : null}<Price value={p.price} currency={p.currency} />{p.priceMax ? <span className="text-[16px] font-normal text-muted-ink"> – <Price value={p.priceMax} currency={p.currency} /></span> : null}</> : t("Цена по запросу", "Price on request")}
           </p>
           {area && <p className="mt-1 text-sm text-slate-600">{t("Площадь", "Area")}: {area}</p>}
           {rooms.length > 0 && (
             <>
-              <p className="mb-2 mt-4 text-xs font-bold uppercase tracking-[0.16em] text-muted">{t("Планировки", "Layouts")}</p>
+              <p className="mb-2 mt-4 text-xs font-bold uppercase tracking-[0.16em] text-muted-ink">{t("Планировки", "Layouts")}</p>
               <ul className="flex flex-wrap gap-1.5">{rooms.map((r) => <li key={r} className="rounded-full bg-sand px-3 py-1.5 text-[13px] font-bold tabular-nums text-brand-500">{r}</li>)}</ul>
             </>
           )}

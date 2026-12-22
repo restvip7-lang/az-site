@@ -56,7 +56,7 @@ function IdSearch({ onDone }: { onDone?: () => void }) {
       className="relative"
     >
       <label className="sr-only" htmlFor="id-search-m">{lang === "en" ? "Find a property by ID" : "Найти объект по ID"}</label>
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-ink"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
       <input
         id="id-search-m"
         inputMode="numeric"
@@ -64,7 +64,7 @@ function IdSearch({ onDone }: { onDone?: () => void }) {
         value={v}
         onChange={(e) => setV(e.target.value)}
         placeholder={lang === "en" ? "Property ID, e.g. 1094" : "ID объекта, например 1094"}
-        className="h-12 w-full rounded-full bg-sand pl-11 pr-4 text-[15px] text-ink outline-none placeholder:text-muted focus:ring-2 focus:ring-brand-500"
+        className="h-12 w-full rounded-full bg-sand pl-11 pr-4 text-[15px] text-ink outline-none placeholder:text-muted-ink focus:ring-2 focus:ring-brand-500"
       />
     </form>
   );
@@ -73,7 +73,7 @@ function IdSearch({ onDone }: { onDone?: () => void }) {
 const navLink =
   "relative flex h-full items-center whitespace-nowrap text-[14px] font-bold text-ink transition-colors hover:text-brand-500 aria-[current=page]:text-brand-500 xl:text-[15px] " +
   "after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-full after:bg-brand-500 after:opacity-0 after:transition-opacity hover:after:opacity-100 aria-[current=page]:after:opacity-100";
-const colTitle = "mb-3 text-xs font-bold uppercase tracking-[0.18em] text-muted";
+const colTitle = "mb-3 text-xs font-bold uppercase tracking-[0.18em] text-muted-ink";
 const panel =
   "invisible absolute inset-x-0 top-full -mt-px translate-y-1 opacity-0 transition-[opacity,translate,visibility] duration-200 ease-out motion-reduce:transition-none";
 const colLink = "flex items-baseline justify-between gap-3 py-1 text-[15px] text-ink transition-colors hover:text-brand-500";
@@ -138,7 +138,7 @@ export default function Header({ cities, types, picks, projects, services }: { c
                 <div className="mx-auto grid max-w-[1600px] grid-cols-[repeat(4,minmax(0,1fr))_280px] gap-8 rounded-b-[30px] border-t border-line bg-white px-6 py-7 shadow-[0_30px_50px_-30px_rgb(22_52_87/0.45)] 2xl:px-[50px]">
                   <nav aria-label={t("Города", "Cities")}>
                     <p className={colTitle}>{t("Города", "Cities")}</p>
-                    {cities.slice(0, 7).map((c) => <Link key={c.href} href={c.href} className={`${colLink} font-bold`}>{c.label}<span className="text-sm font-normal tabular-nums text-muted">{c.count}</span></Link>)}
+                    {cities.slice(0, 7).map((c) => <Link key={c.href} href={c.href} className={`${colLink} font-bold`}>{c.label}<span className="text-sm font-normal tabular-nums text-muted-ink">{c.count}</span></Link>)}
                   </nav>
                   {first && (
                     <nav aria-label={first.label}>
@@ -149,11 +149,11 @@ export default function Header({ cities, types, picks, projects, services }: { c
                   )}
                   <nav aria-label={t("Тип недвижимости", "Property type")}>
                     <p className={colTitle}>{t("Тип", "Type")}</p>
-                    {types.map((ty) => <Link key={ty.href} href={ty.href} className={colLink}>{ty.label}<span className="text-sm tabular-nums text-muted">{ty.count}</span></Link>)}
+                    {types.map((ty) => <Link key={ty.href} href={ty.href} className={colLink}>{ty.label}<span className="text-sm tabular-nums text-muted-ink">{ty.count}</span></Link>)}
                   </nav>
                   <nav aria-label={t("Подборки", "Collections")}>
                     <p className={colTitle}>{t("Подборки", "Collections")}</p>
-                    {picks.map((p) => <Link key={p.href} href={p.href} className={colLink}>{p.label}<span className="text-sm tabular-nums text-muted">{p.count}</span></Link>)}
+                    {picks.map((p) => <Link key={p.href} href={p.href} className={colLink}>{p.label}<span className="text-sm tabular-nums text-muted-ink">{p.count}</span></Link>)}
                     <Link href={R.sale} className={`${colLink} font-bold text-brand-500`}>{t("Весь каталог →", "Whole catalogue →")}</Link>
                   </nav>
                   <Link href={R.complexes} className="group/promo relative h-full min-h-[200px] overflow-hidden rounded-[20px]">
@@ -181,7 +181,7 @@ export default function Header({ cities, types, picks, projects, services }: { c
                             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-sand text-brand-500 transition-colors group-hover/s:bg-brand-500 group-hover/s:text-white"><ServiceIcon slug={sv.slug} /></span>
                             <span>
                               <span className="block font-bold leading-snug text-ink transition-colors group-hover/s:text-brand-500">{sv.label}</span>
-                              {sv.hint && <span className="mt-0.5 block text-sm leading-snug text-muted">{sv.hint}</span>}
+                              {sv.hint && <span className="mt-0.5 block text-sm leading-snug text-muted-ink">{sv.hint}</span>}
                             </span>
                           </Link>
                         </li>
@@ -248,7 +248,7 @@ export default function Header({ cities, types, picks, projects, services }: { c
             <p className={`${colTitle} mt-5`}>{t("Города", "Cities")}</p>
             <ul className="flex flex-wrap gap-2">
               {cities.map((c) => (
-                <li key={c.href}><Link href={c.href} className="inline-flex items-center gap-1.5 rounded-full bg-sand px-3.5 py-2 text-sm text-brand-500">{c.label}<span className="text-xs text-muted">{c.count}</span></Link></li>
+                <li key={c.href}><Link href={c.href} className="inline-flex items-center gap-1.5 rounded-full bg-sand px-3.5 py-2 text-sm text-brand-500">{c.label}<span className="text-xs text-muted-ink">{c.count}</span></Link></li>
               ))}
             </ul>
             <p className={`${colTitle} mt-5`}>{t("Тип", "Type")}</p>

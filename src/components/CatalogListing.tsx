@@ -236,7 +236,7 @@ export default function CatalogListing({
             {tags.map((tag) => (
               <li key={tag}>
                 <button type="button" onClick={() => setParam("tags", tags.filter((x) => x !== tag).join(","))} aria-label={t(`Убрать: ${tagLabel(tag)}`, `Remove: ${tagLabel(tag)}`)} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand-50 px-3 text-[13px] font-bold text-brand-500 ring-1 ring-brand-500/20 hover:ring-brand-500">
-                  {tagLabel(tag)}<span aria-hidden className="text-muted">×</span>
+                  {tagLabel(tag)}<span aria-hidden className="text-muted-ink">×</span>
                 </button>
               </li>
             ))}
@@ -302,7 +302,7 @@ export default function CatalogListing({
       {!filtered && pages > 1 && (
         <nav aria-label={t("Страницы каталога", "Listing pages")} className="mt-8 flex flex-wrap justify-center gap-2">
           {pageList(page, pages).map((n, i) => n === 0 ? (
-            <span key={`gap${i}`} aria-hidden className="flex h-10 w-6 items-end justify-center pb-2 text-muted">…</span>
+            <span key={`gap${i}`} aria-hidden className="flex h-10 w-6 items-end justify-center pb-2 text-muted-ink">…</span>
           ) : (
             <a
               key={n}

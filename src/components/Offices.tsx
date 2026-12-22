@@ -71,7 +71,7 @@ function Card({ o }: { o: Office }) {
       <h3 className="mt-5 text-2xl font-bold tracking-tight text-ink">{t(`Офис в ${o.city === "Алания" ? "Алании" : "Анталии"}`, `${o.cityEn} office`)}</h3>
       <dl className="mt-4 space-y-4 text-[15px]">
         <div>
-          <dt className="eyebrow text-brand-500/70">{t("Адрес", "Address")}</dt>
+          <dt className="eyebrow text-brand-500/90">{t("Адрес", "Address")}</dt>
           <dd className="mt-1 font-bold leading-snug text-ink">{t(o.addressRu, o.address)}</dd>
           {t(o.address, "") && <dd className="mt-1 text-[13px] text-slate-600">{o.address}</dd>}
           <dd className="mt-2">
@@ -82,11 +82,11 @@ function Card({ o }: { o: Office }) {
           </dd>
         </div>
         <div>
-          <dt className="eyebrow text-brand-500/70">{t("Телефон", "Phone")}</dt>
+          <dt className="eyebrow text-brand-500/90">{t("Телефон", "Phone")}</dt>
           <dd className="mt-1"><a href={CONTACTS.phoneHref} className="text-lg font-bold tabular-nums text-ink hover:text-brand-500">{CONTACTS.phone}</a></dd>
         </div>
         <div>
-          <dt className="eyebrow text-brand-500/70">{t("Как добраться", "Directions")}</dt>
+          <dt className="eyebrow text-brand-500/90">{t("Как добраться", "Directions")}</dt>
           <dd className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
             <a href={o.map} target="_blank" rel="noopener" className={route}>Google Maps</a>
             <a href={o.yandex} target="_blank" rel="noopener" className={route}>{t("Яндекс Карты", "Yandex Maps")}</a>

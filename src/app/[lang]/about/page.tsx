@@ -173,11 +173,11 @@ export default async function About({ params }: Props) {
                   <p className="mt-4 leading-relaxed text-ink/75">{b.desc}</p>
                   <dl className="mt-6 space-y-3 text-sm">
                     <div>
-                      <dt className="eyebrow text-brand-500/70">{tr("Адрес", "Address")}</dt>
+                      <dt className="eyebrow text-brand-500/90">{tr("Адрес", "Address")}</dt>
                       <dd className="mt-1 font-bold text-ink">{b.address}</dd>
                     </div>
                     <div>
-                      <dt className="eyebrow text-brand-500/70">{tr("Телефон", "Phone")}</dt>
+                      <dt className="eyebrow text-brand-500/90">{tr("Телефон", "Phone")}</dt>
                       <dd className="mt-1"><a href="tel:+905455550555" className="font-bold tabular-nums text-brand-500">+90 545 555 0 555</a></dd>
                     </div>
                   </dl>

@@ -125,7 +125,7 @@ export default function HeroSearch({ options, vocab }: { options: HeroOptions; v
   };
 
   const label = "mb-1.5 block text-[13px] font-bold text-ink";
-  const sel = "field select-chevron cursor-pointer pr-9 disabled:cursor-not-allowed disabled:bg-[#eef2f6] disabled:text-muted";
+  const sel = "field select-chevron cursor-pointer pr-9 disabled:cursor-not-allowed disabled:bg-[#eef2f6] disabled:text-muted-ink";
   const money = (v: string) => (v ? digits(v).toLocaleString(lang === "en" ? "en-GB" : "ru-RU") : "");
   // On a phone the button is half the width: the number alone, without "объектов".
   const [go, goShort] = id
@@ -231,7 +231,7 @@ export default function HeroSearch({ options, vocab }: { options: HeroOptions; v
                 {t("Ещё фильтры: преимущество, ID объекта", "More: advantage, property ID")}
               </button>
               {dirty && (
-                <button type="button" onClick={() => { setS(EMPTY); setFilled(false); }} className="h-8 text-sm text-muted underline underline-offset-4 hover:text-ink">
+                <button type="button" onClick={() => { setS(EMPTY); setFilled(false); }} className="h-8 text-sm text-muted-ink underline underline-offset-4 hover:text-ink">
                   {t("Сбросить", "Reset")}
                 </button>
               )}

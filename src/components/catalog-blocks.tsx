@@ -169,7 +169,7 @@ export function PriceStats({ rows, title }: { rows: { label: string; n: number; 
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-slate-500">{isEn()
+      <p className="mt-2 text-xs text-slate-600">{isEn()
         ? `AZPO catalogue data as of ${new Date().toLocaleDateString("en-GB")}. Dollar prices are converted to euros at the ECB rate; the average price per m² is for ready properties with a single price.`
         : `По данным каталога AZPO на ${new Date().toLocaleDateString("ru-RU")}. Цены в долларах пересчитаны в евро по курсу ЕЦБ; средняя цена м² — по готовым объектам с одной ценой.`}</p>
     </section>

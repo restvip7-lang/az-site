@@ -80,9 +80,9 @@ export function AreaPrices({ cities, areas, compareHref }: { cities: { href: str
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="truncate font-bold text-ink">{a.name}</span>
-                  <span className="shrink-0 text-xs tabular-nums text-muted">{objects(a.n)}</span>
+                  <span className="shrink-0 text-xs tabular-nums text-muted-ink">{objects(a.n)}</span>
                 </span>
-                <span className="mt-0.5 block text-xs text-muted">{a.city}</span>
+                <span className="mt-0.5 block text-xs text-muted-ink">{a.city}</span>
                 <span className="mt-1 flex flex-wrap gap-x-3 text-[13px] tabular-nums text-brand-500">
                   {a.from && <span>{tr("от", "from")} <b><Price value={a.from.value} currency={a.from.currency} /></b></span>}
                   {a.m2 && <span><Price value={a.m2} currency="EUR" approx />/{tr("м²", "m²")}</span>}
@@ -143,7 +143,7 @@ export function SafeDeal({ facts }: { facts: [string, string, boolean?][] }) {
   return (
     <div className="grid gap-6 rounded-[32px] bg-white p-5 sm:rounded-[40px] sm:p-8 lg:grid-cols-[1fr_340px] lg:p-10">
       <div>
-        <p className="eyebrow text-brand-500/70">{tr("Репутация AZPO", "AZPO's reputation")}</p>
+        <p className="eyebrow text-brand-500/90">{tr("Репутация AZPO", "AZPO's reputation")}</p>
         <h2 className="mt-2 text-balance text-2xl font-bold leading-tight text-ink sm:text-4xl">{tr("Почему нам доверяют покупку недвижимости в Турции", "Why people trust us with buying property in Turkey")}</h2>
         <p className="mt-4 max-w-2xl text-pretty leading-relaxed text-slate-600">{tr("AZPO Estate работает в Турции с 2003 года. Мы проверяем объект и документы до задатка, ведём сделку до получения ТАПУ и помогаем после покупки: с ВНЖ, коммунальными услугами, ремонтом и арендой.", "AZPO Estate has worked in Turkey since 2003. We check the property and its documents before the deposit, take the deal through to the title deed and help after the purchase: residence permit, utilities, renovation and renting out.")}</p>
         <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -174,7 +174,7 @@ export function SafeDeal({ facts }: { facts: [string, string, boolean?][] }) {
         </div>
         <div className="flex flex-1 flex-col p-5 sm:p-6">
           <p className="text-xl font-bold leading-tight">{l.name}</p>
-          <p className="mt-1 text-sm font-bold text-sky">{l.role}</p>
+          <p className="mt-1 text-sm font-bold text-sky-300">{l.role}</p>
           <p className="mt-3 text-pretty text-sm leading-relaxed text-white/80">{l.short}</p>
           <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-bold">
             {tr("Познакомиться с руководителем", "Meet the head of AZPO")}

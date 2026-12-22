@@ -289,12 +289,12 @@ export default function ObjectPage({ d, all, geo, rates }: { d: Details; all: Pr
               <h2 id="facts-h" className={h2}>{tr("Характеристики", "Details")}</h2>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
                 {facts.filter(([, v]) => v).map(([k, v]) => (
-                  <div key={k} className="flex items-start gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-sand text-brand-500"><FactIcon name={factIcon(k)} /></span>
-                    <span className="min-w-0">
-                      <dt className="text-sm font-bold text-ink">{k}</dt>
-                      <dd className="mt-0.5 text-sm tabular-nums text-slate-600">{v}</dd>
-                    </span>
+                  <div key={k} className="relative min-h-10 min-w-0 pl-[3.25rem]">
+                    <dt className="text-sm font-bold text-ink">
+                      <span aria-hidden className="absolute left-0 top-0 flex h-10 w-10 items-center justify-center rounded-[12px] bg-sand text-brand-500"><FactIcon name={factIcon(k)} /></span>
+                      {k}
+                    </dt>
+                    <dd className="mt-0.5 text-sm tabular-nums text-slate-600">{v}</dd>
                   </div>
                 ))}
               </dl>
@@ -313,7 +313,7 @@ export default function ObjectPage({ d, all, geo, rates }: { d: Details; all: Pr
                       >
                         <span className="text-2xl font-bold tabular-nums text-brand-500">{l}</span>
                         <span className="mt-1 text-[13px] text-slate-600">{/^0\+1|студ/i.test(l) ? tr("студия", "studio") : tr(`${l.split("+")[0]} спальн. и гостиная`, `${l.split("+")[0]} bed + living room`)}</span>
-                        <span className="mt-3 text-[13px] font-bold text-[#128c4a] group-hover:underline">{tr("Планировка и цена в WhatsApp", "Layout and price on WhatsApp")}</span>
+                        <span className="mt-3 text-[13px] font-bold text-[#0f7f43] group-hover:underline">{tr("Планировка и цена в WhatsApp", "Layout and price on WhatsApp")}</span>
                       </a>
                     </li>
                   ))}
