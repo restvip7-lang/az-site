@@ -66,10 +66,10 @@ export default async function Member({ params }: Props) {
   };
 
   const direct = [
-    { href: LEADER_CONTACTS.whatsapp, icon: "whatsapp" as const, label: "WhatsApp", value: LEADER_CONTACTS.phone, external: true },
-    { href: LEADER_CONTACTS.telegram, icon: "telegram" as const, label: "Telegram", value: LEADER_CONTACTS.phone, external: true },
-    { href: LEADER_CONTACTS.phoneHref, icon: "phone" as const, label: tr("Позвонить", "Call"), value: LEADER_CONTACTS.phone, external: false },
-    { href: `mailto:${LEADER_CONTACTS.email}`, icon: "mail" as const, label: tr("Почта", "E-mail"), value: LEADER_CONTACTS.email, external: false },
+    { href: LEADER_CONTACTS.whatsapp, icon: "whatsapp" as const, label: tr("Написать руководителю в WhatsApp", "Message the owner on WhatsApp"), external: true },
+    { href: LEADER_CONTACTS.telegram, icon: "telegram" as const, label: tr("Написать руководителю в Telegram", "Message the owner on Telegram"), external: true },
+    { href: LEADER_CONTACTS.phoneHref, icon: "phone" as const, label: tr("Позвонить руководителю", "Call the owner"), external: false },
+    { href: `mailto:${LEADER_CONTACTS.email}`, icon: "mail" as const, label: tr("Написать руководителю на почту", "E-mail the owner"), external: false },
   ];
 
   return (
@@ -171,15 +171,12 @@ export default async function Member({ params }: Props) {
             <div>
               <h2 id="write-h" className="text-balance text-2xl font-bold tracking-tight sm:text-4xl">{tr("Написать руководителю", "Write to the owner")}</h2>
               <p className="mt-3 max-w-lg text-pretty text-white/80">{tr(`Вопрос, предложение или замечание по работе компании? Пишите ${l.name.split(" ")[0]}у напрямую или оставьте сообщение в форме.`, `A question, a proposal or a comment about the company's work? Write to ${l.name.split(" ")[0]} directly or leave a message in the form.`)}</p>
-              <ul className="mt-6 grid gap-2 sm:grid-cols-2">
+              <ul className="mt-6 flex flex-wrap gap-3">
                 {direct.map((c) => (
-                  <li key={c.label}>
-                    <a href={c.href} {...(c.external ? { target: "_blank", rel: "noopener" } : {})} className="flex min-h-14 items-center gap-3 rounded-[18px] bg-white/10 px-4 py-2.5 ring-1 ring-white/20 transition-colors duration-150 hover:bg-white/20">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-brand-500"><MessengerIcon name={c.icon} size={18} /></span>
-                      <span className="min-w-0">
-                        <span className="block text-xs text-white/70">{c.label}</span>
-                        <span className="block truncate font-bold tabular-nums">{c.value}</span>
-                      </span>
+                  <li key={c.icon}>
+                    <a href={c.href} {...(c.external ? { target: "_blank", rel: "noopener" } : {})} aria-label={c.label} title={c.label}
+                      className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-brand-500 shadow-[0_1px_4px_rgb(0_0_0/0.2)] transition-colors duration-150 hover:bg-sky hover:text-white">
+                      <MessengerIcon name={c.icon} size={20} />
                     </a>
                   </li>
                 ))}
