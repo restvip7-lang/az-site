@@ -4,6 +4,7 @@ import type { Crumb, LayoutRow, LinkItem, SeoBlock } from "@/lib/catalog";
 import { formatPrice, objects } from "@/lib/format";
 import { JsonLd, SITE_URL } from "@/lib/site";
 import { isEn, tr } from "@/lib/lang";
+import type { Source } from "@/lib/legal";
 
 /** Breadcrumbs: visible <nav><ol> plus BreadcrumbList markup. The last item is the current page. */
 export function Breadcrumbs({ items, current }: { items: Crumb[]; current?: string }) {
@@ -138,6 +139,24 @@ export function Faq({ items, title = tr("Частые вопросы", "Frequent
       <FaqList items={items} />
       <JsonLd data={faqLd(items)} />
     </section>
+  );
+}
+
+/** When the legal rules on a page were checked and the official sources they come from (lib/legal). */
+export function RulesSources({ sources, checked, className = "mt-8" }: { sources: Source[]; checked: string; className?: string }) {
+  return (
+    <aside className={`rounded-[20px] bg-white p-5 text-sm leading-relaxed text-ink/75 ring-1 ring-brand-500/8 sm:p-6 ${className}`}>
+      <p className="font-bold text-ink">{tr(`Правила проверены: ${checked}`, `Rules checked: ${checked}`)}</p>
+      <p className="mt-1">{tr("Правила меняются, поэтому юрист AZPO сверяет их ещё раз перед вашей сделкой. Источники:", "Rules change, so an AZPO lawyer checks them again before your purchase. Sources:")}</p>
+      <ul className="mt-2 grid gap-1.5">
+        {sources.map((s) => (
+          <li key={s.name} className="flex gap-2">
+            <span aria-hidden className="text-brand-500">·</span>
+            {s.url ? <a href={s.url} target="_blank" rel="noopener" className="text-brand-500 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500">{s.name}</a> : <span>{s.name}</span>}
+          </li>
+        ))}
+      </ul>
+    </aside>
   );
 }
 

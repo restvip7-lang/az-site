@@ -1,5 +1,6 @@
 // English texts of the services (src/lib/services.ts). Same drafts as the Russian ones: AZPO lawyers check them before launch.
 import type { ServiceDef } from "./services";
+import { RESIDENCE_CLOSED_EN, RESIDENCE_FAMILY_EN, RESIDENCE_PRICE_EN } from "./legal";
 
 export const SERVICES_EN: Record<string, Partial<ServiceDef>> = {
   citizenship: {
@@ -14,18 +15,18 @@ export const SERVICES_EN: Record<string, Partial<ServiceDef>> = {
     menu: "Residence permit",
     hint: "A residence permit for the owner and family",
     photoAlt: "A couple with keys moving into their own flat",
-    facts: [["Property check", "before the deposit"], ["Whole family", "spouse and children"], ["Filing", "with a lawyer"]],
+    facts: [["from $200,000", "home price in the deed"], ["Whole family", "spouse and children"], ["Property check", "before the deposit"]],
     badge: ["Does the property qualify?", "we check before you buy"],
     name: "Residence permit with a property purchase",
     h1: "Turkish residence permit through buying property",
-    short: "A residence permit for the owner: we check that the property qualifies and file the documents.",
+    short: "A residence permit for owners of a home worth $200,000 or more: we check the property and the area and file the documents.",
     title: "Turkish residence permit through buying property",
-    description: "A Turkish residence permit for property owners: AZPO lawyers check the property before purchase, collect the documents and file them with the migration office.",
-    lead: "Owning an apartment or villa in Turkey is a basis for a residence permit for you and your family. The requirements for the property change from time to time, so AZPO lawyers check whether it qualifies before you pay a deposit, and then handle the application until you receive the card.",
+    description: "Turkish residence permit through buying a home from $200,000: rules as of December 2026, closed areas, family, documents. AZPO lawyers check it first.",
+    lead: "A Turkish residence permit through property is granted to owners of a home with a deed price of $200,000 or more: this applies in every city since 16 October 2023. The apartment or villa must be residential, and the address must not be in a neighbourhood closed to new permits for foreigners. AZPO lawyers check this before the deposit and handle the application until you receive the card.",
     checks: {
       h: "What we check and do",
       items: [
-        ["Whether the property qualifies", "The appraised value, the neighbourhood (some are closed to new residence permits for foreigners) and the status of the property documents."],
+        ["Whether the property qualifies", "A deed price of $200,000 or more at the Central Bank of Turkey rate on the purchase date, residential use, the neighbourhood (some are closed to new permits for foreigners) and the property documents."],
         ["Tax number and bank account", "We get your tax number and help you open an account with a Turkish bank."],
         ["Documents", "Translations and notarisation, health insurance, address registration, photos."],
         ["Application and appointment", "We fill in the online application and book an appointment at the migration office."],
@@ -42,12 +43,13 @@ export const SERVICES_EN: Record<string, Partial<ServiceDef>> = {
       ["Getting the card", "The residence permit card arrives by post; we track its status."],
     ],
     terms: [
-      ["Timing", "Depends on how busy the city's migration office is; a specialist will give you an estimate for your city."],
+      ["Timing", "By law the migration service decides on an application within 90 days; in practice it depends on how busy the office in your city is."],
       ["Cost", "On request: depends on the number of family members and the service package."],
     ],
     faq: [
-      { q: "Can I get a residence permit with any property?", a: "No. There are requirements for the appraised value, and some neighbourhoods are closed to new residence permits for foreigners. The rules change, so the property should be checked before the purchase, not after." },
-      { q: "Can my family get residence permits through my property?", a: "As a rule, the owner's spouse and minor children can also apply for residence permits. An AZPO specialist will confirm the list of documents for your family." },
+      { q: "How much must a property cost for a Turkish residence permit?", a: RESIDENCE_PRICE_EN },
+      { q: "Which Alanya neighbourhoods are closed to residence permits?", a: RESIDENCE_CLOSED_EN },
+      { q: "Can my family get residence permits through my property?", a: RESIDENCE_FAMILY_EN },
       { q: "How long is a residence permit valid?", a: "A residence permit is issued for a limited period and can be renewed while you still own the property and meet the other requirements." },
       { q: "Does a residence permit let me work in Turkey?", a: "No. A property-based residence permit gives the right to live in the country; working requires a separate work permit." },
       { q: "Do I need to come to Turkey to apply?", a: "The purchase can be done remotely under a power of attorney, but applicants usually attend the migration office appointment in person." },
@@ -108,7 +110,7 @@ export const SERVICES_EN: Record<string, Partial<ServiceDef>> = {
     short: "Renovation, furniture, rentals, utility bills and management while you are away from Turkey.",
     title: "After-sales service for property in Turkey",
     description: "AZPO's service after you buy property in Turkey: utilities, furniture and renovation, rentals and management, paying bills and looking after the flat.",
-    lead: "The purchase is only the beginning. AZPO's after-sales department will connect the utilities, furnish the apartment, find tenants and look after the property and bills while you are away from Turkey.",
+    lead: "After-sales service for property in Turkey covers everything a home needs after the deal: AZPO's after-sales department will connect the utilities, furnish the apartment, find tenants and look after the property and bills while you are away from Turkey.",
     checks: {
       h: "What is included",
       items: [

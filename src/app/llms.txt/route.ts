@@ -8,6 +8,7 @@ import { serviceHref, servicesHere } from "@/lib/services";
 import { SITE_URL } from "@/lib/site";
 import { LEADER_SLUG } from "@/lib/leader";
 import { withLang } from "@/lib/lang";
+import { CITIZEN_RULES_RU, CITIZEN_TERM_RU, RESIDENCE_CLOSED_RU, RESIDENCE_FAMILY_RU, RESIDENCE_PRICE_RU, RULES_CHECKED, citizenshipSources, residenceSources } from "@/lib/legal";
 
 // /llms.txt (spec 11.1): what the company is, its key sections, and a price summary
 // per city and district, rebuilt with the catalogue cache.
@@ -38,6 +39,14 @@ export async function GET() {
     ...CONTACTS.offices.map((o) => `- Офис в ${o.id === "alanya" ? "Алании" : "Анталии"}: ${o.addressRu}. Карта: ${o.map}`),
     `- Владелец компании: [Расул Чечен](${u(R.member(LEADER_SLUG))}). [Команда](${u(R.team)}).`,
     `- Оценки на картах (21.12.2026): ${RATINGS.map((r) => `${r.src} ${r.city} ${r.value.toFixed(1).replace(".", ",")} (${r.count})`).join(", ")}.`,
+    "",
+    `## ВНЖ и гражданство при покупке (правила проверены: ${RULES_CHECKED()})`,
+    "",
+    `- [ВНЖ](${u(R.service("residence-permit"))}): ${RESIDENCE_PRICE_RU}`,
+    `- Закрытые кварталы: ${RESIDENCE_CLOSED_RU}`,
+    `- Могут ли члены семьи получить ВНЖ по недвижимости собственника? ${RESIDENCE_FAMILY_RU}`,
+    `- [Гражданство](${u(R.service("citizenship"))}): ${CITIZEN_RULES_RU.replace(/^Да\. /, "")} ${CITIZEN_TERM_RU}`,
+    `- Источники: ${[...residenceSources(), ...citizenshipSources()].map((x) => (x.url ? `[${x.name}](${x.url})` : x.name)).join("; ")}.`,
     "",
     "## Разделы",
     "",

@@ -11,7 +11,8 @@ import { OWN_PAGE, SERVICES, SERVICE_BY_SLUG, serviceHref, serviceLd, servicesHe
 import { JsonLd } from "@/lib/site";
 import { seoFor, withSeo } from "@/lib/admin/seo";
 import LeadForm from "@/components/LeadForm";
-import { Breadcrumbs, Faq } from "@/components/catalog-blocks";
+import { Breadcrumbs, Faq, RulesSources } from "@/components/catalog-blocks";
+import { RULES_CHECKED, residenceSources } from "@/lib/legal";
 import { MessengerIcon } from "@/components/icons";
 import { ArrowDot, Check, SectionHead } from "@/components/ui";
 
@@ -238,6 +239,7 @@ export default async function ServicePage({ params }: Props) {
         </section>
 
         <Faq items={s.faq} />
+        {s.slug === "residence-permit" && <RulesSources sources={residenceSources()} checked={RULES_CHECKED()} className="mt-6" />}
 
         {/* ───────────── Other services ───────────── */}
         <section className="pt-16 sm:pt-20">

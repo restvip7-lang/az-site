@@ -3,6 +3,7 @@
 
 import { isEn } from "./lang";
 import type { Query } from "./catalog";
+import { CITIZEN_RULES_EN, CITIZEN_RULES_RU, CITIZEN_SEVERAL_EN, CITIZEN_SEVERAL_RU, CITIZEN_TERM_EN, CITIZEN_TERM_RU, CITIZEN_VALUE_EN, CITIZEN_VALUE_RU, RESIDENCE_CLOSED_EN, RESIDENCE_CLOSED_RU, RESIDENCE_FAMILY_EN, RESIDENCE_FAMILY_RU, RESIDENCE_PRICE_EN, RESIDENCE_PRICE_RU } from "./legal";
 
 export interface Landing {
   title: string;
@@ -23,17 +24,17 @@ const RU: Record<string, Landing> = {
       ["от $400 000", "стоимость недвижимости: один объект или несколько, желательно по одному договору"],
       ["3 года", "обязательство не продавать недвижимость"],
       ["Вся семья", "супруг и дети до 18 лет получают гражданство вместе с инвестором"],
-      ["8+ месяцев", "примерный срок оформления гражданства через инвестиции"],
+      ["от 8 месяцев", "обычный срок до паспорта; точного срока закон не задаёт"],
     ],
     service: "citizenship",
     serviceLabel: "Подробнее о программе",
     cta: "Подберём объект под гражданство",
     ctaSub: "Расскажите о бюджете и составе семьи: эксперт AZPO пришлёт объекты, которые подходят под программу, и расскажет о шагах оформления.",
     faq: [
-      { q: "Как быстро можно получить гражданство Турции при покупке недвижимости?", a: "Гражданство через инвестиции — самый быстрый способ: процесс занимает примерно 8+ месяцев. Обязательного срока проживания в Турции нет." },
-      { q: "Какие требования к недвижимости под гражданство?", a: "Стоимость не меньше $400 000; объект куплен у гражданина Турции или турецкой компании, без обременений и не использовался раньше для гражданства. Покупатель обязуется не продавать его три года." },
-      { q: "Можно ли купить несколько квартир на общую сумму $400 000?", a: "Да, подходит одна или несколько квартир общей стоимостью не меньше $400 000, желательно по одному договору." },
-      { q: "Проверяется ли стоимость недвижимости?", a: "Да, стоимость подтверждается обязательным отчётом оценщика, который затем проверяют государственные органы Турции." },
+      { q: "Как быстро можно получить гражданство Турции при покупке недвижимости?", a: `Гражданство через инвестиции — самый быстрый способ, обязательного срока проживания в Турции нет. ${CITIZEN_TERM_RU}` },
+      { q: "Какие требования к недвижимости под гражданство?", a: CITIZEN_RULES_RU },
+      { q: "Можно ли купить несколько квартир на общую сумму $400 000?", a: CITIZEN_SEVERAL_RU },
+      { q: "Проверяется ли стоимость недвижимости?", a: CITIZEN_VALUE_RU },
       { q: "Нужно ли отказываться от своего гражданства?", a: "Нет, Турция разрешает двойное гражданство." },
     ],
     skip: /гражданство/i,
@@ -41,9 +42,9 @@ const RU: Record<string, Landing> = {
   "residence-permit": {
     title: "ВНЖ при покупке недвижимости",
     facts: [
-      ["Своё жильё", "квартира или вилла в Турции — основание для вида на жительство"],
-      ["Проверка до задатка", "юристы AZPO проверяют оценку и район: часть кварталов закрыта для новых ВНЖ иностранцев"],
-      ["Для семьи", "как правило, супруг и несовершеннолетние дети собственника тоже могут оформить ВНЖ"],
+      ["от $200 000", "цена жилья в ТАПУ: так во всех городах для покупок с 16.10.2023"],
+      ["Проверка до задатка", "юристы AZPO проверяют квартал: часть закрыта для новых ВНЖ иностранцев"],
+      ["Для семьи", "супруг и дети получают ВНЖ по этой же недвижимости, если они совладельцы в ТАПУ"],
       ["Продление", "ВНЖ выдаётся на срок и продлевается, пока недвижимость в собственности"],
     ],
     service: "residence-permit",
@@ -51,8 +52,9 @@ const RU: Record<string, Landing> = {
     cta: "Подберём объект под ВНЖ",
     ctaSub: "Расскажите о бюджете и городе: эксперт AZPO пришлёт объекты, которые подходят для вида на жительство, и проверит их до задатка.",
     faq: [
-      { q: "Можно ли получить ВНЖ при покупке любой недвижимости?", a: "Нет. К объекту есть требования по оценочной стоимости, а часть кварталов закрыта для новых ВНЖ иностранцев. Требования меняются, поэтому объект нужно проверять до покупки, а не после." },
-      { q: "Могут ли члены семьи получить ВНЖ по моей недвижимости?", a: "Как правило, супруг и несовершеннолетние дети собственника тоже могут оформить вид на жительство. Перечень документов для семьи уточнит специалист AZPO." },
+      { q: "Сколько должна стоить недвижимость для ВНЖ в Турции?", a: RESIDENCE_PRICE_RU },
+      { q: "Какие кварталы Алании закрыты для ВНЖ?", a: RESIDENCE_CLOSED_RU },
+      { q: "Могут ли члены семьи получить ВНЖ по моей недвижимости?", a: RESIDENCE_FAMILY_RU },
       { q: "Даёт ли ВНЖ право работать в Турции?", a: "Нет. Вид на жительство по недвижимости даёт право жить в стране, но для работы нужно отдельное разрешение." },
       { q: "Нужно ли приезжать в Турцию для оформления?", a: "Покупку можно провести дистанционно по доверенности, но на подачу документов в миграционную службу заявитель обычно приходит лично." },
     ],
@@ -98,17 +100,17 @@ const EN: Record<string, Landing> = {
       ["from $400,000", "property value: one property or several, preferably under one contract"],
       ["3 years", "you undertake not to sell the property"],
       ["The whole family", "spouse and children under 18 get citizenship with the investor"],
-      ["8+ months", "approximate time to get citizenship by investment"],
+      ["from 8 months", "the usual time to a passport; the law sets no exact term"],
     ],
     service: "citizenship",
     serviceLabel: "About the programme",
     cta: "We'll find a property for citizenship",
     ctaSub: "Tell us your budget and family: an AZPO expert will send properties that qualify and explain the steps.",
     faq: [
-      { q: "How quickly can I get Turkish citizenship by buying property?", a: "Citizenship by investment is the fastest route: the process takes about 8+ months. There is no minimum residence period." },
-      { q: "What are the requirements for the property?", a: "It must be worth at least $400,000, be bought from a Turkish citizen or a Turkish company, be free of encumbrances and not have been used for citizenship before. You undertake not to sell it for three years." },
-      { q: "Can I buy several apartments worth $400,000 in total?", a: "Yes, one or several apartments with a total value of at least $400,000 qualify, preferably under one contract." },
-      { q: "Is the value of the property checked?", a: "Yes, it is confirmed by a mandatory valuation report, which is then reviewed by the Turkish authorities." },
+      { q: "How quickly can I get Turkish citizenship by buying property?", a: `Citizenship by investment is the fastest route, with no minimum residence period. ${CITIZEN_TERM_EN}` },
+      { q: "What are the requirements for the property?", a: CITIZEN_RULES_EN },
+      { q: "Can I buy several apartments worth $400,000 in total?", a: CITIZEN_SEVERAL_EN },
+      { q: "Is the value of the property checked?", a: CITIZEN_VALUE_EN },
       { q: "Do I have to give up my current citizenship?", a: "No, Turkey allows dual citizenship." },
     ],
     skip: /citizenship/i,
@@ -116,9 +118,9 @@ const EN: Record<string, Landing> = {
   "residence-permit": {
     title: "Residence permit through property",
     facts: [
-      ["Your own home", "an apartment or villa in Turkey is a basis for a residence permit"],
-      ["Checked before the deposit", "AZPO lawyers check the valuation and the area: some neighbourhoods are closed to new permits"],
-      ["For the family", "as a rule, the owner's spouse and minor children can also apply"],
+      ["from $200,000", "the home price in the deed: in every city for purchases from 16.10.2023"],
+      ["Checked before the deposit", "AZPO lawyers check the neighbourhood: some are closed to new permits for foreigners"],
+      ["For the family", "the spouse and children get permits on the same property if they are co-owners in the deed"],
       ["Renewal", "the permit is issued for a period and renewed while you own the property"],
     ],
     service: "residence-permit",
@@ -126,8 +128,9 @@ const EN: Record<string, Landing> = {
     cta: "We'll find a property for a residence permit",
     ctaSub: "Tell us your budget and city: an AZPO expert will send suitable properties and check them before the deposit.",
     faq: [
-      { q: "Can I get a residence permit with any property?", a: "No. There are requirements for the appraised value, and some neighbourhoods are closed to new residence permits for foreigners. The rules change, so the property should be checked before the purchase, not after." },
-      { q: "Can my family get residence permits through my property?", a: "As a rule, the owner's spouse and minor children can also apply. An AZPO specialist will confirm the list of documents for your family." },
+      { q: "How much must a property cost for a Turkish residence permit?", a: RESIDENCE_PRICE_EN },
+      { q: "Which Alanya neighbourhoods are closed to residence permits?", a: RESIDENCE_CLOSED_EN },
+      { q: "Can my family get residence permits through my property?", a: RESIDENCE_FAMILY_EN },
       { q: "Does a residence permit let me work in Turkey?", a: "No. A property-based residence permit gives the right to live in the country; working requires a separate work permit." },
       { q: "Do I need to come to Turkey to apply?", a: "The purchase can be done remotely under a power of attorney, but applicants usually attend the migration office appointment in person." },
     ],

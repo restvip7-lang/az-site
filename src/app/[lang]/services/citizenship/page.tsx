@@ -10,7 +10,8 @@ import { isEn, setLang, tr } from "@/lib/lang";
 import { JsonLd } from "@/lib/site";
 import { SERVICE_BY_SLUG, serviceLd } from "@/lib/services";
 import { seoFor, withSeo } from "@/lib/admin/seo";
-import { Breadcrumbs } from "@/components/catalog-blocks";
+import { Breadcrumbs, RulesSources } from "@/components/catalog-blocks";
+import { CITIZEN_RULES_EN, CITIZEN_RULES_RU, CITIZEN_SEVERAL_EN, CITIZEN_SEVERAL_RU, CITIZEN_TERM_EN, CITIZEN_TERM_RU, CITIZEN_VALUE_EN, CITIZEN_VALUE_RU, RULES_CHECKED, citizenshipSources } from "@/lib/legal";
 
 // Texts, photos and structure come from the azpo.ru citizenship page (English: translated from it).
 // Links and texts depend on the language of the request, so they are built when the page renders.
@@ -19,8 +20,8 @@ const forCitizenship = () => listingPath({ deal: "sale", type: "apartments", fea
 const meta = () => ({
   title: tr("Гражданство Турции за инвестиции в недвижимость", "Turkish citizenship by investment in property"),
   description: tr(
-    "Получите турецкое гражданство через инвестиции в недвижимость. Гарантированное получение вида на жительство и паспорта за 2 месяца.",
-    "Get Turkish citizenship through investment in property. A guaranteed residence permit, and a passport in as little as 2 months.",
+    "Гражданство Турции за покупку недвижимости от $400 000: условия на декабрь 2026, запрет продажи 3 года, срок от 8 месяцев. Подбор и сопровождение AZPO Estate.",
+    "Turkish citizenship for buying property from $400,000: rules as of December 2026, 3-year ban on selling, from 8 months. Selection and support by AZPO Estate.",
   ),
   alternates: alternates(R.service("citizenship")),
 }) satisfies Metadata;
@@ -75,16 +76,16 @@ const RU = {
 ],
 
   FAQ: [
-  ["Как быстро можно получить гражданство Турции?", "Сроки получения гражданства Турции зависят от выбранного способа. Гражданство через инвестиции — это самый быстрый способ, процесс занимает примерно 8+ месяцев. Гражданство через натурализацию требует 5 лет непрерывного проживания в Турции. Гражданство по происхождению может занять до 2 лет. Гражданство через брак возможно спустя 3 года после заключения брака с гражданином Турции."],
+  ["Как быстро можно получить гражданство Турции?", `Сроки получения гражданства Турции зависят от выбранного способа. Гражданство через инвестиции — самый быстрый: ${CITIZEN_TERM_RU.charAt(0).toLowerCase()}${CITIZEN_TERM_RU.slice(1)} Гражданство через натурализацию требует 5 лет непрерывного проживания в Турции. Гражданство по происхождению может занять до 2 лет. Гражданство через брак возможно спустя 3 года после заключения брака с гражданином Турции.`],
   ["В чем разница между видом на жительство и гражданством?", "Вид на жительство предоставляет временное право на законное пребывание с ограниченными правами и требует периодического продления. Гражданство же дарует постоянный статус с полным набором прав и обязанностей гражданина Турции."],
   ["Нужно ли учить турецкий?", "В целом, да, для получения гражданства через натурализацию знание турецкого языка является обязательным требованием. Для получения гражданства через инвестиции это не является формальным требованием, хотя знание языка полезно для интеграции. Требования к знанию языка при получении гражданства по происхождению менее строгие."],
   ["Как члены семьи могут получить гражданство?", "Супруги и несовершеннолетние дети до 18 лет могут быть включены в процесс получения гражданства через инвестиции. Супруги граждан Турции могут подать заявку спустя 3 года брака. Дети, рожденные от граждан Турции, получают гражданство по праву рождения. Для остальных членов семьи существуют дополнительные требования для получения гражданства."],
-  ["Можно ли купить несколько квартир на общую сумму $400,000?", "Да, покупка одной или нескольких квартир с общей стоимостью не менее $400,000 возможна для получения гражданства через инвестиции, желательно по одному контракту."],
+  ["Можно ли купить несколько квартир на общую сумму $400 000?", CITIZEN_SEVERAL_RU],
   ["Как долго нужно жить в Турции, чтобы получить гражданство?", "Для получения гражданства через инвестиции обязательного срока проживания нет. Для гражданства через натурализацию требуется 5 лет непрерывного легального проживания."],
-  ["Проверяется ли стоимость приобретаемой недвижимости?", "Да, стоимость недвижимости проверяется через обязательные отчеты оценщиков, которые затем рассматриваются турецким правительством."],
+  ["Проверяется ли стоимость приобретаемой недвижимости?", CITIZEN_VALUE_RU],
   ["Нужно ли отказываться от старого гражданства?", "Нет, Турция позволяет двойное гражданство, поэтому отказ от прежнего гражданства не требуется."],
   ["Могут ли родители владельца получить гражданство?", "Как правило, нет. Родители инвестора, получившего гражданство через инвестиции, не могут напрямую получить гражданство на основании этой инвестиции, однако они могут иметь право на получение вида на жительство."],
-  ["Есть ли требования к приобретенной недвижимости?", "Да, недвижимость должна иметь минимальную стоимость 400 000 долларов США, быть приобретена у гражданина Турции или турецкого юридического лица, не иметь обременений и не использоваться ранее для получения гражданства через инвестиции. Также требуется обязательство не продавать недвижимость в течение трех лет."],
+  ["Есть ли требования к приобретенной недвижимости?", CITIZEN_RULES_RU],
 ],
 };
 
@@ -121,16 +122,16 @@ const EN: typeof RU = {
     { n: "Natalya Yudakova", r: "Property expert", img: "/citizenship/natalya.webp", q: "My approach is built on honesty and personal attention. I am ready to support you at every stage so that your property investment is as profitable and long-term as possible" },
   ],
   FAQ: [
-    ["How quickly can I get Turkish citizenship?", "It depends on the route. Citizenship by investment is the fastest: the process takes about 8+ months. Naturalisation requires 5 years of continuous residence in Turkey. Citizenship by descent can take up to 2 years. Citizenship through marriage is possible 3 years after marrying a Turkish citizen."],
+    ["How quickly can I get Turkish citizenship?", `It depends on the route. Citizenship by investment is the fastest: ${CITIZEN_TERM_EN.charAt(0).toLowerCase()}${CITIZEN_TERM_EN.slice(1)} Naturalisation requires 5 years of continuous residence in Turkey. Citizenship by descent can take up to 2 years. Citizenship through marriage is possible 3 years after marrying a Turkish citizen.`],
     ["What is the difference between a residence permit and citizenship?", "A residence permit gives a temporary right to stay legally, with limited rights, and has to be renewed periodically. Citizenship gives a permanent status with the full rights and duties of a Turkish citizen."],
     ["Do I need to learn Turkish?", "For naturalisation, knowledge of Turkish is a requirement. For citizenship by investment it is not a formal requirement, although the language helps with integration. The language requirements for citizenship by descent are less strict."],
     ["How can family members get citizenship?", "Spouses and children under 18 can be included in a citizenship-by-investment application. Spouses of Turkish citizens can apply after 3 years of marriage. Children born to Turkish citizens are citizens by birth. Other family members have additional requirements."],
-    ["Can I buy several apartments worth $400,000 in total?", "Yes, buying one or several apartments with a total value of at least $400,000 qualifies for citizenship by investment, preferably under one contract."],
+    ["Can I buy several apartments worth $400,000 in total?", CITIZEN_SEVERAL_EN],
     ["How long do I need to live in Turkey to get citizenship?", "Citizenship by investment has no minimum residence period. Naturalisation requires 5 years of continuous legal residence."],
-    ["Is the value of the property checked?", "Yes, the value is verified through mandatory valuation reports, which are then reviewed by the Turkish government."],
+    ["Is the value of the property checked?", CITIZEN_VALUE_EN],
     ["Do I have to give up my current citizenship?", "No, Turkey allows dual citizenship, so you don't have to give up your current one."],
     ["Can the owner's parents get citizenship?", "As a rule, no. The parents of an investor who received citizenship by investment cannot get citizenship directly through that investment, but they may be eligible for a residence permit."],
-    ["Are there requirements for the property?", "Yes: the property must be worth at least $400,000, be bought from a Turkish citizen or a Turkish legal entity, be free of encumbrances and not have been used for citizenship by investment before. You also undertake not to sell it for three years."],
+    ["Are there requirements for the property?", CITIZEN_RULES_EN],
   ],
 };
 
@@ -174,7 +175,7 @@ export default async function Citizenship({ params }: Props) {
             {tr("Обезопасьте свои инвестиции в недвижимость, получив гражданство Турции.", "Secure your property investment by getting Turkish citizenship.")}
           </p>
           <p className="mt-4 max-w-xl text-lg text-ink/75">
-            {tr("Гарантия получения вида на жительство для инвесторов на период оформления гражданства. Опередите сроки, получите паспорт всего за 2 месяца.", "Investors are guaranteed a residence permit while their citizenship is processed. Get ahead of the timeline and receive your passport in just 2 months.")}
+            {tr(`Гражданство Турции дают за покупку недвижимости от $400 000 с запретом продажи на 3 года. На время оформления инвестор получает вид на жительство. ${CITIZEN_TERM_RU}`, `Turkey grants citizenship for buying property worth $400,000 or more with a 3-year ban on selling it. The investor gets a residence permit while the application is processed. ${CITIZEN_TERM_EN}`)}
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link href={FOR_CITIZENSHIP} className="btn btn-primary">{tr("Объекты недвижимости", "Properties")} <Arrow /></Link>
@@ -321,6 +322,7 @@ export default async function Citizenship({ params }: Props) {
             </details>
           ))}
         </div>
+        <RulesSources sources={citizenshipSources()} checked={RULES_CHECKED()} />
       </section>
 
       {/* ───────────── Consultation form ───────────── */}

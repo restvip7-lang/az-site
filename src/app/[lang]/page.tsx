@@ -117,7 +117,7 @@ function homeFaqEn(all: Property[]) {
     },
     {
       q: "Can I get a residence permit or citizenship with a purchase?",
-      a: "Yes. Owning property is a basis for a residence permit; the requirements for the property change from time to time, so it is checked before the purchase. Turkish citizenship is available when you buy property worth $400,000 or more and undertake not to sell it for three years. AZPO supports both processes.",
+      a: "Yes. A home with a deed price of $200,000 or more is a basis for a residence permit, if its neighbourhood is not closed to new permits for foreigners, so it is checked before the purchase. Turkish citizenship is available when you buy property worth $400,000 or more and undertake not to sell it for three years. AZPO supports both processes.",
     },
     {
       q: "Can I buy property remotely?",
@@ -149,7 +149,7 @@ function homeFaq(all: Property[]) {
     },
     {
       q: "Можно ли получить ВНЖ или гражданство при покупке?",
-      a: "Да. Собственная недвижимость — основание для вида на жительство, требования к объекту периодически меняются, поэтому его проверяют до покупки. Гражданство Турции можно получить при покупке недвижимости от $400 000 с обязательством не продавать её три года. AZPO сопровождает оба процесса.",
+      a: "Да. Жильё с ценой в ТАПУ от $200 000 — основание для вида на жительство, если квартал не закрыт для новых ВНЖ иностранцев, поэтому объект проверяют до покупки. Гражданство Турции можно получить при покупке недвижимости от $400 000 с обязательством не продавать её три года. AZPO сопровождает оба процесса.",
     },
     {
       q: "Можно ли купить недвижимость дистанционно?",

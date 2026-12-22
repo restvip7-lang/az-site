@@ -132,7 +132,7 @@ const FEATURES_RU: FeatureDef[] = [
   },
   {
     slug: "residence-permit", label: "Под ВНЖ", suffix: "под ВНЖ", test: tag("Под ВНЖ"), typeless: true,
-    about: "Собственная недвижимость в Турции — основание для вида на жительство. Требования к стоимости объекта и району периодически меняются, поэтому перед покупкой юристы AZPO проверяют, подходит ли конкретный объект.",
+    about: "ВНЖ в Турции по недвижимости получает владелец жилья с ценой в ТАПУ от $200 000 (так во всех городах с 16 октября 2023 года). Адрес не должен быть в квартале, закрытом для новых ВНЖ иностранцев, поэтому перед покупкой юристы AZPO проверяют конкретный объект.",
   },
   {
     slug: "from-developer", label: "От застройщика", suffix: "от застройщика", test: tag("От застройщика"),
@@ -183,7 +183,7 @@ const FEATURE_EN: Record<string, Partial<FeatureDef>> = {
   "sea-view": { label: "Sea view", suffix: "with sea view", about: "A sea view is one of the main price factors: such properties cost more but rent out and resell faster. Before buying, it is worth checking whether future construction could block the view; AZPO specialists will advise on each property." },
   "first-line": { label: "Beachfront", suffix: "on the first line", about: "First line means there are no other residential buildings between the house and the beach, usually only a road or a promenade. There are few such properties; they cost more but are always in demand with tenants." },
   citizenship: { label: "For citizenship", suffix: "for Turkish citizenship", noun: "Property for citizenship", about: "Turkish citizenship can be obtained by buying property worth at least $400,000 and committing not to sell it for three years. The selection includes properties that qualify for this programme; AZPO lawyers check the valuation and handle the application." },
-  "residence-permit": { label: "For residence permit", suffix: "for a residence permit", about: "Owning property in Turkey is a basis for a residence permit. Requirements for the property value and the district change from time to time, so AZPO lawyers check whether a particular property qualifies before you buy." },
+  "residence-permit": { label: "For residence permit", suffix: "for a residence permit", about: "A Turkish residence permit through property is granted to owners of a home with a deed price of $200,000 or more (in every city since 16 October 2023). The address must not be in a neighbourhood closed to new permits for foreigners, so AZPO lawyers check each property before you buy." },
   "from-developer": { label: "From the developer", suffix: "from the developer", about: "Buying from a developer during construction is usually cheaper than buying a finished home, and payment is often possible in instalments. The developer, permits and contract need to be checked: AZPO's legal department does this." },
   resale: { label: "Resale", prefix: "Resale", suffix: undefined, about: "A resale home can be viewed in person, moved into right after the deal and rented out at once. Before buying, the title deed (TAPU), the occupancy permit (iskan) and any utility or aidat debts are checked." },
   new: { label: "New builds", prefix: "New-build", suffix: undefined, about: "New builds are apartments in recently completed or under-construction complexes with pools, gyms and security. Buyers get a home with no wear, and at early stages of construction a lower price too." },
@@ -596,7 +596,7 @@ function ownQuestion(q: Query, st: Stats, g: string): { q: string; a: string } |
   if (q.feature === "residence-permit")
     return {
       q: `Какой объект ${g} подходит для ВНЖ?`,
-      a: `Для ВНЖ важны оценочная стоимость объекта и район: часть кварталов закрыта для новых ВНЖ иностранцев. ${objectsN(st.n)} ${g} в этой подборке менеджеры AZPO отметили как подходящие, юристы проверяют адрес до задатка.`,
+      a: `Для ВНЖ жильё должно стоить в ТАПУ не меньше $200 000, а адрес — быть не в квартале, закрытом для новых ВНЖ иностранцев. ${objectsN(st.n)} ${g} в этой подборке менеджеры AZPO отметили как подходящие, юристы проверяют адрес до задатка.`,
     };
   if (q.complexes)
     return {
