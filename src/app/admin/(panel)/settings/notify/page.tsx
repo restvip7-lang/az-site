@@ -4,7 +4,7 @@ import { canSeal, secretInfo, type SecretInfo } from "@/lib/admin/secrets";
 import { notifySettings } from "@/lib/admin/settings";
 import { EVENTS } from "@/lib/notify/types";
 import { addRecipientAction, deleteBotTokenAction, saveBotTokenAction, saveMailAction, saveRecipientsAction } from "../../../notify-actions";
-import { ActionForm, ConfirmButton, Submit } from "@/components/admin/AdminUI";
+import { ActionForm, ConfirmButton, Fold, Submit } from "@/components/admin/AdminUI";
 import PageHead, { fmtDate } from "@/components/admin/PageHead";
 import ConfirmCard from "@/components/admin/ConfirmCard";
 import TelegramChats from "@/components/admin/TelegramChats";
@@ -133,8 +133,7 @@ export default async function NotifyPage() {
           </ActionForm>
         )}
 
-        <details className="adm-fold mt-4" open={s.recipients.length === 0}>
-        <summary>Добавить получателя</summary>
+        <Fold className="mt-4" open={s.recipients.length === 0} summary="Добавить получателя">
         <ActionForm action={addRecipientAction} resetOnOk className="mt-3 space-y-4">
           <fieldset className="flex flex-wrap gap-2">
             <legend className="adm-label">Куда</legend>
@@ -163,7 +162,7 @@ export default async function NotifyPage() {
           </fieldset>
           <Submit busy="Добавляю и проверяю…">Добавить и проверить</Submit>
         </ActionForm>
-        </details>
+        </Fold>
       </section>
 
       <section id="telegram" className="adm-card mb-6 max-w-4xl scroll-mt-6">
@@ -172,8 +171,7 @@ export default async function NotifyPage() {
           <SecretState info={token} what="Токен" />
         </div>
         {hasToken && <TelegramChats />}
-        <details className="adm-fold mt-4" open={!hasToken}>
-          <summary>{hasToken ? "Заменить или удалить токен" : "Как подключить бота"}</summary>
+        <Fold className="mt-4" open={!hasToken} summary={hasToken ? "Заменить или удалить токен" : "Как подключить бота"}>
           <Steps
             items={[
               <>В Telegram откройте <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer" className="font-bold text-brand-500 hover:underline">@BotFather ↗</a>, отправьте /newbot и придумайте боту имя, например AZPO Уведомления.</>,
@@ -196,7 +194,7 @@ export default async function NotifyPage() {
               <ConfirmButton message="Удалить токен бота? Уведомления в Telegram перестанут приходить." className="adm-btn adm-btn-danger px-3 py-1.5 text-xs">Удалить токен</ConfirmButton>
             </form>
           )}
-        </details>
+        </Fold>
       </section>
 
       <section id="mail" className="adm-card mb-6 max-w-4xl scroll-mt-6">
@@ -205,8 +203,7 @@ export default async function NotifyPage() {
           <SecretState info={mailSecret} what="Секрет" />
         </div>
         {mailReady && <p className="mt-1 text-sm text-slate-600">Письма уходят от <b className="text-ink">{s.mail.from}</b>.</p>}
-        <details className="adm-fold mt-3" open={!mailReady}>
-          <summary>{mailReady ? "Изменить настройки почты" : "Настроить почту"}</summary>
+        <Fold className="mt-3" open={!mailReady} summary={mailReady ? "Изменить настройки почты" : "Настроить почту"}>
         <p className="mt-3 text-sm text-slate-600">
           Письма уходят от ящика компании через Microsoft 365, по HTTPS: так их не блокирует хостинг. Нужно приложение в Microsoft Entra с правом Mail.Send (тип Application, с согласием администратора).
           Подходят данные, которые уже настроены для писем с заявками azpo.ru.
@@ -233,7 +230,7 @@ export default async function NotifyPage() {
             {confirmed ? <Submit busy="Сохраняю и проверяю…">Сохранить и проверить</Submit> : <p className="text-sm text-slate-500">Сохранить можно после ввода пароля вверху страницы.</p>}
           </div>
         </ActionForm>
-        </details>
+        </Fold>
       </section>
 
       <section className="adm-card max-w-4xl">

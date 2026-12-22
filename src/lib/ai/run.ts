@@ -146,3 +146,30 @@ export async function testProvider(provider: Provider, staffId: number): Promise
     prompt: "Ответь словом «готово».",
   });
 }
+
+/** A picture for a news item. Only ChatGPT (OpenAI) draws, with the image model chosen in the admin. */
+export async function aiImage(prompt: string, staffId?: number | null): Promise<{ ok: true; data: Buffer; model: string; ms: number } | { ok: false; error: string }> {
+  const settings = await aiSettings();
+  const key = await getSecret("openai_key");
+  if (!key) return { ok: false, error: "Картинки рисует ChatGPT (OpenAI): владелец вставляет ключ OpenAI в разделе «Настройки → Искусственный интеллект»." };
+  const model = settings.imageModel;
+  const started = Date.now();
+  try {
+    const client = new OpenAI({ apiKey: key, timeout: 280_000, maxRetries: 1 });
+    const res = await client.images.generate({ model, prompt, size: "1536x1024", quality: settings.imageQuality, output_format: "jpeg", n: 1 });
+    const b64 = res.data?.[0]?.b64_json;
+    const ms = Date.now() - started;
+    const usage = { input: res.usage?.input_tokens ?? 0, output: res.usage?.output_tokens ?? 0 };
+    if (!b64) {
+      await record({ task: "image", provider: "openai", model, ...usage, ms, ok: false, error: "no image", staffId });
+      return { ok: false, error: "ChatGPT не вернул картинку." };
+    }
+    await record({ task: "image", provider: "openai", model, ...usage, ms, ok: true, staffId });
+    return { ok: true, data: Buffer.from(b64, "base64"), model, ms };
+  } catch (err) {
+    console.error("ai image", err);
+    const error = explain("openai", err);
+    await record({ task: "image", provider: "openai", model, input: 0, output: 0, ms: Date.now() - started, ok: false, error, staffId });
+    return { ok: false, error };
+  }
+}

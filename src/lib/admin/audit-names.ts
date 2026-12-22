@@ -41,6 +41,10 @@ export const ACTIONS: Record<string, string> = {
   notify_token_set: "Вставил токен Telegram-бота",
   notify_token_delete: "Удалил токен Telegram-бота",
   notify_mail_set: "Настроил почту для уведомлений",
+  news_source_add: "Добавил источник новостей",
+  news_source_remove: "Убрал источник новостей",
+  news_settings: "Изменил настройки ИИ-новостей",
+  news_fill: "Пополнил очередь ИИ-новостей",
 };
 /** Groups for the "Что" filter; a single action can be picked too. */
 export const GROUPS: [string, string, string[]][] = [
@@ -48,7 +52,7 @@ export const GROUPS: [string, string, string[]][] = [
   ["signin", "Входы и выходы", ["login", "login_failed", "logout", "second_failed", "confirm", "confirm_failed", "sessions_end"]],
   ["staff", "Сотрудники и доступы", ["staff_add", "staff_update", "staff_link", "staff_delete", "second_add", "second_remove", "second_reset", "password_change", "invite_accept", "setup", "recover"]],
   ["objects", "Объекты", ["object_create", "object_update", "object_delete", "objects_import"]],
-  ["articles", "Статьи", ["article_create", "article_update", "article_delete", "blog_import"]],
+  ["articles", "Статьи", ["article_create", "article_update", "article_delete", "blog_import", "news_source_add", "news_source_remove", "news_settings", "news_fill"]],
   ["seo", "SEO и редиректы", ["seo_save", "seo_delete", "redirect_save", "redirect_delete"]],
   ["leads", "Заявки", ["lead_status"]],
   ["settings", "Настройки", ["ai_settings", "ai_key_set", "ai_key_delete", "notify_recipient_add", "notify_recipient_remove", "notify_settings", "notify_token_set", "notify_token_delete", "notify_mail_set"]],

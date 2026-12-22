@@ -3,6 +3,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { normaliseAi, type AiSettings } from "@/lib/ai/models";
 import { normaliseNotify, type NotifySettings } from "@/lib/notify/types";
+import { normaliseNews, type NewsSettings } from "@/lib/news/types";
 
 async function read(key: string): Promise<unknown> {
   const sql = await db();
@@ -10,7 +11,7 @@ async function read(key: string): Promise<unknown> {
   return row?.value ?? null;
 }
 
-async function write(key: string, value: unknown, staffId: number) {
+async function write(key: string, value: unknown, staffId: number | null) {
   const sql = await db();
   await sql`insert into settings (key, value, updated_by) values (${key}, ${sql.json(value as never)}, ${staffId})
     on conflict (key) do update set value = excluded.value, updated_at = now(), updated_by = excluded.updated_by`;
@@ -20,3 +21,5 @@ export const aiSettings = async (): Promise<AiSettings> => normaliseAi(await rea
 export const saveAiSettings = (s: AiSettings, staffId: number) => write("ai", s, staffId);
 export const notifySettings = async (): Promise<NotifySettings> => normaliseNotify(await read("notify"));
 export const saveNotifySettings = (s: NotifySettings, staffId: number) => write("notify", s, staffId);
+export const newsSettings = async (): Promise<NewsSettings> => normaliseNews(await read("news"));
+export const saveNewsSettings = (s: NewsSettings, staffId: number | null) => write("news", s, staffId);

@@ -345,4 +345,33 @@ export const MIGRATIONS: Migration[] = [
   );
   create index if not exists notify_log_at on notify_log (at desc);
   `,
+  // 18: AI news. What the sources offered (each item considered once), the queue of written news, and the daily runs.
+  `
+  alter table articles
+    add column if not exists queued_at timestamptz,
+    add column if not exists ai_note text;
+  create table if not exists news_items (
+    id bigserial primary key,
+    source text not null,
+    url text not null unique,
+    title text not null,
+    summary text,
+    published_at timestamptz,
+    found_at timestamptz not null default now(),
+    status text not null default 'new' check (status in ('new', 'used', 'skipped'))
+  );
+  create index if not exists news_items_found on news_items (found_at desc);
+  create table if not exists news_runs (
+    id bigserial primary key,
+    at timestamptz not null default now(),
+    trigger text not null,
+    day date,
+    found int not null default 0,
+    written int not null default 0,
+    published text,
+    problems text,
+    finished_at timestamptz
+  );
+  create unique index if not exists news_runs_day on news_runs (day) where trigger = 'cron';
+  `,
 ];

@@ -72,6 +72,20 @@ export function Submit({ children, busy = "Сохраняю…", className = "",
   );
 }
 
+/**
+ * A folded block (<details>) that starts open or closed. It keeps what the person did afterwards: when a save
+ * inside it changes the condition (the first recipient added, a token saved), it does not snap shut and hide the result.
+ */
+export function Fold({ summary, open = false, className = "", children }: { summary: ReactNode; open?: boolean; className?: string; children: ReactNode }) {
+  const [first] = useState(open);
+  return (
+    <details open={first} className={`adm-fold ${className}`}>
+      <summary>{summary}</summary>
+      {children}
+    </details>
+  );
+}
+
 /** A delete button inside a plain <form action={…}>: asks first. */
 export function ConfirmButton({ children, message, className = "adm-btn adm-btn-danger", name, value, tip }: { children: ReactNode; message: string; className?: string; name?: string; value?: string; tip?: string }) {
   return (
@@ -88,7 +102,12 @@ const NAV: NavItem[] = [
   { href: "/admin/", label: "Обзор" },
   { href: "/admin/leads/", label: "Заявки", area: "leads" },
   { href: "/admin/objects/", label: "Объекты", area: "objects" },
-  { href: "/admin/articles/", label: "Статьи и новости", area: "articles" },
+  {
+    href: "/admin/articles/", label: "Статьи и новости", area: "articles", children: [
+      { href: "/admin/articles/", label: "Все статьи" },
+      { href: "/admin/articles/ai/", label: "ИИ-новости" },
+    ],
+  },
   {
     href: "/admin/seo/", label: "SEO", area: "seo", children: [
       { href: "/admin/seo/", label: "Посадочные страницы" },
