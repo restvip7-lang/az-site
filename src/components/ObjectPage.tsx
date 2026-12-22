@@ -97,6 +97,7 @@ export default function ObjectPage({ d, all, geo, rates }: { d: Details; all: Pr
   const sold = d.sold;
   const name = objectName(p);
   const geoQ = { city: p.city, district: p.districtSlug ?? undefined };
+  const placeLink = "text-brand-500 underline decoration-brand-500/30 underline-offset-4 transition-colors hover:decoration-brand-500";
 
   // Chips from the object's characteristics to the matching landing pages (district level when it has enough objects).
   const landing = (extra: Omit<Query, "page" | "city" | "district">, label: string) => {
@@ -228,7 +229,13 @@ export default function ObjectPage({ d, all, geo, rates }: { d: Details; all: Pr
           {!sold && marks.length > 0 && <div className="mb-3 flex flex-wrap gap-1.5">{marks.map((b, i) => <Badge key={b.key} b={b} lang={isEn() ? "en" : "ru"} size="md" accent={i === 0} />)}</div>}
           <h1 className="text-balance text-[26px] font-bold leading-tight text-ink sm:text-[32px]">{objectH1(p)}</h1>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[15px] text-slate-600">
-            <FactIcon name="pin" size={16} className="text-brand-500" />{where}{p.districtSlug ? `, ${cityName(p.city)}` : ""}<span className="tabular-nums">· ID {p.id}</span>
+            <FactIcon name="pin" size={16} className="text-brand-500" />
+            {/* District and city lead to their catalogue pages. */}
+            <span>
+              {p.districtSlug && <><Link href={listingPath(geoQ)} className={placeLink}>{where}</Link>, </>}
+              <Link href={listingPath({ city: p.city })} className={placeLink}>{cityName(p.city)}</Link>
+            </span>
+            <span className="tabular-nums">· ID {p.id}</span>
           </p>
           {(isEn() ? d.titleEn : p.title) && <p className="mt-1 text-pretty text-[15px] text-ink/70">{isEn() ? d.titleEn : p.title}</p>}
         </div>
