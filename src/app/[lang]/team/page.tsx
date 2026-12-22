@@ -8,6 +8,7 @@ import { R } from "@/lib/routes";
 import { isEn, setLang, tr } from "@/lib/lang";
 import { JsonLd, SITE_URL } from "@/lib/site";
 import { Breadcrumbs } from "@/components/catalog-blocks";
+import MemberContacts from "@/components/MemberContacts";
 
 type Props = { params: Promise<{ lang: string }> };
 
@@ -29,7 +30,11 @@ const ld = () => ({
   itemListElement: members().map((m, i) => ({
     "@type": "ListItem",
     position: i + 1,
-    item: { "@type": "Person", name: m.name, jobTitle: m.role, image: `${SITE_URL}${m.photo}`, worksFor: { "@id": `${SITE_URL}/#organization` } },
+    item: {
+      "@type": "Person", name: m.name, jobTitle: m.role, image: `${SITE_URL}${m.photo}`, worksFor: { "@id": `${SITE_URL}/#organization` },
+      ...(m.langs ? { knowsLanguage: m.langs } : {}),
+      ...(m.phone ? { telephone: m.phone.replace(/ /g, "") } : {}),
+    },
   })),
 });
 
@@ -45,7 +50,7 @@ export default async function Team({ params }: Props) {
         <p className="mt-5 max-w-2xl text-pretty text-lg text-slate-600">{tr("Доверие и прозрачность — основа нашего бизнеса. Выбирая AZPO, вы сотрудничаете с командой, которая ставит ваши интересы на первое место.", "Trust and transparency are the basis of our business. When you choose AZPO, you work with a team that puts your interests first.")}</p>
       </header>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-        {members().map(({ name, role, photo }, i) => (
+        {members().map((m, i) => { const { name, role, photo } = m; return (
           <li key={photo} className="reveal group relative">
             <div className={`relative aspect-[4/5] overflow-hidden bg-brand-100 outline-1 -outline-offset-1 outline-ink/5 ${i % 2 ? "rounded-[20px]" : "rounded-[20px]"}`}>
               <Image src={photo} alt={name} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px" className="object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
@@ -54,8 +59,9 @@ export default async function Team({ params }: Props) {
               {photo.endsWith("/resul.webp") ? <Link href={R.member(LEADER_SLUG)} className="after:absolute after:inset-0 group-hover:text-brand-500">{name}</Link> : name}
             </h2>
             <p className="mt-1 text-sm text-slate-600">{role}</p>
+            <MemberContacts m={m} en={isEn()} />
           </li>
-        ))}
+        ); })}
       </ul>
     </div>
   );

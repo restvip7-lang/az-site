@@ -51,6 +51,7 @@ export function PriceCard({ value, currency, from, note, sold, instalments, expe
           <span className="min-w-0">
             <span className="block truncate font-bold text-ink">{e.name}</span>
             <span className="block text-[13px] leading-snug text-slate-600">{e.role}</span>
+            {e.langs && <span className="block text-[13px] leading-snug text-slate-600">{e.langs}</span>}
           </span>
         </div>
       )}

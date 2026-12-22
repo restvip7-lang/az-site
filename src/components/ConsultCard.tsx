@@ -6,7 +6,7 @@ import { useLang } from "@/lib/use-lang";
 import { trIn } from "@/lib/lang";
 import { useRotation } from "@/lib/use-rotation";
 
-export interface Expert { name: string; role: string; photo: string }
+export interface Expert { name: string; role: string; photo: string; langs?: string }
 
 /**
  * "Форма консультации" from the side of the azpo.ru catalogue and property pages:
@@ -36,6 +36,7 @@ export default function ConsultCard({ experts, context, sticky = true }: { exper
             <span className="min-w-0">
               <span className="block truncate text-sm font-bold text-ink">{e.name}</span>
               <span className="block text-xs leading-snug text-slate-600">{e.role}</span>
+              {e.langs && <span className="block text-xs leading-snug text-slate-600">{e.langs}</span>}
             </span>
           </div>
           <button type="button" onClick={() => step(1)} aria-label={t("Следующий специалист", "Next specialist")} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink/60 transition-colors hover:text-brand-500"><ArrowDot /></button>
