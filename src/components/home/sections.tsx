@@ -1,7 +1,7 @@
 // Home page blocks of the new azpo.ru (design stage, 2026-12). Server components; texts via tr().
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { tr } from "@/lib/lang";
 import { objects } from "@/lib/api";
 import { R } from "@/lib/routes";
@@ -38,7 +38,7 @@ export function GoalCollections({ goals }: { goals: Goal[] }) {
   return (
     <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
       {goals.map((g) => (
-        <li key={g.href}>
+        <li key={g.href} className="reveal">
           <Link href={g.href} className="group relative isolate flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-[24px] p-3.5 text-white sm:aspect-[343/225] sm:rounded-[40px] sm:p-6">
             {g.img && <Image src={g.img} alt="" fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 400px" className="-z-20 object-cover transition-transform duration-700 ease-out group-hover:scale-105" />}
             <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[rgb(14_32_56/0.85)] via-[rgb(14_32_56/0.25)] to-transparent" />
@@ -70,7 +70,7 @@ export function AreaPrices({ cities, areas, compareHref }: { cities: { href: str
       </ul>
       <ul className="grid gap-2.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {areas.map((a) => (
-          <li key={a.href}>
+          <li key={a.href} className="reveal">
             <Link href={a.href} className="group flex items-center gap-3 rounded-[20px] bg-white p-2.5 pr-4 transition-shadow duration-300 hover:shadow-[0_14px_30px_-18px_rgb(22_52_87/0.5)]">
               <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[14px] bg-brand-100">
                 {a.img && <Image src={a.img} alt="" fill sizes="64px" className="object-cover transition-transform duration-500 group-hover:scale-110" />}
@@ -111,11 +111,11 @@ const steps = () => [
 /** Six steps in one line on a computer, a short timeline on a phone. */
 export function BuySteps() {
   return (
-    <ol className="relative grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:gap-4">
-      <span aria-hidden className="absolute left-[27px] top-6 bottom-6 w-px bg-brand-200 sm:hidden lg:left-6 lg:right-6 lg:top-[27px] lg:bottom-auto lg:block lg:h-px lg:w-auto" />
+    <ol data-hl="steps" className="relative grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:gap-4">
+      <span aria-hidden className="step-line absolute left-[27px] top-6 bottom-6 w-px bg-brand-200 sm:hidden lg:left-6 lg:right-6 lg:top-[27px] lg:bottom-auto lg:block lg:h-px lg:w-auto" />
       {steps().map(([t, d], i) => (
-        <li key={t} className="relative flex gap-4 rounded-[20px] bg-white p-3 pr-4 sm:block sm:p-5">
-          <span className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-500 text-sm font-bold tabular-nums text-white ring-4 ring-white">{i + 1}</span>
+        <li key={t} className="reveal relative flex gap-4 rounded-[20px] bg-white p-3 pr-4 sm:block sm:p-5">
+          <span style={{ "--i": i } as CSSProperties} className="step-n relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-500 text-sm font-bold tabular-nums text-white ring-4 ring-white">{i + 1}</span>
           <span className="block sm:mt-4">
             <span className="block font-bold leading-snug text-ink">{t}</span>
             <span className="mt-1 block text-pretty text-[13px] leading-relaxed text-slate-600">{d}</span>
@@ -129,7 +129,8 @@ export function BuySteps() {
 /* ───────────── Safe deal ───────────── */
 
 /** "Почему нам доверяют": the company's numbers, what AZPO takes care of, and the head of the company. */
-export function SafeDeal({ facts }: { facts: [string, string][] }) {
+/** `facts`: value, what it means, and whether the value counts up when it comes into view (the size of the catalogue). */
+export function SafeDeal({ facts }: { facts: [string, string, boolean?][] }) {
   const l = leader();
   const items: [string, string, string][] = [
     [tr("Проверяем объект до задатка", "We check before the deposit"), tr("ТАПУ, искан, долги, обременения и сам застройщик", "Title deed, iskan, debts, encumbrances and the developer"), R.service("due-diligence")],
@@ -144,10 +145,10 @@ export function SafeDeal({ facts }: { facts: [string, string][] }) {
         <h2 className="mt-2 text-balance text-2xl font-bold leading-tight text-ink sm:text-4xl">{tr("Почему нам доверяют покупку недвижимости в Турции", "Why people trust us with buying property in Turkey")}</h2>
         <p className="mt-4 max-w-2xl text-pretty leading-relaxed text-slate-600">{tr("AZPO Estate работает в Турции с 2003 года. Мы проверяем объект и документы до задатка, ведём сделку до получения ТАПУ и помогаем после покупки: с ВНЖ, коммунальными услугами, ремонтом и арендой.", "AZPO Estate has worked in Turkey since 2003. We check the property and its documents before the deposit, take the deal through to the title deed and help after the purchase: residence permit, utilities, renovation and renting out.")}</p>
         <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {facts.map(([v, k]) => (
+          {facts.map(([v, k, count]) => (
             <div key={k} className="flex flex-col-reverse justify-end rounded-[20px] bg-sand p-4">
               <dt className="mt-1 text-[13px] leading-snug text-slate-600">{k}</dt>
-              <dd className="text-2xl font-bold tabular-nums text-brand-500 sm:text-3xl">{v}</dd>
+              <dd data-count={count ? "" : undefined} className="text-2xl font-bold tabular-nums text-brand-500 sm:text-3xl">{v}</dd>
             </div>
           ))}
         </dl>
@@ -192,7 +193,7 @@ export function TeamStrip({ people, en }: { people: Member[]; en: boolean }) {
         {/* The owner stays first; the sales team comes in a new order on every visit. */}
         <Shuffle keep={1}>
         {people.map((m) => (
-          <li key={m.photo} className="w-[44%] shrink-0 snap-start sm:w-[30%] lg:w-auto">
+          <li key={m.photo} className="reveal w-[44%] shrink-0 snap-start sm:w-[30%] lg:w-auto">
             <figure>
               <div className="relative aspect-[4/5] overflow-hidden rounded-[20px] bg-brand-100">
                 <Image src={m.photo} alt={en ? m.nameEn : m.name} fill sizes="(max-width: 640px) 44vw, (max-width: 1024px) 30vw, 160px" className="object-cover object-top" />

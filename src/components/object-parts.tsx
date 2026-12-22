@@ -55,7 +55,8 @@ export function PriceCard({ value, currency, from, note, sold, instalments, expe
         </div>
       )}
       <div className="mt-4 grid gap-2">
-        <a href={`${CONTACTS.whatsapp}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener" className={`${btn} bg-[#25d366] text-white hover:brightness-105`}>
+        {/* The quickest way to ask: highlighted once per visit. */}
+        <a href={`${CONTACTS.whatsapp}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener" data-hl="ring" data-once="object-wa" className={`${btn} bg-[#25d366] text-white [--ring:rgb(37_211_102/0.6)] hover:brightness-105`}>
           <MessengerIcon name="whatsapp" />{t("Спросить в WhatsApp", "Ask on WhatsApp")}
         </a>
         <div className="grid grid-cols-2 gap-2">

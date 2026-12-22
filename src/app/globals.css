@@ -126,12 +126,64 @@ body {
   .eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase; }
 }
 
-/* Content reveals as it scrolls into view, where the browser supports scroll-driven animations. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 5% entry 40%; }
-  }
+/*
+ * Motion has three rules, so it always means something (Motion.tsx switches it on, never with reduced motion):
+ * 1. Content appears once, when the visitor reaches it, in reading order (.reveal).
+ * 2. Only what matters is highlighted, and once ([data-hl]): the main button, a hot offer, citizenship, the path of a purchase.
+ * 3. Every action gets an answer: a count on a button, a heart flying to the header, a new price.
+ * Only transform and opacity move (box-shadow for the one ring), ease-out for things that enter.
+ */
+html[data-motion] .reveal:not([data-in]) { opacity: 0; }
+html[data-motion] .reveal[data-in="a"] { animation: appear 520ms var(--ease-out) var(--d, 0ms) backwards; }
+@keyframes appear { from { opacity: 0; transform: translateY(16px); } }
+
+/* Positioning for the highlights sits in a layer, so a utility such as `fixed` still wins. */
+@layer components {
+  [data-hl="ring"], [data-hl="signal"] .hl-dot { position: relative; }
+  [data-hl="shine"] { position: relative; overflow: hidden; }
 }
+
+/* A ring around the main button: "start here". */
+[data-hl="ring"][data-in="a"]::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  animation: ring 1.3s var(--ease-out) var(--hl-delay, 700ms) 2 backwards;
+}
+@keyframes ring {
+  from { box-shadow: 0 0 0 0 var(--ring, rgb(63 185 231 / 0.6)); }
+  to { box-shadow: 0 0 0 14px transparent; }
+}
+
+/* A hot offer: one light passes over the badge. */
+[data-hl="shine"][data-in="a"]::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.65) 50%, transparent 70%);
+  transform: translateX(-110%); animation: shine 1s var(--ease-in-out) 450ms;
+}
+@keyframes shine { to { transform: translateX(110%); } }
+
+/* Citizenship: the red mark sends out a signal. */
+[data-hl="signal"][data-in="a"] .hl-dot::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; pointer-events: none;
+  animation: signal 1.2s var(--ease-out) 450ms 2 backwards;
+}
+@keyframes signal { from { transform: scale(1); opacity: 0.7; } to { transform: scale(3.2); opacity: 0; } }
+
+/* The purchase path: the line draws from the first step to the keys, numbers light up in order. */
+html[data-motion] [data-hl="steps"]:not([data-in]) :is(.step-line, .step-n) { opacity: 0; }
+[data-hl="steps"][data-in="a"] .step-line { transform-origin: top; animation: draw-y 1.1s var(--ease-in-out) 150ms backwards; }
+[data-hl="steps"][data-in="a"] .step-n { animation: step-in 420ms var(--ease-out) calc(var(--i) * 150ms + 150ms) backwards; }
+@media (min-width: 1024px) {
+  [data-hl="steps"][data-in="a"] .step-line { transform-origin: left; animation-name: draw-x; }
+}
+@keyframes draw-y { from { transform: scaleY(0); } }
+@keyframes draw-x { from { transform: scaleX(0); } }
+@keyframes step-in { from { opacity: 0; transform: scale(0.6); } }
+
+/* A value that changed after the visitor's action (a count, a price). */
+.tick { animation: tick 240ms var(--ease-out); }
+@keyframes tick { from { opacity: 0; transform: translateY(0.3em); } }
+
+@media print { html[data-motion] .reveal:not([data-in]) { opacity: 1; } }
 
 /* FAQ answers ease in when a question opens (no height animation: nothing below jumps twice). */
 details[open] > :not(summary) { animation: drop 220ms var(--ease-out); }

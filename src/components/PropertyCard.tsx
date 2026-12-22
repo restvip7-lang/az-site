@@ -32,7 +32,7 @@ export default function PropertyCard({ p, priority = false, list = false }: { p:
   const wa = `${CONTACTS.whatsapp}?text=${encodeURIComponent(t(`Здравствуйте! Интересует объект ID ${p.id}`, `Hello! I am interested in property ID ${p.id}`))}`;
   const tile = "rounded-[12px] bg-sand px-1.5 py-2 text-center text-[11px] leading-tight text-slate-600";
   return (
-    <article className="group relative h-full">
+    <article className="reveal group relative h-full">
       <div className={`flex h-full overflow-hidden rounded-[20px] bg-white transition-shadow duration-300 ease-out group-hover:shadow-[0_18px_40px_-24px_rgb(22_52_87/0.55)] ${list ? "flex-row" : "flex-col"}`}>
         <div className={list ? "w-[42%] shrink-0 p-2 sm:w-72 lg:w-80" : "p-2 pb-0"}>
           <Link href={p.href} tabIndex={-1} aria-hidden className={`relative block overflow-hidden rounded-[16px] bg-brand-100 ${list ? "h-full min-h-[160px]" : "aspect-[16/11]"}`}>
@@ -47,7 +47,7 @@ export default function PropertyCard({ p, priority = false, list = false }: { p:
               />
             )}
             <span className="absolute left-2.5 top-2.5 flex max-w-[calc(100%-3.5rem)] flex-wrap gap-1.5">
-              {badgesOf(p).map((b) => <Badge key={b.key} b={b} lang={lang} />)}
+              {badgesOf(p).map((b) => <Badge key={b.key} b={b} lang={lang} accent={b.key === "hot"} />)}
             </span>
             <span className="absolute bottom-2.5 right-2.5 rounded-full bg-black/45 px-2 py-0.5 text-[11px] font-bold tabular-nums text-white backdrop-blur-sm">
               {p.photoCount} {t("фото", p.photoCount === 1 ? "photo" : "photos")}

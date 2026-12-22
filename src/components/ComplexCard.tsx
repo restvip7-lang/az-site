@@ -31,13 +31,13 @@ export default function ComplexCard({ p, priority = false }: { p: Card; priority
   const wa = `${CONTACTS.whatsapp}?text=${encodeURIComponent(t(`Здравствуйте! Пришлите планировки и цены в комплексе ID ${p.id}`, `Hello! Please send the layouts and prices for complex ID ${p.id}`))}`;
   const rooms = layouts(p, t);
   return (
-    <article className="group relative">
+    <article className="reveal group relative">
       <div className="grid overflow-hidden rounded-[30px] bg-white transition-shadow duration-300 ease-out group-hover:shadow-[0_18px_40px_-24px_rgb(22_52_87/0.55)] md:grid-cols-[1.1fr_1fr]">
         <Link href={p.href} tabIndex={-1} aria-hidden className="relative block min-h-[240px] overflow-hidden bg-brand-100 md:min-h-[320px]">
           {p.images[0] && <Image src={p.images[0]} alt={t(`${p.name} — фото`, `${p.name}, photo`)} fill priority={priority} sizes="(max-width: 768px) 100vw, 640px" className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />}
           <span className="absolute left-4 top-4 flex max-w-[calc(100%-4.5rem)] flex-wrap gap-1.5">
             <span className="rounded-full bg-white px-3 py-1 text-[12px] font-bold text-brand-700 shadow-sm">{t("Новостройка от застройщика", "New build from the developer")}</span>
-            {badgesOf(p, 2, ["new"]).map((b) => <Badge key={b.key} b={b} lang={lang} />)}
+            {badgesOf(p, 2, ["new"]).map((b) => <Badge key={b.key} b={b} lang={lang} accent={b.key === "hot"} />)}
           </span>
           <span className="absolute bottom-3 right-3 rounded-full bg-black/45 px-2.5 py-0.5 text-[12px] font-bold tabular-nums text-white backdrop-blur-sm">{p.photoCount} {t("фото", p.photoCount === 1 ? "photo" : "photos")}</span>
         </Link>

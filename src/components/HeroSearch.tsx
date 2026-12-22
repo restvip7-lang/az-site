@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import AiPanel from "@/components/home/AiSearch";
 import { parseRequest, requestHref, withoutChips, type AiVocab, type ChipKey } from "@/lib/ai-search";
@@ -9,6 +9,7 @@ import { objects } from "@/lib/format";
 import { trIn } from "@/lib/lang";
 import { track } from "@/lib/track";
 import { useLang } from "@/lib/use-lang";
+import { useTick } from "@/lib/use-tick";
 
 export interface HeroOptions {
   cities: { value: string; label: string }[];
@@ -134,6 +135,8 @@ export default function HeroSearch({ options, vocab }: { options: HeroOptions; v
     : n === 0 ? [t("Нет объектов", "No properties"), t("Нет объектов", "None found")]
     : [t(`Показать ${objects(n, lang)}`, `Show ${objects(n, lang)}`), t(`Показать ${n}`, `Show ${n}`)];
 
+  const tick = useTick(go);
+
   // Tabs over the photo: a view of the form's state (new builds, or the citizenship / investment feature).
   const tab: Tab = s.complexes ? "new" : s.feature === "citizenship" || s.feature === "investment" ? s.feature : "buy";
   const pick = (v: Tab) => {
@@ -141,9 +144,10 @@ export default function HeroSearch({ options, vocab }: { options: HeroOptions; v
     set({ complexes: v === "new" ? "1" : "", feature: v === "citizenship" || v === "investment" ? v : TAB_FEATURES.includes(s.feature) ? "" : s.feature });
   };
   const submitBtn = (
-    <button type="submit" aria-busy={busy} className="btn btn-primary h-12 min-w-0 flex-1 !px-5 !py-0 tabular-nums lg:min-w-[220px] lg:flex-none">
-      <span className="truncate sm:hidden" aria-hidden>{goShort}</span>
-      <span className="truncate max-sm:sr-only">{go}</span>
+    // The ring says "start here" once per visit; the label ticks whenever the filters change the count.
+    <button type="submit" aria-busy={busy} data-hl="ring" data-once="hero-search" style={{ "--hl-delay": "1100ms" } as CSSProperties} className="btn btn-primary h-12 min-w-0 flex-1 !px-5 !py-0 tabular-nums lg:min-w-[220px] lg:flex-none">
+      <span key={`s${goShort}`} className={`${tick} truncate sm:hidden`} aria-hidden>{goShort}</span>
+      <span key={go} className={`${tick} truncate max-sm:sr-only`}>{go}</span>
     </button>
   );
 

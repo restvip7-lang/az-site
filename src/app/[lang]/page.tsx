@@ -214,9 +214,9 @@ export default async function Home({ params }: Props) {
   const areas = [...areaRows("alanya", 6), ...areaRows("antalya", 3)];
   const cityPills = cities.filter(([k]) => CITIES[k]).map(([k, c]) => ({ href: listingPath({ city: k }), label: cityName(k), n: c.count }));
   const team = TEAM_HOME.map((slug) => TEAM.find((m) => m.photo.endsWith(`/${slug}.webp`))).filter((m) => m !== undefined);
-  const facts: [string, string][] = [
+  const facts: [string, string, boolean?][] = [
     ["2003", tr("год основания компании", "the year the company was founded")],
-    [`${total}+`, tr("объектов в каталоге", "properties in the catalogue")],
+    [`${total}+`, tr("объектов в каталоге", "properties in the catalogue"), true],
     ["2", tr("офиса: Алания и Анталия", "offices: Alanya and Antalya")],
     [tr("4,7–5,0", "4.7–5.0"), tr("оценка офисов на Google Картах", "office rating on Google Maps")],
   ];
@@ -345,7 +345,7 @@ export default async function Home({ params }: Props) {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               {citizenship.map((c) => (
-                <Link key={c.t} href={c.href} className="group relative isolate flex min-h-[300px] flex-col justify-end overflow-hidden rounded-[40px] p-6">
+                <Link key={c.t} href={c.href} className="reveal group relative isolate flex min-h-[300px] flex-col justify-end overflow-hidden rounded-[40px] p-6">
                   <Image src={c.img} alt="" fill sizes="(max-width: 640px) 100vw, 360px" className="-z-20 object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
                   <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
                   <span className="mb-auto w-fit rounded-full bg-white px-3 py-1 text-xs font-bold tabular-nums text-brand-500">{c.n ? tr(`${objects(c.n)} под гражданство`, `${objects(c.n)} for citizenship`) : tr("Подбор под гражданство", "Selection for citizenship")}</span>
@@ -381,7 +381,7 @@ export default async function Home({ params }: Props) {
         <div className="grid items-center gap-6 lg:grid-cols-[1.6fr_1fr]">
           <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 lg:mx-0 lg:px-0">
             {REVIEWS.map((r) => (
-              <li key={r.name} className="w-[78%] shrink-0 snap-start sm:w-[44%] lg:w-[46%]">
+              <li key={r.name} className="reveal w-[78%] shrink-0 snap-start sm:w-[44%] lg:w-[46%]">
                 <figure className="flex h-full flex-col rounded-[20px] bg-white p-5 shadow-[0_1px_4px_rgb(0_0_0/0.12)]">
                   <blockquote className="line-clamp-[8] flex-1 text-pretty text-[13px] leading-relaxed text-brand-700">{en ? r.textEn : r.text}</blockquote>
                   <figcaption className="mt-4 flex items-center justify-between rounded-[10px] bg-white px-3 py-2 shadow-[0_1px_4px_rgb(0_0_0/0.25)]">

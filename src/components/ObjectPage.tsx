@@ -223,7 +223,7 @@ export default function ObjectPage({ d, all, geo, rates }: { d: Details; all: Pr
       {/* Title row: H1, where and ID, the staff's own title; favourites and sharing on the right. */}
       <div className="mt-3 flex flex-wrap items-end gap-x-6 gap-y-3">
         <div className="mr-auto min-w-0">
-          {!sold && marks.length > 0 && <div className="mb-3 flex flex-wrap gap-1.5">{marks.map((b) => <Badge key={b.key} b={b} lang={isEn() ? "en" : "ru"} size="md" />)}</div>}
+          {!sold && marks.length > 0 && <div className="mb-3 flex flex-wrap gap-1.5">{marks.map((b, i) => <Badge key={b.key} b={b} lang={isEn() ? "en" : "ru"} size="md" accent={i === 0} />)}</div>}
           <h1 className="text-balance text-[26px] font-bold leading-tight text-ink sm:text-[32px]">{objectH1(p)}</h1>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[15px] text-slate-600">
             <FactIcon name="pin" size={16} className="text-brand-500" />{where}{p.districtSlug ? `, ${cityName(p.city)}` : ""}<span className="tabular-nums">· ID {p.id}</span>

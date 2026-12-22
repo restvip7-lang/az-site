@@ -2,6 +2,7 @@
 import { formatPrice } from "@/lib/format";
 import { convert, useCur, useRates } from "@/lib/currency";
 import { useLang } from "@/lib/use-lang";
+import { useTick } from "@/lib/use-tick";
 
 /**
  * A price in the visitor's currency (euros by default). A price listed in another currency is converted
@@ -10,12 +11,14 @@ import { useLang } from "@/lib/use-lang";
 export default function Price({ value, currency }: { value: number | null; currency: "USD" | "EUR" }) {
   const lang = useLang();
   const cur = useCur();
+  const tick = useTick(cur);
   const other = !!value && cur !== currency;
   const r = useRates(other && cur !== "EUR" && cur !== "USD");
   const v = other ? convert(value!, currency, cur, r) : null;
-  if (v === null) return <>{formatPrice(value, currency, lang)}</>;
+  // A new currency is an answer to the visitor's choice: the price ticks in.
+  if (v === null) return <span key={cur} className={`${tick} inline-block`}>{formatPrice(value, currency, lang)}</span>;
   const text = new Intl.NumberFormat(lang === "en" ? "en-US" : "ru-RU", { style: "currency", currency: cur, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 }).format(v);
   const src = cur === "EUR" || cur === "USD" ? (lang === "en" ? "At the ECB rate" : "По курсу ЕЦБ") : lang === "en" ? "At the Bank of Russia rate" : "По курсу ЦБ РФ";
   const title = `${src}. ${lang === "en" ? "Listed price" : "Цена объекта"}: ${formatPrice(value, currency, lang)}`;
-  return <span title={title}>≈&nbsp;{text}</span>;
+  return <span key={cur} title={title} className={`${tick} inline-block`}>≈&nbsp;{text}</span>;
 }

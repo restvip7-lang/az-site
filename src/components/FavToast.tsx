@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { useFavs } from "@/lib/favs";
+import { getFavs, useFavs } from "@/lib/favs";
 import { routes } from "@/lib/routes";
 import { useLang, useTr } from "@/lib/use-lang";
 import { Heart } from "./FavButton";
@@ -18,9 +18,10 @@ export default function FavToast() {
 
   useEffect(() => {
     const n = favs.length;
-    // The first value is what the page loaded with, not a click.
+    // What the page loaded with is not a click. The first render shows the server's empty list,
+    // so start from what is stored, or every page opened with favourites would show the toast.
     if (prev.current !== null && n > prev.current) setShown({ n, key: Date.now() });
-    prev.current = n;
+    prev.current = prev.current === null ? Math.max(n, getFavs().length) : n;
   }, [favs]);
   useEffect(() => {
     if (!shown) return;

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import type { PropertyCard as Card } from "@/lib/api";
 import { objects } from "@/lib/format";
 import { trIn, type Lang } from "@/lib/lang";
+import { useTick } from "@/lib/use-tick";
 import { useLang } from "@/lib/use-lang";
 import { FILTER_KEYS, SORTS, SORTS_EN, pageList } from "@/lib/listing";
 import PropertyCard from "./PropertyCard";
@@ -75,6 +76,7 @@ export default function CatalogListing({
   const t = (ru: string, en: string) => trIn(lang, ru, en);
   const [items, setItems] = useState(initial);
   const [count, setCount] = useState(total);
+  const tick = useTick(count);
   const [last, setLast] = useState(page);
   const [lastPage, setLastPage] = useState(pages);
   const [params, setParams] = useState<Record<string, string>>({});
@@ -90,7 +92,6 @@ export default function CatalogListing({
     return () => { document.removeEventListener("keydown", esc); document.body.style.overflow = overflow; };
   }, [open]);
   const view = useSyncExternalStore(onView, readView, () => "grid" as View);
-  const firstNew = useRef(0);
   // Only the latest request may update the list: when filters change quickly, an older, slower
   // response (e.g. "студия" → 0 objects) must not overwrite the newer one ("любое число" → 33).
   const pending = useRef<AbortController | null>(null);
@@ -105,7 +106,6 @@ export default function CatalogListing({
       const res = await fetch(`/api/listing/?${qs}`, { signal: ctrl.signal });
       const j = (await res.json()) as { items: Card[]; total: number; pages: number };
       if (ctrl.signal.aborted) return;
-      firstNew.current = append ? items.length : 0;
       setItems((cur) => (append ? [...cur, ...j.items] : j.items));
       setCount(j.total);
       setLastPage(j.pages);
@@ -115,7 +115,7 @@ export default function CatalogListing({
     } finally {
       if (pending.current === ctrl) setLoading(false);
     }
-  }, [basePath, items.length]);
+  }, [basePath]);
 
   // A shared link with filters (?price_to=…) loads the filtered list after hydration.
   useEffect(() => {
@@ -221,7 +221,7 @@ export default function CatalogListing({
         </div>
         <div className="mt-3 flex items-center justify-between gap-3 lg:hidden">
           <p className="text-sm font-bold tabular-nums text-slate-600" aria-live="polite">
-            {loading ? t("Загружаем…", "Loading…") : objects(count, lang)}
+            {loading ? t("Загружаем…", "Loading…") : <span key={count} className={`${tick} inline-block`}>{objects(count, lang)}</span>}
             {filtered && !loading && <button type="button" className="ml-3 text-brand-500 underline-offset-4 hover:underline" onClick={reset}>{t("Сбросить", "Reset")}</button>}
           </p>
           <SortSelect lang={lang} value={params.sort} onChange={(v) => setParam("sort", v)} />
@@ -250,7 +250,7 @@ export default function CatalogListing({
               </div>
               {panel}
               <button type="button" onClick={() => setOpen(false)} className="btn btn-primary mt-5 w-full">
-                {loading ? t("Загружаем…", "Loading…") : t(`Показать ${objects(count, "ru")}`, `Show ${objects(count, "en")}`)}
+                {loading ? t("Загружаем…", "Loading…") : <span key={count} className={tick}>{t(`Показать ${objects(count, "ru")}`, `Show ${objects(count, "en")}`)}</span>}
               </button>
             </div>
           </>,
@@ -258,7 +258,7 @@ export default function CatalogListing({
         )}
         <div className="mt-4 hidden items-center justify-between gap-4 border-t border-slate-100 pt-4 lg:flex">
           <p className="text-sm font-bold tabular-nums text-slate-600" aria-live="polite">
-            {loading ? t("Загружаем…", "Loading…") : objects(count, lang)}
+            {loading ? t("Загружаем…", "Loading…") : <span key={count} className={`${tick} inline-block`}>{objects(count, lang)}</span>}
           </p>
           <div className="flex items-center gap-3">
             {filtered && <button type="button" className="text-sm font-bold text-brand-500 underline-offset-4 hover:underline" onClick={reset}>{t("Сбросить фильтры", "Reset filters")}</button>}
@@ -271,7 +271,8 @@ export default function CatalogListing({
       {items.length ? (
         <ul className={`grid transition-opacity duration-200 ${view === "list" || complexes ? "gap-4" : "gap-5 sm:grid-cols-2 2xl:grid-cols-3"} ${loading ? "opacity-60" : ""}`}>
           {items.map((p, i) => (
-            <li key={p.id} className={i >= firstNew.current && firstNew.current > 0 ? "animate-rise" : ""} style={i >= firstNew.current && firstNew.current > 0 ? { animationDelay: `${Math.min(i - firstNew.current, 8) * 40}ms` } : undefined}>
+            // New cards (filters, "Показать ещё") appear by the site's rule: in reading order as they come into view.
+            <li key={p.id}>
               {complexes && p.isProject
                 ? <ComplexCard p={p} priority={i < 2 && page === 1 && !filtered} />
                 : <PropertyCard p={p} list={view === "list"} priority={i < 3 && page === 1 && !filtered} />}

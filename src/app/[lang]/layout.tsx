@@ -14,6 +14,7 @@ import Footer from "@/components/Footer";
 import FloatingContact from "@/components/FloatingContact";
 import ScrollTop from "@/components/ScrollTop";
 import FavToast from "@/components/FavToast";
+import Motion from "@/components/Motion";
 import RatesSeed from "@/components/RatesSeed";
 import { getEurPerUsd } from "@/lib/fx";
 import Consent from "@/components/Consent";
@@ -118,6 +119,7 @@ export default async function RootLayout({ children, params }: { children: React
         <FloatingContact />
         <ScrollTop />
         <FavToast />
+        <Motion />
         <JsonLd data={organizationLd} />
         <Analytics />
         <SpeedInsights />
