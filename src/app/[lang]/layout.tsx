@@ -108,7 +108,7 @@ export default async function RootLayout({ children, params }: { children: React
   const eurPerUsd = await getEurPerUsd();
   return (
     <html lang={lang}>
-      <body className={`${lato.variable} flex min-h-screen flex-col pb-[calc(5.5rem+env(safe-area-inset-bottom))] antialiased md:pb-0`}>
+      <body className={`${lato.variable} flex min-h-screen flex-col pb-[calc(5.5rem+env(safe-area-inset-bottom))] antialiased lg:pb-0`}>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2">
           {tr("Перейти к содержанию", "Skip to content")}
         </a>

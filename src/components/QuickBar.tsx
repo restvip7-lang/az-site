@@ -16,7 +16,7 @@ const WRITE = "M21 14.5a2 2 0 0 1-2 2H8.5L4 20.5V5.5a2 2 0 0 1 2-2h13a2 2 0 0 1 
 const PIN = "M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z";
 
 /**
- * Phone: a floating dock with the ways to reach AZPO. «Написать» in the middle opens a short form from below,
+ * Phone and tablet (below lg): a floating dock with the ways to reach AZPO. «Написать» in the middle opens a short form from below,
  * the messengers and the call sit on either side, «Контакты» leads to the offices.
  * Pages with their own bar (a property) hide it: body:has([data-own-bar]) in globals.css.
  */
@@ -55,7 +55,7 @@ export default function QuickBar() {
   const side = "flex h-full flex-col items-center justify-end gap-1 pb-2.5 rounded-2xl text-[11px] font-bold leading-none text-brand-700 transition-colors active:bg-sand";
   return (
     <>
-      <nav aria-label={t("Быстрая связь", "Quick contact")} className="quick-dock fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 md:hidden">
+      <nav aria-label={t("Быстрая связь", "Quick contact")} className="quick-dock fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[480px] lg:hidden">
         <ul className="grid h-16 grid-cols-5 rounded-[22px] bg-white/95 px-1 shadow-[0_18px_40px_-16px_rgb(22_52_87/0.55)] ring-1 ring-brand-500/10 backdrop-blur">
           <li>
             <a href={CONTACTS.phoneHref} className={side}><span className="text-brand-500"><MessengerIcon name="phone" size={21} /></span>{t("Звонок", "Call")}</a>
@@ -94,14 +94,14 @@ export default function QuickBar() {
 
       {open && createPortal(
         <>
-          <div aria-hidden className="fixed inset-0 z-[60] animate-veil bg-brand-900/45 md:hidden" onClick={() => setOpen(false)} />
+          <div aria-hidden className="fixed inset-0 z-[60] animate-veil bg-brand-900/45 lg:hidden" onClick={() => setOpen(false)} />
           <div
             ref={sheet}
             id="quick-sheet"
             role="dialog"
             aria-modal="true"
             aria-labelledby="quick-sheet-h"
-            className="fixed inset-x-0 bottom-0 z-[61] max-h-[90svh] animate-sheet overflow-y-auto rounded-t-[28px] bg-white px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3 shadow-2xl md:hidden"
+            className="fixed inset-x-0 bottom-0 z-[61] mx-auto max-h-[90svh] max-w-lg animate-sheet overflow-y-auto rounded-t-[28px] bg-white px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3 shadow-2xl lg:hidden"
           >
             <div aria-hidden className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-brand-100" />
             <div className="mb-1 flex items-start justify-between gap-4">

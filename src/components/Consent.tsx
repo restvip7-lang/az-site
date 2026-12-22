@@ -89,7 +89,7 @@ export default function Consent({ privacyHref, lang }: { privacyHref: string; la
 
   if (choice !== null) return null;
   return (
-    <div role="region" aria-label={t("Файлы cookie", "Cookies")} className="fixed inset-x-3 bottom-[calc(104px+env(safe-area-inset-bottom))] z-50 rounded-[18px] bg-white p-4 text-[13px] leading-snug text-ink shadow-[0_18px_50px_-20px_rgb(22_52_87/0.55)] ring-1 ring-brand-500/15 md:bottom-5 md:left-5 md:right-auto md:w-[400px]">
+    <div role="region" aria-label={t("Файлы cookie", "Cookies")} className="fixed inset-x-3 bottom-[calc(104px+env(safe-area-inset-bottom))] z-50 rounded-[18px] bg-white p-4 text-[13px] leading-snug text-ink shadow-[0_18px_50px_-20px_rgb(22_52_87/0.55)] ring-1 ring-brand-500/15 lg:bottom-5 md:left-5 md:right-auto md:w-[400px]">
       <p className="text-pretty">
         {t("Используем cookie для аналитики (Яндекс Метрика, Google Analytics).", "We use cookies for analytics (Yandex Metrica, Google Analytics).")}{" "}
         <Link href={privacyHref} className="font-bold text-brand-500 underline underline-offset-2">{t("Подробнее", "Details")}</Link>
