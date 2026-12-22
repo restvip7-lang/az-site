@@ -1,7 +1,11 @@
-// Receives the site's lead form. Saves the lead, then notifies the managers. Same-origin JSON only;
-// a hidden "website" field catches simple bots (they get a normal answer and nothing is saved).
+// Receives the site's lead forms. Saves the lead, then notifies the managers. Protection from bots, in layers:
+// same-origin JSON only; a hidden "website" field (bots that fill it get a normal answer, nothing is saved);
+// a signed ticket from the form (none: refused; sent faster than a person can: kept under «Спам»; used once);
+// 5 leads an hour per visitor; adverts and links in the name go under «Спам» without a notification.
 import { NextResponse, type NextRequest } from "next/server";
 import { notifyLead, parseLead, saveLead } from "@/lib/leads";
+import { FORM_MIN_MS, readFormToken } from "@/lib/form-token";
+import { serverKey } from "@/lib/admin/secrets";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,15 +28,19 @@ export async function POST(req: NextRequest) {
   if (typeof body !== "object" || body === null) return json({ error: "Неверный формат." }, 400);
   if (typeof body.website === "string" && body.website.trim()) return json({ ok: true });
 
+  const ticket = readFormToken(serverKey("form-token"), body.token);
+  // The form fetches a new ticket and sends again by itself on "stale".
+  if ("problem" in ticket) return json({ error: "Страница устарела: обновите её и отправьте заявку ещё раз.", code: ticket.problem }, 403);
+
   const parsed = parseLead(body);
   if ("error" in parsed) return json({ error: parsed.error }, 422);
 
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
   try {
-    const saved = await saveLead(parsed.lead, ip);
+    const saved = await saveLead(parsed.lead, ip, { nonce: ticket.nonce, fast: ticket.age < FORM_MIN_MS });
     if ("error" in saved) return json({ error: saved.error }, saved.status);
-    await notifyLead(saved.id, parsed.lead);
-    return json({ ok: true, id: saved.id });
+    if (!saved.spam && !saved.duplicate) await notifyLead(saved.id, parsed.lead);
+    return json({ ok: true });
   } catch (err) {
     console.error("Lead not saved", err);
     return json({ error: "Не удалось отправить заявку. Напишите нам в WhatsApp или позвоните." }, 500);

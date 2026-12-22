@@ -23,6 +23,12 @@ function master(): { key: Buffer; fp: string } | null {
   return null;
 }
 
+/** A key for the server's own signatures (form tickets): the same hosting secret, the database address as a last resort. */
+export function serverKey(info: string): Buffer {
+  const source = MASTER_SOURCES.map((n) => envByName(n)).find((v) => v && v.length >= 16) ?? envByName("POSTGRES_URL", "DATABASE_URL") ?? "azpo-local";
+  return Buffer.from(hkdfSync("sha256", source, "azpo-admin", info, 32));
+}
+
 /** Whether secrets can be stored on this server at all. */
 export const canSeal = () => master() !== null;
 

@@ -1,6 +1,7 @@
 import { canChange, requireArea } from "@/lib/admin/auth";
-import { LEAD_STATUSES, listLeads } from "@/lib/leads";
+import { LEAD_STATUSES, isLeadStatus, leadCounts, listLeads } from "@/lib/leads";
 import PageHead from "@/components/admin/PageHead";
+import Tabs from "@/components/admin/Tabs";
 import { setLeadStatusAction } from "../../actions";
 
 export const metadata = { title: "Заявки" };
@@ -9,10 +10,17 @@ export const dynamic = "force-dynamic";
 const when = (d: Date) =>
   new Date(d).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
 
-export default async function Leads() {
+export default async function Leads({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const me = await requireArea("leads");
-  const rows = await listLeads();
+  const sp = await searchParams;
+  const status = isLeadStatus(sp.status) ? sp.status : null;
+  const rows = await listLeads(status);
+  const counts = await leadCounts();
   const edit = canChange(me, "leads");
+  const tabs = [
+    { href: "/admin/leads/", label: "Все, кроме спама", count: counts.new + counts.in_work + counts.done, active: !status },
+    ...LEAD_STATUSES.map((s) => ({ href: `/admin/leads/?status=${s.value}`, label: s.label, count: counts[s.value], active: status === s.value })),
+  ];
   return (
     <>
       <PageHead title="Заявки с сайта" sub="Каждая отправленная форма сохраняется здесь, даже если посетитель потом не написал в WhatsApp. Время — стамбульское. Последние 200." />
@@ -21,8 +29,14 @@ export default async function Leads() {
           Уведомления о новых заявках не настроены: добавьте TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID в настройки сервера, и заявки будут приходить в чат менеджеров.
         </p>
       )}
+      <Tabs items={tabs} label="Заявки по статусу" />
+      {status === "spam" && (
+        <p className="mb-4 max-w-3xl text-sm text-slate-600">
+          Сюда сайт сам кладёт подозрительные заявки: отправленные быстрее, чем человек успевает заполнить форму, со ссылками в имени, с рекламой. Уведомления о них не приходят. Если здесь оказался настоящий клиент, смените статус на «Новая».
+        </p>
+      )}
       {rows.length === 0 ? (
-        <p className="adm-card text-slate-600">Заявок пока нет.</p>
+        <p className="adm-card text-slate-600">{status ? "Здесь пусто." : "Заявок пока нет."}</p>
       ) : (
         <div className="adm-card overflow-x-auto p-2 sm:p-3">
           <table className="adm-table min-w-[760px]">
@@ -55,6 +69,7 @@ export default async function Leads() {
                     ) : (
                       LEAD_STATUSES.find((s) => s.value === r.status)?.label
                     )}
+                    {r.status === "spam" && r.flag && <p className="mt-1 max-w-[16rem] text-xs text-amber-800">{r.flag}</p>}
                   </td>
                 </tr>
               ))}

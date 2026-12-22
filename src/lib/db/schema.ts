@@ -325,4 +325,11 @@ export const MIGRATIONS: Migration[] = [
   );
   create index if not exists ai_log_at on ai_log (at desc);
   `,
+  // 16: protection of the lead forms from bots: each form ticket counts once, and a lead marked as spam says why.
+  `
+  alter table leads
+    add column if not exists nonce text,
+    add column if not exists flag text;
+  create unique index if not exists leads_nonce on leads (nonce) where nonce is not null;
+  `,
 ];

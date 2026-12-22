@@ -6,6 +6,7 @@ import { routes } from "@/lib/routes";
 import { trIn } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 import { track } from "@/lib/track";
+import { useLeadPost } from "@/lib/use-lead-post";
 
 const PLACES: [string, string][] = [
   ["Аэропорт Анталии (AYT)", "Antalya Airport (AYT)"],
@@ -45,6 +46,7 @@ export default function TransferForm() {
   const [f, setF] = useState({ from: "0", to: "2", date: "", time: "", flight: "", pax: "2", bags: "2", child: false, back: false, backDate: "", backTime: "", name: "", phone: "", via: "WhatsApp", note: "" });
   const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState("");
+  const send = useLeadPost();
   const [state, setState] = useState<State>({ kind: "idle" });
   useEffect(() => {
     const pick = (e: Event) => {
@@ -74,11 +76,7 @@ export default function TransferForm() {
       f.note,
     ].filter(Boolean).join("; ");
     try {
-      const res = await fetch("/api/lead/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: f.name, phone: f.phone, consent, website, context: "Трансфер", message, page: location.pathname, lang: document.documentElement.lang }),
-      });
+      const res = await send({ name: f.name, phone: f.phone, consent, website, context: "Трансфер", message, page: location.pathname, lang: document.documentElement.lang });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) throw new Error(!en && data.error ? data.error : t("Не удалось отправить заявку.", "Couldn't send your request."));
       track("lead_sent", { context: "transfer" });

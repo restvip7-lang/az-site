@@ -6,6 +6,7 @@ import { routes } from "@/lib/routes";
 import { trIn } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 import { track } from "@/lib/track";
+import { useLeadPost } from "@/lib/use-lead-post";
 import { MessengerIcon } from "./icons";
 
 type State = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "error"; text: string };
@@ -22,6 +23,7 @@ export default function LeadForm({ context, dark = false }: { context?: string; 
   const [phone, setPhone] = useState("");
   const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState(""); // honeypot, hidden from people
+  const send = useLeadPost();
   const [state, setState] = useState<State>({ kind: "idle" });
 
   const waText = t(
@@ -37,11 +39,7 @@ export default function LeadForm({ context, dark = false }: { context?: string; 
     if (state.kind === "sending") return;
     setState({ kind: "sending" });
     try {
-      const res = await fetch("/api/lead/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, phone, consent, website, context, page: location.pathname, lang: document.documentElement.lang }),
-      });
+      const res = await send({ name, phone, consent, website, context, page: location.pathname, lang: document.documentElement.lang });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) throw new Error(lang === "en" ? failed : data.error || failed);
       track("lead_sent", { context: context ?? "" });
