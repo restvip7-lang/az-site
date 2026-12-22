@@ -192,16 +192,32 @@ export default async function Home({ params }: Props) {
     features: TYPED_FEATURES.filter((f) => !f.slug.startsWith("price-") && !/bedroom/.test(f.slug)).map((f) => ({ slug: f.slug, label: f.label })),
   };
 
+  // Each collection gets its own picture from the catalogue, chosen by what it is about: a photo is used once, and a
+  // district already shown is skipped while another one fits. Investment and citizenship lead with the dearest projects.
+  const pricey = (p: Property) => (p.isProject ? 1e9 : 0) + (p.priceEur ?? 0);
+  const usedPhotos = new Set<string>();
+  const usedAreas = new Set<string>();
+  const goalPhoto = (q: Omit<Query, "page">, rank: (p: Property) => number) => {
+    const pool = select(all, q)
+      .filter((p) => p.images[0] && p.photoCount > 5 && !usedPhotos.has(p.images[0]))
+      .sort((a, b) => rank(b) - rank(a) || b.photoCount - a.photoCount);
+    const p = pool.find((x) => !usedAreas.has(x.districtSlug ?? x.city)) ?? pool[0];
+    if (!p) return undefined;
+    usedPhotos.add(p.images[0]);
+    usedAreas.add(p.districtSlug ?? p.city);
+    return p.images[0];
+  };
   const goals: Goal[] = ([
-    [tr("Для гражданства", "For citizenship"), tr("Объекты от $400 000 под программу гражданства", "Properties from $400,000 that qualify for citizenship"), { deal: "sale", feature: "citizenship" }, "/img/types/pop2.webp"],
-    [tr("Под ВНЖ", "For a residence permit"), tr("Подходят для вида на жительство в Турции", "Suitable for a Turkish residence permit"), { deal: "sale", feature: "residence-permit" }, "/img/types/pop3.webp"],
-    [tr("Для инвестиций и аренды", "For investment and renting out"), tr("Рост цены и доход от сдачи", "Price growth and rental income"), { deal: "sale", feature: "investment" }, "/img/types/pop4.webp"],
-    [tr("Первая линия у моря", "Beachfront"), tr("Между домом и пляжем только набережная", "Only a promenade between the house and the beach"), { deal: "sale", type: "apartments", feature: "first-line" }, "/img/types/pop1.webp"],
-    [tr("До 100 000 €", "Up to €100,000"), tr("Недорогой вход на рынок Турции", "An affordable way into the Turkish market"), { deal: "sale", type: "apartments", feature: "price-to-100000" }, "/img/types/pop5.webp"],
-    [tr("Для жизни с семьёй", "For family life"), tr("Квартиры 2+1 для круглогодичной жизни", "2+1 apartments for year-round living"), { deal: "sale", type: "apartments", feature: "2-bedrooms" }, "/img/types/pop6.webp"],
-  ] as [string, string, Omit<Query, "page">, string][])
-    .map(([title, note, q, img]) => ({ title, note, href: listingPath(q), n: count(q), img: photoOf(q) ?? img }))
-    .filter((g) => g.n >= INDEX_MIN);
+    [tr("Для гражданства", "For citizenship"), tr("Объекты от $400 000 под программу гражданства", "Properties from $400,000 that qualify for citizenship"), { deal: "sale", feature: "citizenship" }, "/img/types/pop2.webp", pricey],
+    [tr("Под ВНЖ", "For a residence permit"), tr("Подходят для вида на жительство в Турции", "Suitable for a Turkish residence permit"), { deal: "sale", feature: "residence-permit" }, "/img/types/pop3.webp", (p) => (p.isProject ? 1 : 0)],
+    [tr("Для инвестиций и аренды", "For investment and renting out"), tr("Рост цены и доход от сдачи", "Price growth and rental income"), { deal: "sale", feature: "investment" }, "/img/types/pop4.webp", pricey],
+    [tr("Первая линия у моря", "Beachfront"), tr("Между домом и пляжем только набережная", "Only a promenade between the house and the beach"), { deal: "sale", type: "apartments", feature: "first-line" }, "/img/types/pop1.webp", () => 0],
+    [tr("До 100 000 €", "Up to €100,000"), tr("Недорогой вход на рынок Турции", "An affordable way into the Turkish market"), { deal: "sale", type: "apartments", feature: "price-to-100000" }, "/img/types/pop5.webp", () => 0],
+    [tr("Для жизни с семьёй", "For family life"), tr("Квартиры 2+1 для круглогодичной жизни", "2+1 apartments for year-round living"), { deal: "sale", type: "apartments", feature: "2-bedrooms" }, "/img/types/pop6.webp", (p) => (p.isProject ? 0 : 1)],
+  ] as [string, string, Omit<Query, "page">, string, (p: Property) => number][])
+    .map(([title, note, q, img, rank]) => ({ title, note, q, img, rank, n: count(q) }))
+    .filter((g) => g.n >= INDEX_MIN)
+    .map(({ title, note, q, img, rank, n }) => ({ title, note, href: listingPath(q), n, img: goalPhoto(q, rank) ?? img }));
 
   const areaRows = (city: string, n: number): AreaRow[] => [...(geo.cities.get(city)?.districts ?? [])]
     .sort((a, b) => b[1].count - a[1].count)
@@ -209,7 +225,7 @@ export default async function Home({ params }: Props) {
     .map(([slug, d]) => {
       const q = { city, district: slug };
       const st = stats(select(all, q));
-      return { href: listingPath(q), name: districtName(slug, d.name), city: cityName(city), n: d.count, from: priceOf(st.min) || null, m2: st.avgM2 ? eur(st.avgM2) : null, img: photoOf(q) };
+      return { href: listingPath(q), name: districtName(slug, d.name), city: cityName(city), n: d.count, from: st.min?.price ? { value: st.min.price, currency: st.min.currency } : null, m2: st.avgM2, img: photoOf(q) };
     });
   const areas = [...areaRows("alanya", 6), ...areaRows("antalya", 3)];
   const cityPills = cities.filter(([k]) => CITIES[k]).map(([k, c]) => ({ href: listingPath({ city: k }), label: cityName(k), n: c.count }));

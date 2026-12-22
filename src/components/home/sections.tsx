@@ -8,6 +8,7 @@ import { R } from "@/lib/routes";
 import type { Member } from "@/lib/content";
 import { ArrowDot, Check, SectionHead } from "@/components/ui";
 import Shuffle from "@/components/Shuffle";
+import Price from "@/components/Price";
 import { LEADER_SLUG, leader } from "@/lib/leader";
 
 const sec = "mx-auto max-w-[1280px] px-4 pt-14 sm:px-6 sm:pt-24";
@@ -54,7 +55,8 @@ export function GoalCollections({ goals }: { goals: Goal[] }) {
 
 /* ───────────── Areas with prices ───────────── */
 
-export interface AreaRow { href: string; name: string; city: string; n: number; from: string | null; m2: string | null; img?: string }
+/** from: the cheapest listing in its own currency; m2: the average price per m² in euros. Both follow the currency switch. */
+export interface AreaRow { href: string; name: string; city: string; n: number; from: { value: number; currency: "USD" | "EUR" } | null; m2: number | null; img?: string }
 
 export function AreaPrices({ cities, areas, compareHref }: { cities: { href: string; label: string; n: number }[]; areas: AreaRow[]; compareHref?: string }) {
   return (
@@ -82,8 +84,8 @@ export function AreaPrices({ cities, areas, compareHref }: { cities: { href: str
                 </span>
                 <span className="mt-0.5 block text-xs text-muted">{a.city}</span>
                 <span className="mt-1 flex flex-wrap gap-x-3 text-[13px] tabular-nums text-brand-500">
-                  {a.from && <span>{tr("от", "from")} <b>{a.from}</b></span>}
-                  {a.m2 && <span>≈ {a.m2}/{tr("м²", "m²")}</span>}
+                  {a.from && <span>{tr("от", "from")} <b><Price value={a.from.value} currency={a.from.currency} /></b></span>}
+                  {a.m2 && <span><Price value={a.m2} currency="EUR" approx />/{tr("м²", "m²")}</span>}
                 </span>
               </span>
             </Link>
