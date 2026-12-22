@@ -61,7 +61,7 @@ function CopyLink({ link }: { link: string }) {
 export function Submit({ children, busy = "Сохраняю…", className = "" }: { children: ReactNode; busy?: string; className?: string }) {
   const pending = useContext(Pending);
   return (
-    <button type="submit" disabled={pending} className={`adm-btn adm-btn-primary ${className}`}>
+    <button type="submit" disabled={pending} className={`adm-btn ${/adm-btn-(ghost|danger)/.test(className) ? "" : "adm-btn-primary"} ${className}`}>
       {pending && <span aria-hidden className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
       {pending ? busy : children}
     </button>

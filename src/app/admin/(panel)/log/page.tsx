@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { IDLE_HOURS, isConfirmed, requireStaff, sessionHash } from "@/lib/admin/auth";
 import { endOneSessionAction } from "../../actions";
 import PageHead from "@/components/admin/PageHead";
+import { device } from "@/lib/admin/device";
 
 export const metadata = { title: "Журнал" };
 export const dynamic = "force-dynamic";
@@ -18,6 +19,10 @@ const ACTIONS: Record<string, string> = {
   confirm_failed: "Неверный пароль при подтверждении",
   password_change: "Сменил свой пароль",
   sessions_end: "Завершил входы",
+  second_failed: "Неверный второй шаг",
+  second_add: "Добавил способ второго шага",
+  second_remove: "Убрал способ второго шага",
+  second_reset: "Сбросил второй шаг сотрудника",
   staff_add: "Добавил сотрудника",
   staff_update: "Изменил сотрудника",
   staff_link: "Выдал ссылку для входа",
@@ -36,18 +41,11 @@ const ACTIONS: Record<string, string> = {
   redirect_delete: "Удалил редирект",
   lead_status: "Сменил статус заявки",
 };
-const ALERT = new Set(["login_failed", "confirm_failed", "recover", "staff_add", "staff_delete", "staff_link", "sessions_end"]);
+const ALERT = new Set(["login_failed", "confirm_failed", "second_failed", "second_reset", "recover", "staff_add", "staff_delete", "staff_link", "sessions_end"]);
 
 const when = (d: Date) =>
   new Date(d).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
 
-/** A short name of the browser and system from its user-agent line. */
-function device(agent: string | null) {
-  if (!agent) return "—";
-  const os = /iPhone/.test(agent) ? "iPhone" : /iPad/.test(agent) ? "iPad" : /Android/.test(agent) ? "Android" : /Windows/.test(agent) ? "Windows" : /Mac OS X/.test(agent) ? "Mac" : /Linux/.test(agent) ? "Linux" : "";
-  const browser = /YaBrowser/.test(agent) ? "Яндекс Браузер" : /Edg\//.test(agent) ? "Edge" : /OPR\//.test(agent) ? "Opera" : /Firefox\//.test(agent) ? "Firefox" : /Chrome\//.test(agent) ? "Chrome" : /Safari\//.test(agent) ? "Safari" : "";
-  return [browser, os].filter(Boolean).join(", ") || agent.slice(0, 40);
-}
 
 type Session = { id: string; name: string; email: string; ip: string | null; agent: string | null; created_at: Date; last_seen: Date; mine: boolean };
 type Entry = { id: string; at: Date; who: string; name: string | null; staff_id: number | null; action: string; target: string | null; ip: string | null };

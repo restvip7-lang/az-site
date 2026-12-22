@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { IDLE_HOURS, PASSWORD_MIN, isConfirmed, requireStaff, type Staff } from "@/lib/admin/auth";
 import { deleteStaffAction, endSessionsAction, inviteStaffAction, updateStaffAction } from "../../../actions";
+import { resetSecondStepAction } from "../../../second-actions";
+import { factors } from "@/lib/admin/second-factor";
 import { ActionForm, ConfirmButton, Submit } from "@/components/admin/AdminUI";
 import PageHead from "@/components/admin/PageHead";
 import RoleField from "@/components/admin/RoleField";
@@ -19,6 +21,8 @@ export default async function EditStaff({ params }: { params: Promise<{ id: stri
   const [{ n, seen }] = await sql<{ n: number; seen: Date | null }[]>`
     select count(*)::int as n, max(last_seen) as seen from sessions where staff_id = ${s.id} and expires_at > now() and last_seen > now() - make_interval(hours => ${IDLE_HOURS})`;
   const back = { href: "/admin/staff/", label: "Все сотрудники" };
+  const f = await factors(s.id);
+  const methods = [f.passkeys.length && `ключей входа: ${f.passkeys.length}`, f.totp && "приложение-аутентификатор"].filter(Boolean).join(", ");
   if (!(await isConfirmed())) {
     return (
       <>
@@ -68,6 +72,19 @@ export default async function EditStaff({ params }: { params: Promise<{ id: stri
               <input type="hidden" name="id" value={s.id} />
               <Submit busy="Завершаю…">Завершить все входы</Submit>
             </ActionForm>
+          )}
+        </section>
+      )}
+      {!self && (
+        <section className="adm-card mb-6 max-w-3xl">
+          <h2 className="adm-h2">Второй шаг входа</h2>
+          <p className="mt-1 text-sm text-slate-600">{methods ? `Настроено: ${methods}.` : "Ещё не настроен: сотрудник настроит его при следующем входе."}</p>
+          {methods && (
+            <form action={resetSecondStepAction} className="mt-4">
+              <input type="hidden" name="id" value={s.id} />
+              <p className="mb-3 text-sm text-slate-600">Если сотрудник потерял телефон или ноутбук: сбросьте второй шаг, и при следующем входе он настроит его заново. Все его входы завершатся.</p>
+              <ConfirmButton message={`Сбросить второй шаг для ${s.name}? Все его входы завершатся.`} className="adm-btn adm-btn-ghost">Сбросить второй шаг</ConfirmButton>
+            </form>
           )}
         </section>
       )}

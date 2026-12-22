@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { resetFactors, startPending } from "@/lib/admin/second-factor";
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: string, len: number, opts: object) => Promise<Buffer>;
 const COOKIE = "azpo_admin";
@@ -66,7 +67,7 @@ export async function checkRecoveryCode(code: string): Promise<string | null> {
   return "Код не подходит.";
 }
 
-/** Makes this e-mail an owner with the new password (adds the account if there is none), ends its other sessions and signs in. */
+/** Makes this e-mail an owner with the new password (adds the account if there is none), ends its sessions; the second step comes next. */
 export async function recoverOwner(email: string, name: string, password: string) {
   const sql = await db();
   const [row] = await sql<{ id: number }[]>`
@@ -75,7 +76,8 @@ export async function recoverOwner(email: string, name: string, password: string
     returning id`;
   await sql`delete from sessions where staff_id = ${row.id}`;
   await sql`delete from login_failures where email = ${email}`;
-  await startSession(row.id);
+  await resetFactors(row.id); // the phone may be lost too: the second step is set up again
+  await startPending(row.id);
   await audit({ id: row.id, email }, "recover");
 }
 
@@ -227,7 +229,7 @@ export async function staffCount() {
 const MAX_FAILURES = 8; // per e-mail in 15 minutes
 const IP_MAX_FAILURES = 30; // per address in 15 minutes, for any e-mails
 
-/** Checks e-mail and password and starts a session. Returns an error text or null. */
+/** Checks e-mail and password; the second step comes next. Returns an error text or null. */
 export async function signIn(emailRaw: string, password: string): Promise<string | null> {
   const email = emailRaw.trim().toLowerCase();
   const sql = await db();
@@ -247,8 +249,7 @@ export async function signIn(emailRaw: string, password: string): Promise<string
   }
   await sql`delete from login_failures where email = ${email}`;
   await sql`delete from audit_log where at < now() - interval '1 year'`;
-  await startSession(row.id);
-  await audit({ id: row.id, email }, "login");
+  await startPending(row.id); // the session starts after the second step
   return null;
 }
 
@@ -301,7 +302,7 @@ export async function invitee(token: string): Promise<Pick<Staff, "name" | "emai
   return row ?? null;
 }
 
-/** Sets the password from an invitation, closes the link and other sessions, and signs in. Returns an error text or null. */
+/** Sets the password from an invitation, closes the link and other sessions; the second step comes next. Returns an error text or null. */
 export async function acceptInvite(token: string, password: string): Promise<string | null> {
   const weak = await passwordProblem(password);
   if (weak) return weak;
@@ -312,7 +313,7 @@ export async function acceptInvite(token: string, password: string): Promise<str
     where invite_hash = ${tokenHash(token)} and invite_expires > now() returning id, email`;
   if (!row) return "Ссылка устарела или уже использована. Попросите владельца админки прислать новую.";
   await sql`delete from sessions where staff_id = ${row.id}`;
-  await startSession(row.id);
+  await startPending(row.id);
   await audit(row, "invite_accept");
   return null;
 }

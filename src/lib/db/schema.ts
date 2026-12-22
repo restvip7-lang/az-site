@@ -265,4 +265,33 @@ export const MIGRATIONS: Migration[] = [
   create index if not exists audit_log_at on audit_log (at desc);
   create index if not exists audit_log_staff on audit_log (staff_id, at desc);
   `,
+  // 14: the second step of signing in: a code from an authenticator app or a passkey. Everyone signs in again.
+  `
+  alter table staff
+    add column if not exists totp_secret text,
+    add column if not exists totp_last bigint not null default 0;
+  alter table sessions
+    add column if not exists challenge text,
+    add column if not exists new_secret text;
+  create table if not exists passkeys (
+    id text primary key,
+    staff_id int not null references staff(id) on delete cascade,
+    public_key bytea not null,
+    counter bigint not null default 0,
+    transports text,
+    name text,
+    created_at timestamptz not null default now(),
+    last_used timestamptz
+  );
+  create index if not exists passkeys_staff on passkeys (staff_id);
+  create table if not exists login_pending (
+    token_hash text primary key,
+    staff_id int not null references staff(id) on delete cascade,
+    expires_at timestamptz not null,
+    challenge text,
+    new_secret text,
+    tries int not null default 0
+  );
+  delete from sessions;
+  `,
 ];

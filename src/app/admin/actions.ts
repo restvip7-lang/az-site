@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import { headers } from "next/headers";
 import { NO_PASSWORD, VIEW_ONLY, acceptInvite, audit, canChange, checkRecoveryCode, checkSetupCode, confirmPassword, currentStaff, endSession, endSessions, hashPassword, isConfirmed, isRole, newInvite, passwordProblem, requireArea, recoverOwner, requireStaff, roleName, signIn, staffCount, startSession, verifyPassword, type Area, type Role } from "@/lib/admin/auth";
 import { getObject } from "@/lib/admin/objects";
+import { startPending } from "@/lib/admin/second-factor";
 import { refreshCatalogue } from "@/lib/admin/catalogue";
 import { getArticle } from "@/lib/admin/articles";
 import { importBlog } from "@/lib/admin/importer";
@@ -91,9 +92,9 @@ export async function setupAction(_: FormState, fd: FormData): Promise<FormState
     return dbError(err);
   }
   if (!id) return { error: "Первый сотрудник уже создан. Войдите со своим паролем." };
-  await startSession(id);
+  await startPending(id);
   await audit({ id, email }, "setup");
-  redirect("/admin/");
+  redirect("/admin/login/second/");
 }
 
 export async function recoverAction(_: FormState, fd: FormData): Promise<FormState> {
@@ -110,13 +111,13 @@ export async function recoverAction(_: FormState, fd: FormData): Promise<FormSta
   } catch (err) {
     return dbError(err);
   }
-  redirect("/admin/");
+  redirect("/admin/login/second/");
 }
 
 export async function loginAction(_: FormState, fd: FormData): Promise<FormState> {
   const error = await signIn(str(fd, "email"), String(fd.get("password") ?? ""));
   if (error) return { error };
-  redirect("/admin/");
+  redirect("/admin/login/second/");
 }
 
 export async function logoutAction() {
@@ -496,7 +497,7 @@ export async function acceptInviteAction(_: FormState, fd: FormData): Promise<Fo
   if (password !== String(fd.get("password2") ?? "")) return { error: "Пароли не совпадают." };
   const err = await acceptInvite(str(fd, "token"), password);
   if (err) return { error: err };
-  redirect("/admin/");
+  redirect("/admin/login/second/");
 }
 
 /** Changes a staff member: name, e-mail, role and, if given, a new password (their sessions then end). */
