@@ -34,6 +34,29 @@ function Steps({ items }: { items: React.ReactNode[] }) {
   );
 }
 
+type SentRow = { id: string; at: Date; event: string; channel: string; address: string; ok: boolean; error: string | null };
+
+function SentTable({ rows, label, head = true }: { rows: SentRow[]; label: Map<string, string>; head?: boolean }) {
+  return (
+    <div className="mt-3 overflow-x-auto">
+      <table className="adm-table table-fixed">
+        <colgroup><col className="w-32" /><col className="w-28" /><col className="w-44" /><col /></colgroup>
+        {head && <thead><tr><th>Когда</th><th>Что</th><th>Кому</th><th>Результат</th></tr></thead>}
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.id}>
+              <td className="whitespace-nowrap">{when(r.at)}</td>
+              <td>{EVENT_LOG[r.event] ?? r.event}</td>
+              <td className="truncate">{label.get(`${r.channel}:${r.address}`) || <span className="font-mono text-xs">{r.address}</span>}</td>
+              <td>{r.ok ? <span className="adm-badge bg-emerald-50 text-emerald-800">Доставлено</span> : <span className="text-sm font-bold text-red-700">{r.error}</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 /** Owner only: who gets which notifications, and the company's bot and mailbox that send them. */
 export default async function NotifyPage() {
   const me = await requireStaff("owner");
@@ -42,17 +65,19 @@ export default async function NotifyPage() {
   const token = await secretInfo("telegram_token");
   const mailSecret = await secretInfo("m365_secret");
   const hasToken = token.source === "admin" || token.source === "env";
+  const mailReady = (mailSecret.source === "admin" || mailSecret.source === "env") && !!s.mail.from;
   const sql = await db();
-  const sent = await sql<{ id: string; at: Date; event: string; channel: string; address: string; ok: boolean; error: string | null }[]>`
+  const sent = await sql<SentRow[]>`
     select id, at, event, channel, address, ok, error from notify_log order by at desc limit 20`;
   const label = new Map(s.recipients.map((r) => [`${r.channel}:${r.address}`, r.label]));
   const envChat = !s.recipients.length && process.env.TELEGRAM_CHAT_ID;
+  const failed = sent.filter((r) => !r.ok).length;
 
   return (
     <>
       <PageHead
         title="Уведомления"
-        sub="Куда сайт сообщает о новых заявках, опубликованных новостях и важных действиях в админке: в Telegram (лично, в группу или канал) и на почту."
+        sub="Куда сайт сообщает о заявках, новостях и важных действиях в админке: Telegram и почта."
       />
       {!canSeal() && (
         <p role="status" className="mb-6 max-w-4xl rounded-[14px_4px_14px_4px] bg-red-50 px-4 py-3 text-sm font-bold text-red-700">
@@ -63,9 +88,6 @@ export default async function NotifyPage() {
 
       <section className="adm-card mb-6 max-w-4xl">
         <h2 className="adm-h2">Кто что получает</h2>
-        <ul className="mt-2 space-y-0.5 text-sm text-slate-600">
-          {EVENTS.map((e) => <li key={e.id}><b className="text-ink">{e.name}:</b> {e.note}</li>)}
-        </ul>
         {envChat && (
           <p className="mt-3 rounded-[14px_4px_14px_4px] bg-amber-50 px-4 py-3 text-sm text-amber-900">
             Сейчас заявки уходят в чат Telegram из переменных хостинга. Как только здесь появится первый получатель, сайт будет слать только по этому списку.
@@ -88,7 +110,7 @@ export default async function NotifyPage() {
                   <fieldset className="flex flex-wrap gap-1.5">
                     <legend className="sr-only">Что получает {r.label || r.address}</legend>
                     {EVENTS.map((e) => (
-                      <label key={e.id} className="adm-chip">
+                      <label key={e.id} className="adm-chip" data-tip={e.note}>
                         <input type="checkbox" name={`events_${r.id}`} value={e.id} defaultChecked={r.events.includes(e.id)} className="peer sr-only" />
                         <span className={chip}>{e.name}</span>
                       </label>
@@ -111,7 +133,8 @@ export default async function NotifyPage() {
           </ActionForm>
         )}
 
-        <h3 className="mt-6 font-black text-ink">Добавить получателя</h3>
+        <details className="adm-fold mt-4" open={s.recipients.length === 0}>
+        <summary>Добавить получателя</summary>
         <ActionForm action={addRecipientAction} resetOnOk className="mt-3 space-y-4">
           <fieldset className="flex flex-wrap gap-2">
             <legend className="adm-label">Куда</legend>
@@ -132,7 +155,7 @@ export default async function NotifyPage() {
           <fieldset className="flex flex-wrap gap-2">
             <legend className="adm-label">Что присылать</legend>
             {EVENTS.map((e) => (
-              <label key={e.id} className="adm-chip">
+              <label key={e.id} className="adm-chip" data-tip={e.note}>
                 <input type="checkbox" name="events" value={e.id} defaultChecked={e.id === "lead"} className="peer sr-only" />
                 <span className={chip}>{e.name}</span>
               </label>
@@ -140,6 +163,7 @@ export default async function NotifyPage() {
           </fieldset>
           <Submit busy="Добавляю и проверяю…">Добавить и проверить</Submit>
         </ActionForm>
+        </details>
       </section>
 
       <section id="telegram" className="adm-card mb-6 max-w-4xl scroll-mt-6">
@@ -147,29 +171,32 @@ export default async function NotifyPage() {
           <h2 className="adm-h2">Telegram-бот{s.bot && <span className="ml-2 font-bold text-slate-500">@{s.bot}</span>}</h2>
           <SecretState info={token} what="Токен" />
         </div>
-        <Steps
-          items={[
-            <>В Telegram откройте <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer" className="font-bold text-brand-500 hover:underline">@BotFather ↗</a>, отправьте /newbot и придумайте боту имя, например AZPO Уведомления.</>,
-            "BotFather пришлёт токен: длинную строку с двоеточием. Вставьте её сюда.",
-            "Добавьте бота в группу менеджеров. Чтобы получать лично, напишите боту /start со своего Telegram. В канал бота добавляют администратором.",
-            "Нажмите «Найти чаты» и добавьте нужные.",
-          ]}
-        />
-        {confirmed && (
-          <ActionForm action={saveBotTokenAction} resetOnOk className="mt-4 flex flex-wrap items-end gap-3">
-            <label className="block min-w-72 flex-1">
-              <span className="adm-label">{hasToken ? "Заменить токен" : "Токен бота"}</span>
-              <input name="token" type="password" required autoComplete="off" spellCheck={false} placeholder="123456789:AAH…" className="adm-input font-mono" />
-            </label>
-            <Submit busy="Проверяю…">Сохранить и проверить</Submit>
-          </ActionForm>
-        )}
         {hasToken && <TelegramChats />}
-        {confirmed && token.source === "admin" && (
-          <form action={deleteBotTokenAction} className="mt-4">
-            <ConfirmButton message="Удалить токен бота? Уведомления в Telegram перестанут приходить." className="adm-btn adm-btn-danger px-3 py-1.5 text-xs">Удалить токен</ConfirmButton>
-          </form>
-        )}
+        <details className="adm-fold mt-4" open={!hasToken}>
+          <summary>{hasToken ? "Заменить или удалить токен" : "Как подключить бота"}</summary>
+          <Steps
+            items={[
+              <>В Telegram откройте <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer" className="font-bold text-brand-500 hover:underline">@BotFather ↗</a>, отправьте /newbot и придумайте боту имя, например AZPO Уведомления.</>,
+              "BotFather пришлёт токен: длинную строку с двоеточием. Вставьте её сюда.",
+              "Добавьте бота в группу менеджеров. Чтобы получать лично, напишите боту /start со своего Telegram. В канал бота добавляют администратором.",
+              "Нажмите «Найти чаты» и добавьте нужные.",
+            ]}
+          />
+          {confirmed && (
+            <ActionForm action={saveBotTokenAction} resetOnOk className="mt-4 flex flex-wrap items-end gap-3">
+              <label className="block min-w-72 flex-1">
+                <span className="adm-label">{hasToken ? "Новый токен" : "Токен бота"}</span>
+                <input name="token" type="password" required autoComplete="off" spellCheck={false} placeholder="123456789:AAH…" className="adm-input font-mono" />
+              </label>
+              <Submit busy="Проверяю…">Сохранить и проверить</Submit>
+            </ActionForm>
+          )}
+          {confirmed && token.source === "admin" && (
+            <form action={deleteBotTokenAction} className="mt-4">
+              <ConfirmButton message="Удалить токен бота? Уведомления в Telegram перестанут приходить." className="adm-btn adm-btn-danger px-3 py-1.5 text-xs">Удалить токен</ConfirmButton>
+            </form>
+          )}
+        </details>
       </section>
 
       <section id="mail" className="adm-card mb-6 max-w-4xl scroll-mt-6">
@@ -177,7 +204,10 @@ export default async function NotifyPage() {
           <h2 className="adm-h2">Почта (Microsoft 365)</h2>
           <SecretState info={mailSecret} what="Секрет" />
         </div>
-        <p className="mt-1 text-sm text-slate-600">
+        {mailReady && <p className="mt-1 text-sm text-slate-600">Письма уходят от <b className="text-ink">{s.mail.from}</b>.</p>}
+        <details className="adm-fold mt-3" open={!mailReady}>
+          <summary>{mailReady ? "Изменить настройки почты" : "Настроить почту"}</summary>
+        <p className="mt-3 text-sm text-slate-600">
           Письма уходят от ящика компании через Microsoft 365, по HTTPS: так их не блокирует хостинг. Нужно приложение в Microsoft Entra с правом Mail.Send (тип Application, с согласием администратора).
           Подходят данные, которые уже настроены для писем с заявками azpo.ru.
         </p>
@@ -203,28 +233,28 @@ export default async function NotifyPage() {
             {confirmed ? <Submit busy="Сохраняю и проверяю…">Сохранить и проверить</Submit> : <p className="text-sm text-slate-500">Сохранить можно после ввода пароля вверху страницы.</p>}
           </div>
         </ActionForm>
+        </details>
       </section>
 
       <section className="adm-card max-w-4xl">
-        <h2 className="adm-h2">Последние отправки</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="adm-h2">Последние отправки</h2>
+          {sent.length > 0 && (failed
+            ? <span className="adm-badge bg-red-50 text-red-700">Не дошло: {failed} из {sent.length}</span>
+            : <span className="adm-badge bg-emerald-50 text-emerald-800">Все {sent.length} доставлены</span>)}
+        </div>
         {sent.length === 0 ? (
           <p className="mt-2 text-sm text-slate-500">Уведомлений ещё не было.</p>
         ) : (
-          <div className="mt-3 overflow-x-auto">
-            <table className="adm-table">
-              <thead><tr><th>Когда</th><th>Что</th><th>Кому</th><th>Результат</th></tr></thead>
-              <tbody>
-                {sent.map((r) => (
-                  <tr key={r.id}>
-                    <td className="whitespace-nowrap">{when(r.at)}</td>
-                    <td>{EVENT_LOG[r.event] ?? r.event}</td>
-                    <td>{label.get(`${r.channel}:${r.address}`) || <span className="font-mono text-xs">{r.address}</span>}</td>
-                    <td>{r.ok ? <span className="adm-badge bg-emerald-50 text-emerald-800">Доставлено</span> : <span className="text-sm font-bold text-red-700">{r.error}</span>}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <>
+            <SentTable rows={sent.slice(0, 3)} label={label} />
+            {sent.length > 3 && (
+              <details className="adm-fold mt-3">
+                <summary>Ещё {sent.length - 3}</summary>
+                <SentTable rows={sent.slice(3)} label={label} head={false} />
+              </details>
+            )}
+          </>
         )}
       </section>
     </>
