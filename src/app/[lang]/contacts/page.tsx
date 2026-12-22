@@ -53,7 +53,7 @@ export default async function Contacts({ params }: Props) {
         <div className="rounded-[32px] bg-brand-500 p-6 text-white sm:p-10 lg:rounded-[40px]">
           <h2 className="text-balance text-2xl font-bold tracking-tight sm:text-3xl">{tr("Оставьте заявку", "Leave a request")}</h2>
           <p className="mt-3 text-pretty text-white/80">{tr("Эксперт AZPO свяжется с вами в WhatsApp, Telegram или по телефону, как вам удобнее.", "An AZPO expert will contact you by WhatsApp, Telegram or phone, whichever you prefer.")}</p>
-          <div className="mt-6"><LeadForm dark context={tr("Контакты", "Contacts")} /></div>
+          <div className="mt-6"><LeadForm form="contacts" dark context={tr("Контакты", "Contacts")} /></div>
         </div>
       </section>
 

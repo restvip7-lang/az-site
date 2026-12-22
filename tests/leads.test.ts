@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { ipHash, parseLead } from "@/lib/leads";
-import { contactGoal } from "@/lib/track";
+import { linkGoals } from "@/lib/track";
 
 describe("parseLead", () => {
   const ok = { name: "Анна", phone: "+7 (999) 123-45-67", consent: true };
   it("accepts a normal lead and tidies spaces", () => {
     const r = parseLead({ ...ok, name: "  Анна   Петрова ", context: "объект ID 1046" });
-    expect(r).toEqual({ lead: { name: "Анна Петрова", phone: "+7 (999) 123-45-67", context: "объект ID 1046", message: undefined, page: undefined, lang: undefined } });
+    expect(r).toEqual({ lead: { name: "Анна Петрова", phone: "+7 (999) 123-45-67", context: "объект ID 1046", message: undefined, page: undefined, lang: undefined, source: null } });
   });
   it("needs a name, a real phone number and consent", () => {
     expect(parseLead({ ...ok, name: "A" })).toHaveProperty("error");
@@ -29,12 +29,14 @@ describe("ipHash", () => {
   });
 });
 
-describe("contactGoal", () => {
-  it("maps contact links to goals", () => {
-    expect(contactGoal("https://wa.me/905455550555?text=hi")).toBe("whatsapp_click");
-    expect(contactGoal("https://t.me/AZPOproperties")).toBe("telegram_click");
-    expect(contactGoal("tel:+905455550555")).toBe("phone_click");
-    expect(contactGoal("mailto:info@azpo.ru")).toBe("email_click");
-    expect(contactGoal("/ru/turkey/")).toBeNull();
+describe("linkGoals", () => {
+  it("maps contact and map links to goals", () => {
+    expect(linkGoals("https://wa.me/905455550555?text=hi")).toEqual(["contact", "whatsapp_click"]);
+    expect(linkGoals("https://t.me/AZPOproperties")).toEqual(["contact", "telegram_click"]);
+    expect(linkGoals("tel:+905455550555")).toEqual(["contact", "phone_click"]);
+    expect(linkGoals("mailto:info@azpo.ru")).toEqual(["contact", "email_click"]);
+    expect(linkGoals("https://maps.app.goo.gl/abc")).toEqual(["map_open"]);
+    expect(linkGoals("https://yandex.ru/maps/-/CDabc")).toEqual(["map_open"]);
+    expect(linkGoals("/ru/turkey/")).toEqual([]);
   });
 });

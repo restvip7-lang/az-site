@@ -164,7 +164,7 @@ export default async function Member({ params }: Props) {
               <p className="mt-3 max-w-lg text-pretty text-white/80">{tr("Вопрос, предложение или замечание по работе компании. Мы передадим ваше сообщение руководителю AZPO.", "A question, a proposal or a comment about the company's work. We will pass your message on to the owner of AZPO.")}</p>
             </div>
           </div>
-          <div className="bg-brand-700/40 p-6 sm:p-10"><LeadForm dark context={tr("Обращение к руководителю", "Message to the owner")} /></div>
+          <div className="bg-brand-700/40 p-6 sm:p-10"><LeadForm form="leader" dark context={tr("Обращение к руководителю", "Message to the owner")} /></div>
         </div>
       </section>
     </div>

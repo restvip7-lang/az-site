@@ -207,7 +207,7 @@ export default async function ArticlePage({ params }: Props) {
           <h2 id="form-h" className="text-balance text-2xl font-bold tracking-tight sm:text-4xl">Подберём объект и проверим документы</h2>
           <p className="mt-3 max-w-lg text-pretty text-white/80">Расскажите о задаче: специалист AZPO пришлёт подборку и ответит на вопросы о покупке.</p>
         </div>
-        <div className="bg-brand-700/40 p-6 sm:p-10"><LeadForm dark context={a.title} /></div>
+        <div className="bg-brand-700/40 p-6 sm:p-10"><LeadForm form="article" dark context={a.title} /></div>
       </section>
 
       {related.length > 0 && (

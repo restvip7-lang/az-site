@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/track";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -132,6 +133,7 @@ export default function CatalogListing({
   const tags = (params.tags ?? "").split(",").filter(Boolean);
   const tagLabel = (slug: string) => nav.features.find((o) => o.value === slug)?.label ?? slug;
   const setParam = (k: string, v: string) => {
+    track("catalog_filter", { filter: k });
     const next = { ...params, [k]: v };
     if (!v) delete next[k];
     setParams(next);
@@ -157,7 +159,10 @@ export default function CatalogListing({
     if (!filtered) window.history.pushState(null, "", pagePath(basePath, n));
   };
 
-  const go = (href: string) => router.push(href);
+  const go = (href: string) => {
+    track("catalog_filter", { filter: "page" });
+    router.push(href);
+  };
   const ctl = "field !h-11 pr-9 text-base sm:!text-sm";
   const label = "mb-1.5 block pl-3 text-[13px] font-bold text-ink";
 

@@ -5,6 +5,7 @@ import { routes } from "@/lib/routes";
 import { trIn } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 import { toggleFav, useFavs } from "@/lib/favs";
+import { track } from "@/lib/track";
 
 const HEART = "M12 20.5s-7.5-4.9-7.5-10.4A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.7c0 5.5-7.5 10.4-7.5 10.4z";
 const LANDED = "azpo:fav-landed";
@@ -48,7 +49,7 @@ export default function FavButton({ id, variant = "card" }: { id: number; varian
   if (variant === "page") {
     return (
       <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-2">
-        <button type="button" aria-pressed={on} onClick={(e) => { if (!on) flyToHeader(e.currentTarget); toggleFav(id); }}
+        <button type="button" aria-pressed={on} onClick={(e) => { if (!on) { flyToHeader(e.currentTarget); track("favorite_add", { id }); } toggleFav(id); }}
           className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold ring-1 transition-[color,background-color,box-shadow,scale] duration-150 ease-out active:scale-[0.97] ${on ? "bg-brand-500 text-white ring-brand-500" : "bg-white text-brand-500 ring-brand-500/25 hover:ring-brand-500/60"}`}>
           <Heart filled={on} />{on ? t("В избранном", "Saved") : t("В избранное", "Save")}
         </button>
@@ -57,7 +58,7 @@ export default function FavButton({ id, variant = "card" }: { id: number; varian
     );
   }
   return (
-    <button type="button" aria-pressed={on} aria-label={on ? t(`Убрать объект ID ${id} из избранного`, `Remove property ID ${id} from favourites`) : t(`Добавить объект ID ${id} в избранное`, `Add property ID ${id} to favourites`)} onClick={(e) => { setClicked(true); if (!on) flyToHeader(e.currentTarget); toggleFav(id); }}
+    <button type="button" aria-pressed={on} aria-label={on ? t(`Убрать объект ID ${id} из избранного`, `Remove property ID ${id} from favourites`) : t(`Добавить объект ID ${id} в избранное`, `Add property ID ${id} to favourites`)} onClick={(e) => { setClicked(true); if (!on) { flyToHeader(e.currentTarget); track("favorite_add", { id }); } toggleFav(id); }}
       className={`flex h-10 w-10 items-center justify-center rounded-full shadow-[0_4px_14px_-6px_rgb(22_52_87/0.6)] backdrop-blur transition-[color,background-color,scale] duration-150 ease-out active:scale-90 ${on ? "bg-white text-[#e0475b]" : "bg-white/85 text-brand-500 hover:bg-white hover:text-[#e0475b]"}`}>
       <span className={on && clicked ? "flex animate-pop motion-reduce:animate-none" : "flex"}><Heart filled={on} /></span>
     </button>

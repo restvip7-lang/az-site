@@ -4,6 +4,26 @@ import PageHead from "@/components/admin/PageHead";
 import Tabs from "@/components/admin/Tabs";
 import { setLeadStatusAction } from "../../actions";
 import { adminFmt, adminT } from "@/lib/admin/i18n/server";
+import type { T } from "@/lib/admin/i18n";
+import { channel, type LeadSource } from "@/lib/lead-source";
+import { notifySettings } from "@/lib/admin/settings";
+import { recipientsFor } from "@/lib/notify/send";
+import Link from "next/link";
+
+/** Where the person came from: the latest source, its campaign and search words, and the first one if different. */
+function Source({ s, t }: { s?: LeadSource | null; t: T }) {
+  const name = (c: ReturnType<typeof channel>) => t(c.label, c.arg ? [c.arg] : undefined);
+  const last = name(channel(s?.last));
+  const first = s?.first ? name(channel(s.first)) : null;
+  return (
+    <>
+      <p className="font-bold text-ink">{last}</p>
+      {s?.last?.utm_campaign && <p className="break-all text-xs text-slate-500">{t("Кампания: {0}", [s.last.utm_campaign])}</p>}
+      {s?.last?.utm_term && <p className="break-all text-xs text-slate-500">{t("Запрос: {0}", [s.last.utm_term])}</p>}
+      {first && first !== last && <p className="text-xs text-slate-500">{t("Первый заход: {0}", [first])}</p>}
+    </>
+  );
+}
 
 export async function generateMetadata() {
   const t = await adminT();
@@ -21,6 +41,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
   const rows = await listLeads(status);
   const counts = await leadCounts();
   const edit = canChange(me, "leads");
+  const unnotified = recipientsFor(await notifySettings(), "lead").length === 0;
   const tabs = [
     { href: "/admin/leads/", label: t("Все, кроме спама"), count: counts.new + counts.in_work + counts.done, active: !status },
     ...LEAD_STATUSES.map((s) => ({ href: `/admin/leads/?status=${s.value}`, label: t(s.label), count: counts[s.value], active: status === s.value })),
@@ -28,8 +49,11 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
   return (
     <>
       <PageHead title={t("Заявки с сайта")} sub={t("Каждая отправленная форма сохраняется здесь, даже если посетитель потом не написал в WhatsApp. Время — стамбульское. Последние 200.")} />
-      {!process.env.TELEGRAM_BOT_TOKEN && (
-        <p className="mb-6 rounded-[18px_6px_18px_6px] bg-amber-50 px-5 py-4 text-sm font-bold text-amber-900">{t("Уведомления о новых заявках не настроены: добавьте TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID в настройки сервера, и заявки будут приходить в чат менеджеров.")}</p>
+      {unnotified && (
+        <p className="mb-6 rounded-[18px_6px_18px_6px] bg-amber-50 px-5 py-4 text-sm font-bold text-amber-900">
+          {t("О новых заявках пока никто не узнаёт: добавьте получателей в Telegram или на почту.")}{" "}
+          {me.role === "owner" && <Link href="/admin/settings/notify/" className="underline underline-offset-2">{t("Уведомления")}</Link>}
+        </p>
       )}
       <Tabs items={tabs} label={t("Заявки по статусу")} />
       {status === "spam" && (
@@ -39,8 +63,8 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
         <p className="adm-card text-slate-600">{status ? t("Здесь пусто.") : t("Заявок пока нет.")}</p>
       ) : (
         <div className="adm-card overflow-x-auto p-2 sm:p-3">
-          <table className="adm-table min-w-[760px]">
-            <thead><tr><th>№</th><th>{t("Когда")}</th><th>{t("Имя и телефон")}</th><th>{t("Интересует")}</th><th>{t("Статус")}</th></tr></thead>
+          <table className="adm-table min-w-[900px]">
+            <thead><tr><th>№</th><th>{t("Когда")}</th><th>{t("Имя и телефон")}</th><th>{t("Интересует")}</th><th>{t("Источник")}</th><th>{t("Статус")}</th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
@@ -57,6 +81,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
                     {r.message && <p className="text-slate-600">{r.message}</p>}
                     {r.page && <a href={r.page} target="_blank" rel="noopener" className="break-all font-mono text-xs text-slate-500 hover:underline">{r.page}</a>}
                   </td>
+                  <td className="max-w-[14rem] text-sm"><Source s={r.source} t={t} /></td>
                   <td>
                     {edit ? (
                       <form action={setLeadStatusAction} className="flex items-center gap-2">

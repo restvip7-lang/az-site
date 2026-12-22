@@ -1,6 +1,12 @@
 "use client";
 import { CURS, setCur, useCur, type Cur } from "@/lib/currency";
 import { useTr } from "@/lib/use-lang";
+import { track } from "@/lib/track";
+
+const pick = (c: Cur) => {
+  setCur(c);
+  track("currency_switch", { currency: c });
+};
 
 const NAMES: Record<Cur, [string, string]> = { EUR: ["Евро", "Euro"], USD: ["Доллар", "Dollar"], RUB: ["Рубль", "Rouble"], KZT: ["Тенге", "Tenge"], TRY: ["Лира", "Lira"] };
 
@@ -17,7 +23,7 @@ export default function CurrencySwitch({ variant = "select", dark = false, class
             type="button"
             aria-pressed={cur === c}
             title={t(NAMES[c][0], NAMES[c][1])}
-            onClick={() => setCur(c)}
+            onClick={() => pick(c)}
             className={`h-8 min-w-9 rounded-full px-2.5 text-sm font-bold transition-colors duration-150 ${cur === c ? "bg-brand-500 text-white" : "bg-brand-50 text-brand-500 hover:bg-brand-100"}`}
           >
             {sign}
@@ -30,7 +36,7 @@ export default function CurrencySwitch({ variant = "select", dark = false, class
       <span className="sr-only">{t("Валюта цен", "Price currency")}</span>
       <select
         value={cur}
-        onChange={(e) => setCur(e.target.value as Cur)}
+        onChange={(e) => pick(e.target.value as Cur)}
         className={`h-7 cursor-pointer appearance-none rounded-full pl-3 pr-7 text-[11px] font-bold outline-none ${dark ? "bg-white/10 text-white ring-1 ring-white/25 hover:bg-white/15" : "bg-white text-brand-500 ring-1 ring-line"}`}
       >
         {CURS.map(([c, sign]) => <option key={c} value={c} className="text-ink">{t("Валюта", "Currency")}: {sign} {t(NAMES[c][0], NAMES[c][1])}</option>)}

@@ -23,6 +23,7 @@ import FavButton from "./FavButton";
 import PropertyCard, { HIGHLIGHT } from "./PropertyCard";
 import { Breadcrumbs } from "./catalog-blocks";
 import InstallmentCalc from "./InstallmentCalc";
+import TrackView from "./TrackView";
 import { SectionHead } from "./ui";
 
 export type Details = {
@@ -202,6 +203,7 @@ export default function ObjectPage({ d, all, geo, rates }: { d: Details; all: Pr
   return (
     <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-5 sm:px-6">
       <JsonLd data={listingLd} />
+      <TrackView goal="object_view" params={{ id: p.id, sold: sold ? 1 : 0 }} />
       <Breadcrumbs items={crumbs(q, geo)} current={`ID ${p.id}`} />
       {sold && (
         <>

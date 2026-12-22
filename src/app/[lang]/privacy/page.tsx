@@ -26,7 +26,8 @@ const SECTIONS: [string, string[]][] = [
   ["2. Какие данные мы получаем", [
     "Из форм на сайте: имя, номер телефона, текст сообщения и объект или услуга, о которых вы спрашиваете.",
     "Технические данные: адрес страницы, с которой отправлена заявка, и обезличенный хеш IP-адреса для защиты от спама (сам IP-адрес не хранится).",
-    "При вашем согласии на cookies — данные Яндекс Метрики: действия на сайте, запись сеанса (Вебвизор), сведения об устройстве и браузере.",
+    "Откуда вы пришли на сайт: рекламные метки (UTM), номер клика по рекламе, адрес сайта, с которого был переход. Эти сведения сохраняются вместе с заявкой, чтобы понимать, какая реклама работает.",
+    "При вашем согласии на cookies — данные Яндекс Метрики и Google Analytics: действия на сайте, запись сеанса (Вебвизор), сведения об устройстве и браузере, номер посетителя в этих счётчиках (он тоже сохраняется с заявкой).",
     "Без согласия работает только обезличенная статистика посещений без cookies (Vercel Web Analytics) и избранное, которое хранится в вашем браузере и к нам не передаётся.",
   ]],
   ["3. Зачем", [
@@ -39,12 +40,12 @@ const SECTIONS: [string, string[]][] = [
   ]],
   ["5. Кому передаём", [
     "Сотрудникам AZPO Estate, которые ведут вашу заявку.",
-    "Подрядчикам, которые технически обслуживают сайт: хостинг и база данных, мессенджер для уведомлений менеджеров, Яндекс (Метрика, только при согласии). Данные могут храниться на серверах за пределами страны вашего проживания.",
+    "Подрядчикам, которые технически обслуживают сайт: хостинг и база данных, мессенджер для уведомлений менеджеров, Яндекс (Метрика) и Google (Analytics), только при согласии. Данные могут храниться на серверах за пределами страны вашего проживания.",
     "Государственным органам — только когда этого требует закон.",
   ]],
   ["6. Сколько храним", [
     "Заявки — до 3 лет после последнего общения, затем удаляем или обезличиваем.",
-    "Данные Яндекс Метрики — по правилам Яндекса, не дольше срока, указанного в настройках счётчика.",
+    "Данные Яндекс Метрики и Google Analytics — по правилам Яндекса и Google, не дольше срока, указанного в настройках счётчиков. Сведения о том, откуда вы пришли, хранятся вместе с заявкой.",
   ]],
   ["7. Ваши права", [
     "Вы можете узнать, какие данные о вас хранятся, исправить их, попросить удалить или отозвать согласие. Напишите на e-mail выше — ответим в течение 10 рабочих дней.",
@@ -63,7 +64,8 @@ const SECTIONS_EN: [string, string[]][] = [
   ["2. What data we receive", [
     "From the forms on the site: your name, phone number, the text of your message and the property or service you are asking about.",
     "Technical data: the address of the page the request was sent from, and an anonymised hash of the IP address to protect against spam (the IP address itself is not stored).",
-    "If you accept cookies: Yandex Metrica data, meaning actions on the site, session recording (Webvisor), and device and browser details.",
+    "Where you came from: advertising tags (UTM), the ad click number, and the address of the site that linked to us. These are kept with your request so we know which advertising works.",
+    "If you accept cookies: Yandex Metrica and Google Analytics data, meaning actions on the site, session recording (Webvisor), device and browser details, and your visitor number in these counters (also kept with your request).",
     "Without consent, only anonymous visit statistics without cookies (Vercel Web Analytics) and favourites work; favourites are stored in your browser and are not sent to us.",
   ]],
   ["3. Why", [
@@ -76,12 +78,12 @@ const SECTIONS_EN: [string, string[]][] = [
   ]],
   ["5. Who we share it with", [
     "AZPO Estate employees who handle your request.",
-    "Contractors who run the site technically: hosting and database, the messenger used to notify managers, Yandex (Metrica, only with consent). Data may be stored on servers outside your country of residence.",
+    "Contractors who run the site technically: hosting and database, the messenger used to notify managers, Yandex (Metrica) and Google (Analytics), only with consent. Data may be stored on servers outside your country of residence.",
     "Government authorities, only when the law requires it.",
   ]],
   ["6. How long we keep it", [
     "Requests: up to 3 years after our last contact, after which we delete or anonymise them.",
-    "Yandex Metrica data: under Yandex's rules, no longer than the period set in the counter's settings.",
+    "Yandex Metrica and Google Analytics data: under Yandex's and Google's rules, no longer than the period set in the counters' settings. Where you came from is kept with your request.",
   ]],
   ["7. Your rights", [
     "You can find out what data about you is stored, correct it, ask for it to be deleted or withdraw your consent. Write to the e-mail above and we will reply within 10 working days.",
@@ -105,7 +107,7 @@ export default async function Privacy({ params }: Props) {
           {paras.map((p) => <p key={p} className="mt-3 text-pretty leading-relaxed text-slate-700">{p}</p>)}
         </section>
       ))}
-      <p className="mt-12 text-xs text-slate-500">{tr("Редакция от 28 ноября 2026 г. Текст — черновик для демо: перед запуском его проверяет юрист компании и дополняет данными юридического лица.", "Version of 28 November 2026. This text is a draft for the demo: before launch, the company's lawyer checks it and adds the legal entity's details.")}</p>
+      <p className="mt-12 text-xs text-slate-500">{tr("Редакция от 22 декабря 2026 г. Текст — черновик для демо: перед запуском его проверяет юрист компании и дополняет данными юридического лица.", "Version of 22 December 2026. This text is a draft for the demo: before launch, the company's lawyer checks it and adds the legal entity's details.")}</p>
     </div>
   );
 }

@@ -1,8 +1,10 @@
 "use client";
 // Sends a lead form with its ticket (see src/lib/form-token.ts). The ticket is fetched when the form appears,
 // so the time a person spends filling it in counts; a page left open for a day gets a new one by itself.
+// Every lead also carries where the visitor came from (src/lib/attribution.ts).
 import { useCallback, useEffect, useRef } from "react";
 import { FORM_MIN_MS } from "./form-token-time";
+import { readSource } from "./attribution";
 
 const fetchToken = () =>
   fetch("/api/lead/token/", { cache: "no-store" })
@@ -17,7 +19,7 @@ export function useLeadPost() {
   }, []);
   return useCallback(async (body: Record<string, unknown>) => {
     const post = (t: string | null) =>
-      fetch("/api/lead/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, token: t }) });
+      fetch("/api/lead/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, source: readSource(), token: t }) });
     let t = (await token.current) ?? null;
     if (!t) {
       t = await fetchToken();

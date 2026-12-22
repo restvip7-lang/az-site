@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { CONTACTS } from "@/lib/contacts";
 import { routes } from "@/lib/routes";
 import { trIn } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
-import { track } from "@/lib/track";
+import { track, trackLead } from "@/lib/track";
 import { useLeadPost } from "@/lib/use-lead-post";
 
 const PLACES: [string, string][] = [
@@ -48,6 +48,12 @@ export default function TransferForm() {
   const [website, setWebsite] = useState("");
   const send = useLeadPost();
   const [state, setState] = useState<State>({ kind: "idle" });
+  const started = useRef(false);
+  const onStart = () => {
+    if (started.current) return;
+    started.current = true;
+    track("form_start", { form: "transfer" });
+  };
   useEffect(() => {
     const pick = (e: Event) => {
       const { from, to } = (e as CustomEvent<{ from: number; to: number }>).detail;
@@ -79,10 +85,10 @@ export default function TransferForm() {
       const res = await send({ name: f.name, phone: f.phone, consent, website, context: "Трансфер", message, page: location.pathname, lang: document.documentElement.lang });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) throw new Error(!en && data.error ? data.error : t("Не удалось отправить заявку.", "Couldn't send your request."));
-      track("lead_sent", { context: "transfer" });
+      trackLead("transfer");
       setState({ kind: "sent" });
     } catch (err) {
-      track("lead_error");
+      track("lead_error", { form: "transfer" });
       setState({ kind: "error", text: err instanceof Error ? err.message : "" });
     }
   };
@@ -99,7 +105,7 @@ export default function TransferForm() {
   const lbl = "mb-1.5 block text-[13px] font-bold text-ink";
   const sel = "field select-chevron cursor-pointer pr-9";
   return (
-    <form onSubmit={submit} className="space-y-4" aria-label={t("Заказ трансфера", "Transfer booking")}>
+    <form onSubmit={submit} onInput={onStart} className="space-y-4" aria-label={t("Заказ трансфера", "Transfer booking")}>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block"><span className={lbl}>{t("Откуда", "From")}</span>
           <select className={sel} value={f.from} onChange={set("from")}>{PLACES.map(([ru, e2], i) => <option key={ru} value={i}>{en ? e2 : ru}</option>)}</select>

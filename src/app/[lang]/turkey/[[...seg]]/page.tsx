@@ -272,7 +272,7 @@ function Listing({ q, all, geo, seo, guide }: { q: Query; all: Property[]; geo: 
           <h2 id="cta-h" className="text-balance text-2xl font-bold tracking-tight sm:text-4xl">{landing?.cta ?? tr("Не нашли подходящий вариант? Подберём по запросу", "Haven't found the right property? We'll find one for you")}</h2>
           <p className="mt-3 max-w-lg text-pretty text-white/80">{landing?.ctaSub ?? tr("Расскажите о бюджете и задачах: специалист AZPO пришлёт подборку в WhatsApp или Telegram, включая объекты, которых ещё нет на сайте.", "Tell us your budget and goals: an AZPO specialist will send a selection via WhatsApp or Telegram, including properties not yet on the website.")}</p>
         </div>
-        <div className="bg-brand-700/40 p-6 sm:p-10"><LeadForm dark context={h1(q, geo)} /></div>
+        <div className="bg-brand-700/40 p-6 sm:p-10"><LeadForm form="catalog" dark context={h1(q, geo)} /></div>
       </section>
     </div>
   );

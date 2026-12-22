@@ -1,29 +1,63 @@
 "use client";
-// Conversion goals, sent to Yandex Metrika (only when the visitor accepted analytics cookies and the
-// counter is on) and to Vercel Web Analytics (cookieless). Goal names are the same in both.
+// Goals (see src/lib/goals.ts), sent with the same id to Yandex Metrika and Google Analytics 4 (both only after
+// the visitor accepted analytics cookies and the counter id is set) and to Vercel Web Analytics (cookieless).
 import { track as vercelTrack } from "@vercel/analytics";
+import type { Goal, LeadFormKind } from "./goals";
 
-export type Goal = "lead_sent" | "lead_error" | "whatsapp_click" | "telegram_click" | "phone_click" | "email_click" | "favorite_add" | "ai_search";
+export type { Goal, LeadFormKind } from "./goals";
+
+type Params = Record<string, string | number>;
 
 declare global {
-  interface Window { ym?: (id: number, method: string, ...args: unknown[]) => void }
+  interface Window {
+    ym?: (id: number, method: string, ...args: unknown[]) => void;
+    gtag?: (...args: unknown[]) => void;
+    dataLayer?: unknown[];
+  }
 }
 
-export function track(goal: Goal, params?: Record<string, string | number>) {
+// Goals reached before the counters are set up (a goal sent as the page opens, before the cookie choice is read)
+// wait here; countersReady() sends them once Metrika and GA are loaded, or drops them if they never will be.
+let pending: [Goal, Params | undefined][] | null = [];
+
+function send(goal: Goal, params?: Params) {
   try {
     const id = Number(process.env.NEXT_PUBLIC_YM_ID);
     if (id && typeof window.ym === "function") window.ym(id, "reachGoal", goal, params);
   } catch {}
   try {
-    vercelTrack(goal, params);
+    if (process.env.NEXT_PUBLIC_GA_ID && typeof window.gtag === "function") window.gtag("event", goal, params ?? {});
   } catch {}
 }
 
-/** Goal for a click on a contact link, or null for any other link. */
-export function contactGoal(href: string): Goal | null {
-  if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href)) return "whatsapp_click";
-  if (/^https:\/\/t\.me\//.test(href)) return "telegram_click";
-  if (href.startsWith("tel:")) return "phone_click";
-  if (href.startsWith("mailto:")) return "email_click";
-  return null;
+export function track(goal: Goal, params?: Params) {
+  try {
+    vercelTrack(goal, params);
+  } catch {}
+  if (pending) pending.push([goal, params]);
+  else send(goal, params);
+}
+
+/** Called by the cookie banner once the counters are loaded, or once it is clear they will not be. */
+export function countersReady() {
+  const waiting = pending;
+  pending = null;
+  waiting?.forEach(([g, p]) => send(g, p));
+}
+
+/** A lead saved on the server: the common goal and the goal of the place the form stands in. */
+export function trackLead(form: LeadFormKind) {
+  const page = location.pathname;
+  track("lead", { form, page });
+  track(`lead_${form}`, { page });
+}
+
+/** Goals for a click on a link: a contact (also counted as «contact»), a map, or none. */
+export function linkGoals(href: string): Goal[] {
+  if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href)) return ["contact", "whatsapp_click"];
+  if (/^https:\/\/t\.me\//.test(href)) return ["contact", "telegram_click"];
+  if (href.startsWith("tel:")) return ["contact", "phone_click"];
+  if (href.startsWith("mailto:")) return ["contact", "email_click"];
+  if (/^https:\/\/((www\.)?google\.[a-z.]+\/maps|maps\.google\.|maps\.app\.goo\.gl|goo\.gl\/maps|yandex\.[a-z]+\/maps|(www\.)?2gis\.)/.test(href)) return ["map_open"];
+  return [];
 }

@@ -21,6 +21,7 @@
 | `NEXT_PUBLIC_SITE_URL` / `SITE_URL` | абсолютные URL в canonical, sitemap, OG |
 | `NEXT_PUBLIC_INDEXABLE=1` | открыть индексацию (только на боевом домене) |
 | `NEXT_PUBLIC_YM_ID` | Яндекс Метрика (сейчас не задан); грузится только после согласия на cookies |
+| `NEXT_PUBLIC_GA_ID` | Google Analytics 4, `G-…` (сейчас не задан); так же только после согласия. Цели: `src/lib/goals.ts` |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | уведомления о новых заявках в чат менеджеров; без них заявки только сохраняются |
 | `DIAG_TOKEN` | (необязательно, 16+ символов) доступ к `/admin/api/diag/?token=…` без входа |
 | `NEXT_PUBLIC_GOOGLE_VERIFICATION`, `NEXT_PUBLIC_YANDEX_VERIFICATION` | подтверждение в консолях |
@@ -45,7 +46,7 @@ node scripts/mock-api.mjs   # мок фида на :4010 для сборки б�
 2. Регион функций `fra1` уже в `vercel.json`; проверить лимиты тарифа (Pro для коммерческого сайта и оптимизации изображений).
 3. Настроить бэкап базы и бакета `media`, проверить восстановление.
 4. Решить вопрос EN-версии: перевести или оставить англоязычные URL на старом сайте/azpo.com.
-5. Задать `NEXT_PUBLIC_SITE_URL=https://azpo.ru`, `NEXT_PUBLIC_INDEXABLE=1`, `NEXT_PUBLIC_YM_ID`, коды верификации.
+5. Задать `NEXT_PUBLIC_SITE_URL=https://azpo.ru`, `NEXT_PUBLIC_INDEXABLE=1`, `NEXT_PUBLIC_YM_ID`, `NEXT_PUBLIC_GA_ID`, коды верификации.
 6. Проверить 301 со старых URL azpo.ru (`/ru/property-turkey/<id>`, `/ru/citizenship`, `/ru/about`, `/ru/contact-us`, блог `/ru/blog/...`), выгрузить список URL старого сайта и прогнать.
 7. Снизить TTL DNS заранее, переключить A/CNAME azpo.ru на Vercel, выпустить сертификат.
 8. После переключения: отправить sitemap в Google Search Console и Яндекс Вебмастер, проверить robots.txt (без `Disallow: /`), повторить Lighthouse и проверку ссылок из [TEST_REPORT.md](TEST_REPORT.md).

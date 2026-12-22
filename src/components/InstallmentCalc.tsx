@@ -1,5 +1,6 @@
 "use client";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { track } from "@/lib/track";
 import { formatPrice } from "@/lib/format";
 import { trIn } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
@@ -14,6 +15,12 @@ export default function InstallmentCalc({ price, currency, id }: { price: number
   const uid = useId();
   const [first, setFirst] = useState(50);
   const [months, setMonths] = useState(24);
+  const used = useRef(false);
+  const touch = () => {
+    if (used.current) return;
+    used.current = true;
+    track("installment_calc", { id });
+  };
   const down = Math.round((price * first) / 100);
   const monthly = Math.round((price - down) / months);
   const money = (n: number) => formatPrice(n, currency, lang);
@@ -25,11 +32,11 @@ export default function InstallmentCalc({ price, currency, id }: { price: number
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
         <label className="block">
           <span className="flex justify-between text-sm font-bold text-ink">{t("Первый взнос", "First payment")}<span className="tabular-nums text-brand-500">{first}%</span></span>
-          <input type="range" min={20} max={80} step={5} value={first} onChange={(e) => setFirst(Number(e.target.value))} className="mt-3 w-full accent-[var(--color-brand-500)]" />
+          <input type="range" min={20} max={80} step={5} value={first} onChange={(e) => { touch(); setFirst(Number(e.target.value)); }} className="mt-3 w-full accent-[var(--color-brand-500)]" />
         </label>
         <label className="block">
           <span className="flex justify-between text-sm font-bold text-ink">{t("Срок", "Term")}<span className="tabular-nums text-brand-500">{months} {t("мес.", "mo")}</span></span>
-          <input type="range" min={6} max={48} step={6} value={months} onChange={(e) => setMonths(Number(e.target.value))} className="mt-3 w-full accent-[var(--color-brand-500)]" />
+          <input type="range" min={6} max={48} step={6} value={months} onChange={(e) => { touch(); setMonths(Number(e.target.value)); }} className="mt-3 w-full accent-[var(--color-brand-500)]" />
         </label>
       </div>
       <dl className="mt-5 grid grid-cols-2 gap-3" aria-live="polite">

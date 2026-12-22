@@ -72,7 +72,7 @@ export function PriceCard({ value, currency, from, note, sold, instalments, expe
       {form && (
         <div className="mt-5">
           <p className="mb-3 font-bold text-ink">{sold ? t("Подберём похожий объект", "We'll find a similar property") : t("Запись на просмотр", "Book a viewing")}</p>
-          <LeadForm context={context} />
+          <LeadForm form="object" context={context} />
         </div>
       )}
     </aside>

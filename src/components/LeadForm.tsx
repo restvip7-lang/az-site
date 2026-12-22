@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { CONTACTS } from "@/lib/contacts";
 import { routes } from "@/lib/routes";
 import { trIn } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
-import { track } from "@/lib/track";
+import { track, trackLead, type LeadFormKind } from "@/lib/track";
 import { useLeadPost } from "@/lib/use-lead-post";
 import { MessengerIcon } from "./icons";
 
@@ -15,7 +15,8 @@ type State = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind:
  * Lead form: the request is saved on the server (/api/lead) and the managers are notified.
  * WhatsApp is offered after sending, and as the way out if saving fails, so a lead is never lost.
  */
-export default function LeadForm({ context, dark = false }: { context?: string; dark?: boolean }) {
+/** form: where the form stands; each place is its own goal in Metrika and Google Analytics (src/lib/goals.ts). */
+export default function LeadForm({ form, context, dark = false }: { form: LeadFormKind; context?: string; dark?: boolean }) {
   const uid = useId();
   const lang = useLang();
   const t = (ru: string, en: string) => trIn(lang, ru, en);
@@ -25,6 +26,12 @@ export default function LeadForm({ context, dark = false }: { context?: string; 
   const [website, setWebsite] = useState(""); // honeypot, hidden from people
   const send = useLeadPost();
   const [state, setState] = useState<State>({ kind: "idle" });
+  const started = useRef(false);
+  const onStart = () => {
+    if (started.current) return;
+    started.current = true;
+    track("form_start", { form });
+  };
 
   const waText = t(
     `Здравствуйте! Меня зовут ${name}, мой телефон ${phone}.${context ? ` Интересует: ${context}.` : ""}`,
@@ -42,10 +49,10 @@ export default function LeadForm({ context, dark = false }: { context?: string; 
       const res = await send({ name, phone, consent, website, context, page: location.pathname, lang: document.documentElement.lang });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) throw new Error(lang === "en" ? failed : data.error || failed);
-      track("lead_sent", { context: context ?? "" });
+      trackLead(form);
       setState({ kind: "sent" });
     } catch (err) {
-      track("lead_error");
+      track("lead_error", { form });
       setState({ kind: "error", text: err instanceof Error && lang !== "en" ? err.message : failed });
     }
   };
@@ -65,11 +72,11 @@ export default function LeadForm({ context, dark = false }: { context?: string; 
 
   const input = dark ? "field !border-white/40 !bg-white/10 !text-white placeholder:!text-white/70" : "field";
   return (
-    <form onSubmit={submit} className="space-y-3">
+    <form onSubmit={submit} onInput={onStart} className="space-y-3">
       <label className="sr-only" htmlFor={`${uid}-name`}>{t("Имя", "Name")}</label>
       <input id={`${uid}-name`} required minLength={2} maxLength={80} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Имя", "Name")} className={input} autoComplete="name" />
       <label className="sr-only" htmlFor={`${uid}-phone`}>{t("Телефон", "Phone")}</label>
-      <input id={`${uid}-phone`} required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t("Номер телефона", "Phone number")} className={input} type="tel" inputMode="tel" pattern="[+\d\s()\-]{7,25}" title={t("Цифры, можно с + и пробелами", "Digits, + and spaces allowed")} autoComplete="tel" />
+      <input id={`${uid}-phone`} required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t("Номер телефона", "Phone number")} className={input} type="tel" inputMode="tel" pattern="[+\d\s\(\)\-]{7,25}" title={t("Цифры, можно с + и пробелами", "Digits, + and spaces allowed")} autoComplete="tel" />
       <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label htmlFor={`${uid}-website`}>Website</label>
         <input id={`${uid}-website`} tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />

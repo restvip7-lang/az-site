@@ -41,7 +41,7 @@ export default function ConsultCard({ experts, context, sticky = true }: { exper
           <button type="button" onClick={() => step(1)} aria-label={t("Следующий специалист", "Next specialist")} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink/60 transition-colors hover:text-brand-500"><ArrowDot /></button>
         </div>
       )}
-      <div className="mt-5"><LeadForm context={context} /></div>
+      <div className="mt-5"><LeadForm form="catalog" context={context} /></div>
     </aside>
   );
 }

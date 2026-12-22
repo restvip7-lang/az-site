@@ -376,4 +376,6 @@ export const MIGRATIONS: Migration[] = [
   `,
   // 19: the admin's language each staff member chose (ru, tr or en); empty means Russian.
   `alter table staff add column if not exists lang text;`,
+  // 20: where the visitor came from (UTM tags, ad click ids, referring site, Metrika / GA visitor ids).
+  `alter table leads add column if not exists source jsonb;`,
 ];

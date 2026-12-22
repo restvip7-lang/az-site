@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/track";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { trIn } from "@/lib/lang";
@@ -141,6 +142,10 @@ export default function Gallery({ images, title }: { images: string[]; title: st
   const n = images.length;
   const [i, setI] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
+  const show = (i: number) => {
+    track("gallery_open", { photos: images.length });
+    setOpen(i);
+  };
   const go = useCallback((d: number) => setI((v) => (v + d + n) % n), [n]);
   const swipe = useSwipe(go);
   if (!n) return <div className="h-[300px] rounded-[30px] bg-brand-100 sm:h-[460px]" />;
@@ -153,7 +158,7 @@ export default function Gallery({ images, title }: { images: string[]; title: st
       <div className={`grid h-[300px] gap-2 overflow-hidden rounded-[30px] sm:h-[460px] ${mosaic ? "sm:grid-cols-4 sm:grid-rows-2" : ""}`}>
         {/* The large photo: on phones it is the swipeable slider, on wide screens the first photo. */}
         <div className={`relative bg-brand-100 ${mosaic ? "sm:col-span-2 sm:row-span-2" : ""}`} {...swipe}>
-          <button type="button" onClick={() => setOpen(i)} aria-label={t("Открыть фото на весь экран", "Open the photo full screen")} className="absolute inset-0 cursor-zoom-in">
+          <button type="button" onClick={() => show(i)} aria-label={t("Открыть фото на весь экран", "Open the photo full screen")} className="absolute inset-0 cursor-zoom-in">
             <Image src={images[i]} alt={alt(i)} fill priority={i === 0} fetchPriority={i === 0 ? "high" : "auto"} sizes={mosaic ? MAIN : "(max-width: 1280px) 100vw, 1240px"} className={`object-cover ${mosaic ? "sm:hidden" : ""}`} />
             {/* Same sizes as the phone photo: while it shows photo 1, both are one download. */}
             {mosaic && <Image src={images[0]} alt={alt(0)} fill priority sizes={MAIN} className="hidden object-cover sm:block" />}
@@ -167,13 +172,13 @@ export default function Gallery({ images, title }: { images: string[]; title: st
           )}
         </div>
         {mosaic && images.slice(1, 5).map((src, k) => (
-          <button key={src + k} type="button" onClick={() => setOpen(k + 1)} aria-label={t(`Открыть фото ${k + 2}`, `Open photo ${k + 2}`)} className="group relative hidden cursor-zoom-in overflow-hidden bg-brand-100 sm:block">
+          <button key={src + k} type="button" onClick={() => show(k + 1)} aria-label={t(`Открыть фото ${k + 2}`, `Open photo ${k + 2}`)} className="group relative hidden cursor-zoom-in overflow-hidden bg-brand-100 sm:block">
             <Image src={src} alt="" fill sizes="320px" className="object-cover transition-transform duration-500 ease-out group-hover:scale-105" />
           </button>
         ))}
       </div>
       {n > 1 && (
-        <button type="button" onClick={() => setOpen(0)} className="absolute bottom-4 left-4 flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-ink shadow-[0_6px_18px_-8px_rgb(0_0_0/0.5)] transition-colors hover:bg-sand">
+        <button type="button" onClick={() => show(0)} className="absolute bottom-4 left-4 flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-ink shadow-[0_6px_18px_-8px_rgb(0_0_0/0.5)] transition-colors hover:bg-sand">
           <GridIcon />{t(`Все ${n} фото`, `All ${n} photos`)}
         </button>
       )}

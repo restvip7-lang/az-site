@@ -2,7 +2,8 @@
 // "Где лучше жить": Alanya districts in one table. Chips narrow the list (several at once),
 // a click on a column header sorts it. Everything happens in the browser, the page stays static.
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { track } from "@/lib/track";
 import { SCORE_LABELS, type ScoreKey } from "@/lib/district-scores";
 import ScoreDots from "./ScoreDots";
 
@@ -76,9 +77,20 @@ export default function DistrictCompare({ rows }: { rows: CompareRow[] }) {
       })
     : shown;
 
-  const toggle = (f: FilterKey) => setOn((cur) => (cur.includes(f) ? cur.filter((x) => x !== f) : [...cur, f]));
-  const sortBy = (c: (typeof COLS)[number]) =>
+  const used = useRef(false);
+  const touch = () => {
+    if (used.current) return;
+    used.current = true;
+    track("district_compare");
+  };
+  const toggle = (f: FilterKey) => {
+    touch();
+    setOn((cur) => (cur.includes(f) ? cur.filter((x) => x !== f) : [...cur, f]));
+  };
+  const sortBy = (c: (typeof COLS)[number]) => {
+    touch();
     setSort((cur) => (cur?.key === c.key ? { key: c.key, dir: cur.dir === "asc" ? "desc" : "asc" } : { key: c.key, dir: c.asc ? "asc" : "desc" }));
+  };
   const sortedCol = COLS.find((c) => c.key === sort?.key);
 
   return (

@@ -222,7 +222,7 @@ export default async function ServicePage({ params }: Props) {
             <div className="rounded-[32px] bg-white p-5 sm:rounded-[40px] sm:p-9">
               <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{tr("Обсудим вашу задачу", "Let's discuss your case")}</h2>
               <p className="mb-6 mt-2 text-ink/65">{tr("Оставьте телефон: специалист AZPO ответит в WhatsApp или Telegram.", "Leave your phone number: an AZPO specialist will reply on WhatsApp or Telegram.")}</p>
-              <LeadForm context={s.name} />
+              <LeadForm form="service" context={s.name} />
             </div>
             <aside className="relative isolate overflow-hidden rounded-[32px] bg-brand-700 p-6 text-white sm:rounded-[40px] sm:p-8 lg:sticky lg:top-28">
               <div aria-hidden className="absolute -right-20 -top-20 -z-10 h-56 w-56 rounded-full bg-sky/25 blur-3xl" />

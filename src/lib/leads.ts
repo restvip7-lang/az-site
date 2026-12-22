@@ -4,6 +4,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { db, hasDb } from "@/lib/db";
 import { notify } from "@/lib/notify/send";
+import { parseSource, sourceLine, type LeadSource } from "@/lib/lead-source";
 
 export type LeadStatus = "new" | "in_work" | "done" | "spam";
 export const LEAD_STATUSES: { value: LeadStatus; label: string }[] = [
@@ -14,7 +15,8 @@ export const LEAD_STATUSES: { value: LeadStatus; label: string }[] = [
 ];
 export const isLeadStatus = (v: unknown): v is LeadStatus => LEAD_STATUSES.some((s) => s.value === v);
 
-export interface LeadInput { name: string; phone: string; message?: string; context?: string; page?: string; lang?: string }
+/** source: where the visitor came from (advert, search, site), see src/lib/lead-source.ts. */
+export interface LeadInput { name: string; phone: string; message?: string; context?: string; page?: string; lang?: string; source?: LeadSource | null }
 export interface LeadRow extends LeadInput { id: number; created_at: Date; status: LeadStatus; notified: boolean; flag: string | null }
 
 const clip = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
@@ -35,6 +37,7 @@ export function parseLead(body: Record<string, unknown>): { lead: LeadInput } | 
       context: clip(body.context, 200) || undefined,
       page: clip(body.page, 300) || undefined,
       lang: clip(body.lang, 5) || undefined,
+      source: parseSource(body.source),
     },
   };
 }
@@ -87,9 +90,9 @@ export async function saveLead(lead: LeadInput, ip: string, guard: { nonce?: str
     ? "Отправлена быстрее, чем человек успевает заполнить форму"
     : spamReason(lead) ?? (recent >= FLOOD_PER_10_MIN ? "Слишком много заявок за 10 минут" : null);
   const [row] = await sql<{ id: number }[]>`
-    insert into leads (name, phone, message, context, page, lang, ip_hash, status, flag, nonce)
+    insert into leads (name, phone, message, context, page, lang, ip_hash, status, flag, nonce, source)
     values (${lead.name}, ${lead.phone}, ${lead.message ?? null}, ${lead.context ?? null}, ${lead.page ?? null}, ${lead.lang ?? null}, ${hash},
-      ${flag ? "spam" : "new"}, ${flag}, ${guard.nonce ?? null})
+      ${flag ? "spam" : "new"}, ${flag}, ${guard.nonce ?? null}, ${lead.source ? sql.json(lead.source as never) : null})
     on conflict (nonce) where nonce is not null do nothing
     returning id`;
   if (!row) return { id: 0, spam: false, duplicate: true };
@@ -104,6 +107,7 @@ export async function notifyLead(id: number, lead: LeadInput, adminUrl?: string)
     lead.context && `Интересует: ${lead.context}`,
     lead.message && `Сообщение: ${lead.message}`,
     lead.page && `Страница: ${lead.page}`,
+    `Источник: ${sourceLine(lead.source)}`,
     adminUrl && `\nВсе заявки: ${adminUrl}`,
   ].filter(Boolean).join("\n");
   const { sent } = await notify("lead", `Новая заявка №${id} с сайта`, text);
@@ -121,7 +125,7 @@ export async function notifyLead(id: number, lead: LeadInput, adminUrl?: string)
 export async function listLeads(status: LeadStatus | null = null, limit = 200): Promise<LeadRow[]> {
   const sql = await db();
   return sql<LeadRow[]>`
-    select id, created_at, name, phone, message, context, page, lang, status, notified, flag
+    select id, created_at, name, phone, message, context, page, lang, status, notified, flag, source
     from leads where ${status ? sql`status = ${status}` : sql`status <> 'spam'`}
     order by created_at desc limit ${limit}`;
 }
