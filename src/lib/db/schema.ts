@@ -242,4 +242,27 @@ export const MIGRATIONS: Migration[] = [
     add column if not exists invite_hash text,
     add column if not exists invite_expires timestamptz;
   `,
+  // 13: sign-ins end after hours without activity and carry the address and browser they came from;
+  // staff changes need the password again; a journal of sign-ins and changes for the owner.
+  `
+  alter table sessions
+    add column if not exists id bigserial,
+    add column if not exists created_at timestamptz not null default now(),
+    add column if not exists last_seen timestamptz not null default now(),
+    add column if not exists confirmed_at timestamptz,
+    add column if not exists ip text,
+    add column if not exists agent text;
+  create unique index if not exists sessions_id on sessions (id);
+  create table if not exists audit_log (
+    id bigserial primary key,
+    at timestamptz not null default now(),
+    staff_id int references staff(id) on delete set null,
+    who text not null,
+    action text not null,
+    target text,
+    ip text
+  );
+  create index if not exists audit_log_at on audit_log (at desc);
+  create index if not exists audit_log_staff on audit_log (staff_id, at desc);
+  `,
 ];

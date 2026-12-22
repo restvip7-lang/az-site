@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { PASSWORD_MIN, requireStaff, type Staff } from "@/lib/admin/auth";
-import { deleteStaffAction, inviteStaffAction, updateStaffAction } from "../../../actions";
+import { PASSWORD_MIN, isConfirmed, requireStaff, type Staff } from "@/lib/admin/auth";
+import { deleteStaffAction, endSessionsAction, inviteStaffAction, updateStaffAction } from "../../../actions";
 import { ActionForm, ConfirmButton, Submit } from "@/components/admin/AdminUI";
 import PageHead from "@/components/admin/PageHead";
 import RoleField from "@/components/admin/RoleField";
+import ConfirmCard from "@/components/admin/ConfirmCard";
 
 export const metadata = { title: "Сотрудник" };
 
@@ -15,9 +16,20 @@ export default async function EditStaff({ params }: { params: Promise<{ id: stri
   const [s] = Number.isInteger(id) ? await sql<Staff[]>`select id, email, name, role from staff where id = ${id}` : [];
   if (!s) notFound();
   const self = s.id === me.id;
+  const [{ n, seen }] = await sql<{ n: number; seen: Date | null }[]>`
+    select count(*)::int as n, max(last_seen) as seen from sessions where staff_id = ${s.id} and expires_at > now() and last_seen > now() - interval '12 hours'`;
+  const back = { href: "/admin/staff/", label: "Все сотрудники" };
+  if (!(await isConfirmed())) {
+    return (
+      <>
+        <PageHead title={s.name} sub={self ? "Это вы." : s.email} back={back} />
+        <ConfirmCard email={me.email} />
+      </>
+    );
+  }
   return (
     <>
-      <PageHead title={s.name} sub={self ? "Это вы." : undefined} back={{ href: "/admin/staff/", label: "Все сотрудники" }} />
+      <PageHead title={s.name} sub={self ? "Это вы." : undefined} back={back} />
       <section className="adm-card mb-6 max-w-3xl">
         <ActionForm key={`${s.email}-${s.role}`} action={updateStaffAction} className="grid gap-4 sm:grid-cols-2">
           <input type="hidden" name="id" value={s.id} />
@@ -42,6 +54,21 @@ export default async function EditStaff({ params }: { params: Promise<{ id: stri
             <input type="hidden" name="id" value={s.id} />
             <Submit busy="Готовлю…">Получить ссылку</Submit>
           </ActionForm>
+        </section>
+      )}
+      {!self && (
+        <section className="adm-card mb-6 max-w-3xl">
+          <h2 className="adm-h2">Входы в админку</h2>
+          <p className="mt-1 text-sm text-slate-600">
+            {n ? `Сейчас открыто входов: ${n}, последнее действие ${seen ? new Date(seen).toLocaleString("ru-RU", { timeZone: "Europe/Istanbul", dateStyle: "short", timeStyle: "short" }) : "—"} (время Стамбула).` : "Сейчас сотрудник нигде не вошёл."}{" "}
+            Если телефон или ноутбук сотрудника потерян или пароль мог утечь, завершите все входы и пришлите новую ссылку.
+          </p>
+          {n > 0 && (
+            <ActionForm action={endSessionsAction} className="mt-4">
+              <input type="hidden" name="id" value={s.id} />
+              <Submit busy="Завершаю…">Завершить все входы</Submit>
+            </ActionForm>
+          )}
         </section>
       )}
       {!self && (

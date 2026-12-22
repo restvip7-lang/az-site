@@ -7,7 +7,7 @@ import { CITIES } from "@/lib/geo";
 import { isCategory, isSlug, slugFromTitle } from "@/lib/blog";
 import { db } from "@/lib/db";
 import { headers } from "next/headers";
-import { NO_PASSWORD, VIEW_ONLY, acceptInvite, canChange, checkRecoveryCode, checkSetupCode, endSession, hashPassword, isRole, newInvite, passwordProblem, requireArea, recoverOwner, requireStaff, signIn, staffCount, startSession, verifyPassword, type Area } from "@/lib/admin/auth";
+import { NO_PASSWORD, VIEW_ONLY, acceptInvite, audit, canChange, checkRecoveryCode, checkSetupCode, confirmPassword, currentStaff, endSession, endSessions, hashPassword, isConfirmed, isRole, newInvite, passwordProblem, requireArea, recoverOwner, requireStaff, roleName, signIn, staffCount, startSession, verifyPassword, type Area, type Role } from "@/lib/admin/auth";
 import { getObject } from "@/lib/admin/objects";
 import { refreshCatalogue } from "@/lib/admin/catalogue";
 import { getArticle } from "@/lib/admin/articles";
@@ -29,7 +29,17 @@ const num = (fd: FormData, k: string) => {
 /** Photo URLs: our storage is always https; plain http only for a local test server. */
 const isPhotoUrl = (u: unknown): u is string => typeof u === "string" && /^(https:\/\/|http:\/\/localhost[:/])/.test(u);
 /** Whether the signed-in staff member may change this section (a sign-in page otherwise). */
-const may = async (area: Area) => canChange(await requireStaff(), area);
+/** The signed-in staff member if they may change this section, or null. */
+const may = async (area: Area) => {
+  const me = await requireStaff();
+  return canChange(me, area) ? me : null;
+};
+/** Staff changes: owners only, with the password confirmed in the last minutes. */
+const NEED_CONFIRM = "Подтвердите действие своим паролем: форма вверху страницы.";
+async function ownerConfirmed() {
+  const me = await requireStaff("owner");
+  return (await isConfirmed()) ? me : null;
+}
 /** The admin's own address, for links that are passed on (invitations). */
 async function origin() {
   const h = await headers();
@@ -65,7 +75,7 @@ export async function setupAction(_: FormState, fd: FormData): Promise<FormState
   const codeError = await checkSetupCode(str(fd, "code"));
   if (codeError) return { error: codeError };
   if (!name || !isEmail(email)) return { error: "Укажите имя и e-mail." };
-  const weak = passwordProblem(password);
+  const weak = await passwordProblem(password);
   if (weak) return { error: weak };
   const hash = await hashPassword(password);
   let id: number | null = null;
@@ -82,6 +92,7 @@ export async function setupAction(_: FormState, fd: FormData): Promise<FormState
   }
   if (!id) return { error: "Первый сотрудник уже создан. Войдите со своим паролем." };
   await startSession(id);
+  await audit({ id, email }, "setup");
   redirect("/admin/");
 }
 
@@ -91,9 +102,9 @@ export async function recoverAction(_: FormState, fd: FormData): Promise<FormSta
   if (!isEmail(email)) return { error: "Укажите e-mail." };
   const codeError = await checkRecoveryCode(str(fd, "code"));
   if (codeError) return { error: codeError };
-  const weak = passwordProblem(password);
-  if (weak) return { error: weak };
   if (password !== String(fd.get("password2") ?? "")) return { error: "Пароли не совпадают." };
+  const weak = await passwordProblem(password);
+  if (weak) return { error: weak };
   try {
     await recoverOwner(email, str(fd, "name") || email.split("@")[0], password);
   } catch (err) {
@@ -109,8 +120,43 @@ export async function loginAction(_: FormState, fd: FormData): Promise<FormState
 }
 
 export async function logoutAction() {
+  const me = await currentStaff().catch(() => null);
+  if (me) await audit(me, "logout");
   await endSession();
   redirect("/admin/login/");
+}
+
+/** Confirms the password for staff changes (valid for a few minutes on this device). */
+export async function confirmAction(_: FormState, fd: FormData): Promise<FormState> {
+  const me = await requireStaff();
+  const err = await confirmPassword(me, String(fd.get("password") ?? ""));
+  if (err) return { error: err };
+  await audit(me, "confirm");
+  revalidatePath("/admin/", "layout");
+  return { ok: "Подтверждено." };
+}
+
+/** Signs a staff member out everywhere (owner), or yourself on all other devices. */
+export async function endSessionsAction(_: FormState, fd: FormData): Promise<FormState> {
+  const me = await requireStaff();
+  const id = Number(fd.get("id")) || me.id;
+  if (id !== me.id && !(await ownerConfirmed())) return { error: NEED_CONFIRM };
+  const n = await endSessions(id, id === me.id);
+  const sql = await db();
+  const [s] = await sql<{ email: string }[]>`select email from staff where id = ${id}`;
+  await audit(me, "sessions_end", s?.email ?? String(id));
+  revalidatePath("/admin/", "layout");
+  return { ok: n ? `Завершено входов: ${n}.` : "Других входов не было." };
+}
+
+/** Ends one sign-in from the journal page. */
+export async function endOneSessionAction(fd: FormData) {
+  const me = await ownerConfirmed();
+  if (!me) redirect("/admin/log/");
+  const sql = await db();
+  const [row] = await sql<{ email: string }[]>`delete from sessions x using staff s where x.id = ${Number(fd.get("session"))} and s.id = x.staff_id returning s.email`;
+  if (row) await audit(me, "sessions_end", row.email);
+  revalidatePath("/admin/log/");
 }
 
 /* ───────────── Objects ───────────── */
@@ -120,7 +166,8 @@ const list = (fd: FormData, k: string, max = 40) => [...new Set(fd.getAll(k).map
 const whole = (v: number | null) => (v === null ? null : Math.round(v));
 
 export async function saveObjectAction(_: FormState, fd: FormData): Promise<FormState> {
-  if (!(await may("objects"))) return { error: VIEW_ONLY };
+  const me = await may("objects");
+  if (!me) return { error: VIEW_ONLY };
   const id = Number(fd.get("id")) || null;
   const title = str(fd, "title");
   const city = str(fd, "city");
@@ -194,12 +241,13 @@ export async function saveObjectAction(_: FormState, fd: FormData): Promise<Form
   } catch (err) {
     return dbError(err);
   }
+  await audit(me, id ? "object_update" : "object_create", `#${savedId} ${title}`);
   await refreshCatalogue();
   redirect(`/admin/objects/${savedId}/?saved=1`);
 }
 
 export async function deleteObjectAction(fd: FormData) {
-  await requireArea("objects", true);
+  const me = await requireArea("objects", true);
   const id = Number(fd.get("id"));
   const before = id ? await getObject(id) : null;
   if (before) {
@@ -214,6 +262,7 @@ export async function deleteObjectAction(fd: FormData) {
       }
     });
     await dropPhotos(before.photos);
+    await audit(me, "object_delete", `#${id} ${before.title}`);
     await refreshCatalogue();
   }
   redirect("/admin/objects/");
@@ -279,25 +328,29 @@ export async function saveArticleAction(_: FormState, fd: FormData): Promise<For
   } catch (err) {
     return dbError(err);
   }
+  await audit(me, id ? "article_update" : "article_create", `#${savedId} ${title}`);
   revalidateTag("articles");
   redirect(`/admin/articles/${savedId}/?saved=1`);
 }
 
 export async function deleteArticleAction(fd: FormData) {
-  await requireArea("articles", true);
+  const me = await requireArea("articles", true);
   const id = Number(fd.get("id"));
   if (id) {
     const sql = await db();
-    await sql`delete from articles where id = ${id}`;
+    const [row] = await sql<{ title: string }[]>`delete from articles where id = ${id} returning title`;
+    if (row) await audit(me, "article_delete", `#${id} ${row.title}`);
   }
   revalidateTag("articles");
   redirect("/admin/articles/");
 }
 
 export async function importBlogAction(): Promise<FormState> {
-  if (!(await may("articles"))) return { error: VIEW_ONLY };
+  const me = await may("articles");
+  if (!me) return { error: VIEW_ONLY };
   try {
     const r = await importBlog(5);
+    await audit(me, "blog_import", `${r.imported}`);
     revalidateTag("articles");
     revalidateTag("redirects");
     revalidatePath("/admin/articles/");
@@ -313,7 +366,8 @@ export async function importBlogAction(): Promise<FormState> {
 /* ───────────── SEO and redirects ───────────── */
 
 export async function saveSeoAction(_: FormState, fd: FormData): Promise<FormState> {
-  if (!(await may("seo"))) return { error: VIEW_ONLY };
+  const me = await may("seo");
+  if (!me) return { error: VIEW_ONLY };
   const path = normalisePath(str(fd, "path"));
   if (!/^\/ru\//.test(path)) return { error: "Адрес страницы должен начинаться с /ru/." };
   const row = { path, title: opt(fd, "title"), description: opt(fd, "description"), h1: opt(fd, "h1"), intro: opt(fd, "intro"), noindex: fd.get("noindex") === "on" };
@@ -325,21 +379,24 @@ export async function saveSeoAction(_: FormState, fd: FormData): Promise<FormSta
   } catch (err) {
     return dbError(err);
   }
+  await audit(me, "seo_save", path);
   revalidateTag("seo");
   revalidatePath("/admin/seo/");
   return { ok: `Сохранено для ${path}. Страница обновится на сайте в течение минуты.` };
 }
 
 export async function deleteSeoAction(fd: FormData) {
-  await requireArea("seo", true);
+  const me = await requireArea("seo", true);
   const sql = await db();
   await sql`delete from seo_pages where path = ${str(fd, "path")}`;
+  await audit(me, "seo_delete", str(fd, "path"));
   revalidateTag("seo");
   revalidatePath("/admin/seo/");
 }
 
 export async function saveRedirectAction(_: FormState, fd: FormData): Promise<FormState> {
-  if (!(await may("redirects"))) return { error: VIEW_ONLY };
+  const me = await may("redirects");
+  if (!me) return { error: VIEW_ONLY };
   const from = normalisePath(str(fd, "from"));
   const toRaw = str(fd, "to");
   const to = /^https?:\/\//i.test(toRaw) ? toRaw : normalisePath(toRaw);
@@ -353,15 +410,17 @@ export async function saveRedirectAction(_: FormState, fd: FormData): Promise<Fo
   } catch (err) {
     return dbError(err);
   }
+  await audit(me, "redirect_save", `${from} → ${to}`);
   revalidateTag("redirects");
   revalidatePath("/admin/redirects/");
   return { ok: `${from} → ${to}` };
 }
 
 export async function deleteRedirectAction(fd: FormData) {
-  await requireArea("redirects", true);
+  const me = await requireArea("redirects", true);
   const sql = await db();
   await sql`delete from redirects where from_path = ${str(fd, "from")}`;
+  await audit(me, "redirect_delete", str(fd, "from"));
   revalidateTag("redirects");
   revalidatePath("/admin/redirects/");
 }
@@ -369,26 +428,29 @@ export async function deleteRedirectAction(fd: FormData) {
 /* ───────────── Leads ───────────── */
 
 export async function setLeadStatusAction(fd: FormData) {
-  if (!(await may("leads"))) return;
+  const me = await may("leads");
+  if (!me) return;
   const id = Number(str(fd, "id"));
   const status = str(fd, "status");
   if (!Number.isInteger(id) || !isLeadStatus(status)) return;
   const sql = await db();
   await sql`update leads set status = ${status} where id = ${id}`;
+  await audit(me, "lead_status", `#${id} ${status}`);
   revalidatePath("/admin/leads/");
 }
 
 /* ───────────── Staff ───────────── */
 
 export async function addStaffAction(_: FormState, fd: FormData): Promise<FormState> {
-  await requireStaff("owner");
+  const me = await ownerConfirmed();
+  if (!me) return { error: NEED_CONFIRM };
   const name = str(fd, "name");
   const email = str(fd, "email").toLowerCase();
   const password = String(fd.get("password") ?? "");
   const role = isRole(str(fd, "role")) ? str(fd, "role") : "manager";
   if (!name || !isEmail(email)) return { error: "Укажите имя и e-mail." };
   if (password) {
-    const weak = passwordProblem(password);
+    const weak = await passwordProblem(password);
     if (weak) return { error: weak };
   }
   let token = "";
@@ -399,6 +461,7 @@ export async function addStaffAction(_: FormState, fd: FormData): Promise<FormSt
     const [row] = await sql<{ id: number }[]>`
       insert into staff (email, name, password_hash, role) values (${email}, ${name}, ${password ? await hashPassword(password) : NO_PASSWORD}, ${role}) returning id`;
     if (!password) token = await newInvite(row.id);
+    await audit(me, "staff_add", `${email}, ${roleName(role as Role)}`);
   } catch (err) {
     return dbError(err);
   }
@@ -409,15 +472,17 @@ export async function addStaffAction(_: FormState, fd: FormData): Promise<FormSt
 
 /** A new invitation link for a staff member, e.g. when they forgot the password. The old password keeps working until they set a new one. */
 export async function inviteStaffAction(_: FormState, fd: FormData): Promise<FormState> {
-  const me = await requireStaff("owner");
+  const me = await ownerConfirmed();
+  if (!me) return { error: NEED_CONFIRM };
   const id = Number(fd.get("id"));
   if (!id || id === me.id) return { error: "Сотрудник не найден." };
   let token = "";
   try {
     const sql = await db();
-    const [s] = await sql`select 1 from staff where id = ${id}`;
+    const [s] = await sql<{ email: string }[]>`select email from staff where id = ${id}`;
     if (!s) return { error: "Сотрудник не найден." };
     token = await newInvite(id);
+    await audit(me, "staff_link", s.email);
   } catch (err) {
     return dbError(err);
   }
@@ -436,7 +501,8 @@ export async function acceptInviteAction(_: FormState, fd: FormData): Promise<Fo
 
 /** Changes a staff member: name, e-mail, role and, if given, a new password (their sessions then end). */
 export async function updateStaffAction(_: FormState, fd: FormData): Promise<FormState> {
-  const me = await requireStaff("owner");
+  const me = await ownerConfirmed();
+  if (!me) return { error: NEED_CONFIRM };
   const id = Number(fd.get("id"));
   const name = str(fd, "name");
   const email = str(fd, "email").toLowerCase();
@@ -450,19 +516,27 @@ export async function updateStaffAction(_: FormState, fd: FormData): Promise<For
   if (id === me.id && role !== me.role) return { error: "Свою роль поменять нельзя: это может сделать другой владелец." };
   if (id === me.id && password) return { error: "Свой пароль меняйте в разделе «Сменить свой пароль»." };
   if (password) {
-    const weak = passwordProblem(password);
+    const weak = await passwordProblem(password);
     if (weak) return { error: weak };
   }
   try {
     const sql = await db();
     const [taken] = await sql`select 1 from staff where email = ${email} and id <> ${id}`;
     if (taken) return { error: "Сотрудник с таким e-mail уже есть." };
-    const res = await sql`update staff set name = ${name}, email = ${email}, role = ${role} where id = ${id}`;
-    if (!res.count) return { error: "Сотрудник не найден." };
+    const [before] = await sql<{ email: string; name: string; role: Role }[]>`select email, name, role from staff where id = ${id}`;
+    if (!before) return { error: "Сотрудник не найден." };
+    await sql`update staff set name = ${name}, email = ${email}, role = ${role} where id = ${id}`;
     if (password) {
       await sql`update staff set password_hash = ${await hashPassword(password)} where id = ${id}`;
       await sql`delete from sessions where staff_id = ${id}`;
     }
+    const what = [
+      before.role !== role && `роль: ${roleName(before.role)} → ${roleName(role)}`,
+      before.email !== email && `e-mail: ${before.email} → ${email}`,
+      before.name !== name && `имя: ${name}`,
+      password && "новый пароль",
+    ].filter(Boolean);
+    if (what.length) await audit(me, "staff_update", `${email}: ${what.join(", ")}`);
   } catch (err) {
     return dbError(err);
   }
@@ -471,11 +545,13 @@ export async function updateStaffAction(_: FormState, fd: FormData): Promise<For
 }
 
 export async function deleteStaffAction(fd: FormData) {
-  const me = await requireStaff("owner");
+  const me = await ownerConfirmed();
   const id = Number(fd.get("id"));
+  if (!me) redirect(`/admin/staff/${id}/`);
   if (id && id !== me.id) {
     const sql = await db();
-    await sql`delete from staff where id = ${id}`;
+    const [row] = await sql<{ email: string }[]>`delete from staff where id = ${id} returning email`;
+    if (row) await audit(me, "staff_delete", row.email);
   }
   revalidatePath("/admin/staff/");
   redirect("/admin/staff/");
@@ -488,11 +564,12 @@ export async function changePasswordAction(_: FormState, fd: FormData): Promise<
   const sql = await db();
   const [row] = await sql<{ password_hash: string }[]>`select password_hash from staff where id = ${me.id}`;
   if (!row || !(await verifyPassword(current, row.password_hash))) return { error: "Текущий пароль неверный." };
-  const weak = passwordProblem(next);
+  const weak = await passwordProblem(next);
   if (weak) return { error: weak };
   await sql`update staff set password_hash = ${await hashPassword(next)} where id = ${me.id}`;
   // Other devices are signed out; this one gets a fresh session.
   await sql`delete from sessions where staff_id = ${me.id}`;
   await startSession(me.id);
+  await audit(me, "password_change");
   return { ok: "Пароль изменён. На других устройствах нужно войти заново." };
 }

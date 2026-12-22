@@ -1,16 +1,18 @@
 import { db } from "@/lib/db";
 import Link from "next/link";
-import { NO_PASSWORD, PASSWORD_MIN, requireStaff, roleName, type Staff } from "@/lib/admin/auth";
-import { addStaffAction, changePasswordAction, deleteStaffAction } from "../../actions";
+import { NO_PASSWORD, PASSWORD_MIN, isConfirmed, requireStaff, roleName, type Staff } from "@/lib/admin/auth";
+import { addStaffAction, changePasswordAction, deleteStaffAction, endSessionsAction } from "../../actions";
 import { ActionForm, ConfirmButton, Submit } from "@/components/admin/AdminUI";
 import PageHead from "@/components/admin/PageHead";
 import RoleField from "@/components/admin/RoleField";
+import ConfirmCard from "@/components/admin/ConfirmCard";
 
 export const metadata = { title: "Сотрудники" };
 
 export default async function StaffPage() {
   const me = await requireStaff();
   const owner = me.role === "owner";
+  const confirmed = owner && (await isConfirmed());
   const sql = await db();
   const rows = owner ? await sql<(Staff & { pending: boolean; link_live: boolean })[]>`
     select id, email, name, role, password_hash = ${NO_PASSWORD} as pending, coalesce(invite_expires > now(), false) as link_live from staff order by id` : [];
@@ -34,7 +36,7 @@ export default async function StaffPage() {
                     <td className="text-right">
                       <div className="flex justify-end gap-2">
                         <Link href={`/admin/staff/${s.id}/`} className="adm-btn adm-btn-ghost px-3 py-1.5 text-xs">Изменить</Link>
-                        {s.id !== me.id && (
+                        {confirmed && s.id !== me.id && (
                           <form action={deleteStaffAction}>
                             <input type="hidden" name="id" value={s.id} />
                             <ConfirmButton message={`Закрыть доступ для ${s.name}?`} className="adm-btn adm-btn-danger px-3 py-1.5 text-xs">Закрыть доступ</ConfirmButton>
@@ -47,7 +49,8 @@ export default async function StaffPage() {
               </tbody>
             </table>
           </div>
-          <section className="adm-card mb-6 max-w-3xl">
+          {!confirmed && <ConfirmCard email={me.email} />}
+          {confirmed && <section className="adm-card mb-6 max-w-3xl">
             <h2 className="adm-h2">Добавить сотрудника</h2>
             <ActionForm action={addStaffAction} resetOnOk className="mt-4 grid gap-4 sm:grid-cols-2">
               <label><span className="adm-label">Имя</span><input name="name" required className="adm-input" /></label>
@@ -56,7 +59,7 @@ export default async function StaffPage() {
               <RoleField value="manager" />
               <div className="sm:col-span-2"><Submit>Добавить</Submit></div>
             </ActionForm>
-          </section>
+          </section>}
         </>
       )}
       <section className="adm-card max-w-xl">
@@ -66,6 +69,13 @@ export default async function StaffPage() {
           <label className="block"><span className="adm-label">Текущий пароль</span><input name="current" type="password" required autoComplete="current-password" className="adm-input" /></label>
           <label className="block"><span className="adm-label">Новый пароль</span><input name="password" type="password" required minLength={PASSWORD_MIN} autoComplete="new-password" className="adm-input" /></label>
           <Submit>Сменить пароль</Submit>
+        </ActionForm>
+      </section>
+      <section className="adm-card mt-6 max-w-xl">
+        <h2 className="adm-h2">Входы на других устройствах</h2>
+        <p className="mt-1 text-sm text-slate-600">Если входили с чужого компьютера или потеряли телефон, завершите все входы, кроме этого. Без действий вход и так заканчивается через 12 часов.</p>
+        <ActionForm action={endSessionsAction} className="mt-4">
+          <Submit busy="Завершаю…">Выйти на всех других устройствах</Submit>
         </ActionForm>
       </section>
     </>

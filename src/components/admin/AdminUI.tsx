@@ -89,7 +89,11 @@ const NAV: [string, string, Area | null][] = [
 /** The sections this staff member sees; the staff page is "Мой пароль" for everyone but owners. */
 export function AdminNav({ areas, owner }: { areas: Area[]; owner: boolean }) {
   const path = usePathname();
-  const items = [...NAV.filter(([, , a]) => !a || areas.includes(a)), ["/admin/staff/", owner ? "Сотрудники" : "Мой пароль"] as const];
+  const items = [
+    ...NAV.filter(([, , a]) => !a || areas.includes(a)),
+    ["/admin/staff/", owner ? "Сотрудники" : "Мой пароль"] as const,
+    ...(owner ? [["/admin/log/", "Журнал"] as const] : []),
+  ];
   return (
     <nav aria-label="Разделы админки" className="flex gap-1 overflow-x-auto lg:flex-col">
       {items.map(([href, label]) => {

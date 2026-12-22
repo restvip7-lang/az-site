@@ -3,13 +3,15 @@
 import "server-only";
 import { createHash, randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: string, len: number, opts: object) => Promise<Buffer>;
 const COOKIE = "azpo_admin";
-const DAYS = 30;
+const SESSION_DAYS = 7; // the longest one sign-in lasts
+const IDLE_HOURS = 12; // a sign-in ends after this long without activity
+const CONFIRM_MINUTES = 15; // staff changes need the password again after this long
 
 /** Hash of the one-time code that creates the first (owner) account; useless once any staff account exists. */
 const SETUP_CODE_HASH = "scrypt$16384$8$1$kTqAXVS-8P0_vQVeNP8GxA$e3takMZlYA0TXWaNAWbaD3Dy8ab-Aw9GCg5AOrMTORE";
@@ -74,6 +76,7 @@ export async function recoverOwner(email: string, name: string, password: string
   await sql`delete from sessions where staff_id = ${row.id}`;
   await sql`delete from login_failures where email = ${email}`;
   await startSession(row.id);
+  await audit({ id: row.id, email }, "recover");
 }
 
 export type Role = "owner" | "editor" | "manager" | "viewer";
@@ -105,12 +108,38 @@ export const canImport = (s: Pick<Staff, "role">) => RANK[s.role] >= RANK.editor
 export const visibleAreas = (s: Pick<Staff, "role">) => SEES[s.role];
 export const VIEW_ONLY = "У вас нет прав менять этот раздел: это может сделать редактор или владелец.";
 
+/** Who is asking: the address (set by the host or the proxy in front of the site) and the browser. */
+async function client() {
+  const h = await headers();
+  const ip = (h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0] ?? "").trim().slice(0, 64);
+  return { ip: ip || null, agent: (h.get("user-agent") ?? "").slice(0, 300) || null };
+}
+
+/** Writes one line into the admin's journal. Never breaks the action it records. */
+export async function audit(by: Pick<Staff, "id" | "email"> | null, action: string, target?: string | null, email?: string) {
+  try {
+    const sql = await db();
+    const { ip } = await client();
+    await sql`insert into audit_log (staff_id, who, action, target, ip) values (${by?.id ?? null}, ${by?.email ?? email ?? "—"}, ${action}, ${target ?? null}, ${ip})`;
+  } catch (err) {
+    console.error("audit", err);
+  }
+}
+
+/** The stored hash of this device's sign-in (never the cookie itself). */
+export const sessionHash = async () => {
+  const token = (await cookies()).get(COOKIE)?.value;
+  return token ? tokenHash(token) : null;
+};
+
 export async function startSession(staffId: number) {
   const token = randomBytes(32).toString("base64url");
   const sql = await db();
-  await sql`delete from sessions where expires_at < now()`;
-  await sql`insert into sessions (token_hash, staff_id, expires_at) values (${tokenHash(token)}, ${staffId}, now() + make_interval(days => ${DAYS}))`;
-  (await cookies()).set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/admin", maxAge: DAYS * 86400 });
+  const { ip, agent } = await client();
+  await sql`delete from sessions where expires_at < now() or last_seen < now() - make_interval(hours => ${IDLE_HOURS})`;
+  await sql`insert into sessions (token_hash, staff_id, expires_at, ip, agent, confirmed_at)
+    values (${tokenHash(token)}, ${staffId}, now() + make_interval(days => ${SESSION_DAYS}), ${ip}, ${agent}, now())`;
+  (await cookies()).set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/admin", maxAge: SESSION_DAYS * 86400 });
 }
 
 export async function endSession() {
@@ -124,13 +153,51 @@ export async function endSession() {
 }
 
 export async function currentStaff(): Promise<Staff | null> {
-  const token = (await cookies()).get(COOKIE)?.value;
-  if (!token) return null;
+  const hash = await sessionHash();
+  if (!hash) return null;
   const sql = await db();
-  const [row] = await sql<Staff[]>`
-    select s.id, s.email, s.name, s.role from sessions x join staff s on s.id = x.staff_id
-    where x.token_hash = ${tokenHash(token)} and x.expires_at > now()`;
-  return row ?? null;
+  const [row] = await sql<(Staff & { stale: boolean })[]>`
+    select s.id, s.email, s.name, s.role, x.last_seen < now() - interval '5 minutes' as stale
+    from sessions x join staff s on s.id = x.staff_id
+    where x.token_hash = ${hash} and x.expires_at > now() and x.last_seen > now() - make_interval(hours => ${IDLE_HOURS})`;
+  if (!row) return null;
+  if (row.stale) await sql`update sessions set last_seen = now() where token_hash = ${hash}`;
+  const { stale: _, ...me } = row;
+  return me;
+}
+
+/** Whether this sign-in confirmed the password in the last minutes (needed to change staff). */
+export async function isConfirmed() {
+  const hash = await sessionHash();
+  if (!hash) return false;
+  const sql = await db();
+  const [row] = await sql`select 1 from sessions where token_hash = ${hash} and confirmed_at > now() - make_interval(mins => ${CONFIRM_MINUTES})`;
+  return Boolean(row);
+}
+
+/** Checks the password of the signed-in staff member again and marks the sign-in as confirmed. Returns an error text or null. */
+export async function confirmPassword(me: Staff, password: string): Promise<string | null> {
+  const sql = await db();
+  const [{ n }] = await sql`select count(*)::int as n from login_failures where email = ${me.email} and at > now() - interval '15 minutes'`;
+  if (n >= MAX_FAILURES) return "Слишком много попыток. Подождите 15 минут.";
+  const [row] = await sql<{ password_hash: string }[]>`select password_hash from staff where id = ${me.id}`;
+  if (!row || !(await verifyPassword(password, row.password_hash))) {
+    await sql`insert into login_failures (email) values (${me.email})`;
+    await audit(me, "confirm_failed");
+    return "Пароль не подходит.";
+  }
+  await sql`update sessions set confirmed_at = now() where token_hash = ${await sessionHash()}`;
+  return null;
+}
+
+/** Ends every sign-in of a staff member, or all but the current one. */
+export async function endSessions(staffId: number, keepCurrent = false) {
+  const sql = await db();
+  const keep = keepCurrent ? await sessionHash() : null;
+  const res = keep
+    ? await sql`delete from sessions where staff_id = ${staffId} and token_hash <> ${keep}`
+    : await sql`delete from sessions where staff_id = ${staffId}`;
+  return res.count;
 }
 
 /**
@@ -158,29 +225,59 @@ export async function staffCount() {
 }
 
 const MAX_FAILURES = 8; // per e-mail in 15 minutes
+const IP_MAX_FAILURES = 30; // per address in 15 minutes, for any e-mails
 
 /** Checks e-mail and password and starts a session. Returns an error text or null. */
 export async function signIn(emailRaw: string, password: string): Promise<string | null> {
   const email = emailRaw.trim().toLowerCase();
   const sql = await db();
-  const [{ n }] = await sql`select count(*)::int as n from login_failures where email = ${email} and at > now() - interval '15 minutes'`;
-  if (n >= MAX_FAILURES) return "Слишком много попыток. Подождите 15 минут.";
+  const { ip } = await client();
+  const ipKey = `ip:${ip ?? "?"}`; // "ip:" rows count wrong passwords from one address for any e-mail
+  const [{ n, m }] = await sql`select count(*) filter (where email = ${email})::int as n, count(*) filter (where email = ${ipKey})::int as m
+    from login_failures where email in (${email}, ${ipKey}) and at > now() - interval '15 minutes'`;
+  if (n >= MAX_FAILURES || m >= IP_MAX_FAILURES) return "Слишком много попыток. Подождите 15 минут.";
   const [row] = await sql<{ id: number; password_hash: string }[]>`select id, password_hash from staff where email = ${email}`;
   // A dummy hash keeps the timing the same when the e-mail is unknown.
   const ok = await verifyPassword(password, row?.password_hash ?? SETUP_CODE_HASH);
   if (!row || !ok) {
     await sql`delete from login_failures where at < now() - interval '1 day'`;
-    await sql`insert into login_failures (email) values (${email})`;
+    await sql`insert into login_failures (email) values (${email}), (${ipKey})`;
+    await audit(row ? { id: row.id, email } : null, "login_failed", null, email);
     return "Неверный e-mail или пароль.";
   }
   await sql`delete from login_failures where email = ${email}`;
+  await sql`delete from audit_log where at < now() - interval '1 year'`;
   await startSession(row.id);
+  await audit({ id: row.id, email }, "login");
   return null;
 }
 
-export const PASSWORD_MIN = 10;
-export const passwordProblem = (pw: string) =>
-  pw.length < PASSWORD_MIN ? `Пароль должен быть не короче ${PASSWORD_MIN} символов.` : null;
+export const PASSWORD_MIN = 12;
+
+/** Whether the password is in the public lists of leaked passwords (Have I Been Pwned). Only 5 characters of its SHA-1 leave the server. */
+async function leaked(password: string) {
+  const sha = createHash("sha1").update(password).digest("hex").toUpperCase();
+  try {
+    const res = await fetch(`https://api.pwnedpasswords.com/range/${sha.slice(0, 5)}`, { headers: { "Add-Padding": "true" }, cache: "no-store", signal: AbortSignal.timeout(3000) });
+    return res.ok && inRange(await res.text(), sha.slice(5));
+  } catch {
+    return false; // the list is a help, not a gate: an outage must not block passwords
+  }
+}
+
+/** Whether a range answer of the leaked-password list holds this hash suffix (padding lines have count 0). */
+export function inRange(body: string, suffix: string) {
+  return body.split("\n").some((line) => {
+    const [s, n] = line.trim().split(":");
+    return s === suffix && Number(n) > 0;
+  });
+}
+
+export async function passwordProblem(pw: string) {
+  if (pw.length < PASSWORD_MIN) return `Пароль должен быть не короче ${PASSWORD_MIN} символов.`;
+  if (await leaked(pw)) return "Этот пароль есть в базах утечек, его подбирают первым. Придумайте другой.";
+  return null;
+}
 
 /* ───────────── Invitations ───────────── */
 
@@ -206,15 +303,16 @@ export async function invitee(token: string): Promise<Pick<Staff, "name" | "emai
 
 /** Sets the password from an invitation, closes the link and other sessions, and signs in. Returns an error text or null. */
 export async function acceptInvite(token: string, password: string): Promise<string | null> {
-  const weak = passwordProblem(password);
+  const weak = await passwordProblem(password);
   if (weak) return weak;
   if (!/^[\w-]{20,64}$/.test(token)) return "Ссылка недействительна.";
   const sql = await db();
-  const [row] = await sql<{ id: number }[]>`
+  const [row] = await sql<{ id: number; email: string }[]>`
     update staff set password_hash = ${await hashPassword(password)}, invite_hash = null, invite_expires = null
-    where invite_hash = ${tokenHash(token)} and invite_expires > now() returning id`;
+    where invite_hash = ${tokenHash(token)} and invite_expires > now() returning id, email`;
   if (!row) return "Ссылка устарела или уже использована. Попросите владельца админки прислать новую.";
   await sql`delete from sessions where staff_id = ${row.id}`;
   await startSession(row.id);
+  await audit(row, "invite_accept");
   return null;
 }

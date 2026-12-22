@@ -3,7 +3,7 @@
 // admin page, and when that render waited on the database the whole move stood still. Every step here has
 // its own time limit and answers with an error instead of hanging.
 import { NextResponse, type NextRequest } from "next/server";
-import { VIEW_ONLY, canImport, currentStaff } from "@/lib/admin/auth";
+import { VIEW_ONLY, audit, canImport, currentStaff } from "@/lib/admin/auth";
 import { refreshCatalogue } from "@/lib/admin/catalogue";
 import { importFetched, importObjects, importPlan, missingIds } from "@/lib/admin/object-import";
 
@@ -63,6 +63,7 @@ export async function POST(req: NextRequest) {
         case "done":
           // Once, at the end: the catalogue is built again with the moved objects (when the move is complete).
           await refreshCatalogue();
+          await audit(me, "objects_import");
           return { ok: true };
       }
     })(), LIMIT_MS[step]);
