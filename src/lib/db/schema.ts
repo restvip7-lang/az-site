@@ -374,4 +374,6 @@ export const MIGRATIONS: Migration[] = [
   );
   create unique index if not exists news_runs_day on news_runs (day) where trigger = 'cron';
   `,
+  // 19: the admin's language each staff member chose (ru, tr or en); empty means Russian.
+  `alter table staff add column if not exists lang text;`,
 ];

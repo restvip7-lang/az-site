@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { adminT } from "@/lib/admin/i18n/server";
 
 export interface Tab { href: string; label: string; count?: number; active: boolean }
 
@@ -24,11 +25,12 @@ export default function Tabs({ items, label, sub = false }: { items: Tab[]; labe
 }
 
 /** The tabs of the SEO section, on each of its pages. */
-export function SeoTabs({ at, redirects }: { at: "landings" | "texts" | "redirects"; redirects: boolean }) {
+export async function SeoTabs({ at, redirects }: { at: "landings" | "texts" | "redirects"; redirects: boolean }) {
+  const t = await adminT();
   const items: Tab[] = [
-    { href: "/admin/seo/", label: "Посадочные страницы", active: at === "landings" },
-    { href: "/admin/seo/texts/", label: "Свои тексты", active: at === "texts" },
-    ...(redirects ? [{ href: "/admin/redirects/", label: "Редиректы", active: at === "redirects" }] : []),
+    { href: "/admin/seo/", label: t("Посадочные страницы"), active: at === "landings" },
+    { href: "/admin/seo/texts/", label: t("Свои тексты"), active: at === "texts" },
+    ...(redirects ? [{ href: "/admin/redirects/", label: t("Редиректы"), active: at === "redirects" }] : []),
   ];
-  return <Tabs items={items} label="Разделы SEO" />;
+  return <Tabs items={items} label={t("Разделы SEO")} />;
 }

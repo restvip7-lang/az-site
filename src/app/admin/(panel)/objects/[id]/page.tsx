@@ -9,12 +9,17 @@ import { deleteObjectAction, saveObjectAction } from "../../../actions";
 import { ConfirmButton } from "@/components/admin/AdminUI";
 import ObjectForm, { type ObjectValues } from "@/components/admin/ObjectForm";
 import PageHead from "@/components/admin/PageHead";
+import { adminLang, adminT } from "@/lib/admin/i18n/server";
 
-export const metadata = { title: "Объект" };
+export async function generateMetadata() {
+  const t = await adminT();
+  return { title: t("Объект") };
+}
 
 const s = (v: number | string | null) => (v === null ? "" : String(Number(v)));
 
 export default async function EditObject({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
+  const t = await adminT();
   const me = await requireArea("objects");
   const id = Number((await params).id);
   const o = Number.isInteger(id) ? await getObject(id) : null;
@@ -38,17 +43,16 @@ export default async function EditObject({ params, searchParams }: { params: Pro
   };
   return (
     <>
-      <PageHead title={o.title} sub={`ID ${o.id}${o.published ? ` · на сайте: ${url}` : " · черновик"}${o.sold_at ? " · продан" : ""}${o.source ? ` · перенесён с ${o.source}` : ""}`} back={{ href: "/admin/objects/", label: "Все объекты" }} />
+      <PageHead title={o.title} sub={[`ID ${o.id}`, o.published ? t("на сайте: {0}", [url]) : t("черновик"), o.sold_at && t("продан"), o.source && t("перенесён с {0}", [o.source])].filter(Boolean).join(" · ")} back={{ href: "/admin/objects/", label: t("Все объекты") }} />
       {saved && (
-        <p className="mb-6 rounded-[18px_6px_18px_6px] bg-emerald-50 px-5 py-4 text-sm font-bold text-emerald-800">
-          Сохранено.{o.published && <> <a href={url} target="_blank" rel="noopener" className="underline">Открыть на сайте ↗</a></>}
+        <p className="mb-6 rounded-[18px_6px_18px_6px] bg-emerald-50 px-5 py-4 text-sm font-bold text-emerald-800">{t("Сохранено.")}{o.published && <> <a href={url} target="_blank" rel="noopener" className="underline">{t("Открыть на сайте ↗")}</a></>}
         </p>
       )}
       <ReadOnly when={!canChange(me, "objects")}>
-      <ObjectForm key={o.updated_at.toISOString()} action={saveObjectAction} options={await objectOptions()} values={values} />
+      <ObjectForm key={o.updated_at.toISOString()} action={saveObjectAction} options={await objectOptions(await adminLang())} values={values} />
       <form action={deleteObjectAction} className="mt-10 border-t border-brand-500/10 pt-6">
         <input type="hidden" name="id" value={o.id} />
-        <ConfirmButton message={`Удалить «${o.title}»${o.source ? "" : " вместе с фотографиями"}? Это нельзя отменить.${o.source ? " Объект пропадёт с сайта и не вернётся при следующем переносе с azpo.ru. Чтобы только скрыть его, снимите галочку «Опубликован»." : ""}`}>Удалить объект</ConfirmButton>
+        <ConfirmButton message={o.source ? t("Удалить «{0}»? Это нельзя отменить. Объект пропадёт с сайта и не вернётся при следующем переносе с azpo.ru. Чтобы только скрыть его, выберите статус «Черновик».", [o.title]) : t("Удалить «{0}» вместе с фотографиями? Это нельзя отменить.", [o.title])}>{t("Удалить объект")}</ConfirmButton>
       </form>
       </ReadOnly>
     </>

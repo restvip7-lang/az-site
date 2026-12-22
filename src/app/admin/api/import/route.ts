@@ -6,6 +6,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { VIEW_ONLY, audit, canImport, currentStaff } from "@/lib/admin/auth";
 import { refreshCatalogue } from "@/lib/admin/catalogue";
 import { importFetched, importObjects, importPlan, missingIds } from "@/lib/admin/object-import";
+import { adminT } from "@/lib/admin/i18n/server";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -26,21 +27,22 @@ function within<T>(work: Promise<T>, ms: number): Promise<T> {
 const numbers = (v: unknown, max: number) => (Array.isArray(v) ? v.slice(0, max).map(Number) : null);
 
 export async function POST(req: NextRequest) {
+  const t = await adminT();
   // Only from the admin pages of this site, only for signed-in staff.
   const origin = req.headers.get("origin");
-  if (!origin || new URL(origin).host !== req.headers.get("host")) return NextResponse.json({ error: "Запрос не со страницы админки." }, { status: 403 });
+  if (!origin || new URL(origin).host !== req.headers.get("host")) return NextResponse.json({ error: t("Запрос не со страницы админки.") }, { status: 403 });
   const me = await within(currentStaff(), 15_000).catch(() => null);
-  if (!me) return NextResponse.json({ error: "Войдите в админку заново." }, { status: 401 });
+  if (!me) return NextResponse.json({ error: t("Войдите в админку заново.") }, { status: 401 });
   if (!canImport(me)) return NextResponse.json({ error: VIEW_ONLY }, { status: 403 });
 
   let body: Step;
   try {
     body = (await req.json()) as Step;
   } catch {
-    return NextResponse.json({ error: "Неверный запрос." }, { status: 400 });
+    return NextResponse.json({ error: t("Неверный запрос.") }, { status: 400 });
   }
   const step = body?.step;
-  if (!step || !(step in LIMIT_MS)) return NextResponse.json({ error: "Неверный шаг." }, { status: 400 });
+  if (!step || !(step in LIMIT_MS)) return NextResponse.json({ error: t("Неверный шаг.") }, { status: 400 });
 
   try {
     const result = await within((async () => {
@@ -49,15 +51,15 @@ export async function POST(req: NextRequest) {
           return importPlan();
         case "missing": {
           const ids = numbers(body.ids, 5000);
-          if (!ids) throw new Error("Нет списка объектов.");
+          if (!ids) throw new Error(t("Нет списка объектов."));
           return { missing: await missingIds(ids) };
         }
         case "save":
-          if (!Array.isArray(body.objects)) throw new Error("Нет объектов.");
+          if (!Array.isArray(body.objects)) throw new Error(t("Нет объектов."));
           return importFetched(body.objects);
         case "fetch": {
           const ids = numbers(body.ids, 25);
-          if (!ids) throw new Error("Нет списка объектов.");
+          if (!ids) throw new Error(t("Нет списка объектов."));
           return importObjects(ids);
         }
         case "done":
@@ -70,6 +72,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {
     console.error(`Object import step ${step} failed`, err);
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Ошибка сервера" }, { status: 503 });
+    return NextResponse.json({ error: err instanceof Error ? err.message : t("Ошибка сервера") }, { status: 503 });
   }
 }

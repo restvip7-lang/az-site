@@ -2,6 +2,7 @@
 // (Microsoft Graph, over HTTPS: hosting providers often block mail ports). Never throws: what it reports is
 // already saved, and every attempt is written into notify_log for the owner's page.
 import "server-only";
+import { createHash } from "node:crypto";
 import { db } from "@/lib/db";
 import { getSecret } from "@/lib/admin/secrets";
 import { notifySettings } from "@/lib/admin/settings";
@@ -93,7 +94,7 @@ function msError(text: string, status: number): string {
 const tokens = new Map<string, { token: string; until: number }>();
 
 async function graphToken(tenant: string, clientId: string, secret: string): Promise<{ ok: true; token: string } | { ok: false; error: string }> {
-  const key = `${tenant}|${clientId}|${secret.slice(-6)}`;
+  const key = `${tenant}|${clientId}|${createHash("sha256").update(secret).digest("hex")}`;
   const cached = tokens.get(key);
   if (cached && cached.until > Date.now()) return { ok: true, token: cached.token };
   try {

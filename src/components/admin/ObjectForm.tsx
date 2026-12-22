@@ -8,6 +8,7 @@ import {
 } from "@/lib/admin/forms";
 import { ActionForm, PhotoField, Submit } from "./AdminUI";
 import ObjectAi from "./ObjectAi";
+import { useT } from "@/lib/admin/i18n/client";
 
 export interface ObjectValues {
   id?: number;
@@ -53,18 +54,19 @@ export interface ObjectOptions {
   cities: { key: string; name: string; districts: { value: string; label: string }[] }[];
 }
 
-const label = (t: string) => (t === "Вторичное жилье" ? "Вторичное жильё" : t === "Охрана 24 7" ? "Охрана 24/7" : t.charAt(0).toUpperCase() + t.slice(1));
+const label = (v: string) => (v === "Вторичное жилье" ? "Вторичное жильё" : v === "Охрана 24 7" ? "Охрана 24/7" : v.charAt(0).toUpperCase() + v.slice(1));
 
 /** A group of on/off chips sending every checked value under one name. */
 function Chips({ legend, name, vocab, values, hint }: { legend: string; name: string; vocab: string[]; values: string[]; hint?: string }) {
+  const t = useT();
   return (
     <fieldset>
       <legend className="adm-label">{legend}</legend>
       <div className="flex flex-wrap gap-2">
-        {withExtras(vocab, values).map((t) => (
-          <label key={t} className="adm-chip">
-            <input type="checkbox" name={name} value={t} defaultChecked={values.includes(t)} className="peer sr-only" />
-            <span className="peer-checked:bg-brand-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-sky">{label(t)}</span>
+        {withExtras(vocab, values).map((v) => (
+          <label key={v} className="adm-chip">
+            <input type="checkbox" name={name} value={v} defaultChecked={values.includes(v)} className="peer sr-only" />
+            <span className="peer-checked:bg-brand-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-sky">{t(label(v))}</span>
           </label>
         ))}
       </div>
@@ -90,6 +92,7 @@ const STATUSES = [
 ] as const;
 
 export default function ObjectForm({ action, values, options }: { action: (s: FormState, fd: FormData) => Promise<FormState>; values: ObjectValues; options: ObjectOptions }) {
+  const t = useT();
   const [city, setCity] = useState(values.city || options.cities[0]?.key);
   const [isProject, setIsProject] = useState(values.is_project);
   const status = !values.published ? "draft" : values.sold ? "sold" : "live";
@@ -104,8 +107,8 @@ export default function ObjectForm({ action, values, options }: { action: (s: Fo
       {values.id && <input type="hidden" name="id" value={values.id} />}
       <div className="space-y-6">
         <section className="adm-card space-y-5">
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Что это">
-            {[["1", "Новостройка застройщика", "Комплекс с несколькими планировками"], ["0", "Отдельный объект", "Одна квартира, вилла или помещение"]].map(([v, h, d]) => (
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("Что это")}>
+            {[["1", t("Новостройка застройщика"), t("Комплекс с несколькими планировками")], ["0", t("Отдельный объект"), t("Одна квартира, вилла или помещение")]].map(([v, h, d]) => (
               <label key={v} className={`flex-1 cursor-pointer rounded-[18px_6px_18px_6px] px-4 py-3 ring-1 transition-[box-shadow,background-color] duration-150 ${(v === "1") === isProject ? "bg-brand-50 ring-2 ring-brand-500" : "bg-white ring-brand-500/15 hover:ring-brand-500/40"}`}>
                 <input type="radio" name="is_project" value={v} checked={(v === "1") === isProject} onChange={() => setIsProject(v === "1")} className="sr-only" />
                 <span className="block font-black text-ink">{h}</span>
@@ -115,91 +118,91 @@ export default function ObjectForm({ action, values, options }: { action: (s: Fo
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="sm:col-span-2">
-              <span className="adm-label">Название *</span>
-              <input name="title" required defaultValue={values.title} placeholder={isProject ? "Например: ЖК Sea Pearl Residence" : "Например: Квартира 2+1 у моря"} className="adm-input" />
-              <span className="adm-hint">Показывается на карточке и на странице объекта под заголовком.</span>
+              <span className="adm-label">{t("Название *")}</span>
+              <input name="title" required defaultValue={values.title} placeholder={isProject ? t("Например: ЖК Sea Pearl Residence") : t("Например: Квартира 2+1 у моря")} className="adm-input" />
+              <span className="adm-hint">{t("Показывается на карточке и на странице объекта под заголовком.")}</span>
             </label>
             <label>
-              <span className="adm-label">Город *</span>
+              <span className="adm-label">{t("Город *")}</span>
               <select name="city" required value={city} onChange={(e) => { setCity(e.target.value); setDistrict(""); }} className="adm-input">
                 {options.cities.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}
               </select>
             </label>
             <label>
-              <span className="adm-label">Район</span>
+              <span className="adm-label">{t("Район")}</span>
               <select value={district} onChange={(e) => setDistrict(e.target.value)} name={district === "__other" ? undefined : "district"} className="adm-input">
-                <option value="">Без района</option>
+                <option value="">{t("Без района")}</option>
                 {districts.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
-                <option value="__other">Другой район…</option>
+                <option value="__other">{t("Другой район…")}</option>
               </select>
             </label>
             {district === "__other" && (
               <label className="sm:col-span-2">
-                <span className="adm-label">Название района латиницей</span>
-                <input name="district" required defaultValue={known ? "" : values.district} placeholder="Например: Kargicak" className="adm-input" pattern="[A-Za-zÇçĞğİıÖöŞşÜü .'\-]+" />
-                <span className="adm-hint">Как в турецком адресе: из него получается адрес страницы района.</span>
+                <span className="adm-label">{t("Название района латиницей")}</span>
+                <input name="district" required defaultValue={known ? "" : values.district} placeholder={t("Например: Kargicak")} className="adm-input" pattern="[A-Za-zÇçĞğİıÖöŞşÜü .'\-]+" />
+                <span className="adm-hint">{t("Как в турецком адресе: из него получается адрес страницы района.")}</span>
               </label>
             )}
             <label className="sm:col-span-2">
-              <span className="adm-label">Застройщик</span>
-              <input name="developer" defaultValue={values.developer} placeholder="Название компании" className="adm-input" />
+              <span className="adm-label">{t("Застройщик")}</span>
+              <input name="developer" defaultValue={values.developer} placeholder={t("Название компании")} className="adm-input" />
             </label>
           </div>
-          <Chips legend="Тип недвижимости" name="types" vocab={OBJECT_TYPES} values={values.types} hint="Можно выбрать несколько, например «Квартиры» и «Пентхаусы». Без типа объект не попадёт в разделы сайта по типам." />
+          <Chips legend={t("Тип недвижимости")} name="types" vocab={OBJECT_TYPES} values={values.types} hint={t("Можно выбрать несколько, например «Квартиры» и «Пентхаусы». Без типа объект не попадёт в разделы сайта по типам.")} />
         </section>
 
         <section className="adm-card space-y-5">
-          <h2 className="adm-h2">Цена, планировки и площадь</h2>
+          <h2 className="adm-h2">{t("Цена, планировки и площадь")}</h2>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-            <Num name="price" label={`Цена${isProject ? " от" : ""}`} value={values.price} placeholder="125 000" />
-            {range(values.price_max) && <Num name="price_max" label="Цена до" value={values.price_max} />}
+            <Num name="price" label={isProject ? t("Цена от") : t("Цена")} value={values.price} placeholder="125 000" />
+            {range(values.price_max) && <Num name="price_max" label={t("Цена до")} value={values.price_max} />}
             <label>
-              <span className="adm-label">Валюта</span>
+              <span className="adm-label">{t("Валюта")}</span>
               <select name="currency" defaultValue={values.currency} className="adm-input">
-                <option value="EUR">€ евро</option>
-                <option value="USD">$ доллары</option>
+                <option value="EUR">{t("€ евро")}</option>
+                <option value="USD">{t("$ доллары")}</option>
               </select>
             </label>
           </div>
-          <p className="adm-hint -mt-2">Пустая цена — на сайте будет «Цена по запросу».</p>
+          <p className="adm-hint -mt-2">{t("Пустая цена — на сайте будет «Цена по запросу».")}</p>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-            <Num name="bed_min" label={isProject ? "Спален от" : "Спален"} value={values.bed_min} placeholder="0 — студия" />
-            {range(values.bed_max) && <Num name="bed_max" label="Спален до" value={values.bed_max} />}
-            <Num name="bathrooms" label={isProject ? "Санузлов от" : "Санузлов"} value={values.bathrooms} />
-            {range(values.bathrooms_max) && <Num name="bathrooms_max" label="Санузлов до" value={values.bathrooms_max} />}
-            <Num name="area" label={`Площадь${isProject ? " от" : ""}, м²`} value={values.area} />
-            {range(values.area_max) && <Num name="area_max" label="Площадь до, м²" value={values.area_max} />}
+            <Num name="bed_min" label={isProject ? t("Спален от") : t("Спален")} value={values.bed_min} placeholder={t("0 — студия")} />
+            {range(values.bed_max) && <Num name="bed_max" label={t("Спален до")} value={values.bed_max} />}
+            <Num name="bathrooms" label={isProject ? t("Санузлов от") : t("Санузлов")} value={values.bathrooms} />
+            {range(values.bathrooms_max) && <Num name="bathrooms_max" label={t("Санузлов до")} value={values.bathrooms_max} />}
+            <Num name="area" label={isProject ? t("Площадь от, м²") : t("Площадь, м²")} value={values.area} />
+            {range(values.area_max) && <Num name="area_max" label={t("Площадь до, м²")} value={values.area_max} />}
           </div>
-          <Chips legend="Планировки" name="layouts" vocab={OBJECT_LAYOUTS} values={values.layouts} hint="Спальни + гостиные: 2+1 — две спальни и гостиная, 1+0 — студия. У новостройки отметьте все планировки комплекса." />
+          <Chips legend={t("Планировки")} name="layouts" vocab={OBJECT_LAYOUTS} values={values.layouts} hint={t("Спальни + гостиные: 2+1 — две спальни и гостиная, 1+0 — студия. У новостройки отметьте все планировки комплекса.")} />
         </section>
 
         <section className="adm-card space-y-5">
-          <h2 className="adm-h2">Дом и условия</h2>
+          <h2 className="adm-h2">{t("Дом и условия")}</h2>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {(!isProject || values.floor) && <Num name="floor" label="Этаж" value={values.floor} />}
-            <Num name="floors" label="Этажей в доме" value={values.floors} />
-            <Num name="year" label="Год постройки или сдачи" value={values.year} placeholder="2026" />
+            {(!isProject || values.floor) && <Num name="floor" label={t("Этаж")} value={values.floor} />}
+            <Num name="floors" label={t("Этажей в доме")} value={values.floors} />
+            <Num name="year" label={t("Год постройки или сдачи")} value={values.year} placeholder="2026" />
             <label className="col-span-2 sm:col-span-3">
-              <span className="adm-label">Рассрочка</span>
-              <input name="installments" defaultValue={values.installments} placeholder="До 24 месяцев, первый взнос 50%" className="adm-input" />
+              <span className="adm-label">{t("Рассрочка")}</span>
+              <input name="installments" defaultValue={values.installments} placeholder={t("До 24 месяцев, первый взнос 50%")} className="adm-input" />
             </label>
           </div>
           <label className="flex items-center gap-3">
             <input type="checkbox" name="furnished" defaultChecked={values.furnished} className="h-5 w-5 accent-brand-500" />
-            <span className="font-bold text-ink">С мебелью</span>
+            <span className="font-bold text-ink">{t("С мебелью")}</span>
           </label>
           <fieldset>
-            <legend className="adm-label">Расстояния</legend>
+            <legend className="adm-label">{t("Расстояния")}</legend>
             <div className="grid gap-4 sm:grid-cols-2">
               {OBJECT_DISTANCES.map(([k, text]) => (
                 <div key={k} className="flex items-end gap-2">
                   <label className="flex-1">
-                    <span className="adm-hint mb-1.5 mt-0">{text}</span>
+                    <span className="adm-hint mb-1.5 mt-0">{t(text)}</span>
                     <input name={`dist_${k}`} inputMode="decimal" defaultValue={values.dist[k].v} className="adm-input tabular-nums" />
                   </label>
-                  <select name={`dist_${k}_unit`} defaultValue={values.dist[k].u} aria-label={`${text}: единица`} className="adm-input w-24">
-                    <option value="m">м</option>
-                    <option value="km">км</option>
+                  <select name={`dist_${k}_unit`} defaultValue={values.dist[k].u} aria-label={t("{0}: единица", [t(text)])} className="adm-input w-24">
+                    <option value="m">{t("м")}</option>
+                    <option value="km">{t("км")}</option>
                   </select>
                 </div>
               ))}
@@ -208,64 +211,64 @@ export default function ObjectForm({ action, values, options }: { action: (s: Fo
         </section>
 
         <section className="adm-card space-y-6">
-          <Chips legend="Метки (по ним объект попадает в подборки сайта)" name="tags" vocab={OBJECT_TAGS} values={values.tags} />
-          <Chips legend="Инфраструктура" name="features" vocab={OBJECT_FEATURES} values={values.features} />
-          <Chips legend="Вид из окон" name="views" vocab={OBJECT_VIEWS} values={values.views} />
-          <Chips legend="Отопление и кондиционер" name="heating" vocab={OBJECT_HEATING} values={values.heating} />
+          <Chips legend={t("Метки (по ним объект попадает в подборки сайта)")} name="tags" vocab={OBJECT_TAGS} values={values.tags} />
+          <Chips legend={t("Инфраструктура")} name="features" vocab={OBJECT_FEATURES} values={values.features} />
+          <Chips legend={t("Вид из окон")} name="views" vocab={OBJECT_VIEWS} values={values.views} />
+          <Chips legend={t("Отопление и кондиционер")} name="heating" vocab={OBJECT_HEATING} values={values.heating} />
         </section>
 
         <section className="adm-card space-y-5">
           <ObjectAi />
           <label className="block">
-            <span className="adm-label">Описание</span>
-            <textarea name="description" rows={10} defaultValue={values.description} className="adm-input leading-relaxed" placeholder="Расположение, инфраструктура комплекса, условия покупки. Каждый абзац с новой строки." />
+            <span className="adm-label">{t("Описание")}</span>
+            <textarea name="description" rows={10} defaultValue={values.description} className="adm-input leading-relaxed" placeholder={t("Расположение, инфраструктура комплекса, условия покупки. Каждый абзац с новой строки.")} />
           </label>
           <label className="block">
-            <span className="adm-label">Ссылка на карту</span>
+            <span className="adm-label">{t("Ссылка на карту")}</span>
             <input name="map_url" type="url" defaultValue={values.map_url} placeholder="https://maps.app.goo.gl/…" className="adm-input" />
-            <span className="adm-hint">Google или Яндекс Карты: на странице объекта будет кнопка «Район на карте».</span>
+            <span className="adm-hint">{t("Google или Яндекс Карты: на странице объекта будет кнопка «Район на карте».")}</span>
           </label>
         </section>
 
         <section className="adm-card space-y-5">
           <div>
-            <h2 className="text-base font-black text-ink">Английская версия</h2>
-            <p className="adm-hint">Без английского описания страница объекта на /en/ закрыта от поиска и не попадает в sitemap. Название, характеристики и список инфраструктуры переводятся сами.</p>
+            <h2 className="text-base font-black text-ink">{t("Английская версия")}</h2>
+            <p className="adm-hint">{t("Без английского описания страница объекта на /en/ закрыта от поиска и не попадает в sitemap. Название, характеристики и список инфраструктуры переводятся сами.")}</p>
           </div>
           <label className="block">
-            <span className="adm-label">Подзаголовок (EN)</span>
+            <span className="adm-label">{t("Подзаголовок (EN)")}</span>
             <input name="title_en" defaultValue={values.title_en} maxLength={200} placeholder="For example: Sea-view 2+1 apartment in a complex with a pool" className="adm-input" />
           </label>
           <label className="block">
-            <span className="adm-label">Описание (EN)</span>
+            <span className="adm-label">{t("Описание (EN)")}</span>
             <textarea name="description_en" rows={8} defaultValue={values.description_en} className="adm-input leading-relaxed" placeholder="Location, complex facilities, purchase terms. One paragraph per line." />
           </label>
         </section>
 
         <section className="adm-card">
-          <PhotoField name="photos" initial={values.photos} folder="objects" label="Фотографии (первое — главное)" />
+          <PhotoField name="photos" initial={values.photos} folder="objects" label={t("Фотографии (первое — главное)")} />
         </section>
       </div>
 
       <aside className="space-y-4 xl:sticky xl:top-6 xl:self-start">
         <div className="adm-card space-y-4">
           <fieldset>
-            <legend className="adm-label">Статус</legend>
+            <legend className="adm-label">{t("Статус")}</legend>
             <div className="mt-1 grid gap-2">
               {STATUSES.map(([value, title, note]) => (
                 <label key={value} className="flex cursor-pointer items-start gap-3 rounded-xl p-3 ring-1 ring-slate-200 has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-500">
                   <input type="radio" name="status" value={value} defaultChecked={status === value} className="mt-1 h-4 w-4 accent-brand-500" />
                   <span>
-                    <span className="block font-black text-ink">{title}</span>
-                    <span className="text-sm text-slate-500">{note}</span>
+                    <span className="block font-black text-ink">{t(title)}</span>
+                    <span className="text-sm text-slate-500">{t(note)}</span>
                   </span>
                 </label>
               ))}
             </div>
           </fieldset>
-          <Submit className="w-full">{values.id ? "Сохранить изменения" : "Создать объект"}</Submit>
-          <p className="adm-hint">После сохранения сайт обновляется в течение минуты.</p>
-          {values.source && <p className="adm-hint">Перенесён из каталога {values.source}: дальше объект живёт только здесь, правки на старом сайте сюда не приходят.</p>}
+          <Submit className="w-full">{values.id ? t("Сохранить изменения") : t("Создать объект")}</Submit>
+          <p className="adm-hint">{t("После сохранения сайт обновляется в течение минуты.")}</p>
+          {values.source && <p className="adm-hint">{t("Перенесён из каталога")}{" "}{values.source}{t(": дальше объект живёт только здесь, правки на старом сайте сюда не приходят.")}</p>}
         </div>
       </aside>
     </ActionForm>

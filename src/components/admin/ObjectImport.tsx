@@ -6,6 +6,7 @@
 // Every request has a time limit, so one slow answer costs a batch, never the whole move.
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { useT } from "@/lib/admin/i18n/client";
 
 type Run =
   | { step: "idle" }
@@ -58,6 +59,7 @@ async function pool<T, R>(items: T[], n: number, fn: (x: T) => Promise<R>): Prom
 }
 
 export default function ObjectImport({ moved, api }: { moved: number; api: string }) {
+  const t = useT();
   const router = useRouter();
   const [run, setRun] = useState<Run>({ step: "idle" });
   const stop = useRef(false);
@@ -65,7 +67,7 @@ export default function ObjectImport({ moved, api }: { moved: number; api: strin
   async function start() {
     stop.current = false;
     setRun({ step: "checking" });
-    const message = (e: unknown) => (e instanceof Error ? e.message : "Сеть недоступна");
+    const message = (e: unknown) => t(e instanceof Error ? e.message : "Сеть недоступна");
     // The list from this browser; if azpo.ru does not answer here, the server reads it.
     const ids = await getJson(`${api}/real-estates/ru?limit=2000`, 30_000)
       .then((j) => ((j as { realEstates?: { id: number }[] }).realEstates ?? []).map((p) => p.id).filter(Number.isInteger))
@@ -130,37 +132,33 @@ export default function ObjectImport({ moved, api }: { moved: number; api: strin
     <section className="adm-card mb-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="max-w-xl">
-          <h2 className="adm-h2">Перенос объектов с azpo.ru</h2>
-          <p className="mt-1 text-pretty text-sm text-slate-600">
-            Забирает объекты каталога azpo.ru со всеми полями, описанием и фото. Они сразу публикуются, адреса страниц не меняются.
-            Уже перенесённые и удалённые здесь повторно не добавляются, так что кнопку можно нажимать снова: она добавит только новые.
-            Перенесено: {moved}.
+          <h2 className="adm-h2">{t("Перенос объектов с azpo.ru")}</h2>
+          <p className="mt-1 text-pretty text-sm text-slate-600">{t("Забирает объекты каталога azpo.ru со всеми полями, описанием и фото. Они сразу публикуются, адреса страниц не меняются. Уже перенесённые и удалённые здесь повторно не добавляются, так что кнопку можно нажимать снова: она добавит только новые. Перенесено:")}{" "}{moved}.
           </p>
         </div>
         {busy ? (
           <button type="button" onClick={() => { stop.current = true; }} disabled={run.step === "checking"} className="adm-btn adm-btn-ghost">
-            {run.step === "checking" ? "Проверяю каталог…" : "Остановить"}
+            {run.step === "checking" ? t("Проверяю каталог…") : t("Остановить")}
           </button>
         ) : (
-          <button type="button" onClick={start} className="adm-btn adm-btn-primary">{moved ? "Проверить новые" : "Перенести объекты"}</button>
+          <button type="button" onClick={start} className="adm-btn adm-btn-primary">{moved ? t("Проверить новые") : t("Перенести объекты")}</button>
         )}
       </div>
       {"todo" in run && run.todo > 0 && (
         <div aria-live="polite">
-          <div className="h-2 overflow-hidden rounded-full bg-brand-50" role="progressbar" aria-valuemin={0} aria-valuemax={run.todo} aria-valuenow={run.done} aria-label="Перенос объектов">
+          <div className="h-2 overflow-hidden rounded-full bg-brand-50" role="progressbar" aria-valuemin={0} aria-valuemax={run.todo} aria-valuenow={run.done} aria-label={t("Перенос объектов")}>
             <div className="h-full rounded-full bg-brand-500 transition-[width] duration-300 ease-out" style={{ width: `${pct}%` }} />
           </div>
           <p className="mt-2 text-sm font-bold tabular-nums text-ink">
-            {run.step === "running" ? `Переношу: ${run.done} из ${run.todo}…`
-              : run.step === "stopped" ? `Остановлено: обработано ${run.done} из ${run.todo}.`
-              : run.step === "halted" ? `Сервер не отвечает, перенос приостановлен: обработано ${run.done} из ${run.todo}.`
-              : "Готово."}{" "}
-            Добавлено {run.imported}.{run.failed.length > 0 && <span className="text-red-700"> Не получилось: {run.failed.length} (ID {run.failed.slice(0, 12).join(", ")}{run.failed.length > 12 ? "…" : ""}), нажмите кнопку ещё раз.</span>}
+            {run.step === "running" ? t("Переношу: {0} из {1}…", [run.done, run.todo])
+              : run.step === "stopped" ? t("Остановлено: обработано {0} из {1}.", [run.done, run.todo])
+              : run.step === "halted" ? t("Сервер не отвечает, перенос приостановлен: обработано {0} из {1}.", [run.done, run.todo])
+              : t("Готово.")}{" "}{t("Добавлено")}{" "}{run.imported}.{run.failed.length > 0 && <span className="text-red-700">{" "}{t("Не получилось:")}{" "}{run.failed.length} (ID {run.failed.slice(0, 12).join(", ")}{run.failed.length > 12 ? "…" : ""}{t("), нажмите кнопку ещё раз.")}</span>}
           </p>
         </div>
       )}
-      {run.step === "done" && run.todo === 0 && <p className="text-sm font-bold text-emerald-800" aria-live="polite">Новых объектов на azpo.ru нет (всего там {run.total}).</p>}
-      {run.step === "error" && <p role="alert" className="rounded-[14px_4px_14px_4px] bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{run.error}</p>}
+      {run.step === "done" && run.todo === 0 && <p className="text-sm font-bold text-emerald-800" aria-live="polite">{t("Новых объектов на azpo.ru нет (всего там {0}).", [run.total])}</p>}
+      {run.step === "error" && <p role="alert" className="rounded-[14px_4px_14px_4px] bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{t(run.error)}</p>}
     </section>
   );
 }

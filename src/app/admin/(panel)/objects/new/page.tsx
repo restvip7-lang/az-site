@@ -3,17 +3,22 @@ import { objectOptions } from "@/lib/admin/options";
 import { saveObjectAction } from "../../../actions";
 import ObjectForm from "@/components/admin/ObjectForm";
 import PageHead from "@/components/admin/PageHead";
+import { adminLang, adminT } from "@/lib/admin/i18n/server";
 
-export const metadata = { title: "Новый объект" };
+export async function generateMetadata() {
+  const t = await adminT();
+  return { title: t("Новый объект") };
+}
 
 const none = { v: "", u: "m" as const };
 
 export default async function NewObject() {
+  const t = await adminT();
   await requireArea("objects", true);
-  const options = await objectOptions();
+  const options = await objectOptions(await adminLang());
   return (
     <>
-      <PageHead title="Новая новостройка или объект" back={{ href: "/admin/objects/", label: "Все объекты" }} />
+      <PageHead title={t("Новая новостройка или объект")} back={{ href: "/admin/objects/", label: t("Все объекты") }} />
       <ObjectForm
         action={saveObjectAction}
         options={options}

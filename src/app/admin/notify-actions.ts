@@ -10,6 +10,7 @@ import { notifySettings, saveNotifySettings } from "@/lib/admin/settings";
 import { checkMail, notifyTest, telegramBot, telegramChats, type FoundChat } from "@/lib/notify/send";
 import { EVENTS, isChatId, isEmail, isEvent, isGuid, isTenant, type Channel, type NotifyEvent, type Recipient } from "@/lib/notify/types";
 import type { FormState } from "@/lib/admin/forms";
+import { adminT } from "@/lib/admin/i18n/server";
 
 const PAGE = "/admin/settings/notify/";
 const CONFIRM = "Подтвердите действие своим паролем: форма вверху страницы.";
@@ -24,21 +25,22 @@ async function owner() {
 }
 
 export async function addRecipientAction(_: FormState, fd: FormData): Promise<FormState> {
+  const t = await adminT();
   const { me, confirmed } = await owner();
-  if (!confirmed) return { error: CONFIRM };
+  if (!confirmed) return { error: t(CONFIRM) };
   const channel = str(fd, "channel") as Channel;
   let address = str(fd, "address");
   if (channel === "email") {
     address = address.toLowerCase();
-    if (!isEmail(address)) return { error: "Проверьте адрес почты." };
+    if (!isEmail(address)) return { error: t("Проверьте адрес почты.") };
   } else if (channel === "telegram") {
-    if (!isChatId(address)) return { error: "Номер чата Telegram: цифры (у групп с минусом впереди) или @имя публичного канала. Проще нажать «Найти чаты» в блоке бота." };
-  } else return { error: "Выберите, куда отправлять: Telegram или почта." };
+    if (!isChatId(address)) return { error: t("Номер чата Telegram: цифры (у групп с минусом впереди) или @имя публичного канала. Проще нажать «Найти чаты» в блоке бота.") };
+  } else return { error: t("Выберите, куда отправлять: Telegram или почта.") };
   const ev = events(fd, "events");
-  if (!ev.length) return { error: "Отметьте, что присылать этому получателю." };
+  if (!ev.length) return { error: t("Отметьте, что присылать этому получателю.") };
   const s = await notifySettings();
-  if (s.recipients.some((r) => r.channel === channel && r.address === address)) return { error: "Этот получатель уже есть в списке." };
-  if (s.recipients.length >= 50) return { error: "В списке уже 50 получателей." };
+  if (s.recipients.some((r) => r.channel === channel && r.address === address)) return { error: t("Этот получатель уже есть в списке.") };
+  if (s.recipients.length >= 50) return { error: t("В списке уже 50 получателей.") };
   const r: Recipient = { id: randomUUID().slice(0, 8), channel, address, label: str(fd, "label").slice(0, 80), events: ev, on: true };
   s.recipients.push(r);
   await saveNotifySettings(s, me.id);
@@ -46,32 +48,33 @@ export async function addRecipientAction(_: FormState, fd: FormData): Promise<Fo
   revalidatePath(PAGE);
   const test = await notifyTest(r);
   return test.ok
-    ? { ok: `Добавлен. Проверочное сообщение отправлено: ${who(r)}.` }
-    : { error: `Получатель добавлен, но проверочное сообщение не дошло. ${test.error}` };
+    ? { ok: t("Добавлен. Проверочное сообщение отправлено: {0}.", [who(r)]) }
+    : { error: t("Получатель добавлен, но проверочное сообщение не дошло. {0}", [test.error]) };
 }
 
 /** The list form: saves what each recipient gets; its buttons also test or remove one recipient. */
 export async function saveRecipientsAction(_: FormState, fd: FormData): Promise<FormState> {
+  const t = await adminT();
   const { me, confirmed } = await owner();
   const s = await notifySettings();
   const test = str(fd, "test");
   if (test) {
     const r = s.recipients.find((x) => x.id === test);
-    if (!r) return { error: "Получатель не найден: обновите страницу." };
+    if (!r) return { error: t("Получатель не найден: обновите страницу.") };
     const sent = await notifyTest(r);
     revalidatePath(PAGE);
-    return sent.ok ? { ok: `Проверочное сообщение отправлено: ${who(r)}.` } : { error: `Не дошло (${who(r)}). ${sent.error}` };
+    return sent.ok ? { ok: t("Проверочное сообщение отправлено: {0}.", [who(r)]) } : { error: t("Не дошло ({0}). {1}", [who(r), sent.error]) };
   }
-  if (!confirmed) return { error: CONFIRM };
+  if (!confirmed) return { error: t(CONFIRM) };
   const remove = str(fd, "remove");
   if (remove) {
     const r = s.recipients.find((x) => x.id === remove);
-    if (!r) return { error: "Получатель не найден: обновите страницу." };
+    if (!r) return { error: t("Получатель не найден: обновите страницу.") };
     s.recipients = s.recipients.filter((x) => x.id !== remove);
     await saveNotifySettings(s, me.id);
     await audit(me, "notify_recipient_remove", who(r));
     revalidatePath(PAGE);
-    return { ok: `Убран: ${who(r)}.` };
+    return { ok: t("Убран: {0}.", [who(r)]) };
   }
   const changes: string[] = [];
   for (const r of s.recipients) {
@@ -81,19 +84,20 @@ export async function saveRecipientsAction(_: FormState, fd: FormData): Promise<
     r.events = EVENTS.map((e) => e.id).filter((id) => ev.includes(id));
     r.on = on;
   }
-  if (!changes.length) return { ok: "Изменений нет." };
+  if (!changes.length) return { ok: t("Изменений нет.") };
   await saveNotifySettings(s, me.id);
   await audit(me, "notify_settings", changes.join("; ").slice(0, 500));
   revalidatePath(PAGE);
-  return { ok: "Сохранено." };
+  return { ok: t("Сохранено.") };
 }
 
 export async function saveBotTokenAction(_: FormState, fd: FormData): Promise<FormState> {
+  const t = await adminT();
   const { me, confirmed } = await owner();
-  if (!confirmed) return { error: CONFIRM };
+  if (!confirmed) return { error: t(CONFIRM) };
   const token = str(fd, "token");
-  if (!/^\d{5,15}:[A-Za-z0-9_-]{30,60}$/.test(token)) return { error: "Токен бота выглядит так: 123456789:AAH… Скопируйте его из @BotFather целиком." };
-  if (!canSeal()) return { error: "На хостинге нет секрета для шифрования. Добавьте переменную ADMIN_SECRET и пересоберите сайт." };
+  if (!/^\d{5,15}:[A-Za-z0-9_-]{30,60}$/.test(token)) return { error: t("Токен бота выглядит так: 123456789:AAH… Скопируйте его из @BotFather целиком.") };
+  if (!canSeal()) return { error: t("На хостинге нет секрета для шифрования. Добавьте переменную ADMIN_SECRET и пересоберите сайт.") };
   const bot = await telegramBot(token);
   if (!bot.ok) return { error: bot.error };
   await setSecret("telegram_token", token, me.id);
@@ -102,7 +106,7 @@ export async function saveBotTokenAction(_: FormState, fd: FormData): Promise<Fo
   await saveNotifySettings(s, me.id);
   await audit(me, "notify_token_set", `@${bot.username}`);
   revalidatePath(PAGE);
-  return { ok: `Токен сохранён: бот @${bot.username} отвечает. Теперь добавьте бота в группу или напишите ему /start и нажмите «Найти чаты».` };
+  return { ok: t("Токен сохранён: бот @{0} отвечает. Теперь добавьте бота в группу или напишите ему /start и нажмите «Найти чаты».", [bot.username]) };
 }
 
 export async function deleteBotTokenAction(fd: FormData) {
@@ -120,29 +124,31 @@ export async function deleteBotTokenAction(fd: FormData) {
 export type ChatsState = { error?: string; chats?: FoundChat[]; known?: string[] } | null;
 
 export async function findChatsAction(_: ChatsState): Promise<ChatsState> {
+  const t = await adminT();
   void _;
   await requireStaff("owner");
   const token = await getSecret("telegram_token");
-  if (!token) return { error: "Сначала сохраните токен бота." };
+  if (!token) return { error: t("Сначала сохраните токен бота.") };
   const r = await telegramChats(token);
   if (!r.ok) return { error: r.error };
-  if (!r.chats.length) return { error: "Бот пока никого не видит. Добавьте его в группу (или напишите боту /start со своего Telegram), подождите минуту и нажмите ещё раз. Telegram показывает только то, что было за последние сутки." };
+  if (!r.chats.length) return { error: t("Бот пока никого не видит. Добавьте его в группу (или напишите боту /start со своего Telegram), подождите минуту и нажмите ещё раз. Telegram показывает только то, что было за последние сутки.") };
   const s = await notifySettings();
   return { chats: r.chats, known: s.recipients.filter((x) => x.channel === "telegram").map((x) => x.address) };
 }
 
 export async function saveMailAction(_: FormState, fd: FormData): Promise<FormState> {
+  const t = await adminT();
   const { me, confirmed } = await owner();
-  if (!confirmed) return { error: CONFIRM };
+  if (!confirmed) return { error: t(CONFIRM) };
   const tenant = str(fd, "tenant");
   const clientId = str(fd, "client_id");
   const from = str(fd, "from").toLowerCase();
   const secret = str(fd, "secret");
-  if (!isTenant(tenant)) return { error: "Tenant ID: идентификатор организации из Entra (вида 3f73…-…) или её домен company.onmicrosoft.com." };
-  if (!isGuid(clientId)) return { error: "Client ID: идентификатор приложения из Entra, вида b1f3…-…" };
-  if (!isEmail(from)) return { error: "Укажите ящик, от имени которого уходят письма, например noreply@azpo.com." };
-  if (secret && !/^\S{20,200}$/.test(secret)) return { error: "Секрет приложения вставлен не целиком." };
-  if (secret && !canSeal()) return { error: "На хостинге нет секрета для шифрования. Добавьте переменную ADMIN_SECRET и пересоберите сайт." };
+  if (!isTenant(tenant)) return { error: t("Tenant ID: идентификатор организации из Entra (вида 3f73…-…) или её домен company.onmicrosoft.com.") };
+  if (!isGuid(clientId)) return { error: t("Client ID: идентификатор приложения из Entra, вида b1f3…-…") };
+  if (!isEmail(from)) return { error: t("Укажите ящик, от имени которого уходят письма, например noreply@azpo.com.") };
+  if (secret && !/^\S{20,200}$/.test(secret)) return { error: t("Секрет приложения вставлен не целиком.") };
+  if (secret && !canSeal()) return { error: t("На хостинге нет секрета для шифрования. Добавьте переменную ADMIN_SECRET и пересоберите сайт.") };
   const s = await notifySettings();
   s.mail = { tenant, clientId, from };
   await saveNotifySettings(s, me.id);
@@ -151,6 +157,6 @@ export async function saveMailAction(_: FormState, fd: FormData): Promise<FormSt
   revalidatePath(PAGE);
   const check = await checkMail();
   return check.ok
-    ? { ok: "Сохранено, Microsoft 365 принял приложение. Отправьте проверку кому-нибудь из получателей с почтой." }
-    : { error: `Сохранено, но проверка не прошла. ${check.error}` };
+    ? { ok: t("Сохранено, Microsoft 365 принял приложение. Отправьте проверку кому-нибудь из получателей с почтой.") }
+    : { error: t("Сохранено, но проверка не прошла. {0}", [check.error]) };
 }

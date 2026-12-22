@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { createContext, startTransition, useActionState, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { FormState } from "@/lib/admin/forms";
 import type { Area } from "@/lib/admin/auth";
+import { useT } from "@/lib/admin/i18n/client";
 
 const Pending = createContext(false);
 
@@ -14,6 +15,7 @@ const Pending = createContext(false);
  * avoids that, so a validation error never wipes the fields. Without JavaScript the plain action still works.
  */
 export function ActionForm({ action, children, className, id, resetOnOk }: { action: (s: FormState, fd: FormData) => Promise<FormState>; children: ReactNode; className?: string; id?: string; resetOnOk?: boolean }) {
+  const t = useT();
   const [state, formAction, pending] = useActionState(action, null);
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
@@ -33,8 +35,8 @@ export function ActionForm({ action, children, className, id, resetOnOk }: { act
     >
       <Pending.Provider value={pending}>{children}</Pending.Provider>
       <div aria-live="polite" className="col-span-full">
-        {state?.error && <p role="alert" className="mt-4 rounded-[14px_4px_14px_4px] bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{state.error}</p>}
-        {state?.ok && <p className="mt-4 rounded-[14px_4px_14px_4px] bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">{state.ok}</p>}
+        {state?.error && <p role="alert" className="mt-4 rounded-[14px_4px_14px_4px] bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{t(state.error)}</p>}
+        {state?.ok && <p className="mt-4 rounded-[14px_4px_14px_4px] bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">{t(state.ok)}</p>}
         {state?.link && <CopyLink link={state.link} />}
       </div>
     </form>
@@ -43,22 +45,25 @@ export function ActionForm({ action, children, className, id, resetOnOk }: { act
 
 /** A link to pass on (an invitation), with a copy button. */
 function CopyLink({ link }: { link: string }) {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   return (
     <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-      <input readOnly value={link} aria-label="Ссылка для входа" onFocus={(e) => e.currentTarget.select()} className="adm-input font-mono text-xs" />
+      <input readOnly value={link} aria-label={t("Ссылка для входа")} onFocus={(e) => e.currentTarget.select()} className="adm-input font-mono text-xs" />
       <button
         type="button"
         className="adm-btn adm-btn-ghost shrink-0"
         onClick={() => navigator.clipboard?.writeText(link).then(() => setCopied(true), () => setCopied(false))}
       >
-        {copied ? "Скопировано" : "Скопировать"}
+        {copied ? t("Скопировано") : t("Скопировать")}
       </button>
     </div>
   );
 }
 
-export function Submit({ children, busy = "Сохраняю…", className = "", name, value }: { children: ReactNode; busy?: string; className?: string; name?: string; value?: string }) {
+export function Submit({ children, busy, className = "", name, value }: { children: ReactNode; busy?: string; className?: string; name?: string; value?: string }) {
+  const t = useT();
+  busy ??= t("Сохраняю…");
   const pending = useContext(Pending);
   const [mine, setMine] = useState(false);
   useEffect(() => { if (!pending) setMine(false); }, [pending]);
@@ -119,6 +124,7 @@ const NAV: NavItem[] = [
 
 /** The sections this staff member sees; the staff page is "Мой пароль" for everyone but owners. */
 export function AdminNav({ areas, owner }: { areas: Area[]; owner: boolean }) {
+  const t = useT();
   const path = usePathname();
   const team: NavItem = owner
     ? { href: "/admin/staff/", label: "Команда", children: [{ href: "/admin/staff/", label: "Сотрудники" }, { href: "/admin/log/", label: "Журнал входов и действий" }] }
@@ -133,7 +139,7 @@ export function AdminNav({ areas, owner }: { areas: Area[]; owner: boolean }) {
   const inGroup = (i: NavItem) => here(i.href) || !!i.children?.some((c) => here(c.href));
   const link = "block whitespace-nowrap rounded-[14px_4px_14px_4px] px-3.5 py-2.5 text-sm font-bold transition-colors duration-150";
   return (
-    <nav aria-label="Разделы админки" className="flex gap-1 overflow-x-auto lg:flex-col">
+    <nav aria-label={t("Разделы админки")} className="flex gap-1 overflow-x-auto lg:flex-col">
       {items.map((i) => {
         const open = inGroup(i);
         const kids = i.children?.filter(allowed);
@@ -143,14 +149,14 @@ export function AdminNav({ areas, owner }: { areas: Area[]; owner: boolean }) {
           <div key={i.label} className="contents lg:block">
             <Link href={i.href} aria-current={open && !kids ? "page" : undefined}
               className={`${link} ${open ? (kids ? "text-white" : "bg-white text-brand-500") : "text-white/80 hover:bg-white/10 hover:text-white"}`}>
-              {i.label}
+              {t(i.label)}
             </Link>
             {open && kids && (
               <div className="contents lg:mb-1 lg:ml-3 lg:block lg:border-l lg:border-white/20 lg:pl-2">
                 {kids.map((c) => (
                   <Link key={c.href} href={c.href} aria-current={c === current ? "page" : undefined}
                     className={`${link} !py-2 font-semibold ${c === current ? "bg-white text-brand-500" : "text-white/75 hover:bg-white/10 hover:text-white"}`}>
-                    {c.label}
+                    {t(c.label)}
                   </Link>
                 ))}
               </div>
@@ -181,6 +187,7 @@ async function shrink(file: File): Promise<Blob> {
 }
 
 export function PhotoField({ name, initial, folder, multiple = true, label }: { name: string; initial: string[]; folder: "objects" | "articles"; multiple?: boolean; label: string }) {
+  const t = useT();
   const [photos, setPhotos] = useState<string[]>(initial);
   const [progress, setProgress] = useState<[number, number] | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
@@ -198,10 +205,10 @@ export function PhotoField({ name, initial, folder, multiple = true, label }: { 
         const blob = await shrink(f);
         const res = await fetch(`/admin/api/upload/?folder=${folder}`, { method: "POST", headers: { "Content-Type": blob.type || "image/jpeg" }, body: blob });
         const j = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
-        if (!res.ok || !j.url) throw new Error(j.error ?? `ошибка ${res.status}`);
+        if (!res.ok || !j.url) throw new Error(j.error ?? t("ошибка {0}", [res.status]));
         setPhotos((p) => (multiple ? [...p, j.url!] : [j.url!]));
       } catch (e) {
-        setErrors((x) => [...x, `${f.name}: ${e instanceof Error ? e.message : "не загрузилось"}`]);
+        setErrors((x) => [...x, `${f.name}: ${e instanceof Error ? t(e.message) : t("не загрузилось")}`]);
       }
       setProgress([i + 1, list.length]);
     }
@@ -230,11 +237,11 @@ export function PhotoField({ name, initial, folder, multiple = true, label }: { 
               className="group relative overflow-hidden rounded-[18px_6px_18px_6px] bg-sand ring-1 ring-brand-500/10">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
-              {multiple && i === 0 && <span className="absolute left-2 top-2 rounded-full bg-brand-500 px-2.5 py-1 text-[11px] font-bold text-white">Главное фото</span>}
+              {multiple && i === 0 && <span className="absolute left-2 top-2 rounded-full bg-brand-500 px-2.5 py-1 text-[11px] font-bold text-white">{t("Главное фото")}</span>}
               <div className="absolute inset-x-0 bottom-0 flex justify-end gap-1 bg-gradient-to-t from-black/60 to-transparent p-2">
-                {multiple && <button type="button" onClick={() => move(i, i - 1)} disabled={i === 0} className="adm-icon" aria-label="Сдвинуть влево" data-tip="Сдвинуть левее. Первое фото — главное">←</button>}
-                {multiple && <button type="button" onClick={() => move(i, i + 1)} disabled={i === photos.length - 1} className="adm-icon" aria-label="Сдвинуть вправо" data-tip="Сдвинуть правее" data-tip-end="">→</button>}
-                <button type="button" onClick={() => setPhotos((p) => p.filter((x) => x !== src))} className="adm-icon" aria-label="Убрать фото" data-tip="Убрать фото из галереи" data-tip-end="">×</button>
+                {multiple && <button type="button" onClick={() => move(i, i - 1)} disabled={i === 0} className="adm-icon" aria-label={t("Сдвинуть влево")} data-tip={t("Сдвинуть левее. Первое фото — главное")}>←</button>}
+                {multiple && <button type="button" onClick={() => move(i, i + 1)} disabled={i === photos.length - 1} className="adm-icon" aria-label={t("Сдвинуть вправо")} data-tip={t("Сдвинуть правее")} data-tip-end="">→</button>}
+                <button type="button" onClick={() => setPhotos((p) => p.filter((x) => x !== src))} className="adm-icon" aria-label={t("Убрать фото")} data-tip={t("Убрать фото из галереи")} data-tip-end="">×</button>
               </div>
             </li>
           ))}
@@ -246,8 +253,8 @@ export function PhotoField({ name, initial, folder, multiple = true, label }: { 
         onDrop={(e) => { e.preventDefault(); setOver(false); if (drag.current === null) add([...e.dataTransfer.files]); }}
         className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[22px_6px_22px_6px] border-2 border-dashed px-4 py-7 text-center text-sm transition-colors duration-150 ${over ? "border-brand-500 bg-brand-50" : "border-brand-500/25 bg-white hover:border-brand-500/60"}`}>
         <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" multiple={multiple} className="sr-only" onChange={(e) => add([...(e.target.files ?? [])])} />
-        <span className="font-bold text-brand-500">{progress ? `Загружаю ${progress[0]} из ${progress[1]}…` : multiple ? "Добавить фото" : photos.length ? "Заменить фото" : "Загрузить фото"}</span>
-        <span className="text-slate-500">{multiple ? "Перетащите сюда или выберите файлы. Порядок меняется перетаскиванием." : "JPG, PNG или WebP"}</span>
+        <span className="font-bold text-brand-500">{progress ? t("Загружаю {0} из {1}…", [progress[0], progress[1]]) : multiple ? t("Добавить фото") : photos.length ? t("Заменить фото") : t("Загрузить фото")}</span>
+        <span className="text-slate-500">{multiple ? t("Перетащите сюда или выберите файлы. Порядок меняется перетаскиванием.") : t("JPG, PNG или WebP")}</span>
       </label>
       {errors.length > 0 && <ul role="alert" className="mt-2 space-y-1 text-sm font-bold text-red-700">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
     </fieldset>

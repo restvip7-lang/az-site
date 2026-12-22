@@ -18,6 +18,7 @@ import { normalisePath } from "@/lib/admin/seo";
 import { storage } from "@/lib/admin/storage";
 import { isLeadStatus } from "@/lib/leads";
 import { OBJECT_DISTANCES, type DistanceKey, type FormState } from "@/lib/admin/forms";
+import { adminT } from "@/lib/admin/i18n/server";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const opt = (fd: FormData, k: string) => str(fd, k) || null;
@@ -50,10 +51,11 @@ async function origin() {
 }
 const inviteLink = async (token: string) => `${await origin()}/admin/invite/${token}/`;
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-const dbError = (err: unknown): FormState => {
+const dbError = async (err: unknown): Promise<FormState> => {
   if (err && typeof err === "object" && "digest" in err) throw err; // redirect() and notFound() pass through
   console.error(err);
-  return { error: "Не удалось сохранить: ошибка базы данных. Попробуйте ещё раз." };
+  const t = await adminT();
+  return { error: t("Не удалось сохранить: ошибка базы данных. Попробуйте ещё раз.") };
 };
 
 /** Removes photos that are no longer used from storage; a failure only leaves an unused file behind. */
@@ -69,13 +71,14 @@ async function dropPhotos(urls: string[]) {
 /* ───────────── Sign-in ───────────── */
 
 export async function setupAction(_: FormState, fd: FormData): Promise<FormState> {
+  const t = await adminT();
   const name = str(fd, "name");
   const email = str(fd, "email").toLowerCase();
   const password = String(fd.get("password") ?? "");
-  if ((await staffCount().catch(() => 0)) > 0) return { error: "Первый сотрудник уже создан. Войдите со своим паролем." };
+  if ((await staffCount().catch(() => 0)) > 0) return { error: t("Первый сотрудник уже создан. Войдите со своим паролем.") };
   const codeError = await checkSetupCode(str(fd, "code"));
   if (codeError) return { error: codeError };
-  if (!name || !isEmail(email)) return { error: "Укажите имя и e-mail." };
+  if (!name || !isEmail(email)) return { error: t("Укажите имя и e-mail.") };
   const weak = await passwordProblem(password);
   if (weak) return { error: weak };
   const hash = await hashPassword(password);
@@ -91,19 +94,20 @@ export async function setupAction(_: FormState, fd: FormData): Promise<FormState
   } catch (err) {
     return dbError(err);
   }
-  if (!id) return { error: "Первый сотрудник уже создан. Войдите со своим паролем." };
+  if (!id) return { error: t("Первый сотрудник уже создан. Войдите со своим паролем.") };
   await startPending(id);
   await audit({ id, email }, "setup");
   redirect("/admin/login/second/");
 }
 
 export async function recoverAction(_: FormState, fd: FormData): Promise<FormState> {
+  const t = await adminT();
   const email = str(fd, "email").toLowerCase();
   const password = String(fd.get("password") ?? "");
-  if (!isEmail(email)) return { error: "Укажите e-mail." };
+  if (!isEmail(email)) return { error: t("Укажите e-mail.") };
   const codeError = await checkRecoveryCode(str(fd, "code"));
   if (codeError) return { error: codeError };
-  if (password !== String(fd.get("password2") ?? "")) return { error: "Пароли не совпадают." };
+  if (password !== String(fd.get("password2") ?? "")) return { error: t("Пароли не совпадают.") };
   const weak = await passwordProblem(password);
   if (weak) return { error: weak };
   try {
@@ -129,25 +133,27 @@ export async function logoutAction() {
 
 /** Confirms the password for staff changes (valid for a few minutes on this device). */
 export async function confirmAction(_: FormState, fd: FormData): Promise<FormState> {
+  const t = await adminT();
   const me = await requireStaff();
   const err = await confirmPassword(me, String(fd.get("password") ?? ""));
   if (err) return { error: err };
   await audit(me, "confirm");
   revalidatePath("/admin/", "layout");
-  return { ok: "Подтверждено." };
+  return { ok: t("Подтверждено.") };
 }
 
 /** Signs a staff member out everywhere (owner), or yourself on all other devices. */
 export async function endSessionsAction(_: FormState, fd: FormData): Promise<FormState> {
+  const t = await adminT();
   const me = await requireStaff();
   const id = Number(fd.get("id")) || me.id;
-  if (id !== me.id && !(await ownerConfirmed())) return { error: NEED_CONFIRM };
+  if (id !== me.id && !(await ownerConfirmed())) return { error: t(NEED_CONFIRM) };
   const n = await endSessions(id, id === me.id);
   const sql = await db();
   const [s] = await sql<{ email: string }[]>`select email from staff where id = ${id}`;
   await audit(me, "sessions_end", s?.email ?? String(id));
   revalidatePath("/admin/", "layout");
-  return { ok: n ? `Завершено входов: ${n}.` : "Других входов не было." };
+  return { ok: n ? t("Завершено входов: {0}.", [n]) : t("Других входов не было.") };
 }
 
 /** Ends one sign-in from the journal page. */
@@ -167,6 +173,7 @@ const list = (fd: FormData, k: string, max = 40) => [...new Set(fd.getAll(k).map
 const whole = (v: number | null) => (v === null ? null : Math.round(v));
 
 export async function saveObjectAction(_: FormState, fd: FormData): Promise<FormState> {
+  const t = await adminT();
   const me = await may("objects");
   if (!me) return { error: VIEW_ONLY };
   const id = Number(fd.get("id")) || null;
@@ -176,19 +183,19 @@ export async function saveObjectAction(_: FormState, fd: FormData): Promise<Form
   const keys = ["bed_min", "bed_max", "bathrooms", "bathrooms_max", "area", "area_max", "floor", "floors", "year", "price", "price_max"] as const;
   const n = Object.fromEntries(keys.map((k) => [k, num(fd, k)])) as Record<(typeof keys)[number], number | null>;
   const dist = Object.fromEntries(OBJECT_DISTANCES.map(([k]) => [k, num(fd, `dist_${k}`)])) as Record<DistanceKey, number | null>;
-  if (!title) return { error: "Укажите название." };
-  if (!CITIES[city]) return { error: "Выберите город." };
-  if ([...Object.values(n), ...Object.values(dist)].some((v) => Number.isNaN(v))) return { error: "Числа (цена, спальни, площадь, этажи, расстояния) — только цифрами." };
-  if (n.year !== null && (n.year < 1900 || n.year > 2100)) return { error: "Год — четыре цифры, например 2026." };
+  if (!title) return { error: t("Укажите название.") };
+  if (!CITIES[city]) return { error: t("Выберите город.") };
+  if ([...Object.values(n), ...Object.values(dist)].some((v) => Number.isNaN(v))) return { error: t("Числа (цена, спальни, площадь, этажи, расстояния) — только цифрами.") };
+  if (n.year !== null && (n.year < 1900 || n.year > 2100)) return { error: t("Год — четыре цифры, например 2026.") };
   const mapUrl = opt(fd, "map_url");
-  if (mapUrl && !/^https?:\/\/\S+$/.test(mapUrl)) return { error: "Ссылка на карту должна начинаться с https://" };
+  if (mapUrl && !/^https?:\/\/\S+$/.test(mapUrl)) return { error: t("Ссылка на карту должна начинаться с https://") };
   let photos: string[] = [];
   try {
     photos = (JSON.parse(String(fd.get("photos") || "[]")) as unknown[]).filter(isPhotoUrl).slice(0, 120);
   } catch {}
   const status = String(fd.get("status") ?? "draft");
   const published = status === "live" || status === "sold";
-  if (published && !photos.length) return { error: "Чтобы показать объект на сайте, добавьте хотя бы одно фото. Без фото его можно сохранить как черновик." };
+  if (published && !photos.length) return { error: t("Чтобы показать объект на сайте, добавьте хотя бы одно фото. Без фото его можно сохранить как черновик.") };
   const sold = status === "sold";
   const bedMin = whole(n.bed_min);
   const range = (min: number | null, max: number | null) => (max !== null && min !== null && max > min ? whole(max) : null);
@@ -231,7 +238,7 @@ export async function saveObjectAction(_: FormState, fd: FormData): Promise<Form
     const sql = await db();
     if (id) {
       const before = await getObject(id);
-      if (!before) return { error: "Объект не найден: возможно, его уже удалили." };
+      if (!before) return { error: t("Объект не найден: возможно, его уже удалили.") };
       // The sale date stays the first one: the page's 90 days count from it.
       const soldAt = sold ? (before.sold_at ?? new Date()) : null;
       await sql`update objects set ${sql({ ...row, sold_at: soldAt })}, updated_at = now() where id = ${id}`;
@@ -273,6 +280,7 @@ export async function deleteObjectAction(fd: FormData) {
 /* ───────────── Articles ───────────── */
 
 export async function saveArticleAction(_: FormState, fd: FormData): Promise<FormState> {
+  const t = await adminT();
   const me = await requireStaff();
   if (!canChange(me, "articles")) return { error: VIEW_ONLY };
   const id = Number(fd.get("id")) || null;
@@ -280,12 +288,12 @@ export async function saveArticleAction(_: FormState, fd: FormData): Promise<For
   const category = str(fd, "category");
   const slug = (str(fd, "slug") || slugFromTitle(title)).toLowerCase();
   const body = String(fd.get("body") ?? "").replace(/\r\n?/g, "\n").trim();
-  if (!title) return { error: "Укажите заголовок." };
-  if (!isCategory(category)) return { error: "Выберите раздел." };
-  if (!isSlug(slug)) return { error: "Адрес статьи: только латинские буквы, цифры и дефисы." };
-  if (!body) return { error: "Добавьте текст статьи." };
+  if (!title) return { error: t("Укажите заголовок.") };
+  if (!isCategory(category)) return { error: t("Выберите раздел.") };
+  if (!isSlug(slug)) return { error: t("Адрес статьи: только латинские буквы, цифры и дефисы.") };
+  if (!body) return { error: t("Добавьте текст статьи.") };
   const geo = str(fd, "geo");
-  if (geo && !isGeo(geo)) return { error: "Выберите место из списка." };
+  if (geo && !isGeo(geo)) return { error: t("Выберите место из списка.") };
   const published = fd.get("published") === "on";
   const dateRaw = str(fd, "published_at");
   let date = dateRaw ? new Date(`${dateRaw}T09:00:00Z`) : null;
@@ -309,10 +317,10 @@ export async function saveArticleAction(_: FormState, fd: FormData): Promise<For
   try {
     const sql = await db();
     const [clash] = await sql`select id from articles where category = ${category} and slug = ${slug} and id <> ${id ?? 0}`;
-    if (clash) return { error: "Статья с таким адресом в этом разделе уже есть. Измените адрес." };
+    if (clash) return { error: t("Статья с таким адресом в этом разделе уже есть. Измените адрес.") };
     if (id) {
       const before = await getArticle(id);
-      if (!before) return { error: "Статья не найдена: возможно, её уже удалили." };
+      if (!before) return { error: t("Статья не найдена: возможно, её уже удалили.") };
       // An unchanged date keeps its exact time, so the order of the list doesn't move on every save.
       if (before.published_at && dateRaw === before.published_at.toISOString().slice(0, 10)) row.published_at = before.published_at;
       await sql`update articles set ${sql(row)}, updated_at = now() where id = ${id}`;
@@ -348,6 +356,7 @@ export async function deleteArticleAction(fd: FormData) {
 }
 
 export async function importBlogAction(): Promise<FormState> {
+  const t = await adminT();
   const me = await may("articles");
   if (!me) return { error: VIEW_ONLY };
   try {
@@ -357,23 +366,24 @@ export async function importBlogAction(): Promise<FormState> {
     revalidateTag("redirects");
     revalidatePath("/admin/articles/");
     const left = Math.max(0, r.total - r.done);
-    const msg = `Импортировано статей: ${r.imported}. Всего в блоге azpo.ru: ${r.total}, осталось: ${left}.`;
-    return r.errors.length ? { error: `${msg} Ошибки: ${r.errors.join("; ")}` } : { ok: left ? `${msg} Нажмите ещё раз, чтобы продолжить.` : `${msg} Готово.` };
+    const msg = t("Импортировано статей: {0}. Всего в блоге azpo.ru: {1}, осталось: {2}.", [r.imported, r.total, left]);
+    return r.errors.length ? { error: `${msg} ${t("Ошибки: {0}", [r.errors.join("; ")])}` } : { ok: `${msg} ${left ? t("Нажмите ещё раз, чтобы продолжить.") : t("Готово.")}` };
   } catch (err) {
     console.error(err);
-    return { error: `Импорт не удался: ${err instanceof Error ? err.message : String(err)}` };
+    return { error: t("Импорт не удался: {0}", [err instanceof Error ? err.message : String(err)]) };
   }
 }
 
 /* ───────────── SEO and redirects ───────────── */
 
 export async function saveSeoAction(_: FormState, fd: FormData): Promise<FormState> {
+  const t = await adminT();
   const me = await may("seo");
   if (!me) return { error: VIEW_ONLY };
   const path = normalisePath(str(fd, "path"));
-  if (!/^\/ru\//.test(path)) return { error: "Адрес страницы должен начинаться с /ru/." };
+  if (!/^\/ru\//.test(path)) return { error: t("Адрес страницы должен начинаться с /ru/.") };
   const row = { path, title: opt(fd, "title"), description: opt(fd, "description"), h1: opt(fd, "h1"), intro: opt(fd, "intro"), noindex: fd.get("noindex") === "on" };
-  if (!row.title && !row.description && !row.h1 && !row.intro && !row.noindex) return { error: "Заполните хотя бы одно поле." };
+  if (!row.title && !row.description && !row.h1 && !row.intro && !row.noindex) return { error: t("Заполните хотя бы одно поле.") };
   try {
     const sql = await db();
     await sql`insert into seo_pages ${sql(row)} on conflict (path) do update set
@@ -384,7 +394,7 @@ export async function saveSeoAction(_: FormState, fd: FormData): Promise<FormSta
   await audit(me, "seo_save", path);
   revalidateTag("seo");
   revalidatePath("/admin/seo/", "layout");
-  return { ok: `Сохранено для ${path}. Страница обновится на сайте в течение минуты.` };
+  return { ok: t("Сохранено для {0}. Страница обновится на сайте в течение минуты.", [path]) };
 }
 
 export async function deleteSeoAction(fd: FormData) {
@@ -397,17 +407,18 @@ export async function deleteSeoAction(fd: FormData) {
 }
 
 export async function saveRedirectAction(_: FormState, fd: FormData): Promise<FormState> {
+  const t = await adminT();
   const me = await may("redirects");
   if (!me) return { error: VIEW_ONLY };
   const from = normalisePath(str(fd, "from"));
   const toRaw = str(fd, "to");
   const to = /^https?:\/\//i.test(toRaw) ? toRaw : normalisePath(toRaw);
-  if (from === "/" || from.startsWith("/admin/") || from.startsWith("/_next/")) return { error: "С этого адреса редирект поставить нельзя." };
-  if (!toRaw || from === normalisePath(to)) return { error: "Укажите, куда вести, — другой адрес." };
+  if (from === "/" || from.startsWith("/admin/") || from.startsWith("/_next/")) return { error: t("С этого адреса редирект поставить нельзя.") };
+  if (!toRaw || from === normalisePath(to)) return { error: t("Укажите, куда вести, — другой адрес.") };
   try {
     const sql = await db();
     const [loop] = await sql`select 1 from redirects where from_path = ${normalisePath(to)} and to_path = ${from}`;
-    if (loop) return { error: "Получится петля: обратный редирект уже есть." };
+    if (loop) return { error: t("Получится петля: обратный редирект уже есть.") };
     await sql`insert into redirects (from_path, to_path) values (${from}, ${to}) on conflict (from_path) do update set to_path = excluded.to_path`;
   } catch (err) {
     return dbError(err);
@@ -444,13 +455,14 @@ export async function setLeadStatusAction(fd: FormData) {
 /* ───────────── Staff ───────────── */
 
 export async function addStaffAction(_: FormState, fd: FormData): Promise<FormState> {
+  const t = await adminT();
   const me = await ownerConfirmed();
-  if (!me) return { error: NEED_CONFIRM };
+  if (!me) return { error: t(NEED_CONFIRM) };
   const name = str(fd, "name");
   const email = str(fd, "email").toLowerCase();
   const password = String(fd.get("password") ?? "");
   const role = isRole(str(fd, "role")) ? str(fd, "role") : "manager";
-  if (!name || !isEmail(email)) return { error: "Укажите имя и e-mail." };
+  if (!name || !isEmail(email)) return { error: t("Укажите имя и e-mail.") };
   if (password) {
     const weak = await passwordProblem(password);
     if (weak) return { error: weak };
@@ -459,7 +471,7 @@ export async function addStaffAction(_: FormState, fd: FormData): Promise<FormSt
   try {
     const sql = await db();
     const [exists] = await sql`select 1 from staff where email = ${email}`;
-    if (exists) return { error: "Сотрудник с таким e-mail уже есть." };
+    if (exists) return { error: t("Сотрудник с таким e-mail уже есть.") };
     const [row] = await sql<{ id: number }[]>`
       insert into staff (email, name, password_hash, role) values (${email}, ${name}, ${password ? await hashPassword(password) : NO_PASSWORD}, ${role}) returning id`;
     if (!password) token = await newInvite(row.id);
@@ -468,34 +480,36 @@ export async function addStaffAction(_: FormState, fd: FormData): Promise<FormSt
     return dbError(err);
   }
   revalidatePath("/admin/staff/");
-  if (password) return { ok: `Добавлен: ${name}. Передайте пароль лично, не в общем чате.` };
-  return { ok: `Добавлен: ${name}. Отправьте ссылку сотруднику лично (WhatsApp, Telegram): по ней сотрудник сам задаст пароль. Ссылка работает 7 дней и один раз.`, link: await inviteLink(token) };
+  if (password) return { ok: t("Добавлен: {0}. Передайте пароль лично, не в общем чате.", [name]) };
+  return { ok: t("Добавлен: {0}. Отправьте ссылку сотруднику лично (WhatsApp, Telegram): по ней сотрудник сам задаст пароль. Ссылка работает 7 дней и один раз.", [name]), link: await inviteLink(token) };
 }
 
 /** A new invitation link for a staff member, e.g. when they forgot the password. The old password keeps working until they set a new one. */
 export async function inviteStaffAction(_: FormState, fd: FormData): Promise<FormState> {
+  const t = await adminT();
   const me = await ownerConfirmed();
-  if (!me) return { error: NEED_CONFIRM };
+  if (!me) return { error: t(NEED_CONFIRM) };
   const id = Number(fd.get("id"));
-  if (!id || id === me.id) return { error: "Сотрудник не найден." };
+  if (!id || id === me.id) return { error: t("Сотрудник не найден.") };
   let token = "";
   try {
     const sql = await db();
     const [s] = await sql<{ email: string }[]>`select email from staff where id = ${id}`;
-    if (!s) return { error: "Сотрудник не найден." };
+    if (!s) return { error: t("Сотрудник не найден.") };
     token = await newInvite(id);
     await audit(me, "staff_link", s.email);
   } catch (err) {
     return dbError(err);
   }
   revalidatePath("/admin/staff/");
-  return { ok: "Ссылка готова. Отправьте её сотруднику лично: по ней сотрудник задаст новый пароль. Работает 7 дней и один раз.", link: await inviteLink(token) };
+  return { ok: t("Ссылка готова. Отправьте её сотруднику лично: по ней сотрудник задаст новый пароль. Работает 7 дней и один раз."), link: await inviteLink(token) };
 }
 
 /** The invitation page: the new staff member sets a password and is signed in. */
 export async function acceptInviteAction(_: FormState, fd: FormData): Promise<FormState> {
+  const t = await adminT();
   const password = String(fd.get("password") ?? "");
-  if (password !== String(fd.get("password2") ?? "")) return { error: "Пароли не совпадают." };
+  if (password !== String(fd.get("password2") ?? "")) return { error: t("Пароли не совпадают.") };
   const err = await acceptInvite(str(fd, "token"), password);
   if (err) return { error: err };
   redirect("/admin/login/second/");
@@ -503,20 +517,21 @@ export async function acceptInviteAction(_: FormState, fd: FormData): Promise<Fo
 
 /** Changes a staff member: name, e-mail, role and, if given, a new password (their sessions then end). */
 export async function updateStaffAction(_: FormState, fd: FormData): Promise<FormState> {
+  const t = await adminT();
   const me = await ownerConfirmed();
-  if (!me) return { error: NEED_CONFIRM };
+  if (!me) return { error: t(NEED_CONFIRM) };
   const id = Number(fd.get("id"));
   const name = str(fd, "name");
   const email = str(fd, "email").toLowerCase();
   const password = String(fd.get("password") ?? "");
   const role = str(fd, "role");
-  if (!id) return { error: "Сотрудник не найден." };
-  if (!name || !isEmail(email)) return { error: "Укажите имя и e-mail." };
-  if (!isRole(role)) return { error: "Выберите роль." };
+  if (!id) return { error: t("Сотрудник не найден.") };
+  if (!name || !isEmail(email)) return { error: t("Укажите имя и e-mail.") };
+  if (!isRole(role)) return { error: t("Выберите роль.") };
   // Your own role and password are not changed here: that way the admin always keeps an owner,
   // and your own password is changed with the current one ("Сменить свой пароль").
-  if (id === me.id && role !== me.role) return { error: "Свою роль поменять нельзя: это может сделать другой владелец." };
-  if (id === me.id && password) return { error: "Свой пароль меняйте в разделе «Сменить свой пароль»." };
+  if (id === me.id && role !== me.role) return { error: t("Свою роль поменять нельзя: это может сделать другой владелец.") };
+  if (id === me.id && password) return { error: t("Свой пароль меняйте в разделе «Сменить свой пароль».") };
   if (password) {
     const weak = await passwordProblem(password);
     if (weak) return { error: weak };
@@ -524,9 +539,9 @@ export async function updateStaffAction(_: FormState, fd: FormData): Promise<For
   try {
     const sql = await db();
     const [taken] = await sql`select 1 from staff where email = ${email} and id <> ${id}`;
-    if (taken) return { error: "Сотрудник с таким e-mail уже есть." };
+    if (taken) return { error: t("Сотрудник с таким e-mail уже есть.") };
     const [before] = await sql<{ email: string; name: string; role: Role }[]>`select email, name, role from staff where id = ${id}`;
-    if (!before) return { error: "Сотрудник не найден." };
+    if (!before) return { error: t("Сотрудник не найден.") };
     await sql`update staff set name = ${name}, email = ${email}, role = ${role} where id = ${id}`;
     if (password) {
       await sql`update staff set password_hash = ${await hashPassword(password)} where id = ${id}`;
@@ -543,7 +558,7 @@ export async function updateStaffAction(_: FormState, fd: FormData): Promise<For
     return dbError(err);
   }
   revalidatePath("/admin/staff/");
-  return { ok: password ? "Сохранено. Новый пароль передайте лично; старые входы закрыты." : "Сохранено." };
+  return { ok: password ? t("Сохранено. Новый пароль передайте лично; старые входы закрыты.") : t("Сохранено.") };
 }
 
 export async function deleteStaffAction(fd: FormData) {
@@ -560,12 +575,13 @@ export async function deleteStaffAction(fd: FormData) {
 }
 
 export async function changePasswordAction(_: FormState, fd: FormData): Promise<FormState> {
+  const t = await adminT();
   const me = await requireStaff();
   const current = String(fd.get("current") ?? "");
   const next = String(fd.get("password") ?? "");
   const sql = await db();
   const [row] = await sql<{ password_hash: string }[]>`select password_hash from staff where id = ${me.id}`;
-  if (!row || !(await verifyPassword(current, row.password_hash))) return { error: "Текущий пароль неверный." };
+  if (!row || !(await verifyPassword(current, row.password_hash))) return { error: t("Текущий пароль неверный.") };
   const weak = await passwordProblem(next);
   if (weak) return { error: weak };
   await sql`update staff set password_hash = ${await hashPassword(next)} where id = ${me.id}`;
@@ -573,5 +589,5 @@ export async function changePasswordAction(_: FormState, fd: FormData): Promise<
   await sql`delete from sessions where staff_id = ${me.id}`;
   await startSession(me.id);
   await audit(me, "password_change");
-  return { ok: "Пароль изменён. На других устройствах нужно войти заново." };
+  return { ok: t("Пароль изменён. На других устройствах нужно войти заново.") };
 }

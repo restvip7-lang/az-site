@@ -10,6 +10,7 @@ import { db } from "@/lib/db";
 import { ACTIONS, NOTIFY_SECURITY } from "@/lib/admin/audit-names";
 import { notify } from "@/lib/notify/send";
 import { resetFactors, startPending } from "@/lib/admin/second-factor";
+import { LANG_COOKIE, LANG_COOKIE_OPTIONS, isLang } from "@/lib/admin/i18n";
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: string, len: number, opts: object) => Promise<Buffer>;
 const COOKIE = "azpo_admin";
@@ -157,7 +158,13 @@ export async function startSession(staffId: number) {
   await sql`delete from sessions where expires_at < now() or last_seen < now() - make_interval(hours => ${IDLE_HOURS})`;
   await sql`insert into sessions (token_hash, staff_id, expires_at, ip, agent, confirmed_at)
     values (${tokenHash(token)}, ${staffId}, now() + make_interval(days => ${SESSION_DAYS}), ${ip}, ${agent}, now())`;
-  (await cookies()).set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/admin", maxAge: SESSION_DAYS * 86400 });
+  const jar = await cookies();
+  jar.set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/admin", maxAge: SESSION_DAYS * 86400 });
+  // The admin opens in the language this person chose last time, on any device; a first choice made on the sign-in page is kept.
+  const [s] = await sql<{ lang: string | null }[]>`select lang from staff where id = ${staffId}`;
+  const chosen = jar.get(LANG_COOKIE)?.value;
+  if (isLang(s?.lang)) jar.set(LANG_COOKIE, s.lang, LANG_COOKIE_OPTIONS);
+  else if (isLang(chosen)) await sql`update staff set lang = ${chosen} where id = ${staffId}`;
 }
 
 export async function endSession() {

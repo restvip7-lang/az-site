@@ -6,16 +6,18 @@ import PageHead from "@/components/admin/PageHead";
 import { device } from "@/lib/admin/device";
 import Tabs from "@/components/admin/Tabs";
 import { ACTIONS, ALERT, GROUPS } from "@/lib/admin/audit-names";
+import { adminFmt, adminT } from "@/lib/admin/i18n/server";
 
-export const metadata = { title: "Журнал" };
+export async function generateMetadata() {
+  const t = await adminT();
+  return { title: t("Журнал") };
+}
 export const dynamic = "force-dynamic";
 
 const PER_PAGE = 50;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 
-const when = (d: Date) =>
-  new Date(d).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
 
 
 type Session = { id: string; name: string; email: string; ip: string | null; agent: string | null; created_at: Date; last_seen: Date; mine: boolean };
@@ -23,6 +25,8 @@ type Entry = { id: string; at: Date; who: string; name: string | null; staff_id:
 
 /** For owners: who is signed in now, and what was done in the admin (kept for a year). */
 export default async function Log({ searchParams }: { searchParams: Promise<{ staff?: string; action?: string; from?: string; to?: string; page?: string; tab?: string }> }) {
+  const t = await adminT();
+  const { when } = await adminFmt();
   await requireStaff("owner");
   const sp = await searchParams;
   const staff = Number(sp.staff) || null;
@@ -55,17 +59,17 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ st
   const at = (p: number) => `/admin/log/?${new URLSearchParams(Object.entries({ staff: staff ? String(staff) : "", action: sp.action ?? "", from: from ?? "", to: to ?? "", page: p > 1 ? String(p) : "" }).filter(([, v]) => v))}`;
   return (
     <>
-      <PageHead title="Журнал" sub="Кто сейчас в админке, кто входил и что менял. Время стамбульское; записи хранятся год." />
-      <Tabs label="Журнал" items={[{ href: "/admin/log/", label: "Действия", active: tab === "log" }, { href: "/admin/log/?tab=now", label: "Сейчас в админке", count: sessions.length, active: tab === "now" }]} />
+      <PageHead title={t("Журнал")} sub={t("Кто сейчас в админке, кто входил и что менял. Время стамбульское; записи хранятся год.")} />
+      <Tabs label={t("Журнал")} items={[{ href: "/admin/log/", label: t("Действия"), active: tab === "log" }, { href: "/admin/log/?tab=now", label: t("Сейчас в админке"), count: sessions.length, active: tab === "now" }]} />
       {tab === "now" ? (
         <section className="adm-card overflow-x-auto p-2 sm:p-3">
-        <h2 className="adm-h2 px-3 pt-2">Сейчас в админке</h2>
+        <h2 className="adm-h2 px-3 pt-2">{t("Сейчас в админке")}</h2>
         <table className="adm-table mt-2 min-w-[680px]">
-          <thead><tr><th>Кто</th><th>Устройство</th><th>IP</th><th>Вошёл</th><th>Последнее действие</th><th /></tr></thead>
+          <thead><tr><th>{t("Кто")}</th><th>{t("Устройство")}</th><th>IP</th><th>{t("Вошёл")}</th><th>{t("Последнее действие")}</th><th /></tr></thead>
           <tbody>
             {sessions.map((x) => (
               <tr key={x.id}>
-                <td className="font-bold text-ink">{x.name}{x.mine && <span className="ml-2 text-xs font-normal text-slate-400">это вы</span>}</td>
+                <td className="font-bold text-ink">{x.name}{x.mine && <span className="ml-2 text-xs font-normal text-slate-400">{t("это вы")}</span>}</td>
                 <td>{device(x.agent)}</td>
                 <td className="font-mono text-xs">{x.ip ?? "—"}</td>
                 <td>{when(x.created_at)}</td>
@@ -74,7 +78,7 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ st
                   {!x.mine && confirmed && (
                     <form action={endOneSessionAction}>
                       <input type="hidden" name="session" value={x.id} />
-                      <button type="submit" className="adm-btn adm-btn-danger px-3 py-1.5 text-xs" data-tip="Сотрудник выйдет из админки на этом устройстве" data-tip-end="">Завершить</button>
+                      <button type="submit" className="adm-btn adm-btn-danger px-3 py-1.5 text-xs" data-tip={t("Сотрудник выйдет из админки на этом устройстве")} data-tip-end="">{t("Завершить")}</button>
                     </form>
                   )}
                 </td>
@@ -82,56 +86,56 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ st
             ))}
           </tbody>
         </table>
-        {!confirmed && <p className="adm-hint px-3 pb-2">Чтобы завершать чужие входы, подтвердите пароль на странице «Сотрудники».</p>}
+        {!confirmed && <p className="adm-hint px-3 pb-2">{t("Чтобы завершать чужие входы, подтвердите пароль на странице «Сотрудники».")}</p>}
       </section>
       ) : (
       <>
       <form className="adm-card mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1.3fr_auto_auto_auto] lg:items-end">
         <label>
-          <span className="adm-label">Кто</span>
+          <span className="adm-label">{t("Кто")}</span>
           <select name="staff" defaultValue={staff ?? ""} className="adm-input">
-            <option value="">Все сотрудники</option>
+            <option value="">{t("Все сотрудники")}</option>
             {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
         </label>
         <label>
-          <span className="adm-label">Что</span>
+          <span className="adm-label">{t("Что")}</span>
           <select name="action" defaultValue={sp.action ?? ""} className="adm-input">
-            <option value="">Все действия</option>
+            <option value="">{t("Все действия")}</option>
             {GROUPS.map(([g, label, list]) => (
-              <optgroup key={g} label={label}>
-                <option value={`g:${g}`}>{label}: всё</option>
-                {list.map((a) => <option key={a} value={a}>{ACTIONS[a]}</option>)}
+              <optgroup key={g} label={t(label)}>
+                <option value={`g:${g}`}>{t("{0}: всё", [t(label)])}</option>
+                {list.map((a) => <option key={a} value={a}>{t(ACTIONS[a])}</option>)}
               </optgroup>
             ))}
           </select>
         </label>
         <label>
-          <span className="adm-label">С</span>
+          <span className="adm-label">{t("С")}</span>
           <input type="date" name="from" defaultValue={from ?? ""} className="adm-input" />
         </label>
         <label>
-          <span className="adm-label">По</span>
+          <span className="adm-label">{t("По")}</span>
           <input type="date" name="to" defaultValue={to ?? ""} className="adm-input" />
         </label>
         <div className="flex gap-2">
-          <button type="submit" className="adm-btn adm-btn-primary">Показать</button>
-          {filtered && <Link href="/admin/log/" className="adm-btn adm-btn-ghost">Сбросить</Link>}
+          <button type="submit" className="adm-btn adm-btn-primary">{t("Показать")}</button>
+          {filtered && <Link href="/admin/log/" className="adm-btn adm-btn-ghost">{t("Сбросить")}</Link>}
         </div>
       </form>
       <section className="adm-card overflow-x-auto p-2 sm:p-3">
-        <p className="px-3 pt-2 text-sm text-slate-600">{filtered ? "Найдено" : "Всего записей"}: <b className="tabular-nums text-ink">{n}</b>{pages > 1 ? `, страница ${page} из ${pages}` : ""}</p>
+        <p className="px-3 pt-2 text-sm text-slate-600">{filtered ? t("Найдено") : t("Всего записей")}: <b className="tabular-nums text-ink">{n}</b>{pages > 1 ? t(", страница {0} из {1}", [page, pages]) : ""}</p>
         {rows.length === 0 ? (
-          <p className="px-3 py-4 text-sm text-slate-600">{filtered ? "По этим условиям записей нет." : "Записей пока нет."}</p>
+          <p className="px-3 py-4 text-sm text-slate-600">{filtered ? t("По этим условиям записей нет.") : t("Записей пока нет.")}</p>
         ) : (
           <table className="adm-table mt-2 min-w-[760px]">
-            <thead><tr><th>Когда</th><th>Кто</th><th>Что сделал</th><th>Подробно</th><th>IP</th></tr></thead>
+            <thead><tr><th>{t("Когда")}</th><th>{t("Кто")}</th><th>{t("Что сделал")}</th><th>{t("Подробно")}</th><th>IP</th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
                   <td className="whitespace-nowrap">{when(r.at)}</td>
-                  <td>{r.staff_id ? <Link href={`/admin/log/?staff=${r.staff_id}`} className="font-bold text-ink hover:underline" data-tip="Показать только этого сотрудника">{r.name ?? r.who}</Link> : <span className="text-slate-500">{r.who}</span>}</td>
-                  <td className={ALERT.has(r.action) ? "font-bold text-amber-800" : undefined}>{ACTIONS[r.action] ?? r.action}</td>
+                  <td>{r.staff_id ? <Link href={`/admin/log/?staff=${r.staff_id}`} className="font-bold text-ink hover:underline" data-tip={t("Показать только этого сотрудника")}>{r.name ?? r.who}</Link> : <span className="text-slate-500">{r.who}</span>}</td>
+                  <td className={ALERT.has(r.action) ? "font-bold text-amber-800" : undefined}>{t(ACTIONS[r.action] ?? r.action)}</td>
                   <td className="max-w-[320px] truncate" title={r.target ?? undefined}>{r.target ?? ""}</td>
                   <td className="font-mono text-xs">{r.ip ?? "—"}</td>
                 </tr>
@@ -140,9 +144,9 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ st
           </table>
         )}
         {pages > 1 && (
-          <nav aria-label="Страницы журнала" className="flex items-center justify-between gap-3 px-3 pb-2 pt-3 text-sm font-bold">
-            {page > 1 ? <Link href={at(page - 1)} className="text-brand-500 hover:underline">← Новее</Link> : <span />}
-            {page < pages ? <Link href={at(page + 1)} className="text-brand-500 hover:underline">Старее →</Link> : <span />}
+          <nav aria-label={t("Страницы журнала")} className="flex items-center justify-between gap-3 px-3 pb-2 pt-3 text-sm font-bold">
+            {page > 1 ? <Link href={at(page - 1)} className="text-brand-500 hover:underline">{t("← Новее")}</Link> : <span />}
+            {page < pages ? <Link href={at(page + 1)} className="text-brand-500 hover:underline">{t("Старее →")}</Link> : <span />}
           </nav>
         )}
       </section>

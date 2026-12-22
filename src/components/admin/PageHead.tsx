@@ -14,5 +14,3 @@ export default function PageHead({ title, sub, action, back }: { title: string; 
   );
 }
 
-export const fmtDate = (d: Date | string | null) =>
-  d ? new Date(d).toLocaleDateString("ru-RU", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Istanbul" }) : "—";

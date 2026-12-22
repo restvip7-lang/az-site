@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "../globals.css";
 import "./admin.css";
+import { adminLang, adminT } from "@/lib/admin/i18n/server";
+import { LangProvider } from "@/lib/admin/i18n/client";
 
 // The admin is a separate root layout: no site header, footer, analytics or catalogue data.
 const lato = localFont({
@@ -18,17 +20,23 @@ const lato = localFont({
 // Every admin screen depends on the signed-in user and the database: never prerendered or cached.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: { default: "Админка AZPO", template: "%s · Админка AZPO" },
-  robots: { index: false, follow: false, nocache: true },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await adminT();
+  return {
+    title: { default: t("Админка AZPO"), template: `%s · ${t("Админка AZPO")}` },
+    robots: { index: false, follow: false, nocache: true },
+  };
+}
 
 export const viewport: Viewport = { themeColor: "#2e5a90", width: "device-width", initialScale: 1 };
 
-export default function AdminRoot({ children }: { children: React.ReactNode }) {
+export default async function AdminRoot({ children }: { children: React.ReactNode }) {
+  const lang = await adminLang();
   return (
-    <html lang="ru">
-      <body className={`${lato.variable} min-h-screen antialiased`}>{children}</body>
+    <html lang={lang}>
+      <body className={`${lato.variable} min-h-screen antialiased`}>
+        <LangProvider lang={lang}>{children}</LangProvider>
+      </body>
     </html>
   );
 }

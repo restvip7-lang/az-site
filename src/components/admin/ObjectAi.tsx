@@ -4,6 +4,7 @@
 // until the manager presses «Сохранить», and «Вернуть как было» puts the previous texts back.
 import { useRef, useState } from "react";
 import type { ObjectAiMode, ObjectLang, ObjectTexts } from "@/lib/ai/object-text";
+import { useT } from "@/lib/admin/i18n/client";
 
 const FIELDS: Record<ObjectLang, { title: string; description: string }> = {
   ru: { title: "title", description: "description" },
@@ -23,6 +24,7 @@ const DONE: Record<ObjectAiMode, string> = {
 };
 
 export default function ObjectAi() {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState<ObjectAiMode | null>(null);
   const [note, setNote] = useState<{ ok?: string; error?: string } | null>(null);
@@ -55,7 +57,7 @@ export default function ObjectAi() {
   async function run(req: Request | null) {
     if (!req || busy) return;
     if (req.mode !== "write" && !req.texts[req.source].description.trim()) {
-      setNote({ error: "Сначала напишите описание: его ИИ и улучшит или переведёт." });
+      setNote({ error: t("Сначала напишите описание: его ИИ и улучшит или переведёт.") });
       return;
     }
     setBusy(req.mode);
@@ -63,7 +65,7 @@ export default function ObjectAi() {
     try {
       const res = await fetch("/admin/api/ai/object/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(req) });
       const data = (await res.json().catch(() => ({}))) as { texts?: ObjectTexts; error?: string; seconds?: number };
-      if (!res.ok || !data.texts) throw new Error(data.error || "Не получилось. Попробуйте ещё раз.");
+      if (!res.ok || !data.texts) throw new Error(data.error || t("Не получилось. Попробуйте ещё раз."));
       // Translating keeps the source as the manager wrote it.
       const langs = req.mode === "translate" ? LANGS.filter((l) => l !== req.source) : LANGS;
       const before: Record<string, string> = {};
@@ -78,9 +80,9 @@ export default function ObjectAi() {
       // Undo goes back to the texts before the first of several tries in a row.
       setUndo((u) => (last.current === req && u ? u : before));
       last.current = req;
-      setNote({ ok: `${DONE[req.mode]} Проверьте факты перед сохранением.` });
+      setNote({ ok: `${t(DONE[req.mode])} ${t("Проверьте факты перед сохранением.")}` });
     } catch (err) {
-      setNote({ error: err instanceof Error ? err.message : "Не получилось. Попробуйте ещё раз." });
+      setNote({ error: err instanceof Error ? err.message : t("Не получилось. Попробуйте ещё раз.") });
     } finally {
       setBusy(null);
     }
@@ -94,43 +96,41 @@ export default function ObjectAi() {
     }
     setUndo(null);
     last.current = null;
-    setNote({ ok: "Тексты возвращены как были." });
+    setNote({ ok: t("Тексты возвращены как были.") });
   }
 
   const btn = "adm-btn px-3.5 py-2 text-sm disabled:opacity-50";
   return (
     <div ref={ref} className="rounded-[18px_6px_18px_6px] bg-brand-50 p-4 ring-1 ring-brand-500/15">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="mr-1 text-sm font-black text-ink">Помощь ИИ</span>
+        <span className="mr-1 text-sm font-black text-ink">{t("Помощь ИИ")}</span>
         <button type="button" disabled={!!busy} onClick={() => run(collect("write"))} className={`${btn} adm-btn-primary`}
-          data-tip="Напишет название и описание по характеристикам выше, на русском и английском">
-          {busy === "write" ? "Пишу…" : "Сгенерировать"}
+          data-tip={t("Напишет название и описание по характеристикам выше, на русском и английском")}>
+          {busy === "write" ? t("Пишу…") : t("Сгенерировать")}
         </button>
         <button type="button" disabled={!!busy} onClick={() => run(collect("improve"))} className={`${btn} adm-btn-ghost`}
-          data-tip="Сохранит ваши факты и мысли, исправит ошибки, сделает текст сильнее для поисковиков">
-          {busy === "improve" ? "Улучшаю…" : "Улучшить мой текст"}
+          data-tip={t("Сохранит ваши факты и мысли, исправит ошибки, сделает текст сильнее для поисковиков")}>
+          {busy === "improve" ? t("Улучшаю…") : t("Улучшить мой текст")}
         </button>
         <button type="button" disabled={!!busy} onClick={() => run(collect("translate"))} className={`${btn} adm-btn-ghost`}
-          data-tip="Сделает английскую версию из русской, а если заполнен только английский, то русскую">
-          {busy === "translate" ? "Перевожу…" : "Перевести"}
+          data-tip={t("Сделает английскую версию из русской, а если заполнен только английский, то русскую")}>
+          {busy === "translate" ? t("Перевожу…") : t("Перевести")}
         </button>
       </div>
       {busy && (
         <p role="status" className="mt-3 flex items-center gap-2 text-sm text-slate-600">
-          <span aria-hidden className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-brand-500/30 border-t-brand-500" />
-          ИИ пишет, обычно 20–60 секунд. Поля заполнятся сами.
-        </p>
+          <span aria-hidden className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-brand-500/30 border-t-brand-500" />{t("ИИ пишет, обычно 20–60 секунд. Поля заполнятся сами.")}</p>
       )}
-      {!busy && note?.error && <p role="alert" className="mt-3 text-sm font-bold text-red-700">{note.error}</p>}
+      {!busy && note?.error && <p role="alert" className="mt-3 text-sm font-bold text-red-700">{t(note.error)}</p>}
       {!busy && note?.ok && (
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-          <span className="font-bold text-emerald-800">{note.ok}</span>
-          {last.current && <button type="button" onClick={() => run(last.current)} className="font-bold text-brand-500 hover:underline">Ещё вариант</button>}
-          {undo && <button type="button" onClick={restore} className="font-bold text-slate-600 hover:underline">Вернуть как было</button>}
+          <span className="font-bold text-emerald-800">{t(note.ok)}</span>
+          {last.current && <button type="button" onClick={() => run(last.current)} className="font-bold text-brand-500 hover:underline">{t("Ещё вариант")}</button>}
+          {undo && <button type="button" onClick={restore} className="font-bold text-slate-600 hover:underline">{t("Вернуть как было")}</button>}
         </div>
       )}
       {!busy && !note && (
-        <p className="adm-hint">Заполните характеристики выше: чем больше фактов, тем точнее текст. ИИ пишет только по ним и ничего не сохраняет сам.</p>
+        <p className="adm-hint">{t("Заполните характеристики выше: чем больше фактов, тем точнее текст. ИИ пишет только по ним и ничего не сохраняет сам.")}</p>
       )}
     </div>
   );
