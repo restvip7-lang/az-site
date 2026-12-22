@@ -15,8 +15,11 @@ type State = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind:
  * Lead form: the request is saved on the server (/api/lead) and the managers are notified.
  * WhatsApp is offered after sending, and as the way out if saving fails, so a lead is never lost.
  */
-/** form: where the form stands; each place is its own goal in Metrika and Google Analytics (src/lib/goals.ts). */
-export default function LeadForm({ form, context, dark = false }: { form: LeadFormKind; context?: string; dark?: boolean }) {
+/**
+ * form: where the form stands; each place is its own goal in Metrika and Google Analytics (src/lib/goals.ts).
+ * messengers: whose WhatsApp / Telegram the buttons open (the company's, or the owner's on his page).
+ */
+export default function LeadForm({ form, context, dark = false, messengers = CONTACTS }: { form: LeadFormKind; context?: string; dark?: boolean; messengers?: { whatsapp: string; telegram: string } }) {
   const uid = useId();
   const lang = useLang();
   const t = (ru: string, en: string) => trIn(lang, ru, en);
@@ -39,7 +42,7 @@ export default function LeadForm({ form, context, dark = false }: { form: LeadFo
   );
   // The server answers in Russian; English pages show their own text instead.
   const failed = t("Не удалось отправить заявку.", "Couldn't send your request.");
-  const waHref = `${CONTACTS.whatsapp}?text=${encodeURIComponent(waText)}`;
+  const waHref = `${messengers.whatsapp}?text=${encodeURIComponent(waText)}`;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,7 +96,7 @@ export default function LeadForm({ form, context, dark = false }: { form: LeadFo
           </span>
         </button>
         <span className={`text-sm ${muted}`}>{t("или", "or")}</span>
-        <a href={CONTACTS.telegram} target="_blank" rel="noopener" aria-label="Telegram" className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-500 shadow-[0_1px_4px_rgb(0_0_0/0.2)] transition-colors hover:bg-sky hover:text-white"><MessengerIcon name="telegram" /></a>
+        <a href={messengers.telegram} target="_blank" rel="noopener" aria-label="Telegram" className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-500 shadow-[0_1px_4px_rgb(0_0_0/0.2)] transition-colors hover:bg-sky hover:text-white"><MessengerIcon name="telegram" /></a>
         <a href={waHref} target="_blank" rel="noopener" aria-label="WhatsApp" className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#128c4a] shadow-[0_1px_4px_rgb(0_0_0/0.2)] transition-colors hover:bg-[#25D366] hover:text-white"><MessengerIcon name="whatsapp" /></a>
       </div>
       {state.kind === "error" && (
