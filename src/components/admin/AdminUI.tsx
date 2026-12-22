@@ -58,20 +58,24 @@ function CopyLink({ link }: { link: string }) {
   );
 }
 
-export function Submit({ children, busy = "Сохраняю…", className = "" }: { children: ReactNode; busy?: string; className?: string }) {
+export function Submit({ children, busy = "Сохраняю…", className = "", name, value }: { children: ReactNode; busy?: string; className?: string; name?: string; value?: string }) {
   const pending = useContext(Pending);
+  const [mine, setMine] = useState(false);
+  useEffect(() => { if (!pending) setMine(false); }, [pending]);
+  // Several buttons can share one form (save, test, remove): only the pressed one says it is busy.
+  const busyHere = pending && (mine || !name);
   return (
-    <button type="submit" disabled={pending} className={`adm-btn ${/adm-btn-(ghost|danger)/.test(className) ? "" : "adm-btn-primary"} ${className}`}>
-      {pending && <span aria-hidden className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
-      {pending ? busy : children}
+    <button type="submit" name={name} value={value} disabled={pending} onClick={() => setMine(true)} className={`adm-btn ${/adm-btn-(ghost|danger)/.test(className) ? "" : "adm-btn-primary"} ${className}`}>
+      {busyHere && <span aria-hidden className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
+      {busyHere ? busy : children}
     </button>
   );
 }
 
 /** A delete button inside a plain <form action={…}>: asks first. */
-export function ConfirmButton({ children, message, className = "adm-btn adm-btn-danger" }: { children: ReactNode; message: string; className?: string }) {
+export function ConfirmButton({ children, message, className = "adm-btn adm-btn-danger", name, value, tip }: { children: ReactNode; message: string; className?: string; name?: string; value?: string; tip?: string }) {
   return (
-    <button type="submit" className={className} onClick={(e) => { if (!window.confirm(message)) e.preventDefault(); }}>
+    <button type="submit" name={name} value={value} data-tip={tip} aria-label={tip} className={className} onClick={(e) => { if (!window.confirm(message)) e.preventDefault(); }}>
       {children}
     </button>
   );
@@ -102,7 +106,7 @@ export function AdminNav({ areas, owner }: { areas: Area[]; owner: boolean }) {
     : { href: "/admin/staff/", label: "Мой пароль" };
   const allowed = (i: NavItem) => !i.area || areas.includes(i.area);
   const settings: NavItem[] = owner
-    ? [{ href: "/admin/settings/ai/", label: "Настройки", children: [{ href: "/admin/settings/ai/", label: "Искусственный интеллект" }] }]
+    ? [{ href: "/admin/settings/ai/", label: "Настройки", children: [{ href: "/admin/settings/ai/", label: "Искусственный интеллект" }, { href: "/admin/settings/notify/", label: "Уведомления" }] }]
     : [];
   const items = [...NAV.filter(allowed), ...settings, team];
   const here = (href: string) => (href === "/admin/" ? path === "/admin/" || path === "/admin" : path.startsWith(href));

@@ -1,8 +1,9 @@
 // Requests from the site's forms ("заявки"). Saved in the database first, then the manager is notified
-// (Telegram, if TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID are set). The form offers WhatsApp only afterwards.
+// (Telegram or e-mail, as set on «Настройки → Уведомления»). The form offers WhatsApp only afterwards.
 import "server-only";
 import { createHash } from "node:crypto";
 import { db, hasDb } from "@/lib/db";
+import { notify } from "@/lib/notify/send";
 
 export type LeadStatus = "new" | "in_work" | "done" | "spam";
 export const LEAD_STATUSES: { value: LeadStatus; label: string }[] = [
@@ -95,34 +96,25 @@ export async function saveLead(lead: LeadInput, ip: string, guard: { nonce?: str
   return { id: row.id, spam: Boolean(flag) };
 }
 
-/** Sends the lead to the managers' Telegram chat. Never throws: the lead is already saved. */
-export async function notifyLead(id: number, lead: LeadInput) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chat = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chat) return false;
+/** Tells the managers about the lead (the page «Настройки → Уведомления» says who). Never throws: the lead is already saved. */
+export async function notifyLead(id: number, lead: LeadInput, adminUrl?: string) {
   const text = [
-    `Новая заявка №${id} с сайта`,
     `Имя: ${lead.name}`,
     `Телефон: ${lead.phone}`,
     lead.context && `Интересует: ${lead.context}`,
     lead.message && `Сообщение: ${lead.message}`,
     lead.page && `Страница: ${lead.page}`,
+    adminUrl && `\nВсе заявки: ${adminUrl}`,
   ].filter(Boolean).join("\n");
+  const { sent } = await notify("lead", `Новая заявка №${id} с сайта`, text);
+  if (!sent) return false;
   try {
-    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true }),
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!res.ok) throw new Error(`Telegram ${res.status}`);
     const sql = await db();
     await sql`update leads set notified = true where id = ${id}`;
-    return true;
   } catch (err) {
-    console.error("Lead notification failed", id, err instanceof Error ? err.message : err);
-    return false;
+    console.error("Lead notified flag", id, err);
   }
+  return true;
 }
 
 /** Leads of one status, or all but spam; the newest first. */

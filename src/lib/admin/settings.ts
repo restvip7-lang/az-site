@@ -2,6 +2,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { normaliseAi, type AiSettings } from "@/lib/ai/models";
+import { normaliseNotify, type NotifySettings } from "@/lib/notify/types";
 
 async function read(key: string): Promise<unknown> {
   const sql = await db();
@@ -17,3 +18,5 @@ async function write(key: string, value: unknown, staffId: number) {
 
 export const aiSettings = async (): Promise<AiSettings> => normaliseAi(await read("ai"));
 export const saveAiSettings = (s: AiSettings, staffId: number) => write("ai", s, staffId);
+export const notifySettings = async (): Promise<NotifySettings> => normaliseNotify(await read("notify"));
+export const saveNotifySettings = (s: NotifySettings, staffId: number) => write("notify", s, staffId);

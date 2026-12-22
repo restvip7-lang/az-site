@@ -332,4 +332,17 @@ export const MIGRATIONS: Migration[] = [
     add column if not exists flag text;
   create unique index if not exists leads_nonce on leads (nonce) where nonce is not null;
   `,
+  // 17: notifications sent (Telegram, e-mail), so that the owner sees what did not arrive and why.
+  `
+  create table if not exists notify_log (
+    id bigserial primary key,
+    at timestamptz not null default now(),
+    event text not null,
+    channel text not null,
+    address text not null,
+    ok boolean not null,
+    error text
+  );
+  create index if not exists notify_log_at on notify_log (at desc);
+  `,
 ];

@@ -5,7 +5,10 @@ import { createHash, randomBytes, scrypt as scryptCb, timingSafeEqual } from "no
 import { promisify } from "node:util";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { db } from "@/lib/db";
+import { ACTIONS, NOTIFY_SECURITY } from "@/lib/admin/audit-names";
+import { notify } from "@/lib/notify/send";
 import { resetFactors, startPending } from "@/lib/admin/second-factor";
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: string, len: number, opts: object) => Promise<Buffer>;
@@ -123,6 +126,19 @@ export async function audit(by: Pick<Staff, "id" | "email"> | null, action: stri
     const sql = await db();
     const { ip } = await client();
     await sql`insert into audit_log (staff_id, who, action, target, ip) values (${by?.id ?? null}, ${by?.email ?? email ?? "—"}, ${action}, ${target ?? null}, ${ip})`;
+    if (NOTIFY_SECURITY.has(action)) {
+      const h = await headers();
+      const host = h.get("x-forwarded-host") ?? h.get("host");
+      const text = [
+        `Кто: ${by?.email ?? email ?? "—"}`,
+        target && `Что: ${target}`,
+        `IP: ${ip ?? "—"}`,
+        `Время: ${new Date().toLocaleString("ru-RU", { timeZone: "Europe/Istanbul" })} (Турция)`,
+        host && `\nЖурнал: https://${host}/admin/log/?action=g:security`,
+        "\nЕсли это были не вы или не ваш коллега, смените пароль и завершите все входы в журнале.",
+      ].filter(Boolean).join("\n");
+      after(() => notify("security", `Админка AZPO: ${ACTIONS[action] ?? action}`, text));
+    }
   } catch (err) {
     console.error("audit", err);
   }

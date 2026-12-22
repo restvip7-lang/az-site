@@ -2,7 +2,7 @@
 // same-origin JSON only; a hidden "website" field (bots that fill it get a normal answer, nothing is saved);
 // a signed ticket from the form (none: refused; sent faster than a person can: kept under «Спам»; used once);
 // 5 leads an hour per visitor; adverts and links in the name go under «Спам» without a notification.
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, after, type NextRequest } from "next/server";
 import { notifyLead, parseLead, saveLead } from "@/lib/leads";
 import { FORM_MIN_MS, readFormToken } from "@/lib/form-token";
 import { serverKey } from "@/lib/admin/secrets";
@@ -39,7 +39,8 @@ export async function POST(req: NextRequest) {
   try {
     const saved = await saveLead(parsed.lead, ip, { nonce: ticket.nonce, fast: ticket.age < FORM_MIN_MS });
     if ("error" in saved) return json({ error: saved.error }, saved.status);
-    if (!saved.spam && !saved.duplicate) await notifyLead(saved.id, parsed.lead);
+    // Sent after the answer: the visitor does not wait for Telegram and the mail server.
+    if (!saved.spam && !saved.duplicate) after(() => notifyLead(saved.id, parsed.lead, `${origin}/admin/leads/`));
     return json({ ok: true });
   } catch (err) {
     console.error("Lead not saved", err);
