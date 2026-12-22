@@ -233,4 +233,13 @@ export const MIGRATIONS: Migration[] = [
     const old = ["category/турция", "category/анкара", "category/анталья", "category/белек", "category/бодрум", "category/измир", "category/мерсин", "category/стамбул", "category/фетхие", "category/uncategorized", "tag/design", "tag/development", "tag/life-style", "tag/web-design"];
     for (const p of old) await tx`insert into redirects (from_path, to_path) values (${`/ru/blog/${p}/`}, '/ru/blog/news/') on conflict (from_path) do nothing`;
   },
+  // 12: the "Менеджер" role (objects only, as the managers' accounts on azpo.ru) and one-time invitation links
+  // with which a new staff member sets their own password.
+  `
+  alter table staff drop constraint if exists staff_role_check;
+  alter table staff add constraint staff_role_check check (role in ('owner', 'editor', 'manager', 'viewer'));
+  alter table staff
+    add column if not exists invite_hash text,
+    add column if not exists invite_expires timestamptz;
+  `,
 ];

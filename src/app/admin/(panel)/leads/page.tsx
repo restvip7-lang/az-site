@@ -1,4 +1,4 @@
-import { canEdit, requireStaff } from "@/lib/admin/auth";
+import { canChange, requireArea } from "@/lib/admin/auth";
 import { LEAD_STATUSES, listLeads } from "@/lib/leads";
 import PageHead from "@/components/admin/PageHead";
 import { setLeadStatusAction } from "../../actions";
@@ -10,9 +10,9 @@ const when = (d: Date) =>
   new Date(d).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
 
 export default async function Leads() {
-  const me = await requireStaff();
+  const me = await requireArea("leads");
   const rows = await listLeads();
-  const edit = canEdit(me);
+  const edit = canChange(me, "leads");
   return (
     <>
       <PageHead title="Заявки с сайта" sub="Каждая отправленная форма сохраняется здесь, даже если посетитель потом не написал в WhatsApp. Время — стамбульское. Последние 200." />

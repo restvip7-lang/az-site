@@ -2,7 +2,8 @@
 // The vocabularies are the AZPO catalogue's own, spelled as in its database, so that objects moved
 // from azpo.ru keep every value and the site's landings (they match tags by name) pick the objects up.
 
-export type FormState = { error?: string; ok?: string } | null;
+/** Result of a form: an error, a confirmation and, for an invitation, the link to pass on. */
+export type FormState = { error?: string; ok?: string; link?: string } | null;
 
 /** Property types (an object can have several, e.g. apartments and penthouses in one project). */
 export const OBJECT_TYPES = ["Квартиры", "Дуплексы", "Виллы", "Пентхаусы", "Коммерческая", "Отели"];

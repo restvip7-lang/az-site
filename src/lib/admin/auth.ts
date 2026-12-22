@@ -43,21 +43,34 @@ export async function checkSetupCode(code: string): Promise<string | null> {
 
 const tokenHash = (t: string) => createHash("sha256").update(t).digest("hex");
 
-export type Role = "owner" | "editor" | "viewer";
+export type Role = "owner" | "editor" | "manager" | "viewer";
 export interface Staff { id: number; email: string; name: string; role: Role }
 
 /** The roles as staff see them, from the most rights to the least. */
 export const ROLES: { value: Role; label: string; hint: string }[] = [
   { value: "owner", label: "Владелец", hint: "Всё, что может редактор, и управляет сотрудниками." },
-  { value: "editor", label: "Редактор", hint: "Добавляет и меняет объекты, статьи, SEO-тексты и редиректы." },
+  { value: "editor", label: "Редактор", hint: "Добавляет и меняет объекты, статьи, SEO-тексты и редиректы, видит заявки." },
+  { value: "manager", label: "Менеджер", hint: "Только объекты: добавляет и меняет их и фото. Заявки и другие разделы не видит." },
   { value: "viewer", label: "Просмотр", hint: "Видит всю админку, но ничего не меняет." },
 ];
 export const roleName = (r: Role) => ROLES.find((x) => x.value === r)?.label ?? r;
 export const isRole = (v: unknown): v is Role => ROLES.some((x) => x.value === v);
-const RANK: Record<Role, number> = { viewer: 0, editor: 1, owner: 2 };
-/** Whether this staff member may change anything (everyone but "Просмотр"). */
-export const canEdit = (s: Pick<Staff, "role">) => RANK[s.role] >= RANK.editor;
-export const VIEW_ONLY = "У вас доступ только для просмотра: изменения может вносить редактор или владелец.";
+const RANK: Record<Role, number> = { viewer: 0, manager: 1, editor: 2, owner: 3 };
+
+/** Sections of the admin, apart from the overview and the staff page. */
+export type Area = "leads" | "objects" | "articles" | "seo" | "redirects";
+const AREAS: Area[] = ["leads", "objects", "articles", "seo", "redirects"];
+const SEES: Record<Role, Area[]> = { owner: AREAS, editor: AREAS, manager: ["objects"], viewer: AREAS };
+const CHANGES: Record<Role, Area[]> = { owner: AREAS, editor: AREAS, manager: ["objects"], viewer: [] };
+export const canSee = (s: Pick<Staff, "role">, a: Area) => SEES[s.role].includes(a);
+export const canChange = (s: Pick<Staff, "role">, a: Area) => CHANGES[s.role].includes(a);
+/** Whether this staff member may change anything at all (everyone but "Просмотр"). */
+export const canEdit = (s: Pick<Staff, "role">) => CHANGES[s.role].length > 0;
+/** Moving the whole azpo.ru catalogue in: owners and editors, not managers. */
+export const canImport = (s: Pick<Staff, "role">) => RANK[s.role] >= RANK.editor;
+/** Addresses of the sections this staff member sees, for the menu. */
+export const visibleAreas = (s: Pick<Staff, "role">) => SEES[s.role];
+export const VIEW_ONLY = "У вас нет прав менять этот раздел: это может сделать редактор или владелец.";
 
 export async function startSession(staffId: number) {
   const token = randomBytes(32).toString("base64url");
@@ -91,10 +104,17 @@ export async function currentStaff(): Promise<Staff | null> {
  * For admin pages and actions: the signed-in staff member, or a redirect to the login page.
  * With a role, staff with fewer rights are sent to the start page of the admin.
  */
-export async function requireStaff(role?: "editor" | "owner"): Promise<Staff> {
+export async function requireStaff(role?: "owner"): Promise<Staff> {
   const me = await currentStaff();
   if (!me) redirect("/admin/login/");
   if (role && RANK[me.role] < RANK[role]) redirect("/admin/");
+  return me;
+}
+
+/** A section page or action: staff who may not see (or, with edit, change) it go to the start page. */
+export async function requireArea(area: Area, edit = false): Promise<Staff> {
+  const me = await requireStaff();
+  if (!(edit ? canChange : canSee)(me, area)) redirect("/admin/");
   return me;
 }
 
@@ -128,3 +148,40 @@ export async function signIn(emailRaw: string, password: string): Promise<string
 export const PASSWORD_MIN = 10;
 export const passwordProblem = (pw: string) =>
   pw.length < PASSWORD_MIN ? `Пароль должен быть не короче ${PASSWORD_MIN} символов.` : null;
+
+/* ───────────── Invitations ───────────── */
+
+const INVITE_DAYS = 7;
+/** Marks an account that has no password yet: it signs in only through an invitation link. */
+export const NO_PASSWORD = "invite";
+
+/** A new one-time link token for a staff member (the previous one stops working). Valid for a week. */
+export async function newInvite(staffId: number) {
+  const token = randomBytes(24).toString("base64url");
+  const sql = await db();
+  await sql`update staff set invite_hash = ${tokenHash(token)}, invite_expires = now() + make_interval(days => ${INVITE_DAYS}) where id = ${staffId}`;
+  return token;
+}
+
+/** Whose invitation this is, while it is valid. */
+export async function invitee(token: string): Promise<Pick<Staff, "name" | "email"> | null> {
+  if (!/^[\w-]{20,64}$/.test(token)) return null;
+  const sql = await db();
+  const [row] = await sql<Pick<Staff, "name" | "email">[]>`select name, email from staff where invite_hash = ${tokenHash(token)} and invite_expires > now()`;
+  return row ?? null;
+}
+
+/** Sets the password from an invitation, closes the link and other sessions, and signs in. Returns an error text or null. */
+export async function acceptInvite(token: string, password: string): Promise<string | null> {
+  const weak = passwordProblem(password);
+  if (weak) return weak;
+  if (!/^[\w-]{20,64}$/.test(token)) return "Ссылка недействительна.";
+  const sql = await db();
+  const [row] = await sql<{ id: number }[]>`
+    update staff set password_hash = ${await hashPassword(password)}, invite_hash = null, invite_expires = null
+    where invite_hash = ${tokenHash(token)} and invite_expires > now() returning id`;
+  if (!row) return "Ссылка устарела или уже использована. Попросите владельца админки прислать новую.";
+  await sql`delete from sessions where staff_id = ${row.id}`;
+  await startSession(row.id);
+  return null;
+}

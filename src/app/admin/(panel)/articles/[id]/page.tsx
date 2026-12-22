@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { canEdit, requireStaff } from "@/lib/admin/auth";
+import { canChange, requireArea } from "@/lib/admin/auth";
 import ReadOnly from "@/components/admin/ReadOnly";
 import { getArticle } from "@/lib/admin/articles";
 import { geoOptions } from "@/lib/admin/options";
@@ -14,7 +14,7 @@ export const metadata = { title: "Статья" };
 const day = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : "");
 
 export default async function EditArticle({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
-  const me = await requireStaff();
+  const me = await requireArea("articles");
   const id = Number((await params).id);
   const a = Number.isInteger(id) ? await getArticle(id) : null;
   if (!a) notFound();
@@ -23,7 +23,7 @@ export default async function EditArticle({ params, searchParams }: { params: Pr
     <>
       <PageHead title={a.title} sub={a.source_url ? `Перенесена с ${a.source_url}` : undefined} back={{ href: "/admin/articles/", label: "Все статьи" }} />
       {(await searchParams).saved && <p className="mb-6 rounded-[18px_6px_18px_6px] bg-emerald-50 px-5 py-4 text-sm font-bold text-emerald-800">Сохранено.</p>}
-      <ReadOnly when={!canEdit(me)}>
+      <ReadOnly when={!canChange(me, "articles")}>
       <ArticleForm
         key={a.updated_at.toISOString()}
         action={saveArticleAction}

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { canEdit, requireStaff } from "@/lib/admin/auth";
+import { canChange, requireArea } from "@/lib/admin/auth";
 import ReadOnly from "@/components/admin/ReadOnly";
 import { getObject } from "@/lib/admin/objects";
 import { objectOptions } from "@/lib/admin/options";
@@ -15,7 +15,7 @@ export const metadata = { title: "Объект" };
 const s = (v: number | string | null) => (v === null ? "" : String(Number(v)));
 
 export default async function EditObject({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
-  const me = await requireStaff();
+  const me = await requireArea("objects");
   const id = Number((await params).id);
   const o = Number.isInteger(id) ? await getObject(id) : null;
   if (!o) notFound();
@@ -44,7 +44,7 @@ export default async function EditObject({ params, searchParams }: { params: Pro
           Сохранено.{o.published && <> <a href={url} target="_blank" rel="noopener" className="underline">Открыть на сайте ↗</a></>}
         </p>
       )}
-      <ReadOnly when={!canEdit(me)}>
+      <ReadOnly when={!canChange(me, "objects")}>
       <ObjectForm key={o.updated_at.toISOString()} action={saveObjectAction} options={await objectOptions()} values={values} />
       <form action={deleteObjectAction} className="mt-10 border-t border-brand-500/10 pt-6">
         <input type="hidden" name="id" value={o.id} />

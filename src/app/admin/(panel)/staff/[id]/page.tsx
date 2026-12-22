@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { PASSWORD_MIN, requireStaff, type Staff } from "@/lib/admin/auth";
-import { deleteStaffAction, updateStaffAction } from "../../../actions";
+import { deleteStaffAction, inviteStaffAction, updateStaffAction } from "../../../actions";
 import { ActionForm, ConfirmButton, Submit } from "@/components/admin/AdminUI";
 import PageHead from "@/components/admin/PageHead";
 import RoleField from "@/components/admin/RoleField";
@@ -34,6 +34,16 @@ export default async function EditStaff({ params }: { params: Promise<{ id: stri
           <div className="sm:col-span-2"><Submit>Сохранить</Submit></div>
         </ActionForm>
       </section>
+      {!self && (
+        <section className="adm-card mb-6 max-w-3xl">
+          <h2 className="adm-h2">Ссылка для входа</h2>
+          <p className="mt-1 text-sm text-slate-600">Если сотрудник ещё не вошёл или забыл пароль: админка даст новую ссылку, по ней он сам задаст пароль. Ссылка работает 7 дней и один раз, прежняя перестаёт работать.</p>
+          <ActionForm action={inviteStaffAction} className="mt-4">
+            <input type="hidden" name="id" value={s.id} />
+            <Submit busy="Готовлю…">Получить ссылку</Submit>
+          </ActionForm>
+        </section>
+      )}
       {!self && (
         <form action={deleteStaffAction} className="border-t border-brand-500/10 pt-6">
           <input type="hidden" name="id" value={s.id} />

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { canEdit, requireStaff } from "@/lib/admin/auth";
+import { canChange, canImport, requireArea } from "@/lib/admin/auth";
 import { OBJECTS_PER_PAGE, listObjects, objectStats, type ObjectFilter } from "@/lib/admin/objects";
 import { formatPrice } from "@/lib/format";
 import { CITIES, cityName, districtName, districtSlug } from "@/lib/geo";
@@ -16,8 +16,8 @@ export const maxDuration = 300;
 type Search = { q?: string; city?: string; status?: string; source?: string; page?: string };
 
 export default async function Objects({ searchParams }: { searchParams: Promise<Search> }) {
-  const me = await requireStaff();
-  const editable = canEdit(me);
+  const me = await requireArea("objects");
+  const editable = canChange(me, "objects");
   const sp = await searchParams;
   const filter: ObjectFilter = {
     q: sp.q?.slice(0, 100),
@@ -41,7 +41,7 @@ export default async function Objects({ searchParams }: { searchParams: Promise<
         sub={`Весь каталог сайта: новостройки застройщиков и отдельные объекты. Всего ${stats.total}, на сайте ${stats.published}.`}
         action={editable ? { href: "/admin/objects/new/", label: "+ Добавить" } : undefined}
       />
-      {editable && <ObjectImport moved={stats.azpo} api={API_BASE} />}
+      {canImport(me) && <ObjectImport moved={stats.azpo} api={API_BASE} />}
 
       <form className="adm-card mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto]" role="search">
         <label>

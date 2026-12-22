@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { hasDb } from "@/lib/db";
-import { canEdit, requireStaff, roleName } from "@/lib/admin/auth";
+import { canEdit, requireStaff, roleName, visibleAreas } from "@/lib/admin/auth";
 import { logoutAction } from "../actions";
 import { AdminNav } from "@/components/admin/AdminUI";
 
@@ -18,7 +18,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             <span className="text-base leading-6"><span className="font-bold">AZPO</span><br /><span className="font-semibold">Админка</span></span>
           </Link>
         </div>
-        <AdminNav />
+        <AdminNav areas={visibleAreas(me)} owner={me.role === "owner"} />
         <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/15 pt-4 text-sm lg:mt-auto lg:block lg:space-y-3">
           <div>
             <p className="font-bold">{me.name}</p>

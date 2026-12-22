@@ -1,4 +1,4 @@
-import { requireStaff } from "@/lib/admin/auth";
+import { requireArea } from "@/lib/admin/auth";
 import { objectOptions } from "@/lib/admin/options";
 import { saveObjectAction } from "../../../actions";
 import ObjectForm from "@/components/admin/ObjectForm";
@@ -9,7 +9,7 @@ export const metadata = { title: "Новый объект" };
 const none = { v: "", u: "m" as const };
 
 export default async function NewObject() {
-  await requireStaff("editor");
+  await requireArea("objects", true);
   const options = await objectOptions();
   return (
     <>

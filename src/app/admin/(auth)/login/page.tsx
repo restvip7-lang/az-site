@@ -32,7 +32,7 @@ export default async function Login() {
         </label>
         <Submit busy="Вхожу…" className="w-full">Войти</Submit>
       </ActionForm>
-      <p className="adm-hint mt-4">Забыли пароль? Попросите владельца админки задать новый.</p>
+      <p className="adm-hint mt-4">Забыли пароль? Попросите владельца админки прислать ссылку для входа.</p>
     </div>
   );
 }

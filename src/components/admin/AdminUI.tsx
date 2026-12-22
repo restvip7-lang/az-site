@@ -3,8 +3,9 @@
 // a submit button that shows progress, confirmation for deletes, photo upload, the side menu.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { createContext, startTransition, useActionState, useContext, useRef, useState, type ReactNode } from "react";
+import { createContext, startTransition, useActionState, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { FormState } from "@/lib/admin/forms";
+import type { Area } from "@/lib/admin/auth";
 
 const Pending = createContext(false);
 
@@ -12,10 +13,15 @@ const Pending = createContext(false);
  * A form bound to a server action. React resets a form after its action runs; dispatching by hand
  * avoids that, so a validation error never wipes the fields. Without JavaScript the plain action still works.
  */
-export function ActionForm({ action, children, className, id }: { action: (s: FormState, fd: FormData) => Promise<FormState>; children: ReactNode; className?: string; id?: string }) {
+export function ActionForm({ action, children, className, id, resetOnOk }: { action: (s: FormState, fd: FormData) => Promise<FormState>; children: ReactNode; className?: string; id?: string; resetOnOk?: boolean }) {
   const [state, formAction, pending] = useActionState(action, null);
+  const ref = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (resetOnOk && state?.ok) ref.current?.reset();
+  }, [resetOnOk, state]);
   return (
     <form
+      ref={ref}
       id={id}
       action={formAction}
       className={className}
@@ -26,11 +32,29 @@ export function ActionForm({ action, children, className, id }: { action: (s: Fo
       }}
     >
       <Pending.Provider value={pending}>{children}</Pending.Provider>
-      <div aria-live="polite">
+      <div aria-live="polite" className="col-span-full">
         {state?.error && <p role="alert" className="mt-4 rounded-[14px_4px_14px_4px] bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{state.error}</p>}
         {state?.ok && <p className="mt-4 rounded-[14px_4px_14px_4px] bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">{state.ok}</p>}
+        {state?.link && <CopyLink link={state.link} />}
       </div>
     </form>
+  );
+}
+
+/** A link to pass on (an invitation), with a copy button. */
+function CopyLink({ link }: { link: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+      <input readOnly value={link} aria-label="Ссылка для входа" onFocus={(e) => e.currentTarget.select()} className="adm-input font-mono text-xs" />
+      <button
+        type="button"
+        className="adm-btn adm-btn-ghost shrink-0"
+        onClick={() => navigator.clipboard?.writeText(link).then(() => setCopied(true), () => setCopied(false))}
+      >
+        {copied ? "Скопировано" : "Скопировать"}
+      </button>
+    </div>
   );
 }
 
@@ -53,21 +77,22 @@ export function ConfirmButton({ children, message, className = "adm-btn adm-btn-
   );
 }
 
-const NAV: [string, string][] = [
-  ["/admin/", "Обзор"],
-  ["/admin/leads/", "Заявки"],
-  ["/admin/objects/", "Объекты"],
-  ["/admin/articles/", "Статьи и новости"],
-  ["/admin/seo/", "SEO-тексты"],
-  ["/admin/redirects/", "Редиректы"],
-  ["/admin/staff/", "Сотрудники"],
+const NAV: [string, string, Area | null][] = [
+  ["/admin/", "Обзор", null],
+  ["/admin/leads/", "Заявки", "leads"],
+  ["/admin/objects/", "Объекты", "objects"],
+  ["/admin/articles/", "Статьи и новости", "articles"],
+  ["/admin/seo/", "SEO-тексты", "seo"],
+  ["/admin/redirects/", "Редиректы", "redirects"],
 ];
 
-export function AdminNav() {
+/** The sections this staff member sees; the staff page is "Мой пароль" for everyone but owners. */
+export function AdminNav({ areas, owner }: { areas: Area[]; owner: boolean }) {
   const path = usePathname();
+  const items = [...NAV.filter(([, , a]) => !a || areas.includes(a)), ["/admin/staff/", owner ? "Сотрудники" : "Мой пароль"] as const];
   return (
     <nav aria-label="Разделы админки" className="flex gap-1 overflow-x-auto lg:flex-col">
-      {NAV.map(([href, label]) => {
+      {items.map(([href, label]) => {
         const active = href === "/admin/" ? path === "/admin/" || path === "/admin" : path.startsWith(href);
         return (
           <Link key={href} href={href} aria-current={active ? "page" : undefined}

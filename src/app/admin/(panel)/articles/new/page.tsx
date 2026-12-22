@@ -1,4 +1,4 @@
-import { requireStaff } from "@/lib/admin/auth";
+import { requireArea } from "@/lib/admin/auth";
 import { geoOptions } from "@/lib/admin/options";
 import { saveArticleAction } from "../../../actions";
 import ArticleForm from "@/components/admin/ArticleForm";
@@ -7,7 +7,7 @@ import PageHead from "@/components/admin/PageHead";
 export const metadata = { title: "Новая статья" };
 
 export default async function NewArticle() {
-  const me = await requireStaff("editor");
+  const me = await requireArea("articles", true);
   return (
     <>
       <PageHead title="Новая статья" back={{ href: "/admin/articles/", label: "Все статьи" }} />

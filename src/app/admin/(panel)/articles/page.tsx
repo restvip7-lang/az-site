@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { canEdit, requireStaff } from "@/lib/admin/auth";
+import { canChange, requireArea } from "@/lib/admin/auth";
 import { listArticles } from "@/lib/admin/articles";
 import { CATEGORY_BY_SLUG, blogPath } from "@/lib/blog";
 import { importBlogAction } from "../../actions";
@@ -11,7 +11,7 @@ export const metadata = { title: "Статьи и новости" };
 export const maxDuration = 300;
 
 export default async function Articles() {
-  const editable = canEdit(await requireStaff());
+  const editable = canChange(await requireArea("articles"), "articles");
   const rows = await listArticles();
   const imported = rows.filter((r) => r.source_url).length;
   return (

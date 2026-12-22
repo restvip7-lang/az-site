@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import Link from "next/link";
-import { PASSWORD_MIN, requireStaff, roleName, type Staff } from "@/lib/admin/auth";
+import { NO_PASSWORD, PASSWORD_MIN, requireStaff, roleName, type Staff } from "@/lib/admin/auth";
 import { addStaffAction, changePasswordAction, deleteStaffAction } from "../../actions";
 import { ActionForm, ConfirmButton, Submit } from "@/components/admin/AdminUI";
 import PageHead from "@/components/admin/PageHead";
@@ -12,10 +12,11 @@ export default async function StaffPage() {
   const me = await requireStaff();
   const owner = me.role === "owner";
   const sql = await db();
-  const rows = owner ? await sql<Staff[]>`select id, email, name, role from staff order by id` : [];
+  const rows = owner ? await sql<(Staff & { pending: boolean; link_live: boolean })[]>`
+    select id, email, name, role, password_hash = ${NO_PASSWORD} as pending, coalesce(invite_expires > now(), false) as link_live from staff order by id` : [];
   return (
     <>
-      <PageHead title="Сотрудники" sub={owner ? "Кто может входить в админку и что может в ней делать." : undefined} />
+      <PageHead title={owner ? "Сотрудники" : "Мой пароль"} sub={owner ? "Кто может входить в админку и что может в ней делать." : undefined} />
       {owner && (
         <>
           <div className="adm-card mb-6 overflow-x-auto p-2 sm:p-3">
@@ -26,7 +27,10 @@ export default async function StaffPage() {
                   <tr key={s.id}>
                     <td className="font-bold text-ink">{s.name}{s.id === me.id && <span className="ml-2 text-xs font-normal text-slate-400">это вы</span>}</td>
                     <td>{s.email}</td>
-                    <td>{roleName(s.role)}</td>
+                    <td>
+                      {roleName(s.role)}
+                      {s.pending && <span className="block text-xs text-amber-700">{s.link_live ? "ещё не задал пароль по ссылке" : "ссылка истекла: пришлите новую"}</span>}
+                    </td>
                     <td className="text-right">
                       <div className="flex justify-end gap-2">
                         <Link href={`/admin/staff/${s.id}/`} className="adm-btn adm-btn-ghost px-3 py-1.5 text-xs">Изменить</Link>
@@ -45,11 +49,11 @@ export default async function StaffPage() {
           </div>
           <section className="adm-card mb-6 max-w-3xl">
             <h2 className="adm-h2">Добавить сотрудника</h2>
-            <ActionForm action={addStaffAction} className="mt-4 grid gap-4 sm:grid-cols-2">
+            <ActionForm action={addStaffAction} resetOnOk className="mt-4 grid gap-4 sm:grid-cols-2">
               <label><span className="adm-label">Имя</span><input name="name" required className="adm-input" /></label>
               <label><span className="adm-label">E-mail (логин)</span><input name="email" type="email" required autoComplete="off" className="adm-input" /></label>
-              <label><span className="adm-label">Пароль</span><input name="password" type="text" required minLength={PASSWORD_MIN} autoComplete="new-password" className="adm-input font-mono" /><span className="adm-hint">Не короче {PASSWORD_MIN} символов. Сотрудник сможет сменить его сам.</span></label>
-              <RoleField value="editor" />
+              <label className="sm:col-span-2"><span className="adm-label">Пароль (можно не заполнять)</span><input name="password" type="text" minLength={PASSWORD_MIN} autoComplete="new-password" className="adm-input max-w-sm font-mono" /><span className="adm-hint">Оставьте пустым, и админка даст ссылку: сотрудник откроет её и сам задаст пароль. Так пароль не передаётся через вас. Если задаёте сами, не короче {PASSWORD_MIN} символов.</span></label>
+              <RoleField value="manager" />
               <div className="sm:col-span-2"><Submit>Добавить</Submit></div>
             </ActionForm>
           </section>
