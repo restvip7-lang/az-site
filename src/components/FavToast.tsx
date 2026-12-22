@@ -32,7 +32,7 @@ export default function FavToast() {
   if (!shown || path.includes("/favorites")) return null;
   const href = routes(lang).favorites;
   return (
-    <div role="status" key={shown.key} className="fixed inset-x-3 bottom-[calc(88px+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md animate-rise items-center gap-3 rounded-full bg-ink py-2 pl-4 pr-2 text-sm text-white shadow-[0_18px_40px_-16px_rgb(0_0_0/0.6)] md:bottom-8">
+    <div role="status" key={shown.key} className="fixed inset-x-3 bottom-[calc(104px+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md animate-rise items-center gap-3 rounded-full bg-ink py-2 pl-4 pr-2 text-sm text-white shadow-[0_18px_40px_-16px_rgb(0_0_0/0.6)] md:bottom-8">
       <span className="text-[#ff6b81]"><Heart filled size={18} /></span>
       <span className="min-w-0 flex-1 truncate font-bold">{t(`В избранном: ${shown.n}`, `Saved: ${shown.n}`)}</span>
       <Link href={href} className="shrink-0 rounded-full bg-white px-4 py-2 font-bold text-ink transition-colors hover:bg-sky">

@@ -14,6 +14,7 @@ export const LEAD_FORMS = {
   reviews: "Заявка со страницы отзывов",
   leader: "Обращение к руководителю",
   transfer: "Заявка на трансфер",
+  quick: "Заявка из нижней панели «Написать» (телефон)",
 } as const;
 export type LeadFormKind = keyof typeof LEAD_FORMS;
 

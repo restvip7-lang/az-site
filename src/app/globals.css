@@ -34,6 +34,8 @@
   --animate-sweep: sweep 0.9s var(--ease-in-out) both;
   --animate-fade: fade 0.5s ease-out both;
   --animate-pop: pop 0.28s var(--ease-out);
+  --animate-sheet: sheet 280ms var(--ease-out) both;
+  --animate-veil: fade 200ms ease-out both;
 
   @keyframes orbit { to { transform: rotate(360deg); } }
   @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
@@ -41,6 +43,7 @@
   @keyframes sweep { from { transform: translateX(-60%) skewX(-16deg); } }
   @keyframes fade { from { opacity: 0; } }
   @keyframes pop { 40% { transform: scale(1.28); } }
+  @keyframes sheet { from { transform: translateY(100%); } }
 }
 
 html { scroll-behavior: smooth; }
@@ -187,6 +190,9 @@ html[data-motion] [data-hl="steps"]:not([data-in]) :is(.step-line, .step-n) { op
 
 /* FAQ answers ease in when a question opens (no height animation: nothing below jumps twice). */
 details[open] > :not(summary) { animation: drop 220ms var(--ease-out); }
+
+/* A page with its own phone bar (a property) hides the site-wide contact dock. */
+body:has([data-own-bar]) .quick-dock { display: none; }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
