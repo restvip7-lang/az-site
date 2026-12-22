@@ -41,6 +41,9 @@ const ACTIONS: Record<string, string> = {
   redirect_save: "Добавил редирект",
   redirect_delete: "Удалил редирект",
   lead_status: "Сменил статус заявки",
+  ai_settings: "Изменил настройки ИИ",
+  ai_key_set: "Вставил ключ ИИ",
+  ai_key_delete: "Удалил ключ ИИ",
 };
 /** Groups for the "Что" filter; a single action can be picked too. */
 const GROUPS: [string, string, string[]][] = [
@@ -51,11 +54,12 @@ const GROUPS: [string, string, string[]][] = [
   ["articles", "Статьи", ["article_create", "article_update", "article_delete", "blog_import"]],
   ["seo", "SEO и редиректы", ["seo_save", "seo_delete", "redirect_save", "redirect_delete"]],
   ["leads", "Заявки", ["lead_status"]],
+  ["settings", "Настройки", ["ai_settings", "ai_key_set", "ai_key_delete"]],
 ];
 const PER_PAGE = 50;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-const ALERT = new Set(["login_failed", "confirm_failed", "second_failed", "second_reset", "recover", "staff_add", "staff_delete", "staff_link", "sessions_end"]);
+const ALERT = new Set(["login_failed", "confirm_failed", "second_failed", "second_reset", "recover", "staff_add", "staff_delete", "staff_link", "sessions_end", "ai_key_set", "ai_key_delete"]);
 
 const when = (d: Date) =>
   new Date(d).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });

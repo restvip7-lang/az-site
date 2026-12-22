@@ -294,4 +294,35 @@ export const MIGRATIONS: Migration[] = [
   );
   delete from sessions;
   `,
+  // 15: settings of the admin (the AI first), secrets such as API keys stored encrypted, and a log of AI requests.
+  `
+  create table if not exists settings (
+    key text primary key,
+    value jsonb not null,
+    updated_at timestamptz not null default now(),
+    updated_by int references staff(id) on delete set null
+  );
+  create table if not exists secrets (
+    name text primary key,
+    sealed text not null,
+    fp text not null,
+    hint text,
+    updated_at timestamptz not null default now(),
+    updated_by int references staff(id) on delete set null
+  );
+  create table if not exists ai_log (
+    id bigserial primary key,
+    at timestamptz not null default now(),
+    staff_id int references staff(id) on delete set null,
+    task text not null,
+    provider text not null,
+    model text not null,
+    input_tokens int not null default 0,
+    output_tokens int not null default 0,
+    ms int not null default 0,
+    ok boolean not null,
+    error text
+  );
+  create index if not exists ai_log_at on ai_log (at desc);
+  `,
 ];

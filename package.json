@@ -11,12 +11,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.24.0",
     "@simplewebauthn/browser": "^13.3.0",
     "@simplewebauthn/server": "^13.3.3",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.0",
     "next": "15.5.29",
     "node-html-parser": "^7.1.0",
+    "openai": "^7.80.0",
     "postgres": "^3.4.7",
     "qrcode": "^1.5.4",
     "react": "19.1.0",

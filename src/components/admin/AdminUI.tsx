@@ -101,7 +101,10 @@ export function AdminNav({ areas, owner }: { areas: Area[]; owner: boolean }) {
     ? { href: "/admin/staff/", label: "Команда", children: [{ href: "/admin/staff/", label: "Сотрудники" }, { href: "/admin/log/", label: "Журнал входов и действий" }] }
     : { href: "/admin/staff/", label: "Мой пароль" };
   const allowed = (i: NavItem) => !i.area || areas.includes(i.area);
-  const items = [...NAV.filter(allowed), team];
+  const settings: NavItem[] = owner
+    ? [{ href: "/admin/settings/ai/", label: "Настройки", children: [{ href: "/admin/settings/ai/", label: "Искусственный интеллект" }] }]
+    : [];
+  const items = [...NAV.filter(allowed), ...settings, team];
   const here = (href: string) => (href === "/admin/" ? path === "/admin/" || path === "/admin" : path.startsWith(href));
   // A group is open when one of its pages is open; the redirects page belongs to SEO though its address does not.
   const inGroup = (i: NavItem) => here(i.href) || !!i.children?.some((c) => here(c.href));
