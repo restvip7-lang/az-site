@@ -69,7 +69,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return withSeo({
     title: { absolute: title.length > 55 ? title : `${title} | AZPO Estate` },
     description,
-    alternates: alternates(url),
+    alternates: alternates(url, ["ru"]),
     openGraph: {
       type: "article", title, description, url, siteName: "AZPO Estate", locale: "ru_RU",
       publishedTime: a.published_at?.toISOString(), modifiedTime: a.updated_at.toISOString(),

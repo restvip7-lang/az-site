@@ -61,7 +61,7 @@ export async function groupPaths(group: Group): Promise<Entry[]> {
   const all = await getAllProperties();
   if (group === "categories") {
     const geo = geoIndex(all);
-    return [...new Set(allListings(all, geo).filter((l) => l.count > 0 && isIndexable(kindOf(l.q), l.count)).map((l) => listingPath(l.q)))];
+    return [...new Set(allListings(all, geo).filter((l) => l.count > 0 && isIndexable(kindOf(l.q), l.count, l.parentCount)).map((l) => listingPath(l.q)))];
   }
   // An object has an English page in the sitemap only when it has an English description.
   const en = await englishObjectIds();

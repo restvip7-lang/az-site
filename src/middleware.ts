@@ -40,9 +40,10 @@ export function middleware(req: NextRequest) {
   if (legacy && legacy !== pathname) return permanent(req, legacy, 301);
 
   // Old catalogue URLs (/property-turkey/1044, /en/property-turkey/alanya …) are resolved by the
-  // /ru/property-turkey/ handler, which knows the data and redirects straight to the final URL.
+  // property-turkey handler, which knows the data and redirects straight to the final URL,
+  // in English for /en/ ones.
   if (rest[0] === "property-turkey" && parts[0] !== "ru") {
-    return NextResponse.rewrite(target(req, `/ru/${rest.join("/")}/`));
+    return NextResponse.rewrite(target(req, `/${parts[0] === "en" ? "en" : "ru"}/${rest.join("/")}/`));
   }
 
   if (!pathname.endsWith("/")) return permanent(req, `${pathname}/`);

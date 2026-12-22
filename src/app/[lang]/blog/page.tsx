@@ -15,7 +15,7 @@ const DESC = "Статьи AZPO Estate о покупке недвижимост�
 
 export async function generateMetadata(): Promise<Metadata> {
   const url = blogPath();
-  return withSeo({ title: { absolute: `${TITLE} | AZPO Estate` }, description: DESC, alternates: alternates(url), openGraph: { title: TITLE, description: DESC, url } }, await seoFor(url));
+  return withSeo({ title: { absolute: `${TITLE} | AZPO Estate` }, description: DESC, alternates: alternates(url, ["ru"]), openGraph: { title: TITLE, description: DESC, url } }, await seoFor(url));
 }
 
 export default async function Blog() {

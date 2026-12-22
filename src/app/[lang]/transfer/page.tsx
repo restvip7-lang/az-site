@@ -18,8 +18,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   setLang((await params).lang);
   const title = tr("VIP-трансфер из аэропорта Анталии и Газипаши в Аланию | AZPO", "VIP transfer from Antalya and Gazipaşa airports to Alanya | AZPO");
   const description = tr(
-    "VIP-трансфер AZPO на минивэнах Mercedes с лицензией на перевозку пассажиров: аэропорты Анталии и Газипаши, Алания, Анталия, Белек, Сиде, Кемер. Встреча с табличкой, детские кресла, обратный трансфер.",
-    "AZPO VIP transfers in Mercedes minivans, licensed for passenger transport: Antalya and Gazipaşa airports, Alanya, Antalya, Belek, Side, Kemer. Meet and greet with a name sign, child seats, return trips.",
+    "VIP-трансфер AZPO на минивэнах Mercedes с лицензией: аэропорты Анталии и Газипаши, Алания, Белек, Сиде, Кемер. Встреча с табличкой, детские кресла.",
+    "AZPO VIP transfers in licensed Mercedes minivans: Antalya and Gazipaşa airports to Alanya, Belek, Side and Kemer. Meet and greet with a name sign, child seats.",
   );
   return { title: { absolute: title }, description, alternates: alternates(R.transfer), openGraph: { title, description, url: R.transfer, images: ["/img/transfer/vip-minivan-wide.webp"] } };
 }

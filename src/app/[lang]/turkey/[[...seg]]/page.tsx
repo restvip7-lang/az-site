@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { SOLD_DAYS, getAllProperties, getPropertyDetails, getRemovedObject, priceInEur, toCard, type Property } from "@/lib/api";
 import {
-  FEATURE_BY_SLUG, PAGE_SIZE, TYPED_FEATURES, TYPELESS_FEATURES, TYPES, cardPath, childGeo, crumbs, faq, geoIndex, geoOf, h1, isHub, isIndexable, kindOf, lead,
+  FEATURE_BY_SLUG, PAGE_SIZE, TYPED_FEATURES, TYPELESS_FEATURES, TYPES, cardPath, childGeo, crumbs, faq, geoIndex, geoOf, h1, indexableQuery, isHub, kindOf, lead,
   listingPath, metaDescription, metaTitle, neighbourHubs, otherTypes, parseSegments, phrase, popular, priceOf, refine,
   sameElsewhere, select, seoText, stats, type GeoIndex, type Query,
 } from "@/lib/catalog";
@@ -93,7 +93,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const q = parsed.q;
   const items = select(all, q);
   const st = stats(items);
-  const k = kindOf(q);
   const title = metaTitle(q, st, geo);
   const description = metaDescription(q, st, geo);
   const path = listingPath(q);
@@ -101,9 +100,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: alternates(path),
-    // Pages 2+ are indexable with a self canonical (spec 8.2); thresholds decide the rest (spec 5.2).
-    robots: robots(isIndexable(k, st.n)),
-    openGraph: { type: "website", siteName: "AZPO Estate", locale: OG_LOCALE[curLang()], title, description, url: path },
+    // Pages 2+ are indexable with a self canonical (spec 8.2); thresholds and duplicates decide the rest.
+    robots: robots(indexableQuery(all, q)),
+    openGraph: {
+      type: "website", siteName: "AZPO Estate", locale: OG_LOCALE[curLang()], title, description, url: path,
+      images: [{ url: `/api/og/landing.jpg?p=${encodeURIComponent(listingPath({ ...q, page: 1 }))}`, width: 1200, height: 630, alt: h1(q, geo) }],
+    },
   }, await seoFor(path));
 }
 

@@ -57,7 +57,7 @@ export async function landings(): Promise<Landing[]> {
   const catalogue: Landing[] = [];
   for (const l of allListings(all, geo)) {
     const kind = kindOf(l.q);
-    if (!l.count || !isIndexable(kind, l.count)) continue;
+    if (!l.count || !isIndexable(kind, l.count, l.parentCount)) continue;
     const path = listingPath(l.q, "ru");
     if (seen.has(path)) continue;
     seen.add(path);

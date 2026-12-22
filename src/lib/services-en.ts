@@ -19,7 +19,7 @@ export const SERVICES_EN: Record<string, Partial<ServiceDef>> = {
     name: "Residence permit with a property purchase",
     short: "A residence permit for the owner: we check that the property qualifies and file the documents.",
     title: "Turkish residence permit through buying property",
-    description: "A Turkish residence permit for property owners: checking the property before purchase, collecting documents, booking and filing with the migration office together with AZPO lawyers.",
+    description: "A Turkish residence permit for property owners: AZPO lawyers check the property before purchase, collect the documents and file them with the migration office.",
     lead: "Owning an apartment or villa in Turkey is a basis for a residence permit for you and your family. The requirements for the property change from time to time, so AZPO lawyers check whether it qualifies before you pay a deposit, and then handle the application until you receive the card.",
     checks: {
       h: "What we check and do",
@@ -61,7 +61,7 @@ export const SERVICES_EN: Record<string, Partial<ServiceDef>> = {
     name: "Legal due diligence",
     short: "TAPU, iskan, debts and encumbrances, the developer and the contract, before you pay a deposit.",
     title: "Checking property in Turkey before you buy",
-    description: "Legal due diligence on property in Turkey before purchase: title deed (TAPU), encumbrances, occupancy permit (iskan), service charge and utility debts, land status and developer permits.",
+    description: "Legal due diligence on property in Turkey before purchase: title deed (TAPU), encumbrances, iskan, service charge and utility debts, developer permits.",
     lead: "Before any deposit, AZPO's own legal department checks the property, the seller and the developer: from the title deed to unpaid utility bills. You get a clear report with recommendations, and a lawyer supports the deal.",
     checks: {
       h: "What is checked",
@@ -104,7 +104,7 @@ export const SERVICES_EN: Record<string, Partial<ServiceDef>> = {
     name: "After-sales service",
     short: "Renovation, furniture, rentals, utility bills and management while you are away from Turkey.",
     title: "After-sales service for property in Turkey",
-    description: "AZPO's service after you buy property in Turkey: connecting utilities, furniture and renovation, rentals and management, paying bills and looking after the apartment.",
+    description: "AZPO's service after you buy property in Turkey: utilities, furniture and renovation, rentals and management, paying bills and looking after the flat.",
     lead: "The purchase is only the beginning. AZPO's after-sales department will connect the utilities, furnish the apartment, find tenants and look after the property and bills while you are away from Turkey.",
     checks: {
       h: "What is included",

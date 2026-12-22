@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return withSeo({
     title: { absolute: tr("Услуги AZPO: покупка недвижимости в Турции под ключ | AZPO Estate", "AZPO services: a turnkey property purchase in Turkey | AZPO Estate") },
     description: tr(
-      "Услуги AZPO в Турции: ознакомительный тур и онлайн-просмотр, проверка объекта и консультация юриста, ВНЖ и гражданство, сервис после покупки, продажа недвижимости и VIP-трансфер.",
+      "Услуги AZPO в Турции: ознакомительный тур, онлайн-показ, проверка объекта и юрист, ВНЖ и гражданство, сервис после покупки, продажа недвижимости и трансфер.",
       "AZPO services in Turkey: legal due diligence, residence permits and citizenship through buying property, after-sales service and VIP airport transfers.",
     ),
     alternates: alternates(R.services),

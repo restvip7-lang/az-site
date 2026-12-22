@@ -10,8 +10,8 @@ import { curLang, isEn, tr, type Lang } from "./lang";
 import { faqEn, geoAboutEn, h1En, leadEn, metaDescriptionEn, metaTitleEn, phraseEn, popularLabelsEn, seoTextEn } from "./catalog-en";
 export { cardPath } from "./paths";
 export const PAGE_SIZE = 24;
-/** Landing pages with fewer objects stay reachable but are noindex and left out of the sitemap. */
-export const INDEX_MIN = 3;
+/** Landing pages with fewer objects stay reachable but are noindex and left out of the sitemap (audit 22.12: from 5). */
+export const INDEX_MIN = 5;
 
 export interface TypeDef {
   slug: string;
@@ -289,12 +289,15 @@ export function parseSegments(seg: string[], geo: GeoIndex): Parsed {
     if (n === 1) return { kind: "redirect", to: listingPath(q) };
     q.page = n;
   }
-  return i === s.length ? { kind: "listing", q } : null;
+  if (i !== s.length) return null;
+  if (q.deal && !q.type && !q.complexes && !q.feature) return { kind: "redirect", to: listingPath({ city: q.city, district: q.district, page: q.page }) };
+  return { kind: "listing", q };
 }
 
 export function listingPath(q: Omit<Partial<Query>, "page"> & { page?: number }, lang: Lang = curLang()) {
   const parts = [q.city, q.city && q.district];
-  if (q.deal || q.type || q.complexes || q.feature) parts.push("sale");
+  // "sale" alone would repeat the hub (the site only sells): /alanya/sale/ is /alanya/.
+  if (q.type || q.complexes || q.feature) parts.push("sale");
   if (q.complexes) parts.push("complexes");
   else if (q.type) parts.push(q.type, q.feature);
   else if (q.feature) parts.push(q.feature);
@@ -328,10 +331,14 @@ export interface Stats {
   projects: number;
 }
 
+/** Prices below this are typing mistakes (450 for 450 000) and stay out of "from …", ranges and averages. */
+export const MIN_SANE_EUR = 10_000;
+const sane = (p: Property) => !!p.priceEur && p.priceEur >= MIN_SANE_EUR;
+
 export function stats(items: Property[]): Stats {
-  const priced = items.filter((p) => p.priceEur);
+  const priced = items.filter(sane);
   const byEur = [...priced].sort((a, b) => a.priceEur! - b.priceEur!);
-  const m2 = items.filter((p) => !p.isProject && !p.priceMax && p.priceEur && p.area && p.area >= 20);
+  const m2 = items.filter((p) => !p.isProject && !p.priceMax && sane(p) && p.area && p.area >= 20);
   const avg = m2.length >= 3 ? Math.round(m2.reduce((s, p) => s + p.priceEur! / p.area!, 0) / m2.length / 10) * 10 : null;
   const has = (t: string) => items.filter((p) => p.tags.includes(t)).length;
   return {
@@ -407,21 +414,38 @@ export function metaTitle(q: Query, st: Stats, geo?: GeoIndex) {
   return q.page > 1 ? `${title} — страница ${q.page}` : title;
 }
 
+/** Cuts a description to `max` characters at the end of a sentence or a word (search engines cut at ~160). */
+export function clip(text: string, max = 160) {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const dot = cut.lastIndexOf(". ");
+  return dot > max * 0.6 ? cut.slice(0, dot + 1) : `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,:;–—-]$/, "")}…`;
+}
+
+/** The fact that tells this landing from its neighbours: €/m², new builds, sea view. */
+function fact(st: Stats) {
+  if (st.avgM2) return `м² в среднем ${eur(st.avgM2)}`;
+  if (st.seaView) return `${st.seaView} с видом на море`;
+  if (st.newCount) return `${st.newCount} в новостройках`;
+  return "";
+}
+
 export function metaDescription(q: Query, st: Stats, geo?: GeoIndex) {
-  if (isEn()) return metaDescriptionEn(q, st, geo);
+  if (isEn()) return clip(metaDescriptionEn(q, st, geo));
   const k = kindOf(q);
   const g = geoOf(q, geo).in;
-  const min = priceOf(st.min);
+  const min = st.min ? ` от ${priceOf(st.min)}` : "";
+  const f = fact(st);
   const now = new Date();
   const t = q.type ? TYPE_BY_SLUG[q.type] : null;
-  if (!st.n) return `${h1(q, geo)}: подбор объектов по вашему запросу, проверка документов и сопровождение сделки AZPO Estate.`;
+  if (!st.n) return clip(`${h1(q, geo)}: подбор объектов по вашему запросу, проверка документов и сопровождение сделки AZPO Estate.`);
   if (isHub(k) || k === "deal")
-    return `Продажа недвижимости ${g}: ${objectsN(st.n)}, цены от ${min}. Квартиры, виллы, новостройки и вторичка с юридическим сопровождением AZPO Estate.`;
+    return clip(`Недвижимость ${g}: ${objectsN(st.n)}${min}${f ? `, ${f}` : ""}. Квартиры, виллы и новостройки с проверкой документов AZPO Estate.`);
   if (k === "type")
-    return `${st.n} ${plural(st.n, t!.forms)} ${g} от собственников и застройщиков. Цены от ${min}, актуально на ${MONTHS[now.getMonth()]} ${now.getFullYear()}. Сопровождение сделки AZPO.`;
+    return clip(`${st.n} ${plural(st.n, t!.forms)} ${g}${min}${f ? `, ${f}` : ""}. Цены на ${MONTHS[now.getMonth()]} ${now.getFullYear()}, сопровождение сделки AZPO.`);
   if (k === "complexes")
-    return `${projectsN(st.n)} застройщиков ${g}: цены от ${min}, строящиеся и сданные комплексы. Подбор, проверка застройщика и сопровождение сделки AZPO.`;
-  return `${phrase(q, geo)}: ${offers(st.n)} от ${min}. Фото, цены, планировки, проверка документов и сопровождение сделки AZPO Estate.`;
+    return clip(`${projectsN(st.n)} застройщиков ${g}${min}: строящиеся и сданные комплексы, рассрочка. Проверка застройщика и сопровождение AZPO.`);
+  return clip(`${phrase(q, geo)}: ${offers(st.n)}${min}${f ? `, ${f}` : ""}. Фото, планировки, проверка документов AZPO Estate.`);
 }
 
 export function lead(q: Query, st: Stats, geo?: GeoIndex) {
@@ -532,35 +556,63 @@ export function seoText(q: Query, items: Property[], st: Stats, geo?: GeoIndex):
   return out;
 }
 
+/** The question about what this landing is about, answered with its own numbers. */
+function ownQuestion(q: Query, st: Stats, g: string): { q: string; a: string } | null {
+  if (!st.n) return null;
+  const t = q.type ? TYPE_BY_SLUG[q.type] : null;
+  if (q.feature === "citizenship")
+    return {
+      q: `Какие объекты ${g} подходят для гражданства Турции?`,
+      a: `Те, что стоят не меньше $400 000, с обязательством не продавать их три года; сумму можно набрать несколькими объектами. ${objectsN(st.n)} ${g} в этой подборке отмечены менеджерами AZPO как подходящие, юристы проверяют оценку каждого объекта.`,
+    };
+  if (q.feature === "residence-permit")
+    return {
+      q: `Какой объект ${g} подходит для ВНЖ?`,
+      a: `Для ВНЖ важны оценочная стоимость объекта и район: часть кварталов закрыта для новых ВНЖ иностранцев. ${objectsN(st.n)} ${g} в этой подборке менеджеры AZPO отметили как подходящие, юристы проверяют адрес до задатка.`,
+    };
+  if (q.complexes)
+    return {
+      q: `Можно ли купить квартиру в новостройке ${g} в рассрочку?`,
+      a: `Да, у многих из ${projectsN(st.n)} в каталоге AZPO застройщик даёт рассрочку до сдачи дома. Первый взнос и срок зависят от застройщика и этапа стройки, специалист AZPO сравнит условия.`,
+    };
+  const parts = [
+    st.newCount ? `${objectsN(st.newCount)} в новостройках` : "",
+    st.resaleCount ? `${objectsN(st.resaleCount)} на вторичном рынке` : "",
+    st.seaView ? `${st.seaView} с видом на море` : "",
+    st.firstLine ? `${st.firstLine} на первой линии` : "",
+  ].filter(Boolean);
+  if (!parts.length) return null;
+  return {
+    q: t ? `Какие ${t.lower} ${g} есть в каталоге AZPO?` : `Чего больше ${g}: новостроек или вторичного жилья?`,
+    a: `Из ${st.n} ${t ? plural(st.n, [t.forms[1], t.forms[2], t.forms[2]]) : plural(st.n, ["объекта", "объектов", "объектов"])} ${g}: ${parts.join(", ")}.${st.avgM2 ? ` Средняя цена квадратного метра в готовых объектах — около ${eur(st.avgM2)}.` : ""}`,
+  };
+}
+
+const REMOTE = {
+  q: "Можно ли купить недвижимость дистанционно?",
+  a: "Да. Специалист AZPO проведёт онлайн-показ, юристы проверят документы объекта, а сделку можно оформить по нотариальной доверенности без поездки в Турцию.",
+};
+const COSTS = {
+  q: "Какие расходы есть при покупке, кроме цены объекта?",
+  a: "Основной платёж — сбор за регистрацию права собственности (ТАПУ), 4% от стоимости, указанной в сделке; по закону он делится между покупателем и продавцом, но на практике его часто оплачивает покупатель. Дополнительно оплачиваются перевод и нотариус, обязательная страховка от землетрясений DASK и подключение коммунальных услуг. Точную смету специалист AZPO рассчитает для выбранного объекта.",
+};
+
+/** 2–3 questions: the price here, what this landing is about (its own numbers), one practical question. */
 export function faq(q: Query, st: Stats, geo?: GeoIndex): { q: string; a: string }[] {
   if (isEn()) return faqEn(q, st, geo);
   const g = geoOf(q, geo).in;
   const t = q.type ? TYPE_BY_SLUG[q.type] : null;
   const what = q.complexes ? "квартира в новостройке" : t ? t.sg.toLowerCase() : "недвижимость";
   const items: { q: string; a: string }[] = [];
-  if (st.n)
+  if (st.n && q.feature !== "citizenship")
     items.push({
       q: `Сколько стоит ${what} ${g}?`,
       a: `Сейчас в каталоге AZPO ${objectsN(st.n)} ${g} по цене от ${priceOf(st.min)}${st.max && st.max !== st.min ? ` до ${formatPrice(st.max.priceMax ?? st.max.price, st.max.currency)}` : ""}.${st.avgM2 ? ` Средняя цена квадратного метра в готовых объектах — около ${st.avgM2.toLocaleString("ru-RU")} €.` : ""} Цену и условия оплаты конкретного объекта уточняйте у специалиста: застройщики периодически меняют прайс.`,
     });
-  items.push({
-    q: `Можно ли получить гражданство Турции при покупке недвижимости ${g}?`,
-    a: `Да, если стоимость недвижимости не меньше $400 000 и вы обязуетесь не продавать её три года. ${st.citizenship ? `${objectsN(st.citizenship)} ${g} в каталоге AZPO ${plural(st.citizenship, ["подходит", "подходят", "подходят"])} под эту программу.` : "Специалист AZPO подберёт подходящие объекты."} Юристы компании сопровождают оформление от оценки до получения паспорта.`,
-  });
-  items.push({
-    q: `Можно ли купить недвижимость ${g} дистанционно?`,
-    a: "Да. Специалист AZPO проведёт онлайн-показ, юристы проверят документы объекта, а сделку можно оформить по нотариальной доверенности без поездки в Турцию.",
-  });
-  items.push({
-    q: "Какие расходы есть при покупке, кроме цены объекта?",
-    a: "Основной платёж — сбор за регистрацию права собственности (ТАПУ), 4% от стоимости, указанной в сделке; по закону он делится между покупателем и продавцом, но на практике его часто оплачивает покупатель. Дополнительно оплачиваются перевод и нотариус, обязательная страховка от землетрясений DASK и подключение коммунальных услуг. Точную смету специалист AZPO рассчитает для выбранного объекта.",
-  });
-  if (st.projects && !q.complexes)
-    items.push({
-      q: `Есть ли новостройки от застройщиков ${g}?`,
-      a: `Да, в каталоге ${projectsN(st.projects)} застройщиков ${g}. У многих застройщиков можно купить квартиру на этапе строительства с рассрочкой до сдачи дома.`,
-    });
-  return items.slice(0, 6);
+  const own = ownQuestion(q, st, g);
+  if (own) items.push(own);
+  items.push(isHub(kindOf(q)) ? REMOTE : COSTS);
+  return items;
 }
 
 /* ───────────────────────── Interlinking ───────────────────────── */
@@ -677,7 +729,6 @@ export function crumbs(q: Query, geo?: GeoIndex): Crumb[] {
     out.push({ name: districtName(q.district, raw), href: listingPath({ city: q.city, district: q.district }) });
   }
   const base = geoQ(q);
-  if (q.deal) out.push({ name: tr("Продажа", "For sale"), href: listingPath({ ...base, deal: "sale" }) });
   if (q.complexes) out.push({ name: tr("Новостройки", "New builds"), href: listingPath({ ...base, complexes: true }) });
   if (q.type) out.push({ name: TYPE_BY_SLUG[q.type].name, href: listingPath({ ...base, type: q.type }) });
   if (!q.type && q.feature) out.push({ name: FEATURE_BY_SLUG[q.feature].label, href: listingPath({ ...base, feature: q.feature }) });
@@ -692,12 +743,11 @@ export function allListings(all: Property[], geo: GeoIndex) {
     geos.push({ city });
     for (const d of c.districts.keys()) geos.push({ city, district: d });
   }
-  const out: { q: Query; count: number; hub: boolean }[] = [];
+  const out: { q: Query; count: number; hub: boolean; parentCount?: number }[] = [];
   for (const g of geos) {
     const inGeo = select(all, g);
     out.push({ q: { ...g, page: 1 }, count: inGeo.length, hub: true });
     if (!inGeo.length) continue;
-    out.push({ q: { ...g, deal: "sale", page: 1 }, count: inGeo.length, hub: false });
     out.push({ q: { ...g, deal: "sale", complexes: true, page: 1 }, count: inGeo.filter((p) => p.isProject).length, hub: false });
     for (const t of TYPES) {
       const inType = inGeo.filter((p) => p.types.includes(t.api));
@@ -708,8 +758,34 @@ export function allListings(all: Property[], geo: GeoIndex) {
     }
     for (const f of TYPELESS_FEATURES) out.push({ q: { ...g, deal: "sale", feature: f.slug, page: 1 }, count: inGeo.filter(f.test).length, hub: false });
   }
+  const counts = new Map(out.map((l) => [listingPath(l.q, "ru"), l.count]));
+  for (const l of out) {
+    const parent = parentOf(l.q);
+    if (parent) l.parentCount = counts.get(listingPath(parent, "ru"));
+  }
   return out;
 }
 
-/** Index rule from the spec: hubs always, other landings from 3 objects. */
-export const isIndexable = (k: Kind, count: number) => isHub(k) || count >= INDEX_MIN;
+/** The landing one level up: type + feature → type, a category → its city or district, district → city. */
+export function parentOf(q: Omit<Query, "page">): Omit<Query, "page"> | null {
+  const g = { city: q.city, district: q.district };
+  if (q.type && q.feature) return { ...g, deal: "sale", type: q.type };
+  if (q.type || q.feature || q.complexes) return g;
+  if (q.district) return { city: q.city };
+  if (q.city) return {};
+  return null;
+}
+
+/**
+ * Index rule: the country page always; any other landing from INDEX_MIN objects, unless it shows exactly
+ * the objects of the landing one level up (a district with every object of its city, a type that is the
+ * whole district…): such a page is a duplicate of its parent for search engines.
+ */
+export const isIndexable = (k: Kind, count: number, parentCount?: number) =>
+  k === "country" || (count >= INDEX_MIN && count !== parentCount);
+
+/** isIndexable for one landing, counting its objects and its parent's. */
+export function indexableQuery(all: Property[], q: Omit<Query, "page">) {
+  const parent = parentOf(q);
+  return isIndexable(kindOf({ ...q, page: 1 }), select(all, q).length, parent ? select(all, parent).length : undefined);
+}

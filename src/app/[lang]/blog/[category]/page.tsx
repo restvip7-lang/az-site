@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return withSeo({
     title: { absolute: `${c.title} | AZPO Estate` },
     description: c.description,
-    alternates: alternates(url),
+    alternates: alternates(url, ["ru"]),
     // An empty section stays out of the index until it has articles.
     robots: INDEXABLE && count > 0 ? { index: true, follow: true } : { index: false, follow: true },
     openGraph: { title: c.title, description: c.description, url },

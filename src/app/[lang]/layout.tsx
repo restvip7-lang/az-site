@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   },
   description: tr(
     "Квартиры, виллы и новостройки в Алании, Анталии, Стамбуле и других городах Турции от застройщиков. Полное сопровождение сделки, ВНЖ и гражданство Турции.",
-    "Apartments, villas and new builds in Alanya, Antalya, Istanbul and other Turkish cities, direct from developers. Full support with the purchase, residence permits and Turkish citizenship.",
+    "Apartments, villas and new builds in Alanya, Antalya, Istanbul and across Turkey from developers. Full purchase support, residence permits and citizenship.",
   ),
   applicationName: SITE_NAME,
   openGraph: { type: "website", locale: OG_LOCALE[isLang(lang) ? lang : "ru"], siteName: SITE_NAME },

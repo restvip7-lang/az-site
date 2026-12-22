@@ -251,7 +251,8 @@ export default async function Home({ params }: Props) {
   const faq = homeFaq(all);
   const L = "font-bold text-brand-500 underline decoration-brand-500/30 decoration-2 underline-offset-4 transition-colors hover:decoration-brand-500";
 
-  const posts = articles.filter((a) => a.cover).slice(0, 3);
+  // The blog is Russian only: the English home shows no news block (its links would lead nowhere).
+  const posts = isEn() ? [] : articles.filter((a) => a.cover).slice(0, 3);
   const sec = "mx-auto max-w-[1280px] px-4 pt-14 sm:px-6 sm:pt-24";
 
   return (
