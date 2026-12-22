@@ -5,6 +5,7 @@ import guides from "@/content/area-guides.json";
 import guideFixes from "@/content/area-guides-fixes.json";
 import oldBlog from "@/content/old-blog.json";
 import { LAWS_2026, MOVE_TO_LAWS } from "@/content/laws-2026";
+import { LAWS_2026_MORE } from "@/content/laws-2026-more";
 
 export type Migration = string | ((tx: TransactionSql) => Promise<unknown>);
 
@@ -404,6 +405,20 @@ export const MIGRATIONS: Migration[] = [
       await tx`update redirects set to_path = ${to} where to_path = ${from}`;
       await tx`insert into redirects (from_path, to_path) values (${from}, ${to}) on conflict (from_path) do update set to_path = excluded.to_path`;
       await tx`update articles set body = replace(body, ${`](${from})`}, ${`](${to})`}) where strpos(body, ${`](${from})`}) > 0`;
+    }
+  },
+  // 23: the old blog's car import and health insurance articles rewritten for 2026, where nobody has edited them
+  // (their text as imported, or with the links that step 22 pointed to «Законы и оформление»).
+  async (tx) => {
+    const relinked = (body: string) =>
+      MOVE_TO_LAWS.reduce((b, s) => b.split(`](/ru/blog/news/${s}/)`).join(`](/ru/blog/laws/${s}/)`), body);
+    for (const a of LAWS_2026_MORE) {
+      const old = oldBlog.find((o) => o.slug === a.slug);
+      if (!old) continue;
+      await tx`
+        update articles set title = ${a.title}, seo_title = ${a.seo_title}, seo_description = ${a.seo_description},
+          excerpt = ${a.excerpt}, body = ${a.body}, updated_at = now()
+        where slug = ${a.slug} and title = ${old.title} and body in (${old.body}, ${relinked(old.body)})`;
     }
   },
 ];
