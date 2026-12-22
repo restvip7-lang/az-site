@@ -378,4 +378,6 @@ export const MIGRATIONS: Migration[] = [
   `alter table staff add column if not exists lang text;`,
   // 20: where the visitor came from (UTM tags, ad click ids, referring site, Metrika / GA visitor ids).
   `alter table leads add column if not exists source jsonb;`,
+  // 21: object 147's starting price was entered without the thousands (450 instead of 450 000).
+  `update objects set price = 450000, updated_at = now() where id = 147 and price = 450;`,
 ];
