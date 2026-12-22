@@ -77,6 +77,8 @@ const colTitle = "mb-3 text-xs font-bold uppercase tracking-[0.18em] text-muted-
 const panel =
   "invisible absolute inset-x-0 top-full -mt-px translate-y-1 opacity-0 transition-[opacity,translate,visibility] duration-200 ease-out motion-reduce:transition-none";
 const colLink = "flex items-baseline justify-between gap-3 py-1 text-[15px] text-ink transition-colors hover:text-brand-500";
+const showMenu = "group-focus-within/menu:visible group-focus-within/menu:translate-y-0 group-focus-within/menu:opacity-100 group-hover/menu:visible group-hover/menu:translate-y-0 group-hover/menu:opacity-100";
+const showSvc = "group-focus-within/svc:visible group-focus-within/svc:translate-y-0 group-focus-within/svc:opacity-100 group-hover/svc:visible group-hover/svc:translate-y-0 group-hover/svc:opacity-100";
 
 /**
  * Two rows, as on the sites of large agencies: a thin brand strip with the offices, phone and messengers
@@ -86,6 +88,17 @@ const colLink = "flex items-baseline justify-between gap-3 py-1 text-[15px] text
 export default function Header({ cities, types, picks, projects, services }: { cities: MenuCity[]; types: MenuType[]; picks: MenuPick[]; projects: number; services: MenuService[] }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  // A desktop panel opens on hover and focus; after a click on its link (or Esc) it stays shut until the pointer leaves.
+  const [shut, setShut] = useState<"menu" | "svc" | null>(null);
+  const close = (g: "menu" | "svc") => {
+    setShut(g);
+    (document.activeElement as HTMLElement | null)?.blur();
+  };
+  const dropdown = (g: "menu" | "svc") => ({
+    onClick: (e: React.MouseEvent) => { if ((e.target as HTMLElement).closest("a")) close(g); },
+    onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Escape") close(g); },
+    onMouseLeave: () => setShut(null),
+  });
   const path = usePathname();
   const lang = useLang();
   const en = lang === "en";
@@ -132,9 +145,9 @@ export default function Header({ cities, types, picks, projects, services }: { c
         <div className="relative mx-auto flex h-16 max-w-[1600px] items-center gap-6 px-4 sm:px-6 lg:h-[72px] xl:gap-8 2xl:px-[50px]">
           <Logo lang={lang} />
           <nav aria-label={t("Основное меню", "Main menu")} className="hidden h-full items-center gap-5 lg:flex xl:gap-7">
-            <div className="group/menu flex h-full items-center">
+            <div className="group/menu flex h-full items-center" {...dropdown("menu")}>
               <Link href={R.sale} aria-haspopup="true" aria-current={active(R.catalog) ? "page" : undefined} className={navLink}>{t("Купить", "Buy")}</Link>
-              <div className={`${panel} group-focus-within/menu:visible group-focus-within/menu:translate-y-0 group-focus-within/menu:opacity-100 group-hover/menu:visible group-hover/menu:translate-y-0 group-hover/menu:opacity-100`}>
+              <div className={`${panel} ${shut === "menu" ? "" : showMenu}`}>
                 <div className="mx-auto grid max-w-[1600px] grid-cols-[repeat(4,minmax(0,1fr))_280px] gap-8 rounded-b-[30px] border-t border-line bg-white px-6 py-7 shadow-[0_30px_50px_-30px_rgb(22_52_87/0.45)] 2xl:px-[50px]">
                   <nav aria-label={t("Города", "Cities")}>
                     <p className={colTitle}>{t("Города", "Cities")}</p>
@@ -168,9 +181,9 @@ export default function Header({ cities, types, picks, projects, services }: { c
               </div>
             </div>
             {NAV.map((n) => <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined} className={navLink}>{n.label}</Link>)}
-            <div className="group/svc flex h-full items-center">
+            <div className="group/svc flex h-full items-center" {...dropdown("svc")}>
               <Link href={R.services} aria-haspopup="true" aria-current={inServices ? "page" : undefined} className={navLink}>{t("Услуги", "Services")}</Link>
-              <div className={`${panel} group-focus-within/svc:visible group-focus-within/svc:translate-y-0 group-focus-within/svc:opacity-100 group-hover/svc:visible group-hover/svc:translate-y-0 group-hover/svc:opacity-100`}>
+              <div className={`${panel} ${shut === "svc" ? "" : showSvc}`}>
                 <div className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)_300px] gap-8 rounded-b-[30px] border-t border-line bg-white px-6 py-7 shadow-[0_30px_50px_-30px_rgb(22_52_87/0.45)] 2xl:px-[50px]">
                   <div>
                     <p className={colTitle}>{t("Услуги AZPO", "AZPO services")}</p>
