@@ -7,7 +7,7 @@ import { CITIES } from "@/lib/geo";
 import { isCategory, isSlug, slugFromTitle } from "@/lib/blog";
 import { db } from "@/lib/db";
 import { headers } from "next/headers";
-import { NO_PASSWORD, VIEW_ONLY, acceptInvite, canChange, checkSetupCode, endSession, hashPassword, isRole, newInvite, passwordProblem, requireArea, requireStaff, signIn, staffCount, startSession, verifyPassword, type Area } from "@/lib/admin/auth";
+import { NO_PASSWORD, VIEW_ONLY, acceptInvite, canChange, checkRecoveryCode, checkSetupCode, endSession, hashPassword, isRole, newInvite, passwordProblem, requireArea, recoverOwner, requireStaff, signIn, staffCount, startSession, verifyPassword, type Area } from "@/lib/admin/auth";
 import { getObject } from "@/lib/admin/objects";
 import { refreshCatalogue } from "@/lib/admin/catalogue";
 import { getArticle } from "@/lib/admin/articles";
@@ -82,6 +82,23 @@ export async function setupAction(_: FormState, fd: FormData): Promise<FormState
   }
   if (!id) return { error: "Первый сотрудник уже создан. Войдите со своим паролем." };
   await startSession(id);
+  redirect("/admin/");
+}
+
+export async function recoverAction(_: FormState, fd: FormData): Promise<FormState> {
+  const email = str(fd, "email").toLowerCase();
+  const password = String(fd.get("password") ?? "");
+  if (!isEmail(email)) return { error: "Укажите e-mail." };
+  const codeError = await checkRecoveryCode(str(fd, "code"));
+  if (codeError) return { error: codeError };
+  const weak = passwordProblem(password);
+  if (weak) return { error: weak };
+  if (password !== String(fd.get("password2") ?? "")) return { error: "Пароли не совпадают." };
+  try {
+    await recoverOwner(email, str(fd, "name") || email.split("@")[0], password);
+  } catch (err) {
+    return dbError(err);
+  }
   redirect("/admin/");
 }
 

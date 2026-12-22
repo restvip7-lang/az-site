@@ -43,6 +43,39 @@ export async function checkSetupCode(code: string): Promise<string | null> {
 
 const tokenHash = (t: string) => createHash("sha256").update(t).digest("hex");
 
+/* ───────────── Owner recovery ───────────── */
+
+const RECOVER_KEY = "#recover";
+const RECOVERY_MIN = 16;
+/** A code the owner puts into the hosting settings (ADMIN_RECOVERY_CODE): whoever runs the hosting may restore access. */
+const recoveryCode = () => (process.env.ADMIN_RECOVERY_CODE ?? "").trim();
+export const recoveryOn = () => recoveryCode().length >= RECOVERY_MIN;
+
+/** Accepts the hosting's recovery code or the first-run code, with a shared limit on wrong guesses. Returns an error text or null. */
+export async function checkRecoveryCode(code: string): Promise<string | null> {
+  const sql = await db();
+  const [{ n }] = await sql`select count(*)::int as n from login_failures where email = ${RECOVER_KEY} and at > now() - interval '15 minutes'`;
+  if (n >= SETUP_MAX_FAILURES) return "Слишком много попыток. Подождите 15 минут.";
+  const got = code.trim();
+  const env = recoveryCode();
+  if (env.length >= RECOVERY_MIN && timingSafeEqual(createHash("sha256").update(got).digest(), createHash("sha256").update(env).digest())) return null;
+  if (await verifyPassword(got.toUpperCase(), SETUP_CODE_HASH)) return null;
+  await sql`insert into login_failures (email) values (${RECOVER_KEY})`;
+  return "Код не подходит.";
+}
+
+/** Makes this e-mail an owner with the new password (adds the account if there is none), ends its other sessions and signs in. */
+export async function recoverOwner(email: string, name: string, password: string) {
+  const sql = await db();
+  const [row] = await sql<{ id: number }[]>`
+    insert into staff (email, name, password_hash, role) values (${email}, ${name}, ${await hashPassword(password)}, 'owner')
+    on conflict (email) do update set password_hash = excluded.password_hash, role = 'owner', invite_hash = null, invite_expires = null
+    returning id`;
+  await sql`delete from sessions where staff_id = ${row.id}`;
+  await sql`delete from login_failures where email = ${email}`;
+  await startSession(row.id);
+}
+
 export type Role = "owner" | "editor" | "manager" | "viewer";
 export interface Staff { id: number; email: string; name: string; role: Role }
 

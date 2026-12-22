@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { hasDb } from "@/lib/db";
 import { currentStaff, staffCount } from "@/lib/admin/auth";
@@ -32,7 +33,10 @@ export default async function Login() {
         </label>
         <Submit busy="Вхожу…" className="w-full">Войти</Submit>
       </ActionForm>
-      <p className="adm-hint mt-4">Забыли пароль? Попросите владельца админки прислать ссылку для входа.</p>
+      <p className="adm-hint mt-4">
+        Забыли пароль? Попросите владельца админки прислать ссылку для входа. Владелец восстанавливает вход{" "}
+        <Link href="/admin/recover/" className="font-bold text-brand underline">по коду с хостинга</Link>.
+      </p>
     </div>
   );
 }
