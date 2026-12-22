@@ -356,6 +356,33 @@ export function stats(items: Property[]): Stats {
 }
 
 export const priceOf = (p: Property | null) => (p ? formatPrice(p.price, p.currency) : "");
+
+export type LayoutRow = { layout: string; n: number; from: Property | null; median: number; avgM2: number | null };
+
+/**
+ * Apartment prices by layout (1+1 … 4+1) for the district price table, the page lead and llms.txt.
+ * Only flats with one layout and one price: a project's "from" price belongs to its smallest flat.
+ * The typical price is the median in euros, rounded to 500 €; a layout needs 3 priced flats to show.
+ */
+export function layoutRows(items: Property[]): LayoutRow[] {
+  return [1, 2, 3, 4]
+    .map((b) => {
+      const its = items.filter((p) => p.types.includes("Квартиры") && p.bedMin === b && p.bedMax === b && !p.priceMax && sane(p));
+      const eurs = its.map((p) => p.priceEur!).sort((x, y) => x - y);
+      const mid = eurs.length % 2 ? eurs[(eurs.length - 1) / 2] : (eurs[eurs.length / 2 - 1] + eurs[eurs.length / 2]) / 2;
+      const s = stats(its);
+      return { layout: `${b}+1`, n: eurs.length, from: s.min, median: Math.round(mid / 500) * 500, avgM2: s.avgM2 };
+    })
+    .filter((r) => r.n >= 3);
+}
+
+/** "Обычная цена квартиры 1+1 — около 120 000 €, 2+1 — около 165 000 € (каталог AZPO на декабрь 2026)." */
+export function layoutSentence(rows: LayoutRow[]) {
+  if (!rows.length) return "";
+  const now = new Date();
+  const parts = rows.slice(0, 3).map((r, i) => `${i ? "" : "квартиры "}${r.layout} — около ${r.median.toLocaleString("ru-RU")} €`);
+  return ` Обычная цена ${parts.join(", ")} (каталог AZPO на ${MONTHS[now.getMonth()]} ${now.getFullYear()}).`;
+}
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
 
 /* ───────────────────────── Texts ───────────────────────── */
@@ -448,14 +475,15 @@ export function metaDescription(q: Query, st: Stats, geo?: GeoIndex) {
   return clip(`${phrase(q, geo)}: ${offers(st.n)}${min}${f ? `, ${f}` : ""}. Фото, планировки, проверка документов AZPO Estate.`);
 }
 
-export function lead(q: Query, st: Stats, geo?: GeoIndex) {
-  if (isEn()) return leadEn(q, st, geo);
+export function lead(q: Query, st: Stats, geo?: GeoIndex, layouts: LayoutRow[] = []) {
+  if (isEn()) return leadEn(q, st, geo, layouts);
   const k = kindOf(q);
   const g = geoOf(q, geo).in;
   if (!st.n) return `Сейчас в этой подборке нет объектов. Ниже похожие варианты, а специалист AZPO подберёт объект под ваш запрос.`;
   // Citizenship asks for $400 000 in total, which can be several objects: a "from" price below it confuses.
   const from = st.min && q.feature !== "citizenship" ? ` от ${priceOf(st.min)}` : "";
-  if (isHub(k)) return `${objectsN(st.n)} ${g}: квартиры, виллы и новостройки${from}. Подбор, проверка документов и сопровождение сделки до получения ТАПУ.`;
+  // A hub starts with a direct answer: how much, with typical prices by layout and the month (for AI answers too).
+  if (isHub(k)) return `${objectsN(st.n)} ${g}: квартиры, виллы и новостройки${from}.${layoutSentence(layouts)} Подбор, проверка документов и сопровождение сделки до получения ТАПУ.`;
   if (k === "deal") return `${objectsN(st.n)} на продажу ${g}${from}.`;
   if (k === "type") {
     const t = TYPE_BY_SLUG[q.type!];

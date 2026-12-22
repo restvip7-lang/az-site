@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { Crumb, LinkItem, SeoBlock } from "@/lib/catalog";
-import { objects } from "@/lib/format";
+import type { Crumb, LayoutRow, LinkItem, SeoBlock } from "@/lib/catalog";
+import { formatPrice, objects } from "@/lib/format";
 import { JsonLd, SITE_URL } from "@/lib/site";
 import { isEn, tr } from "@/lib/lang";
 
@@ -137,6 +137,44 @@ export function Faq({ items, title = tr("Частые вопросы", "Frequent
       <h2 id="faq-h" className="mb-6 text-balance text-2xl font-bold tracking-tight text-ink sm:text-4xl">{title}</h2>
       <FaqList items={items} />
       <JsonLd data={faqLd(items)} />
+    </section>
+  );
+}
+
+/** Apartment prices by layout for city and district pages (catalog.ts layoutRows), with the date they were taken. */
+export function LayoutPrices({ rows, title }: { rows: LayoutRow[]; title: string }) {
+  const loc = isEn() ? "en-GB" : "ru-RU";
+  const eur = (n: number) => (isEn() ? `€${n.toLocaleString("en-GB")}` : `${n.toLocaleString("ru-RU")} €`);
+  return (
+    <section aria-labelledby="layouts-h" className="mt-10">
+      <h2 id="layouts-h" className="mb-4 text-balance text-xl font-bold tracking-tight text-ink sm:text-2xl">{title}</h2>
+      <div className="overflow-x-auto rounded-[20px] bg-white ring-1 ring-brand-500/8">
+        <table className="w-full min-w-[520px] text-left text-sm">
+          <thead className="bg-sand text-xs uppercase tracking-wider text-brand-700">
+            <tr>
+              <th scope="col" className="px-5 py-3">{tr("Планировка", "Layout")}</th>
+              <th scope="col" className="px-5 py-3">{tr("Квартир", "Flats")}</th>
+              <th scope="col" className="px-5 py-3">{tr("Цена от", "Price from")}</th>
+              <th scope="col" className="px-5 py-3">{tr("Обычная цена", "Typical price")}</th>
+              <th scope="col" className="px-5 py-3">{tr("Средняя цена м²", "Average price per m²")}</th>
+            </tr>
+          </thead>
+          <tbody className="tabular-nums">
+            {rows.map((r) => (
+              <tr key={r.layout} className="border-t border-slate-100">
+                <th scope="row" className="px-5 py-3 font-bold text-ink">{r.layout}</th>
+                <td className="px-5 py-3">{r.n}</td>
+                <td className="px-5 py-3">{r.from ? formatPrice(r.from.price, r.from.currency) : "—"}</td>
+                <td className="px-5 py-3">≈ {eur(r.median)}</td>
+                <td className="px-5 py-3">{r.avgM2 ? `≈ ${eur(r.avgM2)}` : "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-xs text-slate-600">{isEn()
+        ? `Updated ${new Date().toLocaleDateString(loc)} from the AZPO catalogue: flats with one layout and one price; the typical price is the middle of the range. Dollar prices are converted to euros at the ECB rate.`
+        : `Обновлено ${new Date().toLocaleDateString(loc)} по каталогу AZPO: квартиры с одной планировкой и одной ценой; обычная цена — середина ряда цен. Цены в долларах пересчитаны в евро по курсу ЕЦБ.`}</p>
     </section>
   );
 }

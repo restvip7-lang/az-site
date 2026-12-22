@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { SOLD_DAYS, getAllProperties, getPropertyDetails, getRemovedObject, priceInEur, toCard, type Property } from "@/lib/api";
 import {
-  FEATURE_BY_SLUG, PAGE_SIZE, TYPED_FEATURES, TYPELESS_FEATURES, TYPES, cardPath, childGeo, crumbs, faq, geoIndex, geoOf, h1, indexableQuery, isHub, kindOf, lead,
+  FEATURE_BY_SLUG, PAGE_SIZE, TYPED_FEATURES, TYPELESS_FEATURES, TYPES, cardPath, childGeo, crumbs, faq, geoIndex, geoOf, h1, indexableQuery, isHub, kindOf, layoutRows, lead,
   listingPath, metaDescription, metaTitle, neighbourHubs, otherTypes, parseSegments, phrase, popular, priceOf, refine,
   sameElsewhere, select, seoText, stats, type GeoIndex, type Query,
 } from "@/lib/catalog";
@@ -25,7 +25,7 @@ import ObjectPage, { objectH1 } from "@/components/ObjectPage";
 import { GuideTeaser } from "@/components/blog";
 import { blogPath } from "@/lib/blog";
 import { landingOf, type Landing } from "@/lib/landings";
-import { Breadcrumbs, Faq, GeoCards, LinkBlock, PriceStats, SeoText } from "@/components/catalog-blocks";
+import { Breadcrumbs, Faq, GeoCards, LayoutPrices, LinkBlock, PriceStats, SeoText } from "@/components/catalog-blocks";
 
 // Landing pages and cards are regenerated in the background every 10 minutes (ISR);
 // the first request to a page renders it, later ones get the cached HTML.
@@ -194,6 +194,8 @@ function Listing({ q, all, geo, seo, guide }: { q: Query; all: Property[]; geo: 
         return { label: t.name, n: its.length, from: priceOf(s.min), avgM2: s.avgM2 };
       }).filter((r) => r.n > 0)
     : [];
+  // City and district pages: apartment prices by layout (table + the first lines of the page).
+  const layouts = isHub(k) && q.city ? layoutRows(items) : [];
 
   const itemListLd = {
     "@context": "https://schema.org",
@@ -213,7 +215,7 @@ function Listing({ q, all, geo, seo, guide }: { q: Query; all: Property[]; geo: 
     <div className="mx-auto max-w-[1440px] px-4 pb-10 pt-5 sm:px-6">
       <Breadcrumbs items={crumbs(q, geo)} current={q.page > 1 ? tr(`Страница ${q.page}`, `Page ${q.page}`) : undefined} />
       <JsonLd data={itemListLd} />
-      <CatalogHeader title={seo?.h1 ?? h1(q, geo)} sub={seo?.intro ?? lead(q, st, geo)} img={img} eyebrow={q.page > 1 ? tr(`Страница ${q.page} из ${pages}`, `Page ${q.page} of ${pages}`) : tr("Каталог AZPO", "AZPO catalogue")} />
+      <CatalogHeader title={seo?.h1 ?? h1(q, geo)} sub={seo?.intro ?? lead(q, st, geo, layouts)} img={img} eyebrow={q.page > 1 ? tr(`Страница ${q.page} из ${pages}`, `Page ${q.page} of ${pages}`) : tr("Каталог AZPO", "AZPO catalogue")} />
       {landing && q.page === 1 && <LandingTerms l={landing} />}
       {children.length > 0 && <GeoCards title={q.city ? tr(`Районы: ${cityName(q.city)}`, `Districts of ${cityName(q.city)}`) : tr("Города", "Cities")} items={children} images={childImages} />}
       {k === "city" && q.city === "alanya" && q.page === 1 && !isEn() && (
@@ -242,6 +244,7 @@ function Listing({ q, all, geo, seo, guide }: { q: Query; all: Property[]; geo: 
       {guide && <GuideTeaser a={guide} />}
       {q.page === 1 && <SeoText blocks={seoText(q, items, st, geo)} />}
       {q.page === 1 && isHub(k) && <PriceStats title={tr(`Цены на недвижимость ${g.in}`, `Property prices ${g.in}`)} rows={typeRows} />}
+      {q.page === 1 && layouts.length > 0 && <LayoutPrices title={tr(`Цены на квартиры ${g.in} по планировкам`, `Apartment prices ${g.in} by layout`)} rows={layouts} />}
       {q.page === 1 && <Faq items={faqItems} />}
 
       <LinkBlock id="neighbours-h" title={tr("Соседние районы", "Neighbouring districts")} items={neighbourHubs(all, q, geo)} />

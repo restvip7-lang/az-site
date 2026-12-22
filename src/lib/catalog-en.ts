@@ -2,7 +2,7 @@
 // (spec 7 templates), written for English-speaking buyers. Called from catalog.ts when the page is /en/.
 import type { Property } from "./api";
 import {
-  FEATURE_BY_SLUG, TYPES, TYPE_BY_SLUG, geoOf, isHub, kindOf, phrase, priceOf, type GeoIndex, type Query, type SeoBlock, type Stats,
+  FEATURE_BY_SLUG, TYPES, TYPE_BY_SLUG, geoOf, isHub, kindOf, phrase, priceOf, type GeoIndex, type LayoutRow, type Query, type SeoBlock, type Stats,
 } from "./catalog";
 import { formatPrice, num, pluralEn } from "./format";
 import { CITIES, cityName, districtName } from "./geo";
@@ -70,12 +70,18 @@ export function metaDescriptionEn(q: Query, st: Stats, geo?: GeoIndex) {
   return `${phraseEn(q, geo)}: ${offers(st.n)} from ${min}. Photos, prices, layouts, document checks and purchase support from AZPO Estate.`;
 }
 
-export function leadEn(q: Query, st: Stats, geo?: GeoIndex) {
+export function leadEn(q: Query, st: Stats, geo?: GeoIndex, layouts: LayoutRow[] = []) {
   const k = kindOf(q);
   const g = geoOf(q, geo).in;
   if (!st.n) return "There are no properties in this selection right now. Similar options are below, and an AZPO specialist will find a property for your request.";
   const from = st.min && q.feature !== "citizenship" ? ` from ${priceOf(st.min)}` : "";
-  if (isHub(k)) return `${objectsN(st.n)} ${g}: apartments, villas and new builds${from}. Selection, document checks and support until you receive the title deed (TAPU).`;
+  if (isHub(k)) {
+    const now = new Date();
+    const typical = layouts.length
+      ? ` A typical ${layouts.slice(0, 3).map((r) => `${r.layout} flat costs about €${r.median.toLocaleString("en-US")}`).join(", a ")} (AZPO catalogue, ${MONTHS[now.getMonth()]} ${now.getFullYear()}).`
+      : "";
+    return `${objectsN(st.n)} ${g}: apartments, villas and new builds${from}.${typical} Selection, document checks and support until you receive the title deed (TAPU).`;
+  }
   if (k === "deal") return `${objectsN(st.n)} for sale ${g}${from}.`;
   if (k === "type") return `${typeN(st.n, q)} for sale ${g}${from}.`;
   if (k === "complexes") return `${projectsN(st.n)} by developers ${g}${from}: prices by layout, completion dates and payment terms.`;
