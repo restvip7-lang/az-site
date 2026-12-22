@@ -1,5 +1,6 @@
 import { totpSetupAction } from "@/app/admin/second-actions";
 import { ActionForm, Submit } from "@/components/admin/AdminUI";
+import CodeField from "@/components/admin/CodeField";
 import { totpDraft, type Holder } from "@/lib/admin/second-factor";
 
 /** Adding an authenticator app: the QR code, the same key as text, and the first code to confirm it. */
@@ -16,10 +17,10 @@ export default async function TotpSetup({ holder, email }: { holder: Holder; ema
           <li>Введите 6 цифр, которые покажет приложение.</li>
         </ol>
         <p className="mt-2">Не сканируется? Введите ключ вручную: <code className="select-all break-all font-mono text-xs text-ink">{secret.match(/.{1,4}/g)?.join(" ")}</code></p>
-        <ActionForm action={totpSetupAction} className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+        <ActionForm action={totpSetupAction} className="mt-4 flex flex-wrap items-end gap-3">
           <label className="block">
-            <span className="adm-label">Код из приложения</span>
-            <input name="code" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7} className="adm-input font-mono tracking-widest" />
+            <span className="adm-label">Код из приложения, 6 цифр</span>
+            <CodeField />
           </label>
           <Submit busy="Проверяю…">Подключить</Submit>
         </ActionForm>

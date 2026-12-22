@@ -82,3 +82,18 @@ select.adm-input {
 @media (hover: none) { [data-tip]:hover::after { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { [data-tip]::after { transition: none; } }
 }
+
+/* Code from an authenticator app: six underlined slots, a monospace digit on each (spacing = slot pitch). */
+.adm-code {
+  --slot: 1.6em; --pad: 1rem;
+  width: calc(6 * var(--slot) + 2 * var(--pad));
+  padding: 0.55rem var(--pad) 0.8rem calc(var(--pad) + (var(--slot) - 1ch) / 2);
+  font: 700 1.5rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: calc(var(--slot) - 1ch);
+}
+.adm-input.adm-code, .adm-input.adm-code:focus {
+  background-image: repeating-linear-gradient(90deg, #94a3b8 0 1.2em, transparent 1.2em var(--slot));
+  background-size: calc(6 * var(--slot)) 2px;
+  background-position: calc(var(--pad) + (var(--slot) - 1.2em) / 2) calc(100% - 0.55rem);
+  background-repeat: no-repeat;
+}

@@ -186,9 +186,10 @@ export async function saveObjectAction(_: FormState, fd: FormData): Promise<Form
   try {
     photos = (JSON.parse(String(fd.get("photos") || "[]")) as unknown[]).filter(isPhotoUrl).slice(0, 120);
   } catch {}
-  const published = fd.get("published") === "on";
-  if (published && !photos.length) return { error: "Чтобы опубликовать объект, добавьте хотя бы одно фото." };
-  const sold = fd.get("sold") === "on";
+  const status = String(fd.get("status") ?? "draft");
+  const published = status === "live" || status === "sold";
+  if (published && !photos.length) return { error: "Чтобы показать объект на сайте, добавьте хотя бы одно фото. Без фото его можно сохранить как черновик." };
+  const sold = status === "sold";
   const bedMin = whole(n.bed_min);
   const range = (min: number | null, max: number | null) => (max !== null && min !== null && max > min ? whole(max) : null);
   const row = {

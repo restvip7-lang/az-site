@@ -81,9 +81,17 @@ function Num({ name, label: text, value, placeholder, decimal }: { name: string;
   );
 }
 
+/** One status instead of two ticks: draft (not on the site), on the site, sold (the page stays with a banner). */
+const STATUSES = [
+  ["draft", "Черновик", "Не виден на сайте. Можно спокойно заполнять и сохранять."],
+  ["live", "На сайте", "Объект в каталоге и в поиске."],
+  ["sold", "Продан", "Объект уходит из каталога, а его страница остаётся с плашкой «Продано» и похожими объектами. Через 90 дней ссылка ведёт на каталог района. Удалять проданные объекты не нужно."],
+] as const;
+
 export default function ObjectForm({ action, values, options }: { action: (s: FormState, fd: FormData) => Promise<FormState>; values: ObjectValues; options: ObjectOptions }) {
   const [city, setCity] = useState(values.city || options.cities[0]?.key);
   const [isProject, setIsProject] = useState(values.is_project);
+  const status = !values.published ? "draft" : values.sold ? "sold" : "live";
   const districts = options.cities.find((c) => c.key === city)?.districts ?? [];
   const known = districts.some((d) => d.value === values.district);
   const [district, setDistrict] = useState(values.district && !known ? "__other" : values.district);
@@ -239,20 +247,20 @@ export default function ObjectForm({ action, values, options }: { action: (s: Fo
 
       <aside className="space-y-4 xl:sticky xl:top-6 xl:self-start">
         <div className="adm-card space-y-4">
-          <label className="flex items-start gap-3">
-            <input type="checkbox" name="published" defaultChecked={values.published} className="mt-1 h-5 w-5 accent-brand-500" />
-            <span>
-              <span className="block font-black text-ink">Опубликован на сайте</span>
-              <span className="text-sm text-slate-500">Без галочки объект сохраняется как черновик и пропадает с сайта.</span>
-            </span>
-          </label>
-          <label className="flex items-start gap-3">
-            <input type="checkbox" name="sold" defaultChecked={values.sold} className="mt-1 h-5 w-5 accent-brand-500" />
-            <span>
-              <span className="block font-black text-ink">Продан</span>
-              <span className="text-sm text-slate-500">Объект уходит из каталога, а его страница остаётся с плашкой «Продано» и похожими объектами. Через 90 дней ссылка ведёт на каталог района. Удалять проданные объекты не нужно.</span>
-            </span>
-          </label>
+          <fieldset>
+            <legend className="adm-label">Статус</legend>
+            <div className="mt-1 grid gap-2">
+              {STATUSES.map(([value, title, note]) => (
+                <label key={value} className="flex cursor-pointer items-start gap-3 rounded-xl p-3 ring-1 ring-slate-200 has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-500">
+                  <input type="radio" name="status" value={value} defaultChecked={status === value} className="mt-1 h-4 w-4 accent-brand-500" />
+                  <span>
+                    <span className="block font-black text-ink">{title}</span>
+                    <span className="text-sm text-slate-500">{note}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <Submit className="w-full">{values.id ? "Сохранить изменения" : "Создать объект"}</Submit>
           <p className="adm-hint">После сохранения сайт обновляется в течение минуты.</p>
           {values.source && <p className="adm-hint">Перенесён из каталога {values.source}: дальше объект живёт только здесь, правки на старом сайте сюда не приходят.</p>}

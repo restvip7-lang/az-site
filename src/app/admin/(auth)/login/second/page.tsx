@@ -6,6 +6,7 @@ import { totpLoginAction } from "../../../second-actions";
 import { ActionForm, Submit } from "@/components/admin/AdminUI";
 import { PasskeyLogin, PasskeyRegister } from "@/components/admin/Passkey";
 import TotpSetup from "@/components/admin/TotpSetup";
+import CodeField from "@/components/admin/CodeField";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Второй шаг входа", robots: { index: false, follow: false } };
@@ -30,7 +31,7 @@ export default async function Second() {
           <ActionForm action={totpLoginAction} className={f.passkeys.length ? "space-y-4" : "mt-5 space-y-4"}>
             <label className="block">
               <span className="adm-label">Код из приложения</span>
-              <input name="code" required autoFocus inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7} className="adm-input font-mono text-lg tracking-[0.3em]" />
+              <CodeField autoFocus />
               <span className="adm-hint">6 цифр из Google Authenticator или Яндекс Ключа.</span>
             </label>
             <Submit busy="Проверяю…" className="w-full">Войти</Submit>
