@@ -109,7 +109,7 @@ export default async function ServicePage({ params }: Props) {
             <div aria-hidden className="absolute -bottom-32 right-0 -z-10 h-80 w-80 rounded-full bg-sky/25 blur-3xl" />
             <div>
               <p className="eyebrow text-sky">{tr("Услуги AZPO", "AZPO services")}</p>
-              <h1 className="mt-4 text-balance text-4xl font-bold leading-[1.02] tracking-[-0.035em] sm:text-6xl">{seo?.h1 ?? s.name}</h1>
+              <h1 className="mt-4 text-balance text-4xl font-bold leading-[1.02] tracking-[-0.035em] sm:text-6xl">{seo?.h1 ?? s.h1 ?? s.name}</h1>
               <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-white/85">{seo?.intro ?? s.lead}</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <a href="#service-form" className="btn group bg-white text-brand-700 shadow-[0_14px_30px_-14px_rgb(0_0_0/0.6)] hover:bg-brand-50">

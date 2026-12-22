@@ -41,8 +41,8 @@ export default async function Team({ params }: Props) {
       <JsonLd data={ld()} />
       <header className="mb-10 sm:mb-14">
         <p className="eyebrow text-brand-500">{tr("Команда AZPO", "The AZPO team")}</p>
-        <h1 className="mt-3 max-w-3xl text-balance text-4xl font-bold leading-[1] tracking-[-0.04em] text-ink sm:text-6xl">{isEn() ? <>The people who <span className="slant">handle</span> your purchase</> : <>Люди, которые <span className="slant">ведут</span> вашу сделку</>}</h1>
-        <p className="mt-5 max-w-2xl text-pretty text-lg text-slate-600">{tr("Доверие и прозрачность — основа нашего бизнеса. Выбирая Azpo, вы сотрудничаете с командой, которая ставит ваши интересы на первое место.", "Trust and transparency are the basis of our business. When you choose Azpo, you work with a team that puts your interests first.")}</p>
+        <h1 className="mt-3 max-w-3xl text-balance text-4xl font-bold leading-[1] tracking-[-0.04em] text-ink sm:text-6xl">{isEn() ? <>AZPO Estate property specialists in <span className="slant">Alanya and Antalya</span></> : <>Специалисты AZPO Estate по недвижимости в <span className="slant">Алании и Анталии</span></>}</h1>
+        <p className="mt-5 max-w-2xl text-pretty text-lg text-slate-600">{tr("Доверие и прозрачность — основа нашего бизнеса. Выбирая AZPO, вы сотрудничаете с командой, которая ставит ваши интересы на первое место.", "Trust and transparency are the basis of our business. When you choose AZPO, you work with a team that puts your interests first.")}</p>
       </header>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
         {members().map(({ name, role, photo }, i) => (

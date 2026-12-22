@@ -14,10 +14,10 @@ type Props = { params: Promise<{ lang: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   setLang((await params).lang);
   return {
-    title: tr("О компании Azpo", "About Azpo"),
+    title: { absolute: tr("О компании AZPO Estate: агентство недвижимости в Турции с 2003 года", "About AZPO Estate: a property agency in Turkey since 2003") },
     description: tr(
-      "Azpo — ваш надежный партнер в сфере недвижимости. Узнайте о нашей компании, команде профессионалов и офисах в Алании и Анталии.",
-      "Azpo is your reliable partner in property. Learn about our company, our team of professionals and our offices in Alanya and Antalya.",
+      "AZPO — ваш надежный партнер в сфере недвижимости. Узнайте о нашей компании, команде профессионалов и офисах в Алании и Анталии.",
+      "AZPO is your reliable partner in property. Learn about our company, our team of professionals and our offices in Alanya and Antalya.",
     ),
     alternates: alternates(R.about),
     openGraph: { images: ["/img/about/cover.webp"] },
@@ -47,8 +47,8 @@ const BRANCHES = [
     cityEn: "Antalya",
     title: "Филиал в Анталии",
     titleEn: "Antalya branch",
-    descEn: "Antalya is the pearl of the Mediterranean, with a picturesque coastline, a mild climate and a special cosy atmosphere. The region combines the comfort of resort life with great opportunities for profitable property investment. Azpo's Antalya office will help you choose the property that fully matches your expectations and goals.",
-    desc: "Анталия: жемчужина Средиземноморья с живописной береговой линией, мягким климатом и особой атмосферой уюта. Этот регион гармонично сочетает комфорт курортной жизни с широкими возможностями для выгодных инвестиций в недвижимость. Офис Azpo в Анталии поможет Вам подобрать оптимальный объект, полностью соответствующий Вашим ожиданиям и целям.",
+    descEn: "Antalya is the pearl of the Mediterranean, with a picturesque coastline, a mild climate and a special cosy atmosphere. The region combines the comfort of resort life with great opportunities for profitable property investment. AZPO's Antalya office will help you choose the property that fully matches your expectations and goals.",
+    desc: "Анталия: жемчужина Средиземноморья с живописной береговой линией, мягким климатом и особой атмосферой уюта. Этот регион гармонично сочетает комфорт курортной жизни с широкими возможностями для выгодных инвестиций в недвижимость. Офис AZPO в Анталии поможет Вам подобрать оптимальный объект, полностью соответствующий Вашим ожиданиям и целям.",
     address: "Fener mahallesi Bülent Ecevit Bulvarı Özdemir Plaza № 42/1, 07230 Muratpaşa/Antalya",
     map: "https://maps.app.goo.gl/uEwvNmATVzCg7hXm6",
     mapImg: "/img/about/maps/antalyamap.webp",
@@ -74,9 +74,9 @@ export default async function About({ params }: Props) {
           <div aria-hidden className="absolute -bottom-2 right-[8%] -z-10 hidden h-[45%] w-[9%] -skew-x-[14deg] bg-gradient-to-b from-brand-500 to-brand-700 opacity-90 lg:block" />
           <div aria-hidden className="absolute -bottom-2 right-[2%] -z-10 hidden h-[22%] w-[7%] skew-x-[14deg] bg-gradient-to-b from-brand-200 to-sand opacity-90 lg:block" />
           <div className="mx-auto w-full max-w-7xl px-5 pb-8 text-white sm:px-10 sm:pb-14">
-            <p className="eyebrow animate-rise text-sky">AZPO Estate</p>
-            <h1 className="mt-3 border-l-4 border-sky pl-4 text-5xl font-bold leading-[0.95] tracking-[-0.045em] sm:text-7xl">
-              {tr("О компании", "About")} <span className="font-light">Azpo</span>
+            <p className="eyebrow animate-rise text-sky">{tr("О компании", "About us")}</p>
+            <h1 className="mt-3 max-w-4xl text-balance border-l-4 border-sky pl-4 text-4xl font-bold leading-[1] tracking-[-0.04em] sm:text-6xl">
+              {tr("Агентство недвижимости AZPO Estate", "AZPO Estate property agency")} <span className="font-light">{tr("в Турции с 2003 года", "in Turkey since 2003")}</span>
             </h1>
             <p className="mt-5 max-w-xl animate-rise text-lg text-white/85 [animation-delay:120ms] sm:text-2xl">{tr("Ваш путь к выгодным инвестициям и дому мечты", "Your path to profitable investment and your dream home")}</p>
           </div>
@@ -100,10 +100,14 @@ export default async function About({ params }: Props) {
           <div>
             <SectionHead n="01" kicker={tr("О компании", "About us")} title={en ? <>In the <span className="slant">Turkish</span> market since 2003</> : <>На рынке <span className="slant">Турции</span> с 2003 года</>} />
             <p className="text-lg leading-relaxed text-brand-500 sm:text-xl">
-              {tr("С 2003 года Azpo занимает лидирующие позиции на рынке недвижимости Турции, помогая тысячам клиентов приобретать дома мечты и делать прибыльные инвестиции. Выбирая Azpo, Вы доверяете не просто агентству — Вы становитесь партнёром команды, которая делает всё, чтобы Ваш путь к недвижимости был комфортным, безопасным и успешным.", "Since 2003 Azpo has been a leader in the Turkish property market, helping thousands of clients buy their dream homes and make profitable investments. When you choose Azpo, you are not just trusting an agency: you become a partner of a team that does everything to make your path to property comfortable, safe and successful.")}
+              {tr("С 2003 года AZPO занимает лидирующие позиции на рынке недвижимости Турции, помогая тысячам клиентов приобретать дома мечты и делать прибыльные инвестиции. Выбирая AZPO, Вы доверяете не просто агентству — Вы становитесь партнёром команды, которая делает всё, чтобы Ваш путь к недвижимости был комфортным, безопасным и успешным.", "Since 2003 AZPO has been a leader in the Turkish property market, helping thousands of clients buy their dream homes and make profitable investments. When you choose AZPO, you are not just trusting an agency: you become a partner of a team that does everything to make your path to property comfortable, safe and successful.")}
             </p>
             <p className="mt-5 leading-relaxed text-ink/75">
               {tr("Мы понимаем, что покупка недвижимости — это важный этап в жизни, и стремимся сделать этот процесс максимально простым. От первого обращения и просмотров объектов до переговоров и оформления документов, мы сопровождаем Вас на каждом этапе, предоставляя поддержку и профессиональные рекомендации.", "We understand that buying property is an important step in life, and we aim to make the process as simple as possible. From your first enquiry and viewings to negotiations and paperwork, we support you at every stage with help and professional advice.")}
+            </p>
+            <p className="mt-6 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[20px] bg-white px-4 py-3 text-sm text-slate-600">
+              <span className="font-bold text-ink">{tr("Лицензия № 0703734", "Licence no. 0703734")}</span>
+              <span>{tr("Taşınmaz Ticareti Yetki Belgesi, разрешение Министерства торговли Турции на сделки с недвижимостью", "Taşınmaz Ticareti Yetki Belgesi, the Turkish Ministry of Trade's authorisation for property transactions")}</span>
             </p>
           </div>
           <div className="grid grid-cols-6 grid-rows-[repeat(4,92px)] gap-2 sm:grid-rows-[repeat(4,120px)] sm:gap-3">
@@ -134,7 +138,7 @@ export default async function About({ params }: Props) {
 
       {/* ───────────── Why AZPO ───────────── */}
       <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 sm:pt-28">
-        <SectionHead n="03" kicker={tr("Наши ценности", "Our values")} title={en ? <>Why work with <span className="slant">Azpo Estate</span>?</> : <>Зачем работать с <span className="slant">Azpo Estate</span>?</>} />
+        <SectionHead n="03" kicker={tr("Наши ценности", "Our values")} title={en ? <>Why work with <span className="slant">AZPO Estate</span>?</> : <>Зачем работать с <span className="slant">AZPO Estate</span>?</>} />
         <div className="relative pr-0 lg:pr-48">
           <div aria-hidden className="absolute bottom-0 right-16 hidden h-full w-28 -skew-x-[20deg] rounded-[40px_0_40px_0] bg-brand-500 lg:block" />
           <div aria-hidden className="absolute bottom-0 right-0 hidden h-1/2 w-24 skew-x-[15deg] rounded-[0_20px_0_20px] bg-sky lg:block" />
@@ -146,7 +150,7 @@ export default async function About({ params }: Props) {
 
       {/* ───────────── Gallery ───────────── */}
       <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 sm:pt-28">
-        <SectionHead n="04" kicker={tr("Azpo галерея", "Azpo gallery")} title={en ? <>Inside our <span className="slant">offices</span></> : <>Наши <span className="slant">офисы</span> изнутри</>} align="right" />
+        <SectionHead n="04" kicker={tr("Галерея AZPO", "AZPO gallery")} title={en ? <>Inside our <span className="slant">offices</span></> : <>Наши <span className="slant">офисы</span> изнутри</>} align="right" />
         <div className="columns-2 gap-2 sm:gap-3 lg:columns-3">
           {GALLERY.map((src, i) => (
             <div key={src} className={`reveal relative mb-2 break-inside-avoid overflow-hidden sm:mb-3 ${i % 2 ? "rounded-[20px]" : "rounded-[20px]"} ${i % 3 === 0 ? "aspect-[3/4]" : "aspect-[4/3]"}`}>
@@ -162,7 +166,7 @@ export default async function About({ params }: Props) {
           n="05"
           kicker={tr("Наши отделения", "Our branches")}
           title={en ? <>Two offices on the <span className="slant">coast</span></> : <>Два офиса на <span className="slant">побережье</span></>}
-          sub={tr("Наши обязательства не заканчиваются после покупки недвижимости. Мы предоставляем широкий спектр послепродажных услуг, включая управление недвижимостью, координацию ремонта и помощь с юридическими документами. В Azpo мы не просто продаём квартиры — мы строим долгосрочные отношения, основанные на доверии, внимании к деталям и искренней заботе о Ваших интересах.", "Our commitment doesn't end when you buy a property. We offer a wide range of after-sales services, including property management, renovation coordination and help with legal documents. At Azpo we don't just sell apartments: we build long-term relationships based on trust, attention to detail and genuine care for your interests.")}
+          sub={tr("Наши обязательства не заканчиваются после покупки недвижимости. Мы предоставляем широкий спектр послепродажных услуг, включая управление недвижимостью, координацию ремонта и помощь с юридическими документами. В AZPO мы не просто продаём квартиры — мы строим долгосрочные отношения, основанные на доверии, внимании к деталям и искренней заботе о Ваших интересах.", "Our commitment doesn't end when you buy a property. We offer a wide range of after-sales services, including property management, renovation coordination and help with legal documents. At AZPO we don't just sell apartments: we build long-term relationships based on trust, attention to detail and genuine care for your interests.")}
         />
         <BranchTabs label={tr("Офисы", "Offices")} tabs={branches.map((b) => ({ id: b.id, label: b.city }))}>
           {branches.map((b) => (
@@ -206,7 +210,7 @@ export default async function About({ params }: Props) {
           kicker={tr("Наша команда", "Our team")}
           title={en ? <>The people who <span className="slant">handle</span> your purchase</> : <>Люди, которые <span className="slant">ведут</span> вашу сделку</>}
           align="right"
-          sub={tr("Доверие и прозрачность — основа нашего бизнеса. Выбирая Azpo, Вы сотрудничаете с командой, которая ставит Ваши интересы на первое место. Мы здесь, чтобы помочь Вам принимать взвешенные решения, делать ценные инвестиции и достигать Ваших целей.", "Trust and transparency are the basis of our business. When you choose Azpo, you work with a team that puts your interests first. We are here to help you make informed decisions, invest wisely and reach your goals.")}
+          sub={tr("Доверие и прозрачность — основа нашего бизнеса. Выбирая AZPO, Вы сотрудничаете с командой, которая ставит Ваши интересы на первое место. Мы здесь, чтобы помочь Вам принимать взвешенные решения, делать ценные инвестиции и достигать Ваших целей.", "Trust and transparency are the basis of our business. When you choose AZPO, you work with a team that puts your interests first. We are here to help you make informed decisions, invest wisely and reach your goals.")}
         />
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
           {TEAM.map((m) => ({ ...m, name: en ? m.nameEn : m.name, role: en ? m.roleEn : m.role })).map(({ name, role, photo }, i) => (

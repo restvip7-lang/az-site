@@ -144,7 +144,7 @@ export default async function Transfer({ params }: Props) {
                 <Image src="/img/about/branch/antalya/antalya-3.webp" alt={tr("Минивэн AZPO у офиса в Анталии", "AZPO minivan at the Antalya office")} fill sizes="(max-width: 1024px) 40vw, 280px" className="object-cover object-right" />
               </div>
               <div className="relative col-span-2 overflow-hidden rounded-[22px]">
-                <Image src="/img/about/branch/alanya/13.webp" alt={tr("Машина AZPO Group", "AZPO Group car")} fill sizes="(max-width: 1024px) 40vw, 280px" className="object-cover" />
+                <Image src="/img/about/branch/alanya/13.webp" alt={tr("Машина AZPO Estate", "AZPO Estate car")} fill sizes="(max-width: 1024px) 40vw, 280px" className="object-cover" />
               </div>
             </div>
             <div>

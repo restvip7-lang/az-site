@@ -103,7 +103,7 @@ export default async function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col gap-3 border-t border-white/15 pt-5 text-[13px] text-white/70 sm:flex-row sm:items-center">
-          <span>© AZPO Estate, {tr("с 2003 года", "since 2003")} · {tr("ИНН", "Tax no.")} 1270957690</span>
+          <span>© AZPO Estate, {tr("с 2003 года", "since 2003")} · {tr("ИНН", "Tax no.")} 1270957690 · {tr("Лицензия", "Licence")} 0703734</span>
           <Link href={R.privacy} className="underline-offset-2 hover:text-white hover:underline sm:ml-auto">{tr("Политика конфиденциальности", "Privacy policy")}</Link>
           <a href="https://azpohealth.com" target="_blank" rel="noopener" className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 transition-colors hover:bg-white/20">
             <Image src="/brand/azpo-health.webp" alt="" width={18} height={18} />AZPO Health · {tr("медицина в Турции", "medical care in Turkey")}

@@ -31,8 +31,8 @@ export default async function Reviews({ params }: Props) {
     <div className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6">
       <Breadcrumbs items={[{ name: tr("Главная", "Home"), href: R.home }, { name: tr("Отзывы", "Reviews"), href: R.reviews }]} />
       <header className="mb-10 sm:mb-14">
-        <p className="eyebrow text-brand-500">{tr("Отзывы клиентов", "Client reviews")}</p>
-        <h1 className="mt-3 max-w-3xl text-balance text-4xl font-bold leading-[1] tracking-[-0.04em] text-ink sm:text-6xl">{en ? <>Clients <span className="slant">trust</span> us</> : <>Нам <span className="slant">доверяют</span></>}</h1>
+        <p className="eyebrow text-brand-500">{tr("Нам доверяют", "Clients trust us")}</p>
+        <h1 className="mt-3 max-w-3xl text-balance text-4xl font-bold leading-[1] tracking-[-0.04em] text-ink sm:text-6xl">{en ? <>Client reviews of <span className="slant">AZPO Estate</span></> : <>Отзывы клиентов об <span className="slant">AZPO Estate</span></>}</h1>
         <ul className="mt-6 grid gap-3 sm:grid-cols-3">
           {RATINGS.map((r) => (
             <li key={r.id}>
