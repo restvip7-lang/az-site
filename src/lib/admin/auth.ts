@@ -10,7 +10,7 @@ import { db } from "@/lib/db";
 const scrypt = promisify(scryptCb) as (pw: string, salt: string, len: number, opts: object) => Promise<Buffer>;
 const COOKIE = "azpo_admin";
 const SESSION_DAYS = 7; // the longest one sign-in lasts
-const IDLE_HOURS = 12; // a sign-in ends after this long without activity
+export const IDLE_HOURS = 72; // a sign-in ends after this long without activity (3 days)
 const CONFIRM_MINUTES = 15; // staff changes need the password again after this long
 
 /** Hash of the one-time code that creates the first (owner) account; useless once any staff account exists. */

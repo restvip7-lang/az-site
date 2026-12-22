@@ -73,7 +73,7 @@ export default async function StaffPage() {
       </section>
       <section className="adm-card mt-6 max-w-xl">
         <h2 className="adm-h2">Входы на других устройствах</h2>
-        <p className="mt-1 text-sm text-slate-600">Если входили с чужого компьютера или потеряли телефон, завершите все входы, кроме этого. Без действий вход и так заканчивается через 12 часов.</p>
+        <p className="mt-1 text-sm text-slate-600">Если входили с чужого компьютера или потеряли телефон, завершите все входы, кроме этого. Без действий вход и так заканчивается через 3 дня, а самое долгое держится неделю.</p>
         <ActionForm action={endSessionsAction} className="mt-4">
           <Submit busy="Завершаю…">Выйти на всех других устройствах</Submit>
         </ActionForm>

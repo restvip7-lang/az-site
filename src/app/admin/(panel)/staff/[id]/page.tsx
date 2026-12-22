@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { PASSWORD_MIN, isConfirmed, requireStaff, type Staff } from "@/lib/admin/auth";
+import { IDLE_HOURS, PASSWORD_MIN, isConfirmed, requireStaff, type Staff } from "@/lib/admin/auth";
 import { deleteStaffAction, endSessionsAction, inviteStaffAction, updateStaffAction } from "../../../actions";
 import { ActionForm, ConfirmButton, Submit } from "@/components/admin/AdminUI";
 import PageHead from "@/components/admin/PageHead";
@@ -17,7 +17,7 @@ export default async function EditStaff({ params }: { params: Promise<{ id: stri
   if (!s) notFound();
   const self = s.id === me.id;
   const [{ n, seen }] = await sql<{ n: number; seen: Date | null }[]>`
-    select count(*)::int as n, max(last_seen) as seen from sessions where staff_id = ${s.id} and expires_at > now() and last_seen > now() - interval '12 hours'`;
+    select count(*)::int as n, max(last_seen) as seen from sessions where staff_id = ${s.id} and expires_at > now() and last_seen > now() - make_interval(hours => ${IDLE_HOURS})`;
   const back = { href: "/admin/staff/", label: "Все сотрудники" };
   if (!(await isConfirmed())) {
     return (

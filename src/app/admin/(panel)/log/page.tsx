@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { isConfirmed, requireStaff, sessionHash } from "@/lib/admin/auth";
+import { IDLE_HOURS, isConfirmed, requireStaff, sessionHash } from "@/lib/admin/auth";
 import { endOneSessionAction } from "../../actions";
 import PageHead from "@/components/admin/PageHead";
 
@@ -61,7 +61,7 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ st
   const sessions = await sql<Session[]>`
     select x.id::text, s.name, s.email, x.ip, x.agent, x.created_at, x.last_seen, x.token_hash = ${(await sessionHash()) ?? ""} as mine
     from sessions x join staff s on s.id = x.staff_id
-    where x.expires_at > now() and x.last_seen > now() - interval '12 hours' order by x.last_seen desc`;
+    where x.expires_at > now() and x.last_seen > now() - make_interval(hours => ${IDLE_HOURS}) order by x.last_seen desc`;
   const rows = await sql<Entry[]>`
     select a.id::text, a.at, a.who, s.name, a.staff_id, a.action, a.target, a.ip from audit_log a left join staff s on s.id = a.staff_id
     ${staff ? sql`where a.staff_id = ${staff}` : sql``} order by a.at desc limit 300`;
