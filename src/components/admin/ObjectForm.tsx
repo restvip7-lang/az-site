@@ -7,6 +7,7 @@ import {
   withExtras, type DistanceKey, type FormState,
 } from "@/lib/admin/forms";
 import { ActionForm, PhotoField, Submit } from "./AdminUI";
+import ObjectAi from "./ObjectAi";
 
 export interface ObjectValues {
   id?: number;
@@ -214,6 +215,7 @@ export default function ObjectForm({ action, values, options }: { action: (s: Fo
         </section>
 
         <section className="adm-card space-y-5">
+          <ObjectAi />
           <label className="block">
             <span className="adm-label">Описание</span>
             <textarea name="description" rows={10} defaultValue={values.description} className="adm-input leading-relaxed" placeholder="Расположение, инфраструктура комплекса, условия покупки. Каждый абзац с новой строки." />
