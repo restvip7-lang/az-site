@@ -383,7 +383,7 @@ export async function saveSeoAction(_: FormState, fd: FormData): Promise<FormSta
   }
   await audit(me, "seo_save", path);
   revalidateTag("seo");
-  revalidatePath("/admin/seo/");
+  revalidatePath("/admin/seo/", "layout");
   return { ok: `Сохранено для ${path}. Страница обновится на сайте в течение минуты.` };
 }
 
@@ -393,7 +393,7 @@ export async function deleteSeoAction(fd: FormData) {
   await sql`delete from seo_pages where path = ${str(fd, "path")}`;
   await audit(me, "seo_delete", str(fd, "path"));
   revalidateTag("seo");
-  revalidatePath("/admin/seo/");
+  revalidatePath("/admin/seo/", "layout");
 }
 
 export async function saveRedirectAction(_: FormState, fd: FormData): Promise<FormState> {

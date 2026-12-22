@@ -1,79 +1,74 @@
 import Link from "next/link";
-import { canChange, requireArea } from "@/lib/admin/auth";
-import ReadOnly from "@/components/admin/ReadOnly";
-import { listSeo, normalisePath } from "@/lib/admin/seo";
-import { deleteSeoAction, saveSeoAction } from "../../actions";
-import { ActionForm, ConfirmButton, Submit } from "@/components/admin/AdminUI";
-import PageHead, { fmtDate } from "@/components/admin/PageHead";
+import { requireArea } from "@/lib/admin/auth";
+import { listSeo } from "@/lib/admin/seo";
+import { LANDING_GROUPS, landings, type LandingGroup } from "@/lib/admin/landings";
+import PageHead from "@/components/admin/PageHead";
+import Tabs, { SeoTabs } from "@/components/admin/Tabs";
 
-export const metadata = { title: "SEO-тексты" };
+export const metadata = { title: "Посадочные страницы" };
+const PER_PAGE = 50;
 
-export default async function Seo({ searchParams }: { searchParams: Promise<{ path?: string }> }) {
-  const me = await requireArea("seo");
-  const rows = await listSeo();
-  const want = (await searchParams).path;
-  const edit = want ? rows.find((r) => r.path === normalisePath(want)) : undefined;
-  const v = edit ?? { path: want ? normalisePath(want) : "", title: "", description: "", h1: "", intro: "", noindex: false };
+/** Every page of the site that is indexed, by kind; a click opens its SEO texts. */
+export default async function Landings({ searchParams }: { searchParams: Promise<{ g?: string; q?: string; page?: string }> }) {
+  await requireArea("seo");
+  const sp = await searchParams;
+  const [all, own] = await Promise.all([landings(), listSeo()]);
+  const ownBy = new Map(own.map((r) => [r.path, r]));
+  const group: LandingGroup = LANDING_GROUPS.find(([g]) => g === sp.g)?.[0] ?? "pages";
+  const q = (sp.q ?? "").trim().toLowerCase().slice(0, 100);
+  // A search looks through all kinds of pages at once.
+  const found = q ? all.filter((l) => l.name.toLowerCase().includes(q) || l.path.includes(q)) : all.filter((l) => l.group === group);
+  const pages = Math.max(1, Math.ceil(found.length / PER_PAGE));
+  const page = Math.min(pages, Math.max(1, Number(sp.page) || 1));
+  const rows = found.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const href = (p: number) => `/admin/seo/?${new URLSearchParams({ ...(q ? { q } : { g: group }), ...(p > 1 ? { page: String(p) } : {}) })}`;
   return (
     <>
-      <PageHead title="SEO-тексты страниц" sub="Свой title, description, H1 и вводный текст для любой страницы сайта: подборки, районы, услуги, главная. Пустое поле — остаётся текст, который сайт составляет сам." />
-      <ReadOnly when={!canChange(me, "seo")}>
-      <section className="adm-card mb-6 max-w-3xl">
-        <h2 className="adm-h2">{edit ? "Изменить" : "Добавить страницу"}</h2>
-        <ActionForm key={v.path} action={saveSeoAction} className="mt-4 space-y-4">
-          <label className="block">
-            <span className="adm-label">Адрес страницы *</span>
-            <input name="path" required defaultValue={v.path} placeholder="/ru/turkey/alanya/mahmutlar/" className="adm-input font-mono text-sm" />
-            <span className="adm-hint">Скопируйте из адресной строки, можно вместе с доменом.</span>
-          </label>
-          <label className="block">
-            <span className="adm-label">Title</span>
-            <input name="title" defaultValue={v.title ?? ""} maxLength={120} className="adm-input" />
-          </label>
-          <label className="block">
-            <span className="adm-label">Description</span>
-            <textarea name="description" rows={2} defaultValue={v.description ?? ""} maxLength={300} className="adm-input" />
-          </label>
-          <label className="block">
-            <span className="adm-label">H1</span>
-            <input name="h1" defaultValue={v.h1 ?? ""} maxLength={150} className="adm-input" />
-          </label>
-          <label className="block">
-            <span className="adm-label">Вводный текст под заголовком</span>
-            <textarea name="intro" rows={4} defaultValue={v.intro ?? ""} className="adm-input" />
-          </label>
-          <label className="flex items-center gap-3 text-sm font-bold text-ink">
-            <input type="checkbox" name="noindex" defaultChecked={v.noindex} className="h-5 w-5 accent-brand-500" /> Закрыть страницу от индексации (noindex)
-          </label>
-          <div className="flex gap-3">
-            <Submit>Сохранить</Submit>
-            {edit && <Link href="/admin/seo/" className="adm-btn adm-btn-ghost">Новая страница</Link>}
-          </div>
-        </ActionForm>
-      </section>
-      {rows.length > 0 && (
+      <PageHead title="SEO" sub="Посадочные страницы сайта, которые видят поисковики. Нажмите на страницу, чтобы задать ей свой title, description, H1 и вводный текст." />
+      <SeoTabs at="landings" redirects />
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        {!q && <Tabs sub label="Виды страниц" items={LANDING_GROUPS.map(([g, label]) => ({ href: `/admin/seo/?g=${g}`, label, count: all.filter((l) => l.group === g).length, active: g === group }))} />}
+        <form className="flex w-full max-w-md gap-2" role="search">
+          <input name="q" defaultValue={q} placeholder="Махмутлар, виллы, у моря…" aria-label="Найти страницу" className="adm-input !py-2" />
+          {!q && <input type="hidden" name="g" value={group} />}
+          <button type="submit" className="adm-btn adm-btn-ghost shrink-0 !py-2">Найти</button>
+        </form>
+      </div>
+      {q && <p className="mb-3 text-sm text-slate-600">Найдено: {found.length}. <Link href={`/admin/seo/?g=${group}`} className="font-bold text-brand-500 hover:underline">Сбросить поиск</Link></p>}
+      {rows.length === 0 ? (
+        <div className="adm-card text-slate-600">Ничего не нашлось.</div>
+      ) : (
         <div className="adm-card overflow-x-auto p-2 sm:p-3">
           <table className="adm-table min-w-[640px]">
-            <thead><tr><th>Страница</th><th>Что задано</th><th>Изменено</th><th /></tr></thead>
+            <thead><tr><th>Страница</th>{group !== "pages" || q ? <th>Объектов</th> : null}<th>Тексты</th></tr></thead>
             <tbody>
-              {rows.map((r) => (
-                <tr key={r.path}>
-                  <td><Link href={`/admin/seo/?path=${encodeURIComponent(r.path)}`} className="font-mono text-xs font-bold text-brand-500 hover:underline">{r.path}</Link></td>
-                  <td className="text-slate-600">{[r.title && "title", r.description && "description", r.h1 && "H1", r.intro && "текст", r.noindex && "noindex"].filter(Boolean).join(", ")}</td>
-                  <td className="whitespace-nowrap text-slate-500">{fmtDate(r.updated_at)}</td>
-                  <td className="text-right">
-                    <form action={deleteSeoAction}>
-                      <input type="hidden" name="path" value={r.path} />
-                      <ConfirmButton message={`Убрать настройки для ${r.path}? Вернутся тексты, которые сайт составляет сам.`} className="adm-btn adm-btn-danger px-3 py-1.5 text-xs">Убрать</ConfirmButton>
-                    </form>
-                  </td>
-                </tr>
-              ))}
+              {rows.map((l) => {
+                const o = ownBy.get(l.path);
+                return (
+                  <tr key={l.path}>
+                    <td>
+                      <Link href={`/admin/seo/edit/?path=${encodeURIComponent(l.path)}`} className="font-bold text-ink hover:text-brand-500 hover:underline">{o?.h1 || l.name}</Link>
+                      <span className="mt-0.5 block font-mono text-xs text-slate-500">{l.path}</span>
+                    </td>
+                    {group !== "pages" || q ? <td className="tabular-nums text-slate-600">{l.count ?? "—"}</td> : null}
+                    <td>
+                      {o ? <span className="adm-badge bg-emerald-50 text-emerald-800" data-tip="Заданы свои тексты, сайт показывает их">Свои</span> : <span className="adm-badge bg-slate-100 text-slate-600" data-tip="Тексты пишет сам сайт">Автоматические</span>}
+                      {o?.noindex && <span className="adm-badge ml-1.5 bg-amber-50 text-amber-800" data-tip="Страница закрыта от поисковиков">noindex</span>}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       )}
-      </ReadOnly>
+      {pages > 1 && (
+        <nav aria-label="Страницы списка" className="mt-5 flex flex-wrap gap-2">
+          {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
+            <Link key={p} href={href(p)} aria-current={p === page ? "page" : undefined} className={`flex h-9 min-w-9 items-center justify-center rounded-full px-3 text-sm font-bold tabular-nums ${p === page ? "bg-brand-500 text-white" : "bg-white text-brand-500 ring-1 ring-brand-500/20 hover:ring-brand-500/50"}`}>{p}</Link>
+          ))}
+        </nav>
+      )}
     </>
   );
 }

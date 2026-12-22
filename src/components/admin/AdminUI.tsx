@@ -77,32 +77,59 @@ export function ConfirmButton({ children, message, className = "adm-btn adm-btn-
   );
 }
 
-const NAV: [string, string, Area | null][] = [
-  ["/admin/", "Обзор", null],
-  ["/admin/leads/", "Заявки", "leads"],
-  ["/admin/objects/", "Объекты", "objects"],
-  ["/admin/articles/", "Статьи и новости", "articles"],
-  ["/admin/seo/", "SEO-тексты", "seo"],
-  ["/admin/redirects/", "Редиректы", "redirects"],
+interface NavItem { href: string; label: string; area?: Area; owner?: boolean; children?: NavItem[] }
+
+/** The menu by groups: everything about objects under «Объекты», about search engines under «SEO», and so on. */
+const NAV: NavItem[] = [
+  { href: "/admin/", label: "Обзор" },
+  { href: "/admin/leads/", label: "Заявки", area: "leads" },
+  { href: "/admin/objects/", label: "Объекты", area: "objects" },
+  { href: "/admin/articles/", label: "Статьи и новости", area: "articles" },
+  {
+    href: "/admin/seo/", label: "SEO", area: "seo", children: [
+      { href: "/admin/seo/", label: "Посадочные страницы" },
+      { href: "/admin/seo/texts/", label: "Свои тексты" },
+      { href: "/admin/redirects/", label: "Редиректы", area: "redirects" },
+    ],
+  },
 ];
 
 /** The sections this staff member sees; the staff page is "Мой пароль" for everyone but owners. */
 export function AdminNav({ areas, owner }: { areas: Area[]; owner: boolean }) {
   const path = usePathname();
-  const items = [
-    ...NAV.filter(([, , a]) => !a || areas.includes(a)),
-    ["/admin/staff/", owner ? "Сотрудники" : "Мой пароль"] as const,
-    ...(owner ? [["/admin/log/", "Журнал"] as const] : []),
-  ];
+  const team: NavItem = owner
+    ? { href: "/admin/staff/", label: "Команда", children: [{ href: "/admin/staff/", label: "Сотрудники" }, { href: "/admin/log/", label: "Журнал входов и действий" }] }
+    : { href: "/admin/staff/", label: "Мой пароль" };
+  const allowed = (i: NavItem) => !i.area || areas.includes(i.area);
+  const items = [...NAV.filter(allowed), team];
+  const here = (href: string) => (href === "/admin/" ? path === "/admin/" || path === "/admin" : path.startsWith(href));
+  // A group is open when one of its pages is open; the redirects page belongs to SEO though its address does not.
+  const inGroup = (i: NavItem) => here(i.href) || !!i.children?.some((c) => here(c.href));
+  const link = "block whitespace-nowrap rounded-[14px_4px_14px_4px] px-3.5 py-2.5 text-sm font-bold transition-colors duration-150";
   return (
     <nav aria-label="Разделы админки" className="flex gap-1 overflow-x-auto lg:flex-col">
-      {items.map(([href, label]) => {
-        const active = href === "/admin/" ? path === "/admin/" || path === "/admin" : path.startsWith(href);
+      {items.map((i) => {
+        const open = inGroup(i);
+        const kids = i.children?.filter(allowed);
+        // The exact page among the group's pages: the longest address that matches.
+        const current = kids?.filter((c) => here(c.href)).sort((a, b) => b.href.length - a.href.length)[0];
         return (
-          <Link key={href} href={href} aria-current={active ? "page" : undefined}
-            className={`whitespace-nowrap rounded-[14px_4px_14px_4px] px-3.5 py-2.5 text-sm font-bold transition-colors duration-150 ${active ? "bg-white text-brand-500" : "text-white/80 hover:bg-white/10 hover:text-white"}`}>
-            {label}
-          </Link>
+          <div key={i.label} className="contents lg:block">
+            <Link href={i.href} aria-current={open && !kids ? "page" : undefined}
+              className={`${link} ${open ? (kids ? "text-white" : "bg-white text-brand-500") : "text-white/80 hover:bg-white/10 hover:text-white"}`}>
+              {i.label}
+            </Link>
+            {open && kids && (
+              <div className="contents lg:mb-1 lg:ml-3 lg:block lg:border-l lg:border-white/20 lg:pl-2">
+                {kids.map((c) => (
+                  <Link key={c.href} href={c.href} aria-current={c === current ? "page" : undefined}
+                    className={`${link} !py-2 font-semibold ${c === current ? "bg-white text-brand-500" : "text-white/75 hover:bg-white/10 hover:text-white"}`}>
+                    {c.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
         );
       })}
     </nav>
