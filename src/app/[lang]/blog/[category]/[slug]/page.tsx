@@ -88,6 +88,8 @@ export default async function ArticlePage({ params }: Props) {
   }
   const c = CATEGORY_BY_SLUG[a.category];
   const url = blogPath(a.category, a.slug);
+  // Shown when the text changed well after publication (old posts rewritten for the current rules).
+  const updated = a.published_at && a.updated_at.getTime() - a.published_at.getTime() > 30 * 86_400_000;
   const blocks = parseBlocks(a.body);
   const toc = outline(blocks);
   // Posts moved from WordPress often have the opening paragraph as their excerpt: show it once.
@@ -130,7 +132,8 @@ export default async function ArticlePage({ params }: Props) {
           <p className="eyebrow animate-rise text-brand-500"><Link href={blogPath(c.slug)} className="hover:underline">{c.name}</Link></p>
           <h1 className="mt-4 animate-rise text-balance text-[2rem] font-bold leading-[1.05] tracking-[-0.035em] text-ink [animation-delay:60ms] sm:text-5xl">{a.title}</h1>
           <p className="mt-5 animate-rise text-sm font-bold text-slate-500 [animation-delay:120ms]">
-            <time dateTime={a.published_at?.toISOString()}>{articleDate(a.published_at)}</time> · {readingMinutes(a.body)} мин чтения{a.author ? ` · ${a.author}` : ""}
+            <time dateTime={a.published_at?.toISOString()}>{articleDate(a.published_at)}</time>
+            {updated && <> · обновлено <time dateTime={a.updated_at.toISOString()}>{articleDate(a.updated_at)}</time></>} · {readingMinutes(a.body)} мин чтения{a.author ? ` · ${a.author}` : ""}
           </p>
         </header>
 

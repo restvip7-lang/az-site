@@ -204,6 +204,7 @@ export const STRINGS: [string, string, string][] = [
   ["Все города", "Tüm şehirler", "All cities"],
   ["Любой статус", "Her durum", "Any status"],
   ["Проданные", "Satılanlar", "Sold"],
+  ["На сайте без типа", "Sitede, türü yok", "On the site, no type"],
   ["Откуда", "Kaynak", "Source"],
   ["С azpo.ru", "azpo.ru'dan", "From azpo.ru"],
   ["Добавлены здесь", "Burada eklenenler", "Added here"],

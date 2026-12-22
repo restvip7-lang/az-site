@@ -84,7 +84,8 @@ export interface RemovedObject {
 export interface ObjectFilter {
   q?: string;
   city?: string;
-  status?: "published" | "sold" | "draft";
+  /** notype: on the site without a property type, shown there as «Недвижимость». */
+  status?: "published" | "sold" | "draft" | "notype";
   source?: "azpo" | "own";
   page?: number;
 }
@@ -99,7 +100,7 @@ export async function listObjects(f: ObjectFilter = {}) {
     where true
     ${q ? (id ? sql`and id = ${id}` : sql`and (title ilike ${"%" + q + "%"} or developer ilike ${"%" + q + "%"} or district ilike ${"%" + q + "%"})`) : sql``}
     ${f.city ? sql`and city = ${f.city}` : sql``}
-    ${f.status === "published" ? sql`and published and sold_at is null` : f.status === "sold" ? sql`and published and sold_at is not null` : f.status === "draft" ? sql`and not published` : sql``}
+    ${f.status === "published" ? sql`and published and sold_at is null` : f.status === "sold" ? sql`and published and sold_at is not null` : f.status === "draft" ? sql`and not published` : f.status === "notype" ? sql`and published and coalesce(cardinality(types), 0) = 0` : sql``}
     ${f.source === "azpo" ? sql`and source = ${SOURCE_AZPO}` : f.source === "own" ? sql`and source is null` : sql``}`;
   const page = Math.max(1, f.page ?? 1);
   const [rows, [{ n }]] = await Promise.all([

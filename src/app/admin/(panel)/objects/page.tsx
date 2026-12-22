@@ -30,7 +30,7 @@ export default async function Objects({ searchParams }: { searchParams: Promise<
   const filter: ObjectFilter = {
     q: sp.q?.slice(0, 100),
     city: sp.city && CITIES[sp.city] ? sp.city : undefined,
-    status: sp.status === "published" || sp.status === "sold" || sp.status === "draft" ? sp.status : undefined,
+    status: sp.status === "published" || sp.status === "sold" || sp.status === "draft" || sp.status === "notype" ? sp.status : undefined,
     source: sp.source === "azpo" || sp.source === "own" ? sp.source : undefined,
     page: Math.max(1, Number(sp.page) || 1),
   };
@@ -70,6 +70,7 @@ export default async function Objects({ searchParams }: { searchParams: Promise<
             <option value="draft">{t("Черновики")}</option>
             <option value="published">{t("На сайте")}</option>
             <option value="sold">{t("Проданные")}</option>
+            <option value="notype">{t("На сайте без типа")}</option>
           </select>
         </label>
         <label>

@@ -60,7 +60,7 @@ const loadRedirects = unstable_cache(
     const sql = await db();
     return [...(await sql<RedirectRow[]>`select * from redirects`)];
   }),
-  ["redirects-v1"],
+  ["redirects-v2"],
   { revalidate: 600, tags: ["redirects"] },
 );
 

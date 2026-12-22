@@ -53,7 +53,7 @@ const loadPublished = unstable_cache(
       return [];
     }
   },
-  ["published-articles-v4"],
+  ["published-articles-v5"],
   { revalidate: 600, tags: ["articles"] },
 );
 

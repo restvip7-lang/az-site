@@ -4,6 +4,7 @@ import type { TransactionSql } from "postgres";
 import guides from "@/content/area-guides.json";
 import guideFixes from "@/content/area-guides-fixes.json";
 import oldBlog from "@/content/old-blog.json";
+import { LAWS_2026, MOVE_TO_LAWS } from "@/content/laws-2026";
 
 export type Migration = string | ((tx: TransactionSql) => Promise<unknown>);
 
@@ -380,4 +381,29 @@ export const MIGRATIONS: Migration[] = [
   `alter table leads add column if not exists source jsonb;`,
   // 21: object 147's starting price was entered without the thousands (450 instead of 450 000).
   `update objects set price = 450000, updated_at = now() where id = 147 and price = 450;`,
+  // 22: the old blog's residence permit and purchase guides rewritten for 2026 (only where the imported text was not
+  // edited since), and its paperwork articles moved from the news to «Законы и оформление» with 301s.
+  async (tx) => {
+    for (const a of LAWS_2026) {
+      const old = oldBlog.find((o) => o.slug === a.slug);
+      if (!old) continue;
+      await tx`
+        update articles set title = ${a.title}, seo_title = ${a.seo_title}, seo_description = ${a.seo_description},
+          excerpt = ${a.excerpt}, body = ${a.body}, updated_at = now()
+        where slug = ${a.slug} and body = ${old.body}`;
+    }
+    for (const slug of MOVE_TO_LAWS) {
+      const moved = await tx`
+        update articles set category = 'laws'
+        where category = 'news' and slug = ${slug}
+          and not exists (select 1 from articles where category = 'laws' and slug = ${slug})
+        returning id`;
+      if (!moved.length) continue;
+      const from = `/ru/blog/news/${slug}/`;
+      const to = `/ru/blog/laws/${slug}/`;
+      await tx`update redirects set to_path = ${to} where to_path = ${from}`;
+      await tx`insert into redirects (from_path, to_path) values (${from}, ${to}) on conflict (from_path) do update set to_path = excluded.to_path`;
+      await tx`update articles set body = replace(body, ${`](${from})`}, ${`](${to})`}) where strpos(body, ${`](${from})`}) > 0`;
+    }
+  },
 ];
