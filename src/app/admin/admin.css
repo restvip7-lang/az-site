@@ -85,9 +85,12 @@ select.adm-input {
 
 /* Code from an authenticator app: six underlined slots, a monospace digit on each (spacing = slot pitch). */
 .adm-code {
-  --slot: 1.6em; --pad: 1rem;
-  width: calc(6 * var(--slot) + 2 * var(--pad));
-  padding: 0.55rem var(--pad) 0.8rem calc(var(--pad) + (var(--slot) - 1ch) / 2);
+  --slot: 1.6em; --pad: 1rem; --half: calc((var(--slot) - 1ch) / 2);
+  /* Six digits fill six slots (letter-spacing follows the last one too) plus 2px for the caret,
+     so the field never scrolls and hides the first digit. The right padding gives back that extra space. */
+  box-sizing: content-box;
+  width: calc(6 * var(--slot) + 2px);
+  padding: 0.55rem calc(var(--pad) - var(--half) - 2px) 0.8rem calc(var(--pad) + var(--half));
   font: 700 1.5rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   letter-spacing: calc(var(--slot) - 1ch);
 }
