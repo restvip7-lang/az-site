@@ -91,7 +91,7 @@ export interface Staff { id: number; email: string; name: string; role: Role }
 /** The roles as staff see them, from the most rights to the least. */
 export const ROLES: { value: Role; label: string; hint: string }[] = [
   { value: "owner", label: "Владелец", hint: "Всё, что может редактор, и управляет сотрудниками." },
-  { value: "editor", label: "Редактор", hint: "Добавляет и меняет объекты, статьи, SEO-тексты и редиректы, видит заявки." },
+  { value: "editor", label: "Редактор", hint: "Добавляет и меняет объекты, статьи, команду на сайте, SEO-тексты и редиректы, видит заявки." },
   { value: "manager", label: "Менеджер", hint: "Только объекты: добавляет и меняет их и фото. Заявки и другие разделы не видит." },
   { value: "viewer", label: "Просмотр", hint: "Видит всю админку, но ничего не меняет." },
 ];
@@ -100,8 +100,8 @@ export const isRole = (v: unknown): v is Role => ROLES.some((x) => x.value === v
 const RANK: Record<Role, number> = { viewer: 0, manager: 1, editor: 2, owner: 3 };
 
 /** Sections of the admin, apart from the overview and the staff page. */
-export type Area = "leads" | "objects" | "articles" | "seo" | "redirects";
-const AREAS: Area[] = ["leads", "objects", "articles", "seo", "redirects"];
+export type Area = "leads" | "objects" | "articles" | "team" | "seo" | "redirects";
+const AREAS: Area[] = ["leads", "objects", "articles", "team", "seo", "redirects"];
 const SEES: Record<Role, Area[]> = { owner: AREAS, editor: AREAS, manager: ["objects"], viewer: AREAS };
 const CHANGES: Record<Role, Area[]> = { owner: AREAS, editor: AREAS, manager: ["objects"], viewer: [] };
 export const canSee = (s: Pick<Staff, "role">, a: Area) => SEES[s.role].includes(a);

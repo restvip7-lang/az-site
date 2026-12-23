@@ -1,0 +1,44 @@
+// The team shown on the site (team page, about page, home, consultation form). Edited in the admin's
+// «Команда на сайте»; public pages read it through a cache tagged "team", which every save revalidates.
+// Without a database (or before step 24) the site shows the starting list from src/lib/content.ts.
+import "server-only";
+import { unstable_cache } from "next/cache";
+import { db, hasDb } from "@/lib/db";
+import { langList, teamSeed, type Member, type TeamSeed } from "@/lib/content";
+
+export interface TeamMember extends Member { id: number; onSite: boolean; onHome: boolean; inForm: boolean; leader: boolean; sort: number }
+
+export interface TeamRow extends TeamSeed { id: number }
+
+export const toMember = (r: TeamRow): TeamMember => ({
+  id: r.id, name: r.name, nameEn: r.name_en || r.name, role: r.role, roleEn: r.role_en || r.role, photo: r.photo,
+  langs: r.langs, phone: r.phone ?? undefined, sort: r.sort, onSite: r.on_site, onHome: r.on_home, inForm: r.in_form, leader: r.leader,
+});
+
+const load = unstable_cache(
+  async (): Promise<TeamRow[] | null> => {
+    if (!hasDb()) return null;
+    try {
+      const sql = await db();
+      return [...(await sql<TeamRow[]>`select * from team where on_site order by sort, id`)];
+    } catch (err) {
+      console.error("Team is not available", err);
+      return null;
+    }
+  },
+  ["team-v1"],
+  { revalidate: 600, tags: ["team"] },
+);
+
+/** Everyone shown on the site, in the admin's order. */
+export async function getTeam(): Promise<TeamMember[]> {
+  const rows = (await load()) ?? teamSeed().map((r, i) => ({ ...r, id: -(i + 1) }));
+  return rows.map(toMember);
+}
+
+/** Property experts of the consultation form (catalogue and property pages). */
+export async function formExperts(en: boolean) {
+  return (await getTeam())
+    .filter((m) => m.inForm && m.photo)
+    .map((m) => ({ name: en ? m.nameEn : m.name, role: en ? m.roleEn : m.role, photo: m.photo, langs: langList(m, en) }));
+}

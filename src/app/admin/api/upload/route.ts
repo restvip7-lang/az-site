@@ -9,7 +9,7 @@ import { adminT } from "@/lib/admin/i18n/server";
 
 export const runtime = "nodejs";
 const TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
-const FOLDERS = ["objects", "articles"];
+const FOLDERS = ["objects", "articles", "team"];
 
 export async function POST(req: NextRequest) {
   const t = await adminT();

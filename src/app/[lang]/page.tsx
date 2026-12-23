@@ -9,7 +9,9 @@ import { isEn, setLang, tr } from "@/lib/lang";
 import { alternates } from "@/lib/i18n";
 import { blogPath } from "@/lib/blog";
 import { R } from "@/lib/routes";
-import { REVIEWS, TEAM } from "@/lib/content";
+import { REVIEWS } from "@/lib/content";
+import { getTeam } from "@/lib/team";
+import { BEST_MAX, homeBestIds } from "@/lib/home-best";
 import { seoFor, withSeo } from "@/lib/admin/seo";
 import PropertyCard from "@/components/PropertyCard";
 import HeroSearch, { type HeroOptions } from "@/components/HeroSearch";
@@ -77,9 +79,10 @@ function pickProjects(all: Property[], n: number) {
   return out;
 }
 
-/** "Лучшие предложения недели": until managers pick them in the admin, ready homes with a sea view
- * or for citizenship first, one per district, with enough photos. */
+/** "Лучшие предложения недели" after the managers' picks (admin: Объекты → Лучшие на главной): ready homes
+ * with a sea view or for citizenship first, one per district, with enough photos. */
 function pickBest(all: Property[], n: number) {
+  if (n <= 0) return [];
   const score = (p: Property) => (FEATURE_BY_SLUG["sea-view"].test(p) ? 2 : 0) + (FEATURE_BY_SLUG.citizenship.test(p) ? 1 : 0);
   const pool = all.filter((p) => !p.isProject && p.images[0] && p.photoCount >= 6).sort((a, b) => score(b) - score(a) || b.id - a.id);
   const seen = new Set<string>();
@@ -97,7 +100,6 @@ function pickBest(all: Property[], n: number) {
 // Card photo widths in the home carousels: a card is 82% of a phone screen, a quarter of the page on desktop.
 const CAROUSEL = "(max-width: 640px) 80vw, (max-width: 1024px) 50vw, 320px";
 
-const TEAM_HOME = ["resul", "hayri-yildirim", "muslim", "bahtiyar-akif", "nataliya-yudakova", "elena-gecher", "grigory-lazarev"];
 
 function homeFaqEn(all: Property[]) {
   const st = stats(all);
@@ -182,7 +184,9 @@ export default async function Home({ params }: Props) {
   };
 
   const quick = quickLinks().map(([label, q]) => ({ label, href: listingPath(q), n: count(q) })).filter((l) => l.n >= INDEX_MIN);
-  const best = pickBest(all, 8).map((p) => toCard(p));
+  // Managers' picks first (those still on sale), the free places filled by the automatic choice.
+  const picked = (await homeBestIds()).map((id) => all.find((p) => p.id === id)).filter((p): p is Property => !!p);
+  const best = [...picked, ...pickBest(all.filter((p) => !picked.includes(p)), BEST_MAX - picked.length)].map((p) => toCard(p));
   const projects = pickProjects(all, 4).map((p) => toCard(p));
   const projectsTotal = count({ deal: "sale", complexes: true });
   const photoOf = (q: Omit<Query, "page">) => select(all, q).find((p) => p.images[0] && p.photoCount > 5)?.images[0];
@@ -232,7 +236,8 @@ export default async function Home({ params }: Props) {
     });
   const areas = [...areaRows("alanya", 6), ...areaRows("antalya", 3)];
   const cityPills = cities.filter(([k]) => CITIES[k]).map(([k, c]) => ({ href: listingPath({ city: k }), label: cityName(k), n: c.count }));
-  const team = TEAM_HOME.map((slug) => TEAM.find((m) => m.photo.endsWith(`/${slug}.webp`))).filter((m) => m !== undefined);
+  // The leader first (the strip keeps the first card in place), then the rest in the admin's order.
+  const team = (await getTeam()).filter((m) => m.onHome && m.photo).sort((a, b) => Number(b.leader) - Number(a.leader));
   const facts: [string, string, boolean?][] = [
     ["2003", tr("год основания компании", "the year the company was founded")],
     [`${total}+`, tr("объектов в каталоге", "properties in the catalogue"), true],

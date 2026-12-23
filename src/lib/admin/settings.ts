@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { normaliseAi, type AiSettings } from "@/lib/ai/models";
 import { normaliseNotify, type NotifySettings } from "@/lib/notify/types";
 import { normaliseNews, type NewsSettings } from "@/lib/news/types";
+import { normaliseBest } from "@/lib/home-best";
 
 async function read(key: string): Promise<unknown> {
   const sql = await db();
@@ -23,3 +24,6 @@ export const notifySettings = async (): Promise<NotifySettings> => normaliseNoti
 export const saveNotifySettings = (s: NotifySettings, staffId: number) => write("notify", s, staffId);
 export const newsSettings = async (): Promise<NewsSettings> => normaliseNews(await read("news"));
 export const saveNewsSettings = (s: NewsSettings, staffId: number | null) => write("news", s, staffId);
+/** Object numbers of «Лучшие предложения недели» on the home page, in their order. */
+export const homeBest = async (): Promise<number[]> => normaliseBest(await read("home_best"));
+export const saveHomeBest = (ids: number[], staffId: number) => write("home_best", { ids: normaliseBest({ ids }) }, staffId);

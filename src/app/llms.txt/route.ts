@@ -7,7 +7,8 @@ import { R } from "@/lib/routes";
 import { serviceHref, servicesHere } from "@/lib/services";
 import { SITE_URL } from "@/lib/site";
 import { LEADER_SLUG } from "@/lib/leader";
-import { TEAM, langList } from "@/lib/content";
+import { langList } from "@/lib/content";
+import { getTeam } from "@/lib/team";
 import { withLang } from "@/lib/lang";
 import { CITIZEN_RULES_RU, CITIZEN_TERM_RU, RESIDENCE_CLOSED_RU, RESIDENCE_FAMILY_RU, RESIDENCE_PRICE_RU, RULES_CHECKED, citizenshipSources, residenceSources } from "@/lib/legal";
 
@@ -24,6 +25,7 @@ export async function GET() {
   // "22 декабря 2026 г." already ends with a dot: drop it so the sentence below does not get two.
   const date = new Date().toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" }).replace(/\.$/, "");
   const total = stats(all);
+  const team = await getTeam();
 
   const lines: string[] = [
     "# AZPO Estate",
@@ -39,7 +41,7 @@ export async function GET() {
     "- Языки обслуживания: русский, английский, турецкий.",
     ...CONTACTS.offices.map((o) => `- Офис в ${o.id === "alanya" ? "Алании" : "Анталии"}: ${o.addressRu}. Карта: ${o.map}`),
     `- Владелец компании: [Расул Чечен](${u(R.member(LEADER_SLUG))}). [Команда](${u(R.team)}).`,
-    ...TEAM.filter((m) => m.phone).map((m) => `- ${m.name}, ${m.role[0].toLowerCase()}${m.role.slice(1)}: ${langList(m, false).toLowerCase()}. WhatsApp ${m.phone}.`),
+    ...team.filter((m) => m.phone).map((m) => `- ${m.name}, ${m.role[0].toLowerCase()}${m.role.slice(1)}: ${langList(m, false).toLowerCase()}. WhatsApp ${m.phone}.`),
     `- Оценки на картах (21.12.2026): ${RATINGS.map((r) => `${r.src} ${r.city} ${r.value.toFixed(1).replace(".", ",")} (${r.count})`).join(", ")}.`,
     "",
     `## ВНЖ и гражданство при покупке (правила проверены: ${RULES_CHECKED()})`,

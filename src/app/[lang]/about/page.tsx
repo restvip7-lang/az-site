@@ -6,7 +6,7 @@ import { CONTACTS } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
 import { isEn, setLang, tr } from "@/lib/lang";
-import { TEAM } from "@/lib/content";
+import { getTeam } from "@/lib/team";
 import MemberContacts from "@/components/MemberContacts";
 
 // Texts, photos and structure come from azpo.ru/about: about the company, branches, team.
@@ -65,6 +65,7 @@ export default async function About({ params }: Props) {
   setLang((await params).lang);
   const en = isEn();
   const branches = BRANCHES.map((b) => (en ? { ...b, city: b.cityEn, title: b.titleEn, desc: b.descEn } : b));
+  const team = await getTeam();
   return (
     <div className="overflow-x-clip">
       {/* ───────────── Hero ───────────── */}
@@ -214,7 +215,7 @@ export default async function About({ params }: Props) {
           sub={tr("Доверие и прозрачность — основа нашего бизнеса. Выбирая AZPO, Вы сотрудничаете с командой, которая ставит Ваши интересы на первое место. Мы здесь, чтобы помочь Вам принимать взвешенные решения, делать ценные инвестиции и достигать Ваших целей.", "Trust and transparency are the basis of our business. When you choose AZPO, you work with a team that puts your interests first. We are here to help you make informed decisions, invest wisely and reach your goals.")}
         />
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-          {TEAM.map((m) => ({ ...m, name: en ? m.nameEn : m.name, role: en ? m.roleEn : m.role })).map((m, i) => { const { name, role, photo } = m; return (
+          {team.map((m) => ({ ...m, name: en ? m.nameEn : m.name, role: en ? m.roleEn : m.role })).map((m, i) => { const { name, role, photo } = m; return (
             <li key={photo} className="reveal group">
               <div className={`relative aspect-[4/5] overflow-hidden bg-brand-100 ${i % 2 ? "rounded-[20px]" : "rounded-[20px]"}`}>
                 <Image src={photo} alt={name} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px" className="object-cover transition-transform duration-700 ease-out group-hover:scale-105" />

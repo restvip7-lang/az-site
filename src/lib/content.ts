@@ -1,18 +1,23 @@
 // Company content shared by several pages: team, client reviews, list of services.
 // Team and reviews are taken from azpo.ru as they are (English versions translated here); they move to the admin in phase 2.
 
-export type SpokenLang = "ru" | "tr" | "en" | "ce";
-export interface Member { name: string; role: string; photo: string; nameEn: string; roleEn: string; langs?: SpokenLang[]; phone?: string }
+export interface Member { name: string; role: string; photo: string; nameEn: string; roleEn: string; langs?: string[]; phone?: string }
 
-const LANG_NAMES: Record<SpokenLang, [string, string]> = { ru: ["русский", "Russian"], tr: ["турецкий", "Turkish"], en: ["английский", "English"], ce: ["чеченский", "Chechen"] };
+/** Languages a team member can be marked with in the admin, by ISO 639-1 code: [Russian, English]. */
+export const LANG_NAMES: Record<string, [string, string]> = {
+  ru: ["русский", "Russian"], en: ["английский", "English"], tr: ["турецкий", "Turkish"], uk: ["украинский", "Ukrainian"],
+  kk: ["казахский", "Kazakh"], uz: ["узбекский", "Uzbek"], az: ["азербайджанский", "Azerbaijani"], ce: ["чеченский", "Chechen"],
+  de: ["немецкий", "German"], fr: ["французский", "French"], ar: ["арабский", "Arabic"], fa: ["персидский", "Persian"],
+};
 /** "Русский, турецкий" / "Russian, Turkish". */
 export const langList = (m: Member, en: boolean) => {
-  const s = (m.langs ?? []).map((l) => LANG_NAMES[l][en ? 1 : 0]).join(", ");
+  const s = (m.langs ?? []).filter((l) => LANG_NAMES[l]).map((l) => LANG_NAMES[l][en ? 1 : 0]).join(", ");
   return s && s[0].toUpperCase() + s.slice(1);
 };
 export const waHref = (phone: string) => `https://wa.me/${phone.replace(/\D/g, "")}`;
 
 // Languages and work WhatsApp of the sales team (from Anuar, 22.12.2026), by photo slug.
+// The team below is the starting list of the admin's «Команда на сайте» (DB step 24) and the site's fallback without a database.
 const CONTACT: Record<string, Pick<Member, "langs" | "phone">> = {
   "nataliya-yudakova": { langs: ["ru"], phone: "+90 539 594 31 49" },
   "elena-gecher": { langs: ["ru", "tr"], phone: "+90 532 391 16 58" },
@@ -50,11 +55,20 @@ export const REVIEWS: Review[] = [
   { nameEn: "Anna Artemova", textEn: "We finally got our residence permit in Istanbul. The company kept its word and didn't drag out the timeline.", name: "Анна Артёмова", rating: 5, text: "Получили наконец-то вид на жительство в Стамбуле. Компания не обманула и по срокам не затянула." },
 ];
 
-/** Property experts shown in the consultation form of the catalogue and property pages (as on azpo.ru). */
-export function experts(en: boolean) {
-  const ids = ["nataliya-yudakova", "elena-gecher", "grigory-lazarev", "bahtiyar-akif"];
-  return ids
-    .map((id) => TEAM.find((m) => m.photo.endsWith(`/${id}.webp`)))
-    .filter((m): m is Member => Boolean(m))
-    .map((m) => ({ name: en ? m.nameEn : m.name, role: en ? m.roleEn : m.role, photo: m.photo, langs: langList(m, en) }));
+/** Who the starting list shows on the home page, and the property experts of the consultation form (as on azpo.ru). */
+export const HOME_SLUGS = ["resul", "hayri-yildirim", "muslim", "bahtiyar-akif", "nataliya-yudakova", "elena-gecher", "grigory-lazarev"];
+export const FORM_SLUGS = ["nataliya-yudakova", "elena-gecher", "grigory-lazarev", "bahtiyar-akif"];
+export const LEADER_PHOTO_SLUG = "resul";
+
+/** A row of the team table (without its id). */
+export interface TeamSeed {
+  name: string; name_en: string; role: string; role_en: string; photo: string; langs: string[]; phone: string | null;
+  sort: number; on_site: boolean; on_home: boolean; in_form: boolean; leader: boolean;
 }
+const slugOf = (photo: string) => photo.split("/").pop()?.replace(/\.webp$/, "") ?? "";
+/** The starting list as table rows: the seed of DB step 24 and the site's fallback. */
+export const teamSeed = (): TeamSeed[] => TEAM.map((m, i) => ({
+  name: m.name, name_en: m.nameEn, role: m.role, role_en: m.roleEn, photo: m.photo, langs: m.langs ?? [], phone: m.phone ?? null,
+  sort: i + 1, on_site: true, on_home: HOME_SLUGS.includes(slugOf(m.photo)), in_form: FORM_SLUGS.includes(slugOf(m.photo)),
+  leader: slugOf(m.photo) === LEADER_PHOTO_SLUG,
+}));

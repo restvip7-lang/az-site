@@ -6,6 +6,7 @@ import guideFixes from "@/content/area-guides-fixes.json";
 import oldBlog from "@/content/old-blog.json";
 import { LAWS_2026, MOVE_TO_LAWS } from "@/content/laws-2026";
 import { LAWS_2026_MORE } from "@/content/laws-2026-more";
+import { teamSeed } from "@/lib/content";
 
 export type Migration = string | ((tx: TransactionSql) => Promise<unknown>);
 
@@ -420,5 +421,27 @@ export const MIGRATIONS: Migration[] = [
           excerpt = ${a.excerpt}, body = ${a.body}, updated_at = now()
         where slug = ${a.slug} and title = ${old.title} and body in (${old.body}, ${relinked(old.body)})`;
     }
+  },
+  // 24: the team shown on the site, edited in the admin («Команда на сайте»); starts with the list from the code.
+  async (tx) => {
+    await tx`
+      create table if not exists team (
+        id serial primary key,
+        name text not null,
+        name_en text not null default '',
+        role text not null default '',
+        role_en text not null default '',
+        photo text not null default '',
+        langs text[] not null default '{}',
+        phone text,
+        sort int not null default 0,
+        on_site boolean not null default true,
+        on_home boolean not null default false,
+        in_form boolean not null default false,
+        leader boolean not null default false,
+        updated_at timestamptz not null default now()
+      )`;
+    const [{ n }] = await tx<{ n: number }[]>`select count(*)::int as n from team`;
+    if (n === 0) for (const r of teamSeed()) await tx`insert into team ${tx(r)}`;
   },
 ];

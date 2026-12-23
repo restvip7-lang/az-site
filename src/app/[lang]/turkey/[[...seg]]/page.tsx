@@ -15,8 +15,8 @@ import { R } from "@/lib/routes";
 import { INDEXABLE, JsonLd, SITE_URL } from "@/lib/site";
 import { publishedArticles, type ArticleRow } from "@/lib/admin/articles";
 import { redirectFor, seoFor, withSeo, type SeoRow } from "@/lib/admin/seo";
-import ConsultCard from "@/components/ConsultCard";
-import { experts } from "@/lib/content";
+import ConsultCard, { type Expert } from "@/components/ConsultCard";
+import { formExperts } from "@/lib/team";
 import CatalogHeader, { DEST_IMG } from "@/components/CatalogHeader";
 import CatalogListing, { type Nav } from "@/components/CatalogListing";
 import LeadForm from "@/components/LeadForm";
@@ -141,7 +141,7 @@ export default async function Catalog({ params }: Props) {
     const canonical = cardPath(p);
     const asked = `${R.catalog}${(seg ?? []).join("/")}/`;
     if (decodeURIComponent(asked) !== canonical) permanentRedirect(canonical);
-    return <ObjectPage d={{ ...d, property: p }} all={all} geo={geo} rates={await getRubRates()} />;
+    return <ObjectPage d={{ ...d, property: p }} all={all} geo={geo} rates={await getRubRates()} experts={await formExperts(isEn())} />;
   }
 
   const q = parsed.q;
@@ -149,10 +149,10 @@ export default async function Catalog({ params }: Props) {
   const guide = q.district && q.page === 1 && !isEn()
     ? (await publishedArticles()).find((a) => a.category === "area-guides" && a.geo === `${q.city}/${q.district}`) ?? null
     : null;
-  return <Listing q={q} all={all} geo={geo} seo={await seoFor(listingPath(q))} guide={guide} />;
+  return <Listing q={q} all={all} geo={geo} seo={await seoFor(listingPath(q))} guide={guide} experts={await formExperts(isEn())} />;
 }
 
-function Listing({ q, all, geo, seo, guide }: { q: Query; all: Property[]; geo: GeoIndex; seo: SeoRow | null; guide: ArticleRow | null }) {
+function Listing({ q, all, geo, seo, guide, experts }: { q: Query; all: Property[]; geo: GeoIndex; seo: SeoRow | null; guide: ArticleRow | null; experts: Expert[] }) {
   const k = kindOf(q);
   const items = select(all, q);
   const st = stats(items);
@@ -228,7 +228,7 @@ function Listing({ q, all, geo, seo, guide }: { q: Query; all: Property[]; geo: 
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
         <CatalogListing key={basePath} initial={pageItems} total={items.length} page={q.page} pages={pages} basePath={basePath} nav={nav} complexes={!!q.complexes} />
-        <div className="hidden lg:block"><ConsultCard experts={experts(isEn())} context={h1(q, geo)} /></div>
+        <div className="hidden lg:block"><ConsultCard experts={experts} context={h1(q, geo)} /></div>
       </div>
 
       {!items.length && parent && (

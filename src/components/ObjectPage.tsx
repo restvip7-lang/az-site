@@ -14,11 +14,11 @@ import { JsonLd, SITE_URL } from "@/lib/site";
 import { isEn, tr } from "@/lib/lang";
 import Gallery from "./Gallery";
 import { PriceCard, SectionTabs, ShareButton } from "./object-parts";
+import type { Expert } from "./ConsultCard";
 import Badge from "./Badge";
 import { badgesOf } from "@/lib/badges";
 import Collapsible from "./Collapsible";
 import { FactIcon, MessengerIcon, type FactIconName } from "./icons";
-import { experts } from "@/lib/content";
 import FavButton from "./FavButton";
 import PropertyCard, { HIGHLIGHT } from "./PropertyCard";
 import { Breadcrumbs } from "./catalog-blocks";
@@ -84,7 +84,7 @@ function converted(price: number, currency: "USD" | "EUR", r: RubRates) {
   return [big(rub, en ? "RUB" : "₽"), big(rub / r.KZT, en ? "KZT" : "₸"), other];
 }
 
-export default function ObjectPage({ d, all, geo, rates }: { d: Details; all: Property[]; geo: GeoIndex; rates?: RubRates | null }) {
+export default function ObjectPage({ d, all, geo, rates, experts }: { d: Details; all: Property[]; geo: GeoIndex; rates?: RubRates | null; experts: Expert[] }) {
   const p = d.property;
   const t = typeOf(p);
   // Crumbs only through listings that exist: a sold object may have been the last one of its district.
@@ -256,7 +256,7 @@ export default function ObjectPage({ d, all, geo, rates }: { d: Details; all: Pr
             from={!!p.priceMax}
             note={[conv && `≈ ${conv.slice(0, 2).join(" · ")}`, perM2 && `${perM2}/${tr("м²", "m²")}`].filter(Boolean).join(" · ") || null}
             instalments={instalments}
-            experts={experts(isEn())}
+            experts={experts}
             waText={sold ? tr(`Здравствуйте! Ищу объект, похожий на проданный ID ${p.id}`, `Hello! I am looking for a property similar to the sold ID ${p.id}`) : waText}
             context={sold ? `похожий на проданный объект ID ${p.id} — ${p.title}` : `просмотр объекта ID ${p.id} — ${p.title}`}
           />

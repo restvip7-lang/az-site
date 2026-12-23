@@ -5,7 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { tr } from "@/lib/lang";
 import { objects } from "@/lib/api";
 import { R } from "@/lib/routes";
-import type { Member } from "@/lib/content";
+import type { TeamMember } from "@/lib/team";
 import { ArrowDot, Check, SectionHead } from "@/components/ui";
 import Shuffle from "@/components/Shuffle";
 import Price from "@/components/Price";
@@ -188,7 +188,7 @@ export function SafeDeal({ facts }: { facts: [string, string, boolean?][] }) {
 
 /* ───────────── Team ───────────── */
 
-export function TeamStrip({ people, en }: { people: Member[]; en: boolean }) {
+export function TeamStrip({ people, en }: { people: TeamMember[]; en: boolean }) {
   return (
     <>
       <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:gap-4 lg:mx-0 lg:grid lg:grid-cols-8 lg:overflow-visible lg:px-0">
@@ -201,7 +201,7 @@ export function TeamStrip({ people, en }: { people: Member[]; en: boolean }) {
                 <Image src={m.photo} alt={en ? m.nameEn : m.name} fill sizes="(max-width: 640px) 44vw, (max-width: 1024px) 30vw, 160px" className="object-cover object-top" />
               </div>
               <figcaption className="mt-2.5">
-                {m.photo.endsWith("/resul.webp")
+                {m.leader
                   ? <Link href={R.member(LEADER_SLUG)} className="block text-[15px] font-bold leading-tight text-ink underline decoration-brand-500/30 underline-offset-4 hover:text-brand-500">{en ? m.nameEn : m.name}</Link>
                   : <span className="block text-[15px] font-bold leading-tight text-ink">{en ? m.nameEn : m.name}</span>}
                 <span className="mt-0.5 block text-pretty text-xs leading-snug text-slate-600">{en ? m.roleEn : m.role}</span>

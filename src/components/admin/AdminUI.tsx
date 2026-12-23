@@ -106,13 +106,19 @@ interface NavItem { href: string; label: string; area?: Area; owner?: boolean; c
 const NAV: NavItem[] = [
   { href: "/admin/", label: "Обзор" },
   { href: "/admin/leads/", label: "Заявки", area: "leads" },
-  { href: "/admin/objects/", label: "Объекты", area: "objects" },
+  {
+    href: "/admin/objects/", label: "Объекты", area: "objects", children: [
+      { href: "/admin/objects/", label: "Все объекты" },
+      { href: "/admin/objects/best/", label: "Лучшие на главной" },
+    ],
+  },
   {
     href: "/admin/articles/", label: "Статьи и новости", area: "articles", children: [
       { href: "/admin/articles/", label: "Все статьи" },
       { href: "/admin/articles/ai/", label: "ИИ-новости" },
     ],
   },
+  { href: "/admin/team/", label: "Команда на сайте", area: "team" },
   {
     href: "/admin/seo/", label: "SEO", area: "seo", children: [
       { href: "/admin/seo/", label: "Посадочные страницы" },
@@ -127,7 +133,7 @@ export function AdminNav({ areas, owner }: { areas: Area[]; owner: boolean }) {
   const t = useT();
   const path = usePathname();
   const team: NavItem = owner
-    ? { href: "/admin/staff/", label: "Команда", children: [{ href: "/admin/staff/", label: "Сотрудники" }, { href: "/admin/log/", label: "Журнал входов и действий" }] }
+    ? { href: "/admin/staff/", label: "Доступ к админке", children: [{ href: "/admin/staff/", label: "Сотрудники" }, { href: "/admin/log/", label: "Журнал входов и действий" }] }
     : { href: "/admin/staff/", label: "Мой пароль" };
   const allowed = (i: NavItem) => !i.area || areas.includes(i.area);
   const settings: NavItem[] = owner
@@ -186,7 +192,7 @@ async function shrink(file: File): Promise<Blob> {
   }
 }
 
-export function PhotoField({ name, initial, folder, multiple = true, label }: { name: string; initial: string[]; folder: "objects" | "articles"; multiple?: boolean; label: string }) {
+export function PhotoField({ name, initial, folder, multiple = true, label }: { name: string; initial: string[]; folder: "objects" | "articles" | "team"; multiple?: boolean; label: string }) {
   const t = useT();
   const [photos, setPhotos] = useState<string[]>(initial);
   const [progress, setProgress] = useState<[number, number] | null>(null);
