@@ -27,7 +27,8 @@ export function sql(): Sql {
   const raw = DB_URL();
   if (!raw) throw new Error("Database is not configured (POSTGRES_URL)");
   const u = new URL(raw);
-  const local = ["localhost", "127.0.0.1", "::1"].includes(u.hostname);
+  // No TLS to a database on the same machine or the same Docker network (sslmode=disable in the address).
+  const local = ["localhost", "127.0.0.1", "::1"].includes(u.hostname) || u.searchParams.get("sslmode") === "disable";
   client = postgres({
     host: u.hostname,
     port: Number(u.port || 5432),
