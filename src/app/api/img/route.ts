@@ -6,7 +6,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { NextResponse, type NextRequest } from "next/server";
 import { IMG_QUALITIES, IMG_WIDTHS, allowedLocal, allowedSource } from "@/lib/image-sizes";
-import { mediaFile } from "@/lib/admin/storage";
+import { mediaFile, unsplashFile } from "@/lib/admin/storage";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -38,6 +38,10 @@ export async function GET(req: NextRequest) {
   } else if (src.startsWith("/")) url = allowedLocal(src) ? new URL(src, req.nextUrl.origin) : null;
   else url = allowedSource(src);
   if (!url) return fail(400, "source not allowed");
+
+  // Free Unsplash photos have a downloaded copy on our own server (the photo host is not reachable from there).
+  const copy = input ? null : unsplashFile(src);
+  if (copy) input = await readFile(copy).catch(() => null);
 
   // Our own pictures are read from disk: fetching them through the site's own URL fails where the deployment
   // is behind a login (Vercel previews answer 401) and costs a needless round trip everywhere else.

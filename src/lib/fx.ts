@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 
 // Objects are priced in USD or EUR. Landing pages like "до 100 000 €" and the price statistics
-// compare them in euros, using the ECB reference rate (refreshed daily, with a fallback).
+// compare them in euros, using the ECB reference rate (refreshed daily; else the Bank of Russia cross rate).
 const FALLBACK_EUR_PER_USD = 0.86;
 
 async function loadRate(): Promise<number> {
@@ -9,7 +9,13 @@ async function loadRate(): Promise<number> {
     const res = await fetch("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml", { signal: AbortSignal.timeout(5_000) });
     const xml = await res.text();
     const usd = Number(xml.match(/currency='USD' rate='([\d.]+)'/)?.[1]);
-    return usd > 0 ? 1 / usd : FALLBACK_EUR_PER_USD;
+    if (usd > 0) return 1 / usd;
+  } catch {
+    /* the ECB is not reachable from every server: the Bank of Russia rates give the same cross rate */
+  }
+  try {
+    const r = await loadRub();
+    return r.USD / r.EUR;
   } catch {
     return FALLBACK_EUR_PER_USD;
   }

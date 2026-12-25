@@ -44,3 +44,18 @@ describe("image sources", () => {
     expect(allowedLocal("/img/x.svg")).toBe(false);
   });
 });
+
+describe("Unsplash copies on our own server", () => {
+  it("maps a free Unsplash photo to MEDIA_DIR/unsplash/<id>.jpg only when MEDIA_DIR is set", async () => {
+    const { unsplashFile } = await import("@/lib/admin/storage");
+    const url = "https://images.unsplash.com/photo-1605581810011-c6d684e7ca22?auto=format&fit=crop&w=1800&q=80";
+    delete process.env.MEDIA_DIR;
+    expect(unsplashFile(url)).toBeNull();
+    process.env.MEDIA_DIR = "/media";
+    expect(unsplashFile(url)).toBe("/media/unsplash/photo-1605581810011-c6d684e7ca22.jpg");
+    expect(unsplashFile("https://images.unsplash.com/photo-1605581810011-c6d684e7ca22")).toBe("/media/unsplash/photo-1605581810011-c6d684e7ca22.jpg");
+    for (const bad of ["https://images.unsplash.com/photo-../../etc/passwd", "https://plus.unsplash.com/premium_photo-1", "http://images.unsplash.com/photo-1", "https://images.unsplash.com.evil/photo-1"])
+      expect(unsplashFile(bad)).toBeNull();
+    delete process.env.MEDIA_DIR;
+  });
+});

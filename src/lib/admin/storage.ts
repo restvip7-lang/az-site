@@ -23,6 +23,13 @@ const mediaBase = () =>
   (process.env.MEDIA_URL ?? `${(process.env.NEXT_PUBLIC_SITE_URL ?? process.env.SITE_URL ?? "").replace(/\/$/, "")}${MEDIA_PREFIX}`).replace(/\/?$/, "/");
 
 /** The file on disk behind a media URL (absolute or /media/…), or null when it is not one of ours. */
+/** Our copy of a free Unsplash photo in MEDIA_DIR/unsplash/<photo id>.jpg: the photo host is not reachable from our server. */
+export function unsplashFile(url: string): string | null {
+  const dir = mediaDir();
+  const m = /^https:\/\/images\.unsplash\.com\/(photo-[A-Za-z0-9-]+)(?:[?#]|$)/.exec(url);
+  return dir && m ? path.join(dir, "unsplash", `${m[1]}.jpg`) : null;
+}
+
 export function mediaFile(url: string): string | null {
   const dir = mediaDir();
   if (!dir) return null;
