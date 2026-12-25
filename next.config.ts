@@ -12,6 +12,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // On our own server the site runs from a self-contained build (Dockerfile); Vercel builds its own way.
+  output: process.env.BUILD_STANDALONE === "1" ? "standalone" : undefined,
   poweredByHeader: false,
   // One URL form everywhere: sections and cards end with "/", the other form gets a 308.
   trailingSlash: true,

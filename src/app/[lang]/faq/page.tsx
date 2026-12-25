@@ -77,7 +77,7 @@ export default async function FaqPage({ params }: Props) {
         </aside>
       </div>
 
-      <p className="mt-12 text-xs text-slate-500">Ответы — общая информация и черновик для демо, требуют проверки юристами AZPO.</p>
+      <p className="mt-12 text-xs text-slate-500">Ответы — общая информация и не заменяют консультацию по вашей ситуации.</p>
     </div>
   );
 }

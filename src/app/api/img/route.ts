@@ -6,6 +6,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { NextResponse, type NextRequest } from "next/server";
 import { IMG_QUALITIES, IMG_WIDTHS, allowedLocal, allowedSource } from "@/lib/image-sizes";
+import { mediaFile } from "@/lib/admin/storage";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -23,15 +24,24 @@ export async function GET(req: NextRequest) {
   const q = Number(sp.get("q") ?? 75);
   if (!(IMG_WIDTHS as readonly number[]).includes(w) || !(IMG_QUALITIES as readonly number[]).includes(q)) return fail(400, "bad size");
 
+  let input: Buffer | null = null;
   let url: URL | null = null;
-  if (src.startsWith("/")) url = allowedLocal(src) ? new URL(src, req.nextUrl.origin) : null;
+  const file = mediaFile(src);
+  if (file) {
+    // Photos uploaded in the admin on our own server: straight from the media folder.
+    try {
+      input = await readFile(file);
+    } catch {
+      return fail(404, "not found");
+    }
+    url = new URL(src, req.nextUrl.origin);
+  } else if (src.startsWith("/")) url = allowedLocal(src) ? new URL(src, req.nextUrl.origin) : null;
   else url = allowedSource(src);
   if (!url) return fail(400, "source not allowed");
 
-  let input: Buffer | null = null;
   // Our own pictures are read from disk: fetching them through the site's own URL fails where the deployment
   // is behind a login (Vercel previews answer 401) and costs a needless round trip everywhere else.
-  if (src.startsWith("/")) {
+  if (!input && src.startsWith("/")) {
     try {
       input = await readFile(path.join(process.cwd(), "public", url.pathname));
     } catch {

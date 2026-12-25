@@ -264,7 +264,7 @@ export default async function ServicePage({ params }: Props) {
           </ul>
         </section>
 
-        {s.draft && <p className="mt-10 text-xs text-slate-500">{tr("Текст страницы — черновик для демо, требует проверки юристами AZPO.", "This page is a draft for the demo and is pending review by AZPO lawyers.")}</p>}
+        {s.draft && <p className="mt-10 text-xs text-slate-500">{tr("Информация на странице общая и не заменяет консультацию по вашей ситуации.", "The information on this page is general and does not replace advice on your own case.")}</p>}
       </div>
     </div>
   );

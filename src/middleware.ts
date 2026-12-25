@@ -29,6 +29,9 @@ const permanent = (req: NextRequest, path: string, status = 308) => NextResponse
 export function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
 
+  // The demo address moved to azpo.ru with the launch on our own server.
+  if (req.nextUrl.hostname === "azpo.usmanov.biz") return NextResponse.redirect(new URL(`${pathname}${req.nextUrl.search}`, "https://azpo.ru"), 308);
+
   if (pathname === "/" || pathname === "/index.php" || pathname === "/index.html") return permanent(req, "/ru/");
 
   const parts = pathname.split("/").filter(Boolean);

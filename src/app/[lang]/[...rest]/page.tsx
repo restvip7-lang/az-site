@@ -14,7 +14,7 @@ export default async function CatchAll({ params }: { params: Promise<{ lang: str
   setLang(rest[0] === "_old" ? "ru" : lang);
   const path = rest[0] === "_old" ? `/${rest.slice(1).join("/")}/` : `/${lang}/${rest.join("/")}/`;
   // A redirect set in the admin first, then the known addresses of the old azpo.ru (Russian only).
-  const to = (await redirectFor(path)) ?? (rest[0] === "_old" || lang === "ru" ? await oldUrlTarget(path) : null);
+  const to = (await redirectFor(path)) ?? (rest[0] === "_old" || lang === "ru" || rest[0] === "en" ? await oldUrlTarget(path) : null);
   if (to) permanentRedirect(to);
   notFound();
 }

@@ -27,8 +27,8 @@ const SECTIONS: [string, string[]][] = [
     "Из форм на сайте: имя, номер телефона, текст сообщения и объект или услуга, о которых вы спрашиваете.",
     "Технические данные: адрес страницы, с которой отправлена заявка, и обезличенный хеш IP-адреса для защиты от спама (сам IP-адрес не хранится).",
     "Откуда вы пришли на сайт: рекламные метки (UTM), номер клика по рекламе, адрес сайта, с которого был переход. Эти сведения сохраняются вместе с заявкой, чтобы понимать, какая реклама работает.",
-    "При вашем согласии на cookies — данные Яндекс Метрики и Google Analytics: действия на сайте, запись сеанса (Вебвизор), сведения об устройстве и браузере, номер посетителя в этих счётчиках (он тоже сохраняется с заявкой).",
-    "Без согласия работает только обезличенная статистика посещений без cookies (Vercel Web Analytics) и избранное, которое хранится в вашем браузере и к нам не передаётся.",
+    "При вашем согласии на cookies — данные Яндекс Метрики, Google Analytics и пикселя VK Рекламы: действия на сайте, запись сеанса (Вебвизор), сведения об устройстве и браузере, номер посетителя в этих счётчиках (он тоже сохраняется с заявкой).",
+    "Без согласия счётчики не загружаются. Работают только избранное, которое хранится в вашем браузере и к нам не передаётся, и онлайн-чат Jivo: если вы в нём пишете, переписка хранится в Jivo.",
   ]],
   ["3. Зачем", [
     "Чтобы связаться с вами по заявке, подобрать недвижимость и сопровождать сделку.",
@@ -40,12 +40,12 @@ const SECTIONS: [string, string[]][] = [
   ]],
   ["5. Кому передаём", [
     "Сотрудникам AZPO Estate, которые ведут вашу заявку.",
-    "Подрядчикам, которые технически обслуживают сайт: хостинг и база данных, мессенджер для уведомлений менеджеров, Яндекс (Метрика) и Google (Analytics), только при согласии. Данные могут храниться на серверах за пределами страны вашего проживания.",
+    "Подрядчикам, которые технически обслуживают сайт: хостинг и база данных, мессенджер для уведомлений менеджеров, онлайн-чат Jivo, а также Яндекс (Метрика), Google (Analytics) и VK (Реклама), эти три только при согласии. Данные могут храниться на серверах за пределами страны вашего проживания.",
     "Государственным органам — только когда этого требует закон.",
   ]],
   ["6. Сколько храним", [
     "Заявки — до 3 лет после последнего общения, затем удаляем или обезличиваем.",
-    "Данные Яндекс Метрики и Google Analytics — по правилам Яндекса и Google, не дольше срока, указанного в настройках счётчиков. Сведения о том, откуда вы пришли, хранятся вместе с заявкой.",
+    "Данные Яндекс Метрики, Google Analytics и VK Рекламы — по правилам Яндекса, Google и VK, не дольше срока, указанного в настройках счётчиков. Сведения о том, откуда вы пришли, хранятся вместе с заявкой.",
   ]],
   ["7. Ваши права", [
     "Вы можете узнать, какие данные о вас хранятся, исправить их, попросить удалить или отозвать согласие. Напишите на e-mail выше — ответим в течение 10 рабочих дней.",
@@ -65,8 +65,8 @@ const SECTIONS_EN: [string, string[]][] = [
     "From the forms on the site: your name, phone number, the text of your message and the property or service you are asking about.",
     "Technical data: the address of the page the request was sent from, and an anonymised hash of the IP address to protect against spam (the IP address itself is not stored).",
     "Where you came from: advertising tags (UTM), the ad click number, and the address of the site that linked to us. These are kept with your request so we know which advertising works.",
-    "If you accept cookies: Yandex Metrica and Google Analytics data, meaning actions on the site, session recording (Webvisor), device and browser details, and your visitor number in these counters (also kept with your request).",
-    "Without consent, only anonymous visit statistics without cookies (Vercel Web Analytics) and favourites work; favourites are stored in your browser and are not sent to us.",
+    "If you accept cookies: Yandex Metrica, Google Analytics and VK Ads pixel data, meaning actions on the site, session recording (Webvisor), device and browser details, and your visitor number in these counters (also kept with your request).",
+    "Without consent, the counters do not load. Only favourites, stored in your browser and not sent to us, and the Jivo live chat work: if you write in it, the conversation is kept by Jivo.",
   ]],
   ["3. Why", [
     "To contact you about your request, find property and support the deal.",
@@ -78,12 +78,12 @@ const SECTIONS_EN: [string, string[]][] = [
   ]],
   ["5. Who we share it with", [
     "AZPO Estate employees who handle your request.",
-    "Contractors who run the site technically: hosting and database, the messenger used to notify managers, Yandex (Metrica) and Google (Analytics), only with consent. Data may be stored on servers outside your country of residence.",
+    "Contractors who run the site technically: hosting and database, the messenger used to notify managers, the Jivo live chat, and Yandex (Metrica), Google (Analytics) and VK (Ads), these three only with consent. Data may be stored on servers outside your country of residence.",
     "Government authorities, only when the law requires it.",
   ]],
   ["6. How long we keep it", [
     "Requests: up to 3 years after our last contact, after which we delete or anonymise them.",
-    "Yandex Metrica and Google Analytics data: under Yandex's and Google's rules, no longer than the period set in the counters' settings. Where you came from is kept with your request.",
+    "Yandex Metrica, Google Analytics and VK Ads data: under Yandex's, Google's and VK's rules, no longer than the period set in the counters' settings. Where you came from is kept with your request.",
   ]],
   ["7. Your rights", [
     "You can find out what data about you is stored, correct it, ask for it to be deleted or withdraw your consent. Write to the e-mail above and we will reply within 10 working days.",
@@ -107,7 +107,7 @@ export default async function Privacy({ params }: Props) {
           {paras.map((p) => <p key={p} className="mt-3 text-pretty leading-relaxed text-slate-700">{p}</p>)}
         </section>
       ))}
-      <p className="mt-12 text-xs text-slate-500">{tr("Редакция от 22 декабря 2026 г. Текст — черновик для демо: перед запуском его проверяет юрист компании и дополняет данными юридического лица.", "Version of 22 December 2026. This text is a draft for the demo: before launch, the company's lawyer checks it and adds the legal entity's details.")}</p>
+      <p className="mt-12 text-xs text-slate-500">{tr("Редакция от 25 декабря 2026 г.", "Version of 25 December 2026.")}</p>
     </div>
   );
 }

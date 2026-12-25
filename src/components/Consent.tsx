@@ -1,10 +1,12 @@
 "use client";
-// Cookie banner and the analytics it controls. Yandex Metrika (cookies, Webvisor) and Google Analytics 4 start
-// only after "Принять"; with "Только необходимые" they never load. Vercel Web Analytics uses no cookies and is
-// always on. Also remembers where the visitor came from (src/lib/attribution.ts) and reports clicks on
-// WhatsApp / Telegram / phone / e-mail / map links as goals.
+// Cookie banner and the analytics it controls. Yandex Metrika (cookies, Webvisor), Google Analytics 4 and the
+// VK Ads pixel start only after "Принять"; with "Только необходимые" they never load. Vercel Web Analytics uses
+// no cookies and is always on (on Vercel). The Jivo chat is part of the site, not analytics: it loads a few
+// seconds after the page. Also remembers where the visitor came from (src/lib/attribution.ts) and reports clicks
+// on WhatsApp / Telegram / phone / e-mail / map links as goals.
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { countersReady, linkGoals, track } from "@/lib/track";
 import { rememberSource } from "@/lib/attribution";
 import { trIn, type Lang } from "@/lib/lang";
@@ -33,6 +35,26 @@ function loadMetrika(id: number) {
   w.ym(id, "init", { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: true });
 }
 
+function loadVk(id: string) {
+  if (document.getElementById("tmr-code")) return;
+  const q = (window._tmr = window._tmr || []);
+  q.push({ id, type: "pageView", start: Date.now() });
+  const s = document.createElement("script");
+  s.id = "tmr-code";
+  s.async = true;
+  s.src = "https://top-fwz1.mail.ru/js/code.js";
+  document.head.appendChild(s);
+}
+
+function loadJivo(id: string) {
+  if (document.getElementById("jivo-tag")) return;
+  const s = document.createElement("script");
+  s.id = "jivo-tag";
+  s.async = true;
+  s.src = `https://code.jivosite.com/widget/${encodeURIComponent(id)}`;
+  document.body.appendChild(s);
+}
+
 function loadGa(id: string) {
   if (document.getElementById("ga-tag")) return;
   window.dataLayer = window.dataLayer || [];
@@ -59,14 +81,33 @@ export default function Consent({ privacyHref, lang }: { privacyHref: string; la
   useEffect(() => {
     rememberSource();
     setChoice(readChoice());
+    const jivo = process.env.NEXT_PUBLIC_JIVO_ID;
+    if (!jivo) return;
+    // The chat waits until the page is up, so it does not slow the first screen.
+    const timer = window.setTimeout(() => loadJivo(jivo), 4000);
+    return () => window.clearTimeout(timer);
   }, []);
+
+  // The VK pixel counts page views itself only on full loads: report moves inside the site too.
+  const path = usePathname();
+  const firstPath = useRef(true);
+  useEffect(() => {
+    if (firstPath.current) {
+      firstPath.current = false;
+      return;
+    }
+    const vk = process.env.NEXT_PUBLIC_VK_ID;
+    if (vk && document.getElementById("tmr-code")) window._tmr?.push({ id: vk, type: "pageView", start: Date.now() });
+  }, [path]);
 
   useEffect(() => {
     if (!choice) return; // not read yet, or the banner is still waiting for an answer
     const ym = Number(process.env.NEXT_PUBLIC_YM_ID);
     const ga = process.env.NEXT_PUBLIC_GA_ID;
+    const vk = process.env.NEXT_PUBLIC_VK_ID;
     if (choice === "all" && ym) loadMetrika(ym);
     if (choice === "all" && ga) loadGa(ga);
+    if (choice === "all" && vk) loadVk(vk);
     countersReady();
   }, [choice]);
 
@@ -91,7 +132,9 @@ export default function Consent({ privacyHref, lang }: { privacyHref: string; la
   return (
     <div role="region" aria-label={t("Файлы cookie", "Cookies")} className="fixed inset-x-3 bottom-[calc(104px+env(safe-area-inset-bottom))] z-50 rounded-[18px] bg-white p-4 text-[13px] leading-snug text-ink shadow-[0_18px_50px_-20px_rgb(22_52_87/0.55)] ring-1 ring-brand-500/15 lg:bottom-5 md:left-5 md:right-auto md:w-[400px]">
       <p className="text-pretty">
-        {t("Используем cookie для аналитики (Яндекс Метрика, Google Analytics).", "We use cookies for analytics (Yandex Metrica, Google Analytics).")}{" "}
+        {process.env.NEXT_PUBLIC_VK_ID
+          ? t("Используем cookie для аналитики и рекламы (Яндекс Метрика, VK Реклама).", "We use cookies for analytics and ads (Yandex Metrica, VK Ads).")
+          : t("Используем cookie для аналитики (Яндекс Метрика, Google Analytics).", "We use cookies for analytics (Yandex Metrica, Google Analytics).")}{" "}
         <Link href={privacyHref} className="font-bold text-brand-500 underline underline-offset-2">{t("Подробнее", "Details")}</Link>
       </p>
       <div className="mt-3 flex gap-2">

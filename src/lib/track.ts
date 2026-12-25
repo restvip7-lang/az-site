@@ -1,6 +1,6 @@
 "use client";
-// Goals (see src/lib/goals.ts), sent with the same id to Yandex Metrika and Google Analytics 4 (both only after
-// the visitor accepted analytics cookies and the counter id is set) and to Vercel Web Analytics (cookieless).
+// Goals (see src/lib/goals.ts), sent with the same id to Yandex Metrika, Google Analytics 4 and the VK Ads pixel
+// (only after the visitor accepted cookies and the counter id is set) and to Vercel Web Analytics (cookieless).
 import { track as vercelTrack } from "@vercel/analytics";
 import type { Goal, LeadFormKind } from "./goals";
 
@@ -13,6 +13,7 @@ declare global {
     ym?: (id: number, method: string, ...args: unknown[]) => void;
     gtag?: (...args: unknown[]) => void;
     dataLayer?: unknown[];
+    _tmr?: Record<string, unknown>[];
   }
 }
 
@@ -27,6 +28,10 @@ function send(goal: Goal, params?: Params) {
   } catch {}
   try {
     if (process.env.NEXT_PUBLIC_GA_ID && typeof window.gtag === "function") window.gtag("event", goal, params ?? {});
+  } catch {}
+  try {
+    const vk = process.env.NEXT_PUBLIC_VK_ID;
+    if (vk && window._tmr && document.getElementById("tmr-code")) window._tmr.push({ id: vk, type: "reachGoal", goal });
   } catch {}
 }
 

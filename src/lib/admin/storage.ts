@@ -1,6 +1,8 @@
-// Photo storage behind one small interface. Today: a public bucket in Supabase Storage
-// (REST API, service key on the server only). On the VPS: swap in a disk adapter with the same methods.
+// Photo storage behind one small interface: a folder on our own server when MEDIA_DIR is set (nginx serves it
+// at /media/), otherwise a public bucket in Supabase Storage (REST API, service key on the server only).
 import "server-only";
+import { mkdir, unlink, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { envByName } from "@/lib/db";
 
 export interface Storage {
@@ -9,6 +11,49 @@ export interface Storage {
 }
 
 const BUCKET = "media";
+
+/** Path under which nginx serves the files kept on our own disk. */
+export const MEDIA_PREFIX = "/media/";
+
+/** The disk folder for uploaded photos, when the site runs on its own server. */
+export const mediaDir = () => process.env.MEDIA_DIR?.replace(/\/$/, "") || null;
+
+/** Full public address of the media folder: photos keep absolute URLs, as they had in Supabase. */
+const mediaBase = () =>
+  (process.env.MEDIA_URL ?? `${(process.env.NEXT_PUBLIC_SITE_URL ?? process.env.SITE_URL ?? "").replace(/\/$/, "")}${MEDIA_PREFIX}`).replace(/\/?$/, "/");
+
+/** The file on disk behind a media URL (absolute or /media/…), or null when it is not one of ours. */
+export function mediaFile(url: string): string | null {
+  const dir = mediaDir();
+  if (!dir) return null;
+  const base = mediaBase();
+  const rest = url.startsWith(MEDIA_PREFIX) ? url.slice(MEDIA_PREFIX.length) : base.startsWith("http") && url.startsWith(base) ? url.slice(base.length) : null;
+  if (rest === null) return null;
+  const rel = rest.split(/[?#]/)[0];
+  if (!/^[A-Za-z0-9/_.-]+$/.test(rel) || rel.split("/").some((p) => p === ".." || p === "" || p === ".")) return null;
+  return path.join(dir, rel);
+}
+
+function disk(): Storage | null {
+  const dir = mediaDir();
+  if (!dir) return null;
+  return {
+    async put(rel, body) {
+      const url = mediaBase() + rel;
+      const file = mediaFile(url);
+      if (!file) throw new Error("Bad file path");
+      await mkdir(path.dirname(file), { recursive: true });
+      await writeFile(file, new Uint8Array(body));
+      return url;
+    },
+    async remove(urls) {
+      for (const u of urls) {
+        const file = mediaFile(u);
+        if (file) await unlink(file).catch(() => undefined);
+      }
+    },
+  };
+}
 
 function supabase(): Storage | null {
   const base = envByName("SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_URL")?.replace(/\/$/, "");
@@ -45,6 +90,15 @@ function supabase(): Storage | null {
 
 /** Whether the storage answers with these credentials: HTTP status of the bucket list and whether "media" exists. */
 export async function checkStorage() {
+  const dir = mediaDir();
+  if (dir) {
+    try {
+      await mkdir(dir, { recursive: true });
+      return { configured: true, disk: true };
+    } catch (err) {
+      return { configured: true, disk: true, error: err instanceof Error ? err.name : "error" };
+    }
+  }
   const base = envByName("SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_URL")?.replace(/\/$/, "");
   const key = envByName("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEY");
   if (!base || !key) return { configured: false };
@@ -60,12 +114,13 @@ export async function checkStorage() {
 }
 
 export function storage(): Storage {
-  const s = supabase();
-  if (!s) throw new Error("Photo storage is not configured (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)");
+  const s = disk() ?? supabase();
+  if (!s) throw new Error("Photo storage is not configured (MEDIA_DIR, or SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY)");
   return s;
 }
 
 export const storageHost = () => {
+  if (mediaDir()) return "disk";
   const base = envByName("SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_URL");
   return base ? new URL(base).hostname : null;
 };

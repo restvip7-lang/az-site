@@ -44,9 +44,30 @@ async function articleBySlug(slug: string) {
   return a ? blogPath(a.category, a.slug) : null;
 }
 
-/** The new address for an old one (path in Russian, with or without /ru/), or null. */
+/** The English blog of the old azpo.ru (17 posts of 2025): the new site has no English blog, so each post leads
+ *  to the English page closest to its subject. */
+const EN_BLOG: [RegExp, (r: ReturnType<typeof routes>) => string][] = [
+  [/citizenship/, (r) => r.service("citizenship")],
+  [/residence/, (r) => r.service("residence-permit")],
+  [/airport/, (r) => r.transfer],
+  [/antalya|belek/, (r) => `${r.catalog}antalya/`],
+  [/alanya/, (r) => `${r.catalog}alanya/`],
+  [/where-to-buy/, (r) => r.catalog],
+  [/living|healthcare|tourist-tax/, (r) => r.service("after-sales")],
+  [/buy|tax-in-turkey|foreigners/, (r) => r.service("due-diligence")],
+];
+
+/** The new address for an old one (path in Russian, with or without /ru/, or the old English blog), or null. */
 export async function oldUrlTarget(path: string): Promise<string | null> {
   const seg = decodeURIComponent(path).toLowerCase().split("/").filter(Boolean);
+  if (seg[0] === "en") {
+    // /en/blog/<post>/ and the doubled /en/en/blog/<post>/ of the old WordPress.
+    const at = seg.indexOf("blog");
+    if (at < 1 || seg.slice(1, at).some((s) => s !== "en")) return null;
+    const en = routes("en");
+    const post = seg.slice(at + 1).join("/");
+    return (post && EN_BLOG.find(([re]) => re.test(post))?.[1](en)) || en.home;
+  }
   while (seg[0] === "ru") seg.shift();
   if (!seg.length) return null;
   const r = routes("ru");

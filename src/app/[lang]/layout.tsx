@@ -123,8 +123,8 @@ export default async function RootLayout({ children, params }: { children: React
         <FavToast />
         <Motion />
         <JsonLd data={organizationLd} />
-        <Analytics />
-        <SpeedInsights />
+        {process.env.VERCEL ? <Analytics /> : null}
+        {process.env.VERCEL ? <SpeedInsights /> : null}
         <Consent privacyHref={R.privacy} lang={lang} />
       </body>
     </html>
