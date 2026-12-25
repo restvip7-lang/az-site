@@ -16,23 +16,27 @@ ARG NEXT_PUBLIC_YM_ID=
 ARG NEXT_PUBLIC_GA_ID=
 ARG NEXT_PUBLIC_VK_ID=
 ARG NEXT_PUBLIC_JIVO_ID=
+ARG NEXT_PUBLIC_JIVO_ID_EN=
+ARG NEXT_PUBLIC_GTM_ID_EN=
+ARG BUILD_CPUS=
 ARG NEXT_PUBLIC_YANDEX_VERIFICATION=
 ARG NEXT_PUBLIC_GOOGLE_VERIFICATION=
 ENV NEXT_TELEMETRY_DISABLED=1 BUILD_STANDALONE=1 \
     NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL NEXT_PUBLIC_INDEXABLE=$NEXT_PUBLIC_INDEXABLE \
     NEXT_PUBLIC_YM_ID=$NEXT_PUBLIC_YM_ID NEXT_PUBLIC_GA_ID=$NEXT_PUBLIC_GA_ID NEXT_PUBLIC_VK_ID=$NEXT_PUBLIC_VK_ID \
-    NEXT_PUBLIC_JIVO_ID=$NEXT_PUBLIC_JIVO_ID NEXT_PUBLIC_YANDEX_VERIFICATION=$NEXT_PUBLIC_YANDEX_VERIFICATION \
+    NEXT_PUBLIC_JIVO_ID=$NEXT_PUBLIC_JIVO_ID NEXT_PUBLIC_JIVO_ID_EN=$NEXT_PUBLIC_JIVO_ID_EN \
+    NEXT_PUBLIC_GTM_ID_EN=$NEXT_PUBLIC_GTM_ID_EN NEXT_PUBLIC_YANDEX_VERIFICATION=$NEXT_PUBLIC_YANDEX_VERIFICATION \
     NEXT_PUBLIC_GOOGLE_VERIFICATION=$NEXT_PUBLIC_GOOGLE_VERIFICATION
 RUN --mount=type=secret,id=env,required=false \
     for v in NEXT_PUBLIC_INDEXABLE NEXT_PUBLIC_YM_ID NEXT_PUBLIC_GA_ID NEXT_PUBLIC_VK_ID NEXT_PUBLIC_JIVO_ID \
-      NEXT_PUBLIC_YANDEX_VERIFICATION NEXT_PUBLIC_GOOGLE_VERIFICATION; do eval "[ -n \"\$$v\" ] || unset $v"; done; \
+      NEXT_PUBLIC_JIVO_ID_EN NEXT_PUBLIC_GTM_ID_EN NEXT_PUBLIC_YANDEX_VERIFICATION NEXT_PUBLIC_GOOGLE_VERIFICATION BUILD_CPUS; do eval "[ -n \"\$$v\" ] || unset $v"; done; \
     set -a; if [ -f /run/secrets/env ]; then . /run/secrets/env; fi; set +a; \
     npm run build
 
 FROM node:22-bookworm-slim
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
-RUN groupadd -r app && useradd -r -g app app && mkdir -p /app/.next/cache /media && chown -R app:app /app/.next /media
+RUN groupadd -r -g 1001 app && useradd -r -u 1001 -g app app && mkdir -p /app/.next/cache /media && chown -R app:app /app/.next /media
 COPY --from=build --chown=app:app /app/.next/standalone ./
 COPY --from=build --chown=app:app /app/.next/static ./.next/static
 COPY --from=build --chown=app:app /app/public ./public

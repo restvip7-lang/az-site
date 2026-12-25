@@ -46,6 +46,17 @@ function loadVk(id: string) {
   document.head.appendChild(s);
 }
 
+function loadGtm(id: string) {
+  if (document.getElementById("gtm-tag")) return;
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+  const s = document.createElement("script");
+  s.id = "gtm-tag";
+  s.async = true;
+  s.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`;
+  document.head.appendChild(s);
+}
+
 function loadJivo(id: string) {
   if (document.getElementById("jivo-tag")) return;
   const s = document.createElement("script");
@@ -81,12 +92,13 @@ export default function Consent({ privacyHref, lang }: { privacyHref: string; la
   useEffect(() => {
     rememberSource();
     setChoice(readChoice());
-    const jivo = process.env.NEXT_PUBLIC_JIVO_ID;
+    // Russian and English pages have their own Jivo widgets (two lines of the same account).
+    const jivo = lang === "en" ? process.env.NEXT_PUBLIC_JIVO_ID_EN || process.env.NEXT_PUBLIC_JIVO_ID : process.env.NEXT_PUBLIC_JIVO_ID;
     if (!jivo) return;
     // The chat waits until the page is up, so it does not slow the first screen.
     const timer = window.setTimeout(() => loadJivo(jivo), 4000);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [lang]);
 
   // The VK pixel counts page views itself only on full loads: report moves inside the site too.
   const path = usePathname();
@@ -108,8 +120,11 @@ export default function Consent({ privacyHref, lang }: { privacyHref: string; la
     if (choice === "all" && ym) loadMetrika(ym);
     if (choice === "all" && ga) loadGa(ga);
     if (choice === "all" && vk) loadVk(vk);
+    // Google Tag Manager of the English pages (Google Ads for audiences abroad), only where it is set.
+    const gtm = process.env.NEXT_PUBLIC_GTM_ID_EN;
+    if (choice === "all" && gtm && lang === "en") loadGtm(gtm);
     countersReady();
-  }, [choice]);
+  }, [choice, lang]);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {

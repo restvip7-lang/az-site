@@ -8,7 +8,8 @@ import { getSecret } from "@/lib/admin/secrets";
 import { notifySettings } from "@/lib/admin/settings";
 import { EVENTS, type NotifyEvent, type NotifySettings, type Recipient } from "./types";
 
-const TG = "https://api.telegram.org";
+// A relay abroad can stand in for api.telegram.org where it is blocked (TELEGRAM_API_BASE).
+const TG = process.env.TELEGRAM_API_BASE?.replace(/\/$/, "") || "https://api.telegram.org";
 type Sent = { ok: true } | { ok: false; error: string };
 
 /** Telegram's answers, in words a manager can act on. */
