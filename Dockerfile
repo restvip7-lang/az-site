@@ -35,7 +35,8 @@ RUN --mount=type=secret,id=env,required=false \
 
 FROM node:22-bookworm-slim
 WORKDIR /app
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
+# Two malloc arenas: with one per thread glibc holds freed memory and the process creeps up to its limit.
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0 MALLOC_ARENA_MAX=2
 RUN groupadd -r -g 1001 app && useradd -r -u 1001 -g app app && mkdir -p /app/.next/cache /media && chown -R app:app /app/.next /media
 COPY --from=build --chown=app:app /app/.next/standalone ./
 COPY --from=build --chown=app:app /app/.next/static ./.next/static

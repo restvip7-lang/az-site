@@ -11,6 +11,11 @@ import { mediaFile, unsplashFile } from "@/lib/admin/storage";
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
+// On the server the site has 900 MB: libvips keeps no cache of its own (nginx caches the results) and works on one
+// thread, so crawlers walking thousands of photos do not grow the process (glibc keeps memory per thread).
+sharp.cache(false);
+sharp.concurrency(1);
+
 const MAX_BYTES = 20 * 1024 * 1024;
 const FOREVER = "public, max-age=31536000, s-maxage=31536000, immutable";
 
