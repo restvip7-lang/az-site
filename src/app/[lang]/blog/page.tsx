@@ -7,6 +7,7 @@ import { R } from "@/lib/routes";
 import CatalogHeader from "@/components/CatalogHeader";
 import { ArticleCard, CategoryNav } from "@/components/blog";
 import { Breadcrumbs } from "@/components/catalog-blocks";
+import { SITE_OG } from "@/lib/og-default";
 
 export const revalidate = 600;
 
@@ -15,7 +16,7 @@ const DESC = "Статьи AZPO Estate о покупке недвижимост�
 
 export async function generateMetadata(): Promise<Metadata> {
   const url = blogPath();
-  return withSeo({ title: { absolute: `${TITLE} | AZPO Estate` }, description: DESC, alternates: alternates(url, ["ru"]), openGraph: { title: TITLE, description: DESC, url } }, await seoFor(url));
+  return withSeo({ title: { absolute: `${TITLE} | AZPO Estate` }, description: DESC, alternates: alternates(url, ["ru"]), openGraph: { title: TITLE, description: DESC, url, images: [SITE_OG] } }, await seoFor(url));
 }
 
 export default async function Blog() {

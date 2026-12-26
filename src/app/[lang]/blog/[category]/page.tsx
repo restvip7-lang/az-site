@@ -14,6 +14,7 @@ import CatalogHeader from "@/components/CatalogHeader";
 import { ArticleCard, CategoryNav } from "@/components/blog";
 import { Breadcrumbs, Faq } from "@/components/catalog-blocks";
 import DistrictCompare, { type CompareRow } from "@/components/DistrictCompare";
+import { SITE_OG } from "@/lib/og-default";
 
 export const revalidate = 600;
 export function generateStaticParams() {
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: alternates(url, ["ru"]),
     // An empty section stays out of the index until it has articles.
     robots: INDEXABLE && count > 0 ? { index: true, follow: true } : { index: false, follow: true },
-    openGraph: { title: c.title, description: c.description, url },
+    openGraph: { title: c.title, description: c.description, url, images: [SITE_OG] },
   }, await seoFor(url));
 }
 
