@@ -59,7 +59,7 @@ function loadGtm(id: string) {
 
 function loadJivo(id: string) {
   if (document.getElementById("jivo-tag")) return;
-  // Jivo puts its own buttons in the corner: our round WhatsApp button steps aside (FloatingContact).
+  // Jivo takes the bottom corner: our WhatsApp and "back to top" buttons move up, and phones open the chat from the dock.
   window.jivo_onLoadCallback = () => {
     document.documentElement.dataset.jivo = "on";
   };

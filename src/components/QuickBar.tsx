@@ -7,6 +7,7 @@ import { routes } from "@/lib/routes";
 import { trIn } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 import LeadForm from "./LeadForm";
+import JivoChatButton from "./JivoChatButton";
 import { MessengerIcon } from "./icons";
 
 const Line = ({ d, size = 22 }: { d: string; size?: number }) => (
@@ -112,6 +113,14 @@ export default function QuickBar() {
             </div>
             <p className="mb-5 text-sm text-slate-600">{t("Оставьте имя и телефон: менеджер AZPO свяжется с вами. Или выберите мессенджер внизу.", "Leave your name and phone and an AZPO manager will get back to you. Or pick a messenger below.")}</p>
             <LeadForm form="quick" />
+            <JivoChatButton
+              label={t("Открыть онлайн-чат", "Open the live chat")}
+              onOpen={() => setOpen(false)}
+              className="mt-4 w-full items-center justify-center gap-2 rounded-full border border-brand-500/25 px-5 py-3 text-sm font-bold text-brand-500 transition-colors active:bg-sand"
+            >
+              <Line d={WRITE} size={18} />
+              {t("Или напишите в онлайн-чат", "Or write in the live chat")}
+            </JivoChatButton>
           </div>
         </>,
         document.body,

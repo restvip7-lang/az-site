@@ -24,7 +24,15 @@ import PropertyCard, { HIGHLIGHT } from "./PropertyCard";
 import { Breadcrumbs } from "./catalog-blocks";
 import InstallmentCalc from "./InstallmentCalc";
 import TrackView from "./TrackView";
+import JivoChatButton from "./JivoChatButton";
 import { SectionHead } from "./ui";
+
+/** Speech bubble, the same as the dock's «Написать». */
+const ChatIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M21 14.5a2 2 0 0 1-2 2H8.5L4 20.5V5.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2zM8.5 8.5h8M8.5 12h5" />
+  </svg>
+);
 
 export type Details = {
   property: Property;
@@ -369,6 +377,7 @@ export default function ObjectPage({ d, all, geo, rates, experts }: { d: Details
             <span className="block truncate text-lg font-bold leading-tight tabular-nums text-brand-500">{p.priceMax ? tr("от ", "from ") : ""}<Price value={p.price} currency={p.currency} /></span>
             <span className="block text-xs text-slate-500">ID {p.id} · {tr("записаться на просмотр", "book a viewing")}</span>
           </a>
+          <JivoChatButton label={tr("Онлайн-чат", "Live chat")} className="h-11 w-11 items-center justify-center rounded-full bg-sand text-brand-500"><ChatIcon /></JivoChatButton>
           <a href={`${CONTACTS.whatsapp}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener" aria-label="WhatsApp" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white"><MessengerIcon name="whatsapp" /></a>
           <a href={CONTACTS.telegram} target="_blank" rel="noopener" aria-label="Telegram" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#2AABEE] text-white"><MessengerIcon name="telegram" /></a>
           <a href={CONTACTS.phoneHref} aria-label={tr("Позвонить", "Call")} className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-500 text-white"><MessengerIcon name="phone" size={19} /></a>

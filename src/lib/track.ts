@@ -15,6 +15,7 @@ declare global {
     dataLayer?: unknown[];
     _tmr?: Record<string, unknown>[];
     jivo_onLoadCallback?: () => void;
+    jivo_api?: { open: (options?: { start?: "chat" | "call" | "menu" }) => unknown };
   }
 }
 
