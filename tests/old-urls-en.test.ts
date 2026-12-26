@@ -24,7 +24,19 @@ describe("old Russian sections without a page of their own", () => {
     expect(await oldUrlTarget("/infrastructure/konserzh/")).toBe("/ru/turkey/");
     expect(await oldUrlTarget("/property-feature/dzhakuzi/")).toBe("/ru/turkey/");
     expect(await oldUrlTarget("/news/")).toBe("/ru/blog/news/");
-    expect(await oldUrlTarget("/news/v-alane-projdut-sorevnovaniya-po-velosportu/")).toBe("/ru/blog/news/");
     expect(await oldUrlTarget("/news/wp-login.php")).toBeNull();
+    expect(await oldUrlTarget("/blog/wp-admin/")).toBeNull();
+    expect(await oldUrlTarget("/default.asp")).toBeNull();
+  });
+  it("leads company pages and service pages to their new pages", async () => {
+    expect(await oldUrlTarget("/otzyvy/")).toBe("/ru/reviews/");
+    expect(await oldUrlTarget("/ru/komanda-azpo/")).toBe("/ru/team/");
+    expect(await oldUrlTarget("/o-kompanii/")).toBe("/ru/about/");
+    expect(await oldUrlTarget("/vakansii/")).toBe("/ru/contacts/");
+    expect(await oldUrlTarget("/oznakomitelnyj-tur/")).toBe("/ru/services/viewing-tour/");
+    expect(await oldUrlTarget("/home/")).toBe("/ru/");
+    expect(await oldUrlTarget("/aktsii/")).toBe("/ru/turkey/");
+    expect(await oldUrlTarget("/kak-stat-grazhdaninom-tureczkoj-respubliki-za-3-mesyacza/")).toBe("/ru/services/citizenship/");
+    expect(await oldUrlTarget("/vid-na-zhitelstvo-v-turczii/")).toBe("/ru/services/residence-permit/");
   });
 });

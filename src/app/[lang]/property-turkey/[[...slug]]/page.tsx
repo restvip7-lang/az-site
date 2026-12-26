@@ -1,4 +1,4 @@
-import { notFound, permanentRedirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 import { getAllProperties, getPropertyDetails } from "@/lib/api";
 import { FEATURES, TYPES, cardPath, geoIndex, listingPath, type Query } from "@/lib/catalog";
 import { slugify } from "@/lib/geo";
@@ -19,8 +19,8 @@ export default async function Legacy({ params }: { params: Promise<{ lang: strin
     const id = Number(seg[0]);
     // A sold object is no longer in the list, but still has its page.
     const p = all.find((x) => x.id === id) ?? (await getPropertyDetails(id))?.property;
-    if (!p) notFound();
-    permanentRedirect(cardPath(p));
+    // A removed object: the catalogue.
+    permanentRedirect(p ? cardPath(p) : listingPath({}));
   }
 
   const q: Omit<Query, "page"> = {};
