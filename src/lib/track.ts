@@ -14,6 +14,7 @@ declare global {
     gtag?: (...args: unknown[]) => void;
     dataLayer?: unknown[];
     _tmr?: Record<string, unknown>[];
+    jivo_onLoadCallback?: () => void;
   }
 }
 

@@ -59,6 +59,10 @@ function loadGtm(id: string) {
 
 function loadJivo(id: string) {
   if (document.getElementById("jivo-tag")) return;
+  // Jivo puts its own buttons in the corner: our round WhatsApp button steps aside (FloatingContact).
+  window.jivo_onLoadCallback = () => {
+    document.documentElement.dataset.jivo = "on";
+  };
   const s = document.createElement("script");
   s.id = "jivo-tag";
   s.async = true;
