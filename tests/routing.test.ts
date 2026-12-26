@@ -32,6 +32,20 @@ describe("middleware", () => {
       expect(res.headers.get("x-middleware-rewrite")).toMatch(/\/(ru|en)\/property-turkey\/[^/]+\/$/);
     }
   });
+  it("breaks the loop with the old site's cached 'remove the slash' redirect", () => {
+    const first = middleware(req("/ru"));
+    expect(first.status).toBe(308);
+    expect(first.headers.get("location")).toBe("https://azpo.ru/ru/");
+    expect(first.headers.get("cache-control")).toBe("no-store");
+    expect(first.cookies.get("azpo_slash")?.value).toBe("/ru");
+    // The browser's cache sends /ru/ back to /ru: this time the page itself, no redirect.
+    const again = new NextRequest(new URL("/ru", "https://azpo.ru"), { headers: { cookie: "azpo_slash=/ru" } });
+    const res = middleware(again);
+    expect(res.headers.get("location")).toBeNull();
+    expect(res.headers.get("x-middleware-rewrite")).toBe("https://azpo.ru/ru/");
+    // Other redirects are cached for an hour only.
+    expect(middleware(req("/")).headers.get("cache-control")).toBe("public, max-age=3600");
+  });
   it("sends the old demo address to azpo.ru", () => {
     const res = middleware(new NextRequest(new URL("https://azpo.usmanov.biz/ru/turkey/?rooms=2")));
     expect(res.status).toBe(308);

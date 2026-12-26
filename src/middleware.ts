@@ -26,7 +26,30 @@ const LEGACY_PAGES: Record<string, string> = {
 // URLs are built from scratch: a clone of req.nextUrl keeps the slash style of the request,
 // so "/ru" + "/" would come out as "/ru" again.
 const target = (req: NextRequest, path: string) => new URL(`${path}${req.nextUrl.search}`, req.url);
-const permanent = (req: NextRequest, path: string, status = 308) => NextResponse.redirect(target(req, path), status);
+// Browsers keep a permanent redirect without a lifetime forever: ours live an hour, so a later change can't strand anyone.
+const permanent = (req: NextRequest, path: string, status = 308) => {
+  const res = NextResponse.redirect(target(req, path), status);
+  res.headers.set("Cache-Control", "public, max-age=3600");
+  return res;
+};
+
+/**
+ * The old azpo.ru removed the trailing slash with a permanent redirect, and browsers remember it: /ru/ → /ru from
+ * their cache, our /ru → /ru/, and round again. The slash redirect is never cached and leaves a short mark; a
+ * request that comes back without the slash right after it gets the page instead of another redirect.
+ */
+const SLASH_MARK = "azpo_slash";
+function addSlash(req: NextRequest, pathname: string) {
+  if (req.cookies.get(SLASH_MARK)?.value === pathname) {
+    const res = NextResponse.rewrite(target(req, `${pathname}/`));
+    res.cookies.delete(SLASH_MARK);
+    return res;
+  }
+  const res = NextResponse.redirect(target(req, `${pathname}/`), 308);
+  res.headers.set("Cache-Control", "no-store");
+  res.cookies.set(SLASH_MARK, pathname, { maxAge: 10, path: "/", httpOnly: true, sameSite: "lax", secure: req.nextUrl.protocol === "https:" });
+  return res;
+}
 
 export function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
@@ -51,7 +74,7 @@ export function middleware(req: NextRequest) {
     return NextResponse.rewrite(target(req, `/${parts[0] === "en" ? "en" : "ru"}/${rest.join("/")}/`));
   }
 
-  if (!pathname.endsWith("/")) return permanent(req, `${pathname}/`);
+  if (!pathname.endsWith("/")) return addSlash(req, pathname);
 
   if (hasLang && parts[1] === "turkey" && FILTER_PARAMS.some((k) => searchParams.has(k))) {
     const res = NextResponse.next();
