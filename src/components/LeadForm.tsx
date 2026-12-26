@@ -7,7 +7,9 @@ import { trIn } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 import { track, trackLead, type LeadFormKind } from "@/lib/track";
 import { useLeadPost } from "@/lib/use-lead-post";
+import FieldBox, { isName } from "./FieldBox";
 import { MessengerIcon } from "./icons";
+import PhoneInput from "./PhoneInput";
 
 type State = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "error"; text: string };
 
@@ -76,10 +78,10 @@ export default function LeadForm({ form, context, dark = false, messengers = CON
   const input = dark ? "field !border-white/40 !bg-white/10 !text-white placeholder:!text-white/70" : "field";
   return (
     <form onSubmit={submit} onInput={onStart} className="space-y-3">
-      <label className="sr-only" htmlFor={`${uid}-name`}>{t("Имя", "Name")}</label>
-      <input id={`${uid}-name`} required minLength={2} maxLength={80} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Имя", "Name")} className={input} autoComplete="name" />
-      <label className="sr-only" htmlFor={`${uid}-phone`}>{t("Телефон", "Phone")}</label>
-      <input id={`${uid}-phone`} required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t("Номер телефона", "Phone number")} className={input} type="tel" inputMode="tel" pattern="[+\d\s\(\)\-]{7,25}" title={t("Цифры, можно с + и пробелами", "Digits, + and spaces allowed")} autoComplete="tel" />
+      <FieldBox id={`${uid}-name`} label={t("Имя", "Name")} ok={isName(name)} dark={dark}>
+        <input id={`${uid}-name`} required minLength={2} maxLength={80} value={name} onChange={(e) => setName(e.target.value)} className={input} autoComplete="name" />
+      </FieldBox>
+      <PhoneInput id={`${uid}-phone`} label={t("Телефон", "Phone")} required value={phone} onValue={setPhone} lang={lang} dark={dark} className={input} />
       <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label htmlFor={`${uid}-website`}>Website</label>
         <input id={`${uid}-website`} tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />

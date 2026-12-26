@@ -1,4 +1,6 @@
 "use client";
+import { useState } from "react";
+import PhoneInput from "@/components/PhoneInput";
 import { ActionForm, PhotoField, Submit } from "@/components/admin/AdminUI";
 import { LANG_NAMES } from "@/lib/content";
 import type { FormState } from "@/lib/admin/forms";
@@ -18,6 +20,7 @@ const TR_NAMES: Record<string, string> = {
 /** One person of «Команда на сайте»: names and roles in two languages, photo, languages, WhatsApp, where shown. */
 export default function TeamForm({ action, values, lang }: { action: (s: FormState, fd: FormData) => Promise<FormState>; values: TeamValues; lang: "ru" | "tr" | "en" }) {
   const t = useT();
+  const [phone, setPhone] = useState(values.phone);
   const check = (name: keyof TeamValues, title: string, hint: string) => (
     <label className="flex items-start gap-3">
       <input type="checkbox" name={name} defaultChecked={Boolean(values[name])} className="mt-1 h-5 w-5 accent-brand-500" />
@@ -58,11 +61,11 @@ export default function TeamForm({ action, values, lang }: { action: (s: FormSta
             ))}
           </div>
         </fieldset>
-        <label className="sm:col-span-2">
-          <span className="adm-label">{t("Рабочий WhatsApp")}</span>
-          <input name="phone" inputMode="tel" defaultValue={values.phone} placeholder="+90 539 594 31 49" className="adm-input max-w-xs tabular-nums" />
+        <div className="sm:col-span-2">
+          <label htmlFor="team-phone" className="adm-label">{t("Рабочий WhatsApp")}</label>
+          <div className="max-w-xs"><PhoneInput id="team-phone" name="phone" value={phone} onValue={setPhone} lang={lang} home="90" plain className="adm-input" /></div>
           <span className="adm-hint">{t("Номер с кодом страны. Пусто — номера на сайте не будет.")}</span>
-        </label>
+        </div>
       </div>
       <div className="space-y-6">
         <div className="adm-card">

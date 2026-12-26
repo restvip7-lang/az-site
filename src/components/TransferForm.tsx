@@ -7,6 +7,8 @@ import { trIn } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 import { track, trackLead } from "@/lib/track";
 import { useLeadPost } from "@/lib/use-lead-post";
+import FieldBox, { isName } from "./FieldBox";
+import PhoneInput from "./PhoneInput";
 
 const PLACES: [string, string][] = [
   ["Аэропорт Анталии (AYT)", "Antalya Airport (AYT)"],
@@ -144,8 +146,14 @@ export default function TransferForm() {
       )}
 
       <div className="grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
-        <label className="block"><span className={lbl}>{t("Имя", "Name")}</span><input required minLength={2} autoComplete="name" className="field" value={f.name} onChange={set("name")} /></label>
-        <label className="block"><span className={lbl}>{t("Телефон", "Phone")}</span><input required type="tel" inputMode="tel" autoComplete="tel" placeholder="+7 900 000-00-00" className="field" value={f.phone} onChange={set("phone")} /></label>
+        <div>
+          <label htmlFor={`${id}-name`} className={lbl}>{t("Имя", "Name")}</label>
+          <FieldBox ok={isName(f.name)}><input id={`${id}-name`} required minLength={2} autoComplete="name" className="field" value={f.name} onChange={set("name")} /></FieldBox>
+        </div>
+        <div>
+          <label htmlFor={`${id}-phone`} className={lbl}>{t("Телефон", "Phone")}</label>
+          <PhoneInput id={`${id}-phone`} required value={f.phone} onValue={(phone) => setF((v) => ({ ...v, phone }))} lang={lang} />
+        </div>
         <fieldset className="sm:col-span-2">
           <legend className={lbl}>{t("Где подтвердить", "Where to confirm")}</legend>
           <div className="flex flex-wrap gap-2">

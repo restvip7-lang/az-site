@@ -102,6 +102,18 @@ body {
   .field:focus-visible { border-color: var(--color-brand-500); box-shadow: 0 0 0 3px rgb(46 90 144 / 0.18); }
   textarea.field { height: auto; min-height: 96px; padding-top: 0.8rem; border-radius: 24px; resize: vertical; }
 
+  /* A field with a green tick once it is filled in correctly (FieldBox.tsx); -in: the label sits inside, above the value. */
+  .field-box { position: relative; display: block; }
+  .field-box > input { padding-right: 2.9rem; }
+  .field-ok { position: absolute; right: 1rem; top: 50%; width: 22px; height: 22px; margin-top: -11px; color: var(--color-permit); pointer-events: none; animation: field-ok 220ms var(--ease-out); }
+  .field-box-dark > .field-ok { color: #8ff0b0; }
+  .field-box-in > label { position: absolute; left: 1.3rem; top: 9px; font-size: 0.75rem; line-height: 1rem; color: var(--color-muted-ink); pointer-events: none; }
+  .field-box-in > .field { height: 58px; padding: 19px 3.1rem 0 1.25rem; border-radius: 29px; font-size: 1rem; }
+  .field-box-in > .field-ok { right: 1.15rem; }
+  .field-box-dark > label { color: rgb(255 255 255 / 0.85); }
+  .field[aria-invalid="true"] { border-color: var(--color-alert); }
+  .field-box-dark > .field[aria-invalid="true"] { border-color: #ffb4bd !important; }
+
   /* Round icon button in the brand colour (header messengers, card arrows). */
   .icon-btn {
     display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: 999px;
@@ -196,6 +208,7 @@ html[data-motion] [data-hl="steps"]:not([data-in]) :is(.step-line, .step-n) { op
 /* A value that changed after the visitor's action (a count, a price). */
 .tick { animation: tick 240ms var(--ease-out); }
 @keyframes tick { from { opacity: 0; transform: translateY(0.3em); } }
+@keyframes field-ok { from { opacity: 0; transform: scale(0.7); } }
 
 @media print { html[data-motion] .reveal:not([data-in]) { opacity: 1; } }
 
