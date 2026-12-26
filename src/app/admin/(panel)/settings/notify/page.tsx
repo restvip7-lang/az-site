@@ -3,6 +3,7 @@ import { isConfirmed, requireStaff } from "@/lib/admin/auth";
 import { canSeal, secretInfo, type SecretInfo } from "@/lib/admin/secrets";
 import { notifySettings } from "@/lib/admin/settings";
 import { EVENTS } from "@/lib/notify/types";
+import { recipientsFor } from "@/lib/notify/send";
 import { addRecipientAction, deleteBotTokenAction, saveBotTokenAction, saveMailAction, saveRecipientsAction } from "../../../notify-actions";
 import { ActionForm, ConfirmButton, Fold, Submit } from "@/components/admin/AdminUI";
 import PageHead from "@/components/admin/PageHead";
@@ -77,7 +78,7 @@ export default async function NotifyPage() {
   const sent = await sql<SentRow[]>`
     select id, at, event, channel, address, ok, error from notify_log order by at desc limit 20`;
   const label = new Map(s.recipients.map((r) => [`${r.channel}:${r.address}`, r.label]));
-  const envChat = !s.recipients.length && process.env.TELEGRAM_CHAT_ID;
+  const fallback = s.recipients.length ? [] : recipientsFor(s, "lead");
   const failed = sent.filter((r) => !r.ok).length;
 
   return (
@@ -93,8 +94,8 @@ export default async function NotifyPage() {
 
       <section className="adm-card mb-6 max-w-4xl">
         <h2 className="adm-h2">{t("Кто что получает")}</h2>
-        {envChat && (
-          <p className="mt-3 rounded-[14px_4px_14px_4px] bg-amber-50 px-4 py-3 text-sm text-amber-900">{t("Сейчас заявки уходят в чат Telegram из переменных хостинга. Как только здесь появится первый получатель, сайт будет слать только по этому списку.")}</p>
+        {fallback.length > 0 && (
+          <p className="mt-3 rounded-[14px_4px_14px_4px] bg-amber-50 px-4 py-3 text-sm text-amber-900">{t("Сейчас заявки уходят по адресам из настроек сервера: {to}. Как только здесь появится первый получатель, сайт будет слать только по этому списку.", { to: fallback.map((r) => r.address).join(", ") })}</p>
         )}
         {s.recipients.length === 0 ? (
           <p className="mt-4 text-sm text-slate-500">{t("Получателей пока нет.")}</p>

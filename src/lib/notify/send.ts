@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { db } from "@/lib/db";
 import { getSecret } from "@/lib/admin/secrets";
 import { notifySettings } from "@/lib/admin/settings";
-import { EVENTS, type NotifyEvent, type NotifySettings, type Recipient } from "./types";
+import { EVENTS, isEmail, type NotifyEvent, type NotifySettings, type Recipient } from "./types";
 
 // A relay abroad can stand in for api.telegram.org where it is blocked (TELEGRAM_API_BASE).
 const TG = process.env.TELEGRAM_API_BASE?.replace(/\/$/, "") || "https://api.telegram.org";
@@ -168,12 +168,15 @@ async function deliver(s: NotifySettings, token: string | null, r: Pick<Recipien
   return sendEmail(s.mail, r.address, subject, text);
 }
 
-/** Who gets this event: the recipients ticked for it, or, while none are set up, the hosting's old Telegram chat for leads. */
+/** Who gets this event: the recipients ticked for it, or, while none are set up, the hosting's lead chat and mailboxes. */
 export function recipientsFor(s: NotifySettings, event: NotifyEvent): Pick<Recipient, "channel" | "address">[] {
-  const list = s.recipients.filter((r) => r.on && r.events.includes(event));
-  const envChat = process.env.TELEGRAM_CHAT_ID;
-  if (!s.recipients.length && envChat && event === "lead") return [{ channel: "telegram", address: envChat }];
-  return list;
+  if (s.recipients.length || event !== "lead") return s.recipients.filter((r) => r.on && r.events.includes(event));
+  const chat = process.env.TELEGRAM_CHAT_ID?.trim();
+  const mails = (process.env.LEAD_MAIL_TO ?? "").split(/[\s,;]+/).filter(isEmail);
+  return [
+    ...(chat ? [{ channel: "telegram" as const, address: chat }] : []),
+    ...mails.map((address) => ({ channel: "email" as const, address })),
+  ];
 }
 
 /** Sends one event to everyone who gets it. Returns how many got it. */
