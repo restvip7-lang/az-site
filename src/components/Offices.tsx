@@ -86,6 +86,19 @@ function Card({ o }: { o: Office }) {
           <dd className="mt-1"><a href={CONTACTS.phoneHref} className="text-lg font-bold tabular-nums text-ink hover:text-brand-500">{CONTACTS.phone}</a></dd>
         </div>
         <div>
+          <dt className="eyebrow text-brand-500/90">{t("Часы работы", "Opening hours")}</dt>
+          {o.hours.map((h) => (
+            <dd key={h.en} className="mt-1 flex gap-3 font-bold tabular-nums text-ink">
+              <span className="w-[4.5rem] shrink-0 whitespace-nowrap font-normal text-slate-600">{t(h.ru, h.en)}</span>
+              {h.opens.replace(/^0/, "")}–{h.closes.replace(/^0/, "")}
+            </dd>
+          ))}
+          <dd className="mt-1 flex gap-3 text-ink">
+            <span className="w-[4.5rem] shrink-0 whitespace-nowrap text-slate-600">{t("Вс", "Sun")}</span>
+            {t("выходной", "closed")}
+          </dd>
+        </div>
+        <div>
           <dt className="eyebrow text-brand-500/90">{t("Как добраться", "Directions")}</dt>
           <dd className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
             <a href={o.map} target="_blank" rel="noopener" className={route}>Google Maps</a>

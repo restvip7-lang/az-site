@@ -15,7 +15,7 @@ const OFFICE_GEO: Record<string, { lat: number; lng: number; postalCode: string;
 /**
  * The company for search engines and AI assistants: founded 2003, licence of the Ministry of Trade,
  * each office as its own place with map links, languages, profiles and the owner's page.
- * No opening hours and no star ratings: hours are not confirmed, and Google ignores self-published reviews.
+ * Each office with its opening hours. No star ratings: Google ignores self-published reviews.
  */
 export const organizationLd = {
   "@context": "https://schema.org",
@@ -67,6 +67,7 @@ export const organizationLd = {
     },
     ...(OFFICE_GEO[o.id] ? { geo: { "@type": "GeoCoordinates", latitude: OFFICE_GEO[o.id].lat, longitude: OFFICE_GEO[o.id].lng } } : {}),
     hasMap: o.map,
+    openingHoursSpecification: o.hours.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.days, opens: h.opens, closes: h.closes })),
     sameAs: [o.yandex],
     knowsLanguage: ["ru", "en", "tr"],
   })),

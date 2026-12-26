@@ -1,4 +1,11 @@
 // Company contacts (safe for client components).
+
+/** Opening hours of both offices, Turkish time (Anuar, 26.12.2026). Sunday closed. */
+export const OFFICE_HOURS = [
+  { days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], ru: "Пн–Пт", en: "Mon–Fri", opens: "09:00", closes: "18:00" },
+  { days: ["Saturday"], ru: "Сб", en: "Sat", opens: "09:00", closes: "15:00" },
+];
+
 export const CONTACTS = {
   phone: "+90 545 555 0 555",
   phoneHref: "tel:+905455550555",
@@ -14,6 +21,7 @@ export const CONTACTS = {
       map: "https://maps.app.goo.gl/dGDjgEvqdE6rVY8C8", mapImg: "/img/about/maps/alanyamap.webp", photo: "/img/about/branch/alanya/14.webp",
       yandex: "https://yandex.ru/maps/org/azpo_group/132821999791/",
       photos: [14, 3, 1, 15].map((n) => `/img/about/branch/alanya/${n}.webp`),
+      hours: OFFICE_HOURS,
       note: null as null | { ru: string; en: string },
     },
     {
@@ -22,6 +30,7 @@ export const CONTACTS = {
       map: "https://maps.app.goo.gl/uEwvNmATVzCg7hXm6", mapImg: "/img/about/maps/antalyamap.webp", photo: "/img/about/branch/antalya/antalya-1.webp",
       yandex: "https://yandex.ru/maps/org/azpo_group/127980511778/",
       photos: [1, 5, 4, 8].map((n) => `/img/about/branch/antalya/antalya-${n}.webp`),
+      hours: OFFICE_HOURS,
       note: { ru: "У входа гостевая парковка.", en: "Guest parking at the entrance." } as null | { ru: string; en: string },
     },
   ],
