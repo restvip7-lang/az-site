@@ -9,6 +9,8 @@ import { NextResponse, type NextRequest } from "next/server";
 /** First path segments that are real routes; everything else is an old or unknown URL. */
 const TOP_LEVEL = ["ru", "en", "admin", "sitemaps"];
 const OLD = "_old";
+/** The site's own pages under /ru/ and /en/ (folders of src/app/[lang]); any other path there is an old or unknown URL. */
+export const PAGES = ["about", "blog", "contacts", "faq", "favorites", "privacy", "property-turkey", "reviews", "services", "team", "transfer", "turkey"];
 
 const FILTER_PARAMS = ["price_from", "price_to", "rooms", "sort", "view", "q", "cur", "area_from", "area_to"];
 
@@ -74,6 +76,13 @@ export function middleware(req: NextRequest) {
     return NextResponse.rewrite(target(req, `/${parts[0] === "en" ? "en" : "ru"}/${rest.join("/")}/`));
   }
 
+  // Any other old URL (/en/blog/…, /some-page/) goes to the /ru/ catch-all, which looks it up among
+  // the redirects set in the admin and the old azpo.ru addresses, and otherwise answers with the site's 404 page.
+  // The blog is Russian only, so /en/blog/… are old URLs too. No slash hop first: the old address redirects once.
+  const slashed = pathname.endsWith("/") ? pathname : `${pathname}/`;
+  if (!TOP_LEVEL.includes(parts[0]) || (parts[0] === "en" && parts[1] === "blog")) return NextResponse.rewrite(new URL(`/ru/${OLD}${slashed}`, req.url));
+  if (hasLang && rest.length && !PAGES.includes(rest[0]) && slashed !== pathname) return NextResponse.rewrite(target(req, slashed));
+
   if (!pathname.endsWith("/")) return addSlash(req, pathname);
 
   if (hasLang && parts[1] === "turkey" && FILTER_PARAMS.some((k) => searchParams.has(k))) {
@@ -81,10 +90,6 @@ export function middleware(req: NextRequest) {
     res.headers.set("X-Robots-Tag", "noindex, follow");
     return res;
   }
-  // Any other old URL (/en/blog/…, /some-page/) goes to the /ru/ catch-all, which looks it up among
-  // the redirects set in the admin and otherwise answers with the site's 404 page.
-  // The blog is Russian only, so /en/blog/… are old URLs too.
-  if (!TOP_LEVEL.includes(parts[0]) || (parts[0] === "en" && parts[1] === "blog")) return NextResponse.rewrite(new URL(`/ru/${OLD}${pathname}`, req.url));
   return NextResponse.next();
 }
 

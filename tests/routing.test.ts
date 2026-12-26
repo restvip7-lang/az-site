@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
-import { middleware } from "@/middleware";
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+import { PAGES, middleware } from "@/middleware";
 import { listingPath, parseSegments, type GeoIndex } from "@/lib/catalog";
 import { cardPath } from "@/lib/paths";
 import { pageList } from "@/lib/listing";
@@ -31,6 +33,29 @@ describe("middleware", () => {
       expect(res.headers.get("location")).toBeNull();
       expect(res.headers.get("x-middleware-rewrite")).toMatch(/\/(ru|en)\/property-turkey\/[^/]+\/$/);
     }
+  });
+  it("hands other old URLs to the catch-all without a slash hop", () => {
+    const cases: [string, string][] = [
+      ["/ru/objects/az1044", "https://azpo.ru/ru/objects/az1044/"],
+      ["/ru/property-type/villas", "https://azpo.ru/ru/property-type/villas/"],
+      ["/objects/az1044", "https://azpo.ru/ru/_old/objects/az1044/"],
+      ["/nedvizhimost-v-turtsii/mahmutlar", "https://azpo.ru/ru/_old/nedvizhimost-v-turtsii/mahmutlar/"],
+      ["/en/blog/some-post", "https://azpo.ru/ru/_old/en/blog/some-post/"],
+      ["/vtorichnaya/", "https://azpo.ru/ru/_old/vtorichnaya/"],
+    ];
+    for (const [from, to] of cases) {
+      const res = middleware(req(from));
+      expect(res.headers.get("location")).toBeNull();
+      expect(res.headers.get("x-middleware-rewrite")).toBe(to);
+    }
+    // The site's own pages still get the slash redirect.
+    expect(location("/ru/blog")).toBe("https://azpo.ru/ru/blog/");
+    expect(location("/en/services/citizenship")).toBe("https://azpo.ru/en/services/citizenship/");
+  });
+  it("knows every page folder of the site", () => {
+    const dirs = readdirSync(join(process.cwd(), "src/app/[lang]"), { withFileTypes: true })
+      .filter((d) => d.isDirectory() && !d.name.startsWith("[")).map((d) => d.name).sort();
+    expect([...PAGES].sort()).toEqual(dirs);
   });
   it("breaks the loop with the old site's cached 'remove the slash' redirect", () => {
     const first = middleware(req("/ru"));
