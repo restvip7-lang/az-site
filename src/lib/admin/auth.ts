@@ -66,7 +66,6 @@ export async function checkRecoveryCode(code: string): Promise<string | null> {
   const got = code.trim();
   const env = recoveryCode();
   if (env.length >= RECOVERY_MIN && timingSafeEqual(createHash("sha256").update(got).digest(), createHash("sha256").update(env).digest())) return null;
-  if (await verifyPassword(got.toUpperCase(), SETUP_CODE_HASH)) return null;
   await sql`insert into login_failures (email) values (${RECOVER_KEY})`;
   return "Код не подходит.";
 }

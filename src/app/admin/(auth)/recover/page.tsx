@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { hasDb } from "@/lib/db";
 import { PASSWORD_MIN, recoveryOn } from "@/lib/admin/auth";
 import { recoverAction } from "../../actions";
@@ -11,15 +11,16 @@ export async function generateMetadata() {
   return { title: t("Восстановить вход владельца"), robots: { index: false, follow: false } };
 }
 
-/** For the owner who cannot sign in: a code from the hosting settings proves the right to the admin. */
+/** For the owner who cannot sign in: a code put into the server settings proves the right to the admin. Without one the page does not exist. */
 export default async function Recover() {
   const t = await adminT();
   if (!hasDb()) redirect("/admin/login/");
   const on = recoveryOn();
+  if (!on) notFound();
   return (
     <div className="adm-card">
       <h1 className="text-2xl font-black tracking-tight text-ink">{t("Восстановить вход владельца")}</h1>
-      <p className="mt-2 text-sm text-slate-600">{t("Код восстановления задаёт тот, у кого есть доступ к хостингу сайта: переменная")}{" "}<code className="font-mono">ADMIN_RECOVERY_CODE</code>{" "}{t("в настройках сервера, не короче 16 символов. После неё сайт нужно перезапустить.")}{on ? t(" Код задан.") : t(" Сейчас код не задан, подойдёт только код первого входа.")}
+      <p className="mt-2 text-sm text-slate-600">{t("Код восстановления задаёт тот, у кого есть доступ к хостингу сайта: переменная")}{" "}<code className="font-mono">ADMIN_RECOVERY_CODE</code>{" "}{t("в настройках сервера, не короче 16 символов. После неё сайт нужно перезапустить.")}
       </p>
       <ActionForm action={recoverAction} className="mt-5 space-y-4">
         <label className="block">
