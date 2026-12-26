@@ -22,6 +22,15 @@ describe("middleware", () => {
     expect(res.status).toBe(301);
     expect(res.headers.get("location")).toBe("https://azpo.ru/ru/services/citizenship/");
     expect(location("/en/contact-us")).toBe("https://azpo.ru/en/contacts/");
+    expect(location("/ru/kontakty")).toBe("https://azpo.ru/ru/contacts/");
+    expect(location("/ru/contact/")).toBe("https://azpo.ru/ru/contacts/");
+  });
+  it("hands old catalogue URLs to the property-turkey handler without a slash hop", () => {
+    for (const p of ["/ru/property-turkey/570", "/property-turkey/570", "/en/property-turkey/alanya"]) {
+      const res = middleware(req(p));
+      expect(res.headers.get("location")).toBeNull();
+      expect(res.headers.get("x-middleware-rewrite")).toMatch(/\/(ru|en)\/property-turkey\/[^/]+\/$/);
+    }
   });
   it("sends the old demo address to azpo.ru", () => {
     const res = middleware(new NextRequest(new URL("https://azpo.usmanov.biz/ru/turkey/?rooms=2")));

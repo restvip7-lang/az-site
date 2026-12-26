@@ -17,7 +17,9 @@ const LEGACY_PAGES: Record<string, string> = {
   citizenship: "services/citizenship/",
   about: "about/",
   "contact-us": "contacts/",
+  contact: "contacts/",
   contacts: "contacts/",
+  kontakty: "contacts/",
   "azpo-tv": "about/",
 };
 
@@ -42,10 +44,10 @@ export function middleware(req: NextRequest) {
   const legacy = rest.length === 1 && LEGACY_PAGES[rest[0]] ? `/${parts[0] === "en" ? "en" : "ru"}/${LEGACY_PAGES[rest[0]]}` : undefined;
   if (legacy && legacy !== pathname) return permanent(req, legacy, 301);
 
-  // Old catalogue URLs (/property-turkey/1044, /en/property-turkey/alanya …) are resolved by the
-  // property-turkey handler, which knows the data and redirects straight to the final URL,
+  // Old catalogue URLs (/property-turkey/1044, /en/property-turkey/alanya, /ru/property-turkey/570 …) are
+  // resolved by the property-turkey handler, which knows the data and redirects straight to the final URL,
   // in English for /en/ ones.
-  if (rest[0] === "property-turkey" && parts[0] !== "ru") {
+  if (rest[0] === "property-turkey" && (parts[0] !== "ru" || !pathname.endsWith("/"))) {
     return NextResponse.rewrite(target(req, `/${parts[0] === "en" ? "en" : "ru"}/${rest.join("/")}/`));
   }
 
