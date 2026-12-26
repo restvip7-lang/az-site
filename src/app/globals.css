@@ -205,8 +205,8 @@ details[open] > :not(summary) { animation: drop 220ms var(--ease-out); }
 /* A page with its own phone bar (a property) hides the site-wide contact dock. */
 body:has([data-own-bar]) .quick-dock { display: none; }
 
-/* Jivo chat (its class names end in a hash, so they are matched by part). Its separate call button is not shown:
-   a call is ordered in the chat window, and the corner stays for our WhatsApp button. On phones and tablets its round
+/* Jivo chat (its class names end in a hash, so they are matched by part). On computers its label replaces our WhatsApp
+   button; its separate call button is not shown, a call is ordered in the chat window. On phones and tablets its round
    button would cover the contact dock: the chat opens from the dock and the property bar instead (JivoChatButton). */
 jdiv[class*="__jivoCallbackBtn"] { display: none !important; }
 @media (max-width: 1023.98px) {
