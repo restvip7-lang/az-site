@@ -19,7 +19,7 @@ export default async function Recover() {
   return (
     <div className="adm-card">
       <h1 className="text-2xl font-black tracking-tight text-ink">{t("Восстановить вход владельца")}</h1>
-      <p className="mt-2 text-sm text-slate-600">{t("Код восстановления задаёт тот, у кого есть доступ к хостингу сайта: переменная")}{" "}<code className="font-mono">ADMIN_RECOVERY_CODE</code>{" "}{t("в настройках проекта на Vercel, не короче 16 символов. После неё нужен новый деплой.")}{on ? t(" Код задан.") : t(" Сейчас код не задан, подойдёт только код первого входа.")}
+      <p className="mt-2 text-sm text-slate-600">{t("Код восстановления задаёт тот, у кого есть доступ к хостингу сайта: переменная")}{" "}<code className="font-mono">ADMIN_RECOVERY_CODE</code>{" "}{t("в настройках сервера, не короче 16 символов. После неё сайт нужно перезапустить.")}{on ? t(" Код задан.") : t(" Сейчас код не задан, подойдёт только код первого входа.")}
       </p>
       <ActionForm action={recoverAction} className="mt-5 space-y-4">
         <label className="block">
@@ -46,7 +46,7 @@ export default async function Recover() {
         </label>
         <Submit busy={t("Сохраняю…")} className="w-full">{t("Сохранить пароль и войти")}</Submit>
       </ActionForm>
-      <p className="adm-hint mt-4">{t("После входа удалите переменную ADMIN_RECOVERY_CODE на Vercel, чтобы код больше не работал.")}</p>
+      <p className="adm-hint mt-4">{t("После входа удалите переменную ADMIN_RECOVERY_CODE из настроек сервера, чтобы код больше не работал.")}</p>
     </div>
   );
 }
