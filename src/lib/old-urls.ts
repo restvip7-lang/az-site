@@ -104,6 +104,15 @@ export async function oldUrlTarget(path: string): Promise<string | null> {
   }
   if (seg[0] === "uslugi") return r.services;
 
+  // Old news: /news/<post>/ → the same post if the new blog has it, otherwise the news section.
+  if (seg[0] === "news") {
+    if (seg.some((s) => s.includes("."))) return null; // probes like /news/wp-login.php stay 404
+    return (seg[1] && (await articleBySlug(seg[1]).catch(() => null))) || `${r.blog}news/`;
+  }
+  // Old amenity lists (/infrastructure/zakrytyj-bassejn/page/7/, /property-feature/dzhakuzi/): the new catalogue
+  // has no such filter, so the catalogue.
+  if (seg[0] === "infrastructure" || seg[0] === "property-feature") return r.catalog;
+
   const all = await getAllProperties();
   const geo = geoIndex(all);
 
@@ -117,6 +126,11 @@ export async function oldUrlTarget(path: string): Promise<string | null> {
 
   // Rentals are not on the site (sales only for now): the catalogue.
   if (seg[0] === "rent" || seg[0] === "arenda") return r.catalog;
+  // /nedvizhimost-v-turtsii-status/for-rent/mahmutlar/ (rent → catalogue), …/for-sale/<place or type>/.
+  if (seg[0] === "nedvizhimost-v-turtsii-status") {
+    if (seg[1] !== "for-sale") return r.catalog;
+    return listing(oldListing(seg.slice(2), geo) ?? {});
+  }
 
   // Places, types and selections: /nedvizhimost-v-turtsii/apartments/, /nedvizhimost-v-turtsii/mahmutlar,
   // /property-type/villas/, /apartments/kestel/, /villas/alaniya/, /vtorichnaya/, /antaliya/.

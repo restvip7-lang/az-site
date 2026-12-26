@@ -17,3 +17,14 @@ describe("old English blog", () => {
     expect(await oldUrlTarget("/en/unknown-page/")).toBeNull();
   });
 });
+
+describe("old Russian sections without a page of their own", () => {
+  it("leads amenity lists to the catalogue and news to the news section", async () => {
+    expect(await oldUrlTarget("/infrastructure/zakrytyj-bassejn/page/7/")).toBe("/ru/turkey/");
+    expect(await oldUrlTarget("/infrastructure/konserzh/")).toBe("/ru/turkey/");
+    expect(await oldUrlTarget("/property-feature/dzhakuzi/")).toBe("/ru/turkey/");
+    expect(await oldUrlTarget("/news/")).toBe("/ru/blog/news/");
+    expect(await oldUrlTarget("/news/v-alane-projdut-sorevnovaniya-po-velosportu/")).toBe("/ru/blog/news/");
+    expect(await oldUrlTarget("/news/wp-login.php")).toBeNull();
+  });
+});
