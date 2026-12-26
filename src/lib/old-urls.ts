@@ -39,6 +39,23 @@ const FEATURE: Record<string, Q> = {
 
 const listing = (q: Q) => listingPath({ ...q, deal: q.type || q.feature ? "sale" : undefined });
 
+/** Old catalogue segments in any order: a place, a type, a selection (/nedvizhimost-v-turtsii/apartments/,
+ *  /villas/alaniya/, /apartments/vtorichnaya/). Unknown words are skipped; null when nothing is recognised. */
+export function oldListing(seg: string[], geo: GeoIndex): Q | null {
+  let q: Q = {};
+  let known = false;
+  for (const s of seg) {
+    const place = placeOf(s, geo);
+    if (place && !q.city) { q = { ...q, ...place }; known = true; }
+    else if (TYPE[s] && !q.type) { q.type = TYPE[s]; known = true; }
+    else if (FEATURE[s] && !q.feature) { q.feature = FEATURE[s].feature; known = true; }
+  }
+  if (!known) return null;
+  // A selection needs a type: flats, which most old selections were.
+  if (q.feature && !q.type) q.type = "apartments";
+  return q;
+}
+
 async function articleBySlug(slug: string) {
   const a = (await publishedArticles()).find((x) => x.slug === slug);
   return a ? blogPath(a.category, a.slug) : null;
@@ -98,21 +115,16 @@ export async function oldUrlTarget(path: string): Promise<string | null> {
     return p ? cardPath(p, "ru") : r.catalog;
   }
 
-  // Places and types: /nedvizhimost-v-turtsii/mahmutlar, /apartments/kestel/, /villas/alaniya/, /antaliya/.
-  if (seg[0] === "nedvizhimost-v-turtsii" || seg[0] === "nedvizhimost") {
-    return listing((seg[1] && placeOf(seg[1], geo)) || {});
+  // Rentals are not on the site (sales only for now): the catalogue.
+  if (seg[0] === "rent" || seg[0] === "arenda") return r.catalog;
+
+  // Places, types and selections: /nedvizhimost-v-turtsii/apartments/, /nedvizhimost-v-turtsii/mahmutlar,
+  // /property-type/villas/, /apartments/kestel/, /villas/alaniya/, /vtorichnaya/, /antaliya/.
+  if (seg[0] === "nedvizhimost-v-turtsii" || seg[0] === "nedvizhimost" || seg[0] === "property-type") {
+    return listing(oldListing(seg.slice(1), geo) ?? {});
   }
-  if (seg[0] === "property-type" && seg[1] && TYPE[seg[1]]) return listing({ type: TYPE[seg[1]] });
-  if (TYPE[seg[0]]) {
-    const type = TYPE[seg[0]];
-    const next = seg[1];
-    if (next && FEATURE[next]) return listing({ type, feature: FEATURE[next].feature });
-    return listing({ ...((next && placeOf(next, geo)) || {}), type });
-  }
-  if (seg.length === 1 && FEATURE[seg[0]]) return listing(FEATURE[seg[0]]);
-  if (seg.length === 1) {
-    const place = placeOf(seg[0], geo);
-    if (place) return listing(place);
-  }
+  const q = oldListing(seg, geo);
+  // A lone unknown word stays a 404; a known first word (type, selection, place) leads to its listing.
+  if (q && (TYPE[seg[0]] || FEATURE[seg[0]] || placeOf(seg[0], geo))) return listing(q);
   return null;
 }
