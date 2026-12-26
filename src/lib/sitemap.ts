@@ -34,9 +34,17 @@ function urlset(entries: Entry[]) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${rows.join("\n")}\n</urlset>\n`;
 }
 
-export function sitemapIndex() {
+/** Whether a group has a page in a language. */
+const hasLang = (entries: Entry[], lang: Lang) => entries.some((e) => typeof e === "string" || !e.langs || e.langs.includes(lang));
+
+export async function sitemapIndex() {
+  const paths = Object.fromEntries(await Promise.all(GROUPS.map(async (g) => [g, await groupPaths(g)] as const))) as Record<Group, Entry[]>;
+  // Russian files always (a failed data source must not drop them for search engines). Another language only when
+  // it has a page: no object has an English description yet, and Google counts an empty sitemap as an error.
   // The blog is Russian only, so there is no English blog file.
-  const files = LANGS.flatMap((l) => GROUPS.filter((g) => !(g === "blog" && l !== "ru")).map((g) => `/sitemap-${g}-${l}.xml`));
+  const files = LANGS.flatMap((l) =>
+    GROUPS.filter((g) => (l === "ru" ? true : g !== "blog" && hasLang(paths[g], l))).map((g) => `/sitemap-${g}-${l}.xml`),
+  );
   const rows = files.map((f) => `<sitemap><loc>${abs(f)}</loc></sitemap>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows}\n</sitemapindex>\n`;
 }
