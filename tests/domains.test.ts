@@ -60,6 +60,8 @@ describe("Russian on azpo.ru, other languages on azpo.com", () => {
   it("treats old azpo.com addresses without a language as English", () => {
     expect(rewrite("https://azpo.com/property-turkey/570")).toBe("https://azpo.com/en/property-turkey/570/");
     expect(rewrite("https://azpo.com/objects/az1044")).toBe("https://azpo.com/en/_old/objects/az1044/");
+    expect(rewrite("https://azpo.com/blog/shopping-in-alanya/")).toBe("https://azpo.com/en/_old/en/blog/shopping-in-alanya/");
+    expect(rewrite("https://azpo.ru/blog/some-post/")).toBe("https://azpo.ru/ru/_old/blog/some-post/");
     expect(rewrite("https://azpo.ru/objects/az1044")).toBe("https://azpo.ru/ru/_old/objects/az1044/");
     // Old English catalogue and blog addresses on azpo.ru are resolved there, straight to azpo.com.
     expect(rewrite("https://azpo.ru/en/property-turkey/alanya")).toBe("https://azpo.ru/en/property-turkey/alanya/");
