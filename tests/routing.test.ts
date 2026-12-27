@@ -34,6 +34,15 @@ describe("middleware", () => {
       expect(res.headers.get("x-middleware-rewrite")).toMatch(/\/(ru|en)\/property-turkey\/[^/]+\/$/);
     }
   });
+  it("reads the old object pages /property-turkey-details/<id> as /property-turkey/<id>", () => {
+    const cases: [string, string][] = [
+      ["/ru/property-turkey-details/820", "https://azpo.ru/ru/property-turkey/820/"],
+      ["/ru/property-turkey-details/820/", "https://azpo.ru/ru/property-turkey/820/"],
+      ["/en/property-turkey-details/820", "https://azpo.ru/en/property-turkey/820/"],
+      ["/property-turkey-details/820", "https://azpo.ru/ru/property-turkey/820/"],
+    ];
+    for (const [from, to] of cases) expect(middleware(req(from)).headers.get("x-middleware-rewrite")).toBe(to);
+  });
   it("hands other old URLs to the catch-all without a slash hop", () => {
     const cases: [string, string][] = [
       ["/ru/objects/az1044", "https://azpo.ru/ru/objects/az1044/"],
