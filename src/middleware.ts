@@ -136,7 +136,9 @@ export function middleware(req: NextRequest) {
   // Any other old URL (/en/blog/…, /some-page/) goes to the catch-all, which looks it up among the redirects set
   // in the admin and the old azpo.ru addresses, and otherwise answers with the site's 404 page. The blog is Russian
   // only, so /en/blog/… are old URLs too. No slash hop first: the old address redirects once.
-  if (!TOP_LEVEL.includes(parts[0]) || (parts[0] === "en" && parts[1] === "blog")) return NextResponse.rewrite(new URL(`/${bare}/${OLD}${slashed}`, req.url));
+  // Old azpo.com articles without a language (/blog/<post>/) were the English blog: looked up as /en/blog/<post>/.
+  const oldPath = onIntl && parts[0] === "blog" ? `/en${slashed}` : slashed;
+  if (!TOP_LEVEL.includes(parts[0]) || (parts[0] === "en" && parts[1] === "blog")) return NextResponse.rewrite(new URL(`/${bare}/${OLD}${oldPath}`, req.url));
   if (hasLang && rest.length && !PAGES.includes(rest[0]) && slashed !== pathname) return NextResponse.rewrite(target(req, slashed));
 
   if (!pathname.endsWith("/")) return addSlash(req, pathname);
