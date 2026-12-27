@@ -99,6 +99,12 @@ export async function saveLead(lead: LeadInput, ip: string, guard: { nonce?: str
   return { id: row.id, spam: Boolean(flag) };
 }
 
+/** The first line of the message: the managers see at once which language to answer in. */
+export function leadSubject(id: number, lead: Pick<LeadInput, "lang" | "page">): string {
+  const lang = lead.page?.match(/^\/(ru|en)(?:\/|$)/)?.[1] ?? lead.lang?.slice(0, 2);
+  return `Новая заявка №${id} с ${lang === "en" ? "английского " : lang === "ru" ? "русского " : ""}сайта`;
+}
+
 /** Tells the managers about the lead (the page «Настройки → Уведомления» says who). Never throws: the lead is already saved. */
 export async function notifyLead(id: number, lead: LeadInput, adminUrl?: string) {
   const text = [
@@ -110,7 +116,7 @@ export async function notifyLead(id: number, lead: LeadInput, adminUrl?: string)
     `Источник: ${sourceLine(lead.source)}`,
     adminUrl && `\nВсе заявки: ${adminUrl}`,
   ].filter(Boolean).join("\n");
-  const { sent } = await notify("lead", `Новая заявка №${id} с сайта`, text);
+  const { sent } = await notify("lead", leadSubject(id, lead), text);
   if (!sent) return false;
   try {
     const sql = await db();
