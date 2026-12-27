@@ -73,7 +73,7 @@ export interface SentCard { chat: string; id: number; rich: boolean }
 
 const content = (c: Card, rich: boolean) => (rich
   ? { rich_message: { html: c.html, skip_entity_detection: true } }
-  : { text: c.text.slice(0, 4000), disable_web_page_preview: true, reply_markup: { inline_keyboard: [[{ ...c.button, style: "success" }]] } });
+  : { text: c.text.slice(0, 4000), disable_web_page_preview: true });
 
 /** Sends a lead's card; as an ordinary message when Telegram (or the relay) does not take a rich one. */
 export async function sendCard(token: string, chat: string, card: Card): Promise<{ ok: true; card: SentCard } | Failed> {

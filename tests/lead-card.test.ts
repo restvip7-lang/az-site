@@ -33,16 +33,14 @@ describe("the lead's card in Telegram", () => {
   beforeEach(() => vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://azpo.ru"));
   afterEach(() => vi.unstubAllEnvs());
 
-  it("shows a new lead with its responsible person and a WhatsApp button", () => {
+  it("shows a new lead with its responsible person", () => {
     const c = leadCard(lead, settings);
     expect(c.html).toContain("<h3>Новая заявка №157 с azpo.ru</h3>");
     expect(c.html).toContain("Иван &lt;b&gt;");
     expect(c.html).toContain("Квартира &amp; море");
     expect(c.html).toContain("<td>Отвечает</td><td><b>Акиф Бахтияр</b>");
-    expect(c.html).toContain('url="https://wa.me/79051234567"');
     expect(c.text).toContain("Время: 27.12, 16:20");
-    expect(c.button).toEqual({ text: "Написать в WhatsApp", url: "https://wa.me/79051234567" });
-    expect(c.html).not.toContain("callback_data");
+    expect(c.html).not.toMatch(/tg-button|wa\.me/);
   });
 
   it("keeps long texts out of the table: a phone cuts off a wide one", () => {
@@ -75,9 +73,10 @@ describe("the lead's card in Telegram", () => {
     expect(maskPhone("905041852323")).toBe("+90 504 ••• 23-23");
     expect(maskPhone("+372 5123 4567")).toBe("+372 5 ••• 45-67");
     expect(maskPhone("12345")).toMatch(/^•••|\d+ •••/);
-    const c = leadCard(lead, settings);
+    const c = leadCard({ ...lead, message: "Мой номер 8 (905) 123-45-67, бюджет 200 000 - 300 000" }, settings);
     expect(c.text).toContain("Телефон: +7 905 ••• 45-67");
-    expect(c.html).not.toContain("tel:");
+    expect(c.text).toContain("Мой номер +7 905 ••• 45-67, бюджет 200 000 - 300 000");
+    for (const v of [c.html, c.text]) expect(v).not.toMatch(/1234567|123-45|tel:|wa\.me/);
   });
 
   it("gives a transfer to its own person", () => {
