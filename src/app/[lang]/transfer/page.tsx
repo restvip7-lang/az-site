@@ -5,7 +5,7 @@ import { CONTACTS } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
 import { isEn, setLang, tr } from "@/lib/lang";
-import { JsonLd, SITE_URL } from "@/lib/site";
+import { JsonLd, SITE_URL, absUrl } from "@/lib/site";
 import { Breadcrumbs, Faq } from "@/components/catalog-blocks";
 import { MessengerIcon } from "@/components/icons";
 import { ArrowDot, Check, SectionHead } from "@/components/ui";
@@ -65,7 +65,7 @@ export default async function Transfer({ params }: Props) {
   ];
   return (
     <div className="overflow-x-clip pb-16">
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "TaxiService", name: tr("VIP-трансфер AZPO", "AZPO VIP transfer"), url: `${SITE_URL}${R.transfer}`, image: `${SITE_URL}/img/transfer/vip-minivan-wide.webp`, provider: { "@type": "Organization", name: "AZPO Estate", url: SITE_URL }, areaServed: ["Alanya", "Antalya", "Gazipaşa", "Side", "Belek", "Kemer"] }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "TaxiService", name: tr("VIP-трансфер AZPO", "AZPO VIP transfer"), url: absUrl(R.transfer), image: `${SITE_URL}/img/transfer/vip-minivan-wide.webp`, provider: { "@type": "Organization", name: "AZPO Estate", url: SITE_URL }, areaServed: ["Alanya", "Antalya", "Gazipaşa", "Side", "Belek", "Kemer"] }} />
       <div className="mx-auto max-w-[1600px] px-4 pt-5 sm:px-6 2xl:px-[50px]">
         <Breadcrumbs items={[{ name: tr("Главная", "Home"), href: R.home }, { name: tr("Услуги", "Services"), href: R.services }, { name: tr("Трансфер", "Transfer"), href: R.transfer }]} />
       </div>

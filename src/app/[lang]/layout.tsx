@@ -20,7 +20,8 @@ import { getEurPerUsd } from "@/lib/fx";
 import Consent from "@/components/Consent";
 import { R } from "@/lib/routes";
 import { serviceHref, servicesHere } from "@/lib/services";
-import { INDEXABLE, JsonLd, SITE_NAME, SITE_URL, organizationLd } from "@/lib/site";
+import { baseFor } from "@/lib/domains";
+import { INDEXABLE, JsonLd, SITE_NAME, organizationLd } from "@/lib/site";
 
 // Lato is the brand typeface. These are the Lato 2.0 files from the azpo.ru source,
 // subset to Latin, Turkish and Cyrillic, so Russian text is set in Lato too
@@ -46,7 +47,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { lang } = await params;
   setLang(lang);
   return {
-  metadataBase: new URL(SITE_URL),
+  // Relative canonical and Open Graph addresses resolve on the language's own domain (azpo.ru or azpo.com).
+  metadataBase: new URL(baseFor(isLang(lang) ? lang : "ru")),
   title: {
     default: tr("Недвижимость в Турции — купить квартиру или виллу у моря | AZPO Estate", "Property in Turkey: buy an apartment or villa by the sea | AZPO Estate"),
     template: "%s | AZPO Estate",

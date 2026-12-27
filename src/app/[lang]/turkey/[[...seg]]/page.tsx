@@ -12,7 +12,7 @@ import { OG_LOCALE, alternates } from "@/lib/i18n";
 import { curLang, isEn, setLang, tr } from "@/lib/lang";
 import { objectName } from "@/lib/paths";
 import { R } from "@/lib/routes";
-import { INDEXABLE, JsonLd, SITE_URL } from "@/lib/site";
+import { INDEXABLE, JsonLd, absUrl } from "@/lib/site";
 import { publishedArticles, type ArticleRow } from "@/lib/admin/articles";
 import { redirectFor, seoFor, withSeo, type SeoRow } from "@/lib/admin/seo";
 import ConsultCard, { type Expert } from "@/components/ConsultCard";
@@ -202,7 +202,7 @@ function Listing({ q, all, geo, seo, guide, experts }: { q: Query; all: Property
     "@type": "ItemList",
     name: h1(q, geo),
     numberOfItems: items.length,
-    itemListElement: pageItems.map((p, i) => ({ "@type": "ListItem", position: (q.page - 1) * PAGE_SIZE + i + 1, url: `${SITE_URL}${p.href}`, name: p.name })),
+    itemListElement: pageItems.map((p, i) => ({ "@type": "ListItem", position: (q.page - 1) * PAGE_SIZE + i + 1, url: absUrl(p.href), name: p.name })),
   };
 
   const parent = crumbs(q, geo).slice(-2)[0];

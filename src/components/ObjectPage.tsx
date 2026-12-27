@@ -10,7 +10,7 @@ import type { RubRates } from "@/lib/fx";
 import { cityIn, cityName, districtName } from "@/lib/geo";
 import { objectName, roomsLabel } from "@/lib/paths";
 import { R } from "@/lib/routes";
-import { JsonLd, SITE_URL } from "@/lib/site";
+import { JsonLd, SITE_URL, absUrl } from "@/lib/site";
 import { isEn, tr } from "@/lib/lang";
 import Gallery from "./Gallery";
 import { PriceCard, SectionTabs, ShareButton } from "./object-parts";
@@ -135,7 +135,7 @@ export default function ObjectPage({ d, all, geo, rates, experts }: { d: Details
     ...d.facts,
   ];
 
-  const url = `${SITE_URL}${R.catalog}${p.city}/${p.districtSlug ? `${p.districtSlug}/` : ""}sale/id${p.id}/`;
+  const url = absUrl(`${R.catalog}${p.city}/${p.districtSlug ? `${p.districtSlug}/` : ""}sale/id${p.id}/`);
   const house = t?.slug === "villas" ? "House" : t?.slug === "commercial" || t?.slug === "hotels" ? "Accommodation" : "Apartment";
   const listingLd = {
     "@context": "https://schema.org",

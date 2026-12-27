@@ -13,7 +13,7 @@ import { CONTACTS } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
 import { Markdown, outline, parseBlocks, plainText } from "@/lib/markdown";
 import { R } from "@/lib/routes";
-import { JsonLd, SITE_URL } from "@/lib/site";
+import { JsonLd, SITE_URL, absUrl } from "@/lib/site";
 import LeadForm from "@/components/LeadForm";
 import PropertyCard from "@/components/PropertyCard";
 import ScoreDots from "@/components/ScoreDots";
@@ -118,7 +118,7 @@ export default async function ArticlePage({ params }: Props) {
     dateModified: a.updated_at.toISOString(),
     author: { "@type": "Organization", name: a.author || "AZPO Estate", url: SITE_URL },
     publisher: { "@id": `${SITE_URL}/#organization` },
-    mainEntityOfPage: `${SITE_URL}${url}`,
+    mainEntityOfPage: absUrl(url),
     inLanguage: "ru",
   };
 

@@ -7,7 +7,7 @@ import { cardPath } from "./paths";
 import { R } from "./routes";
 import { SERVICES } from "./services";
 import { LEADER_SLUG } from "./leader";
-import { SITE_URL } from "./site";
+import { absUrl, baseFor } from "./domains";
 import { publishedArticles } from "./admin/articles";
 import { englishObjectIds } from "./admin/objects";
 import { BLOG_CATEGORIES, blogPath } from "./blog";
@@ -16,7 +16,7 @@ export const GROUPS = ["categories", "objects", "complexes", "blog", "static"] a
 export type Group = (typeof GROUPS)[number];
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const abs = (path: string) => esc(`${SITE_URL}${path}`);
+const abs = (path: string) => esc(path.startsWith("http") ? path : absUrl(path));
 
 /** A page; `langs` are the languages it exists in (all by default), for its hreflang links. */
 type Entry = string | { path: string; lastmod?: Date; langs?: Lang[] };
@@ -37,13 +37,14 @@ function urlset(entries: Entry[]) {
 /** Whether a group has a page in a language. */
 const hasLang = (entries: Entry[], lang: Lang) => entries.some((e) => typeof e === "string" || !e.langs || e.langs.includes(lang));
 
-export async function sitemapIndex() {
+/** The index of the files of the given languages (each domain lists its own). */
+export async function sitemapIndex(langs: readonly Lang[] = LANGS) {
   const paths = Object.fromEntries(await Promise.all(GROUPS.map(async (g) => [g, await groupPaths(g)] as const))) as Record<Group, Entry[]>;
   // Russian files always (a failed data source must not drop them for search engines). Another language only when
   // it has a page: no object has an English description yet, and Google counts an empty sitemap as an error.
   // The blog is Russian only, so there is no English blog file.
-  const files = LANGS.flatMap((l) =>
-    GROUPS.filter((g) => (l === "ru" ? true : g !== "blog" && hasLang(paths[g], l))).map((g) => `/sitemap-${g}-${l}.xml`),
+  const files = langs.flatMap((l) =>
+    GROUPS.filter((g) => (l === "ru" ? true : g !== "blog" && hasLang(paths[g], l))).map((g) => `${baseFor(l)}/sitemap-${g}-${l}.xml`),
   );
   const rows = files.map((f) => `<sitemap><loc>${abs(f)}</loc></sitemap>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows}\n</sitemapindex>\n`;

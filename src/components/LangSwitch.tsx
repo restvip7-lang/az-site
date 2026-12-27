@@ -1,9 +1,12 @@
 "use client";
 // Language switcher: plain links to the same page in the other language (spec 4.4: an <a href>, not a script
 // that swaps texts in place). Pages that have no English version (the blog, FAQ, new services) lead to the other language's home.
+// With two domains the other language's link goes to its own domain (azpo.ru ↔ azpo.com).
 // The reader stays at the same place of the page: the scroll position goes along in sessionStorage.
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { hrefFor } from "@/lib/domains";
+import { langHref } from "@/lib/i18n";
 import { LANGS, type Lang } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 
@@ -11,15 +14,6 @@ const LABEL: Record<Lang, { short: string; name: string }> = {
   ru: { short: "RU", name: "Русский" },
   en: { short: "EN", name: "English" },
 };
-
-/** Sections that exist in Russian only (the services marked ruOnly in lib/services). */
-const RU_ONLY = /^\/(blog|faq|services\/(viewing-tour|online-viewing|legal-consultation|sell-property))\//;
-
-export function langHref(path: string, to: Lang) {
-  const rest = path.replace(/^\/(ru|en)(?=\/|$)/, "") || "/";
-  if (to !== "ru" && RU_ONLY.test(rest)) return `/${to}/`;
-  return `/${to}${rest.endsWith("/") ? rest : `${rest}/`}`;
-}
 
 /**
  * Where the reader was when switching: saved on click, restored on the page in the other language.
@@ -58,7 +52,7 @@ export default function LangSwitch({ className = "", dark = false }: { className
       {LANGS.map((l) => (
         <a
           key={l}
-          href={langHref(path, l)}
+          href={hrefFor(langHref(path, l))}
           onClick={() => rememberScroll(langHref(path, l))}
           hrefLang={l}
           lang={l}

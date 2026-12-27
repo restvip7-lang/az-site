@@ -1,6 +1,9 @@
 import { CONTACTS } from "./contacts";
+import { absUrl, ruUrl } from "./domains";
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? process.env.SITE_URL ?? "https://azpo-site.vercel.app").replace(/\/$/, "");
+export { absUrl };
+/** The Russian site (azpo.ru): the company's home in structured data, the admin, the default. */
+export const SITE_URL = ruUrl();
 export const SITE_NAME = "AZPO Estate";
 
 /** Search engines should index only the real domain, not the demo. */

@@ -2,7 +2,7 @@
 // Citizenship and the transfer have their own pages. The other texts are drafts written for the demo and must be
 // checked by AZPO before launch.
 
-import { SITE_URL } from "./site";
+import { SITE_URL, absUrl } from "./site";
 import { isEn } from "./lang";
 import { SERVICES_EN } from "./services-en";
 import { RESIDENCE_CLOSED_RU, RESIDENCE_FAMILY_RU, RESIDENCE_PRICE_RU } from "./legal";
@@ -428,7 +428,7 @@ export function serviceLd(s: ServiceDef, url: string) {
     name: s.name,
     serviceType: s.name,
     description: s.description || s.short,
-    url: `${SITE_URL}${url}`,
+    url: absUrl(url),
     areaServed: { "@type": "Country", name: isEn() ? "Turkey" : "Турция" },
     provider: { "@id": `${SITE_URL}/#organization` },
   };

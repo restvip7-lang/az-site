@@ -3,6 +3,7 @@
 // a signed ticket from the form (none: refused; sent faster than a person can: kept under «Спам»; used once);
 // 5 leads an hour per visitor; adverts and links in the name go under «Спам» without a notification.
 import { NextResponse, after, type NextRequest } from "next/server";
+import { ruUrl, splitDomains } from "@/lib/domains";
 import { notifyLead, parseLead, saveLead } from "@/lib/leads";
 import { FORM_MIN_MS, readFormToken } from "@/lib/form-token";
 import { serverKey } from "@/lib/admin/secrets";
@@ -40,7 +41,7 @@ export async function POST(req: NextRequest) {
     const saved = await saveLead(parsed.lead, ip, { nonce: ticket.nonce, fast: ticket.age < FORM_MIN_MS });
     if ("error" in saved) return json({ error: saved.error }, saved.status);
     // Sent after the answer: the visitor does not wait for Telegram and the mail server.
-    if (!saved.spam && !saved.duplicate) after(() => notifyLead(saved.id, parsed.lead, `${origin}/admin/leads/`));
+    if (!saved.spam && !saved.duplicate) after(() => notifyLead(saved.id, parsed.lead, `${splitDomains() ? ruUrl() : origin}/admin/leads/`));
     return json({ ok: true });
   } catch (err) {
     console.error("Lead not saved", err);

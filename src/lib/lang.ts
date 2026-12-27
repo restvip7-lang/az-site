@@ -6,10 +6,9 @@
 // (src/lib/use-lang.ts) or by props.
 import { cache } from "react";
 
-export const LANGS = ["ru", "en"] as const;
-export type Lang = (typeof LANGS)[number];
-export const DEFAULT_LANG: Lang = "ru";
-export const isLang = (v: unknown): v is Lang => (LANGS as readonly unknown[]).includes(v);
+import { DEFAULT_LANG, LANGS, LANG_PREFIX, isLang, type Lang } from "./langs";
+
+export { DEFAULT_LANG, LANGS, LANG_PREFIX, isLang, type Lang };
 
 type Store = { lang: Lang };
 const fresh = (): Store => ({ lang: DEFAULT_LANG });

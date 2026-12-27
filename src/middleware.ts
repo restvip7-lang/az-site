@@ -1,13 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { absUrl, baseFor, hostOf, intlUrl, ruUrl, splitDomains } from "@/lib/domains";
+import { LANGS } from "@/lib/langs";
 
 // URL hygiene from the SEO spec, all in one hop:
 // - "/" → 308 "/ru/" (the site's main language; azpo.ru is a Russian-language domain); English lives under /en/;
 // - URLs without a trailing slash → 308 to the slash form;
 // - old azpo.ru and demo URLs → 301/308 to the new structure;
 // - catalogue URLs with filter parameters → "X-Robots-Tag: noindex, follow" (their canonical is the clean URL).
+// Two domains (NEXT_PUBLIC_SITE_URL_INTL set, see lib/domains): Russian on azpo.ru, every other language on azpo.com.
+// - azpo.ru/en/… → azpo.com/en/…, azpo.com/ru/… and azpo.com/admin/… → azpo.ru;
+// - azpo.com/ → /en/; old azpo.com addresses without a language were English and go to the English pages;
+// - robots.txt, sitemap.xml and llms.txt answer for the domain they are asked on.
 
 /** First path segments that are real routes; everything else is an old or unknown URL. */
-const TOP_LEVEL = ["ru", "en", "admin", "sitemaps"];
+const TOP_LEVEL: string[] = [...LANGS, "admin", "sitemaps"];
 const OLD = "_old";
 /** The site's own pages under /ru/ and /en/ (folders of src/app/[lang]); any other path there is an old or unknown URL. */
 export const PAGES = ["about", "blog", "contacts", "faq", "favorites", "privacy", "property-turkey", "reviews", "services", "team", "transfer", "turkey"];
@@ -35,6 +41,21 @@ const permanent = (req: NextRequest, path: string, status = 308) => {
   return res;
 };
 
+/** A permanent redirect to a site path, on the domain of its language when there are two. */
+const go = (req: NextRequest, path: string, status = 308) => {
+  if (!splitDomains()) return permanent(req, path, status);
+  const res = NextResponse.redirect(new URL(`${absUrl(path)}${req.nextUrl.search}`), status);
+  res.headers.set("Cache-Control", "public, max-age=3600");
+  return res;
+};
+
+/** The host the visitor asked for (nginx passes it on), without the port and "www.". */
+const requestHost = (req: NextRequest) => (req.headers.get("host") ?? req.nextUrl.host).split(":")[0].toLowerCase().replace(/^www\./, "");
+
+/** Files that differ per domain: on azpo.com they come from /intl/…. */
+const INTL_FILES = ["/robots.txt", "/sitemap.xml", "/llms.txt"];
+const SITEMAP_FILE = /^\/sitemap-[a-z]+-([a-z]+)\.xml$/;
+
 /**
  * The old azpo.ru removed the trailing slash with a permanent redirect, and browsers remember it: /ru/ → /ru from
  * their cache, our /ru → /ru/, and round again. The slash redirect is never cached and leaves a short mark; a
@@ -59,28 +80,60 @@ export function middleware(req: NextRequest) {
   // The demo address moved to azpo.ru with the launch on our own server.
   if (req.nextUrl.hostname === "azpo.usmanov.biz") return NextResponse.redirect(new URL(`${pathname}${req.nextUrl.search}`, "https://azpo.ru"), 308);
 
-  if (pathname === "/" || pathname === "/index.php" || pathname === "/index.html") return permanent(req, "/ru/");
+  // Which domain was asked for. Anything else (the server's own checks, a bare IP) is served as azpo.ru.
+  const split = splitDomains();
+  const host = split ? requestHost(req) : "";
+  const onIntl = split && host === hostOf(intlUrl());
+  const onRu = split && host === hostOf(ruUrl());
+
+  // robots.txt, sitemaps and llms.txt: each domain lists only its own pages.
+  if (INTL_FILES.includes(pathname) || SITEMAP_FILE.test(pathname)) {
+    const lang = SITEMAP_FILE.exec(pathname)?.[1];
+    if (lang && ((onIntl && lang === "ru") || (onRu && lang !== "ru"))) {
+      const res = NextResponse.redirect(new URL(pathname, baseFor(lang)), 301);
+      res.headers.set("Cache-Control", "public, max-age=3600");
+      return res;
+    }
+    if (onIntl && !lang) return NextResponse.rewrite(new URL(`/intl${pathname}`, req.url));
+    return NextResponse.next();
+  }
 
   const parts = pathname.split("/").filter(Boolean);
-  const hasLang = parts[0] === "ru" || parts[0] === "en";
+  const hasLang = (LANGS as readonly string[]).includes(parts[0]);
   const rest = hasLang ? parts.slice(1) : parts;
+  const slashed = pathname.endsWith("/") ? pathname : `${pathname}/`;
+
+  if (onIntl) {
+    // azpo.com: the English home; Russian pages and the admin (its sign-in and keys belong to azpo.ru) on azpo.ru.
+    if (pathname === "/" || pathname === "/index.php" || pathname === "/index.html") return go(req, "/en/");
+    if (parts[0] === "ru" || parts[0] === "admin") return go(req, parts[0] === "ru" ? slashed : pathname, 301);
+  } else if (onRu && hasLang && parts[0] !== "ru") {
+    // azpo.ru/en/…: the English pages live on azpo.com. Old English addresses (/en/blog/…, /en/property-turkey/…,
+    // /en/contact-us) are resolved below, straight to their final address there.
+    const old = rest[0] === "blog" || rest[0] === "property-turkey" || (rest.length === 1 && LEGACY_PAGES[rest[0]]);
+    if (!old) return go(req, slashed, 301);
+  }
+
+  // The language of addresses without one: old azpo.com pages were English, old azpo.ru pages Russian.
+  const bare = onIntl ? "en" : "ru";
+
+  if (pathname === "/" || pathname === "/index.php" || pathname === "/index.html") return go(req, "/ru/");
 
   // Old static pages: /citizenship, /ru/about, /en/contact-us … (an /en/ one goes to the English page).
-  const legacy = rest.length === 1 && LEGACY_PAGES[rest[0]] ? `/${parts[0] === "en" ? "en" : "ru"}/${LEGACY_PAGES[rest[0]]}` : undefined;
-  if (legacy && legacy !== pathname) return permanent(req, legacy, 301);
+  const legacy = rest.length === 1 && LEGACY_PAGES[rest[0]] ? `/${hasLang ? parts[0] : bare}/${LEGACY_PAGES[rest[0]]}` : undefined;
+  if (legacy && legacy !== pathname) return go(req, legacy, 301);
 
   // Old catalogue URLs (/property-turkey/1044, /en/property-turkey/alanya, /ru/property-turkey/570 …) are
   // resolved by the property-turkey handler, which knows the data and redirects straight to the final URL,
   // in English for /en/ ones.
   if (rest[0] === "property-turkey" && (parts[0] !== "ru" || !pathname.endsWith("/"))) {
-    return NextResponse.rewrite(target(req, `/${parts[0] === "en" ? "en" : "ru"}/${rest.join("/")}/`));
+    return NextResponse.rewrite(target(req, `/${hasLang ? parts[0] : bare}/${rest.join("/")}/`));
   }
 
-  // Any other old URL (/en/blog/…, /some-page/) goes to the /ru/ catch-all, which looks it up among
-  // the redirects set in the admin and the old azpo.ru addresses, and otherwise answers with the site's 404 page.
-  // The blog is Russian only, so /en/blog/… are old URLs too. No slash hop first: the old address redirects once.
-  const slashed = pathname.endsWith("/") ? pathname : `${pathname}/`;
-  if (!TOP_LEVEL.includes(parts[0]) || (parts[0] === "en" && parts[1] === "blog")) return NextResponse.rewrite(new URL(`/ru/${OLD}${slashed}`, req.url));
+  // Any other old URL (/en/blog/…, /some-page/) goes to the catch-all, which looks it up among the redirects set
+  // in the admin and the old azpo.ru addresses, and otherwise answers with the site's 404 page. The blog is Russian
+  // only, so /en/blog/… are old URLs too. No slash hop first: the old address redirects once.
+  if (!TOP_LEVEL.includes(parts[0]) || (parts[0] === "en" && parts[1] === "blog")) return NextResponse.rewrite(new URL(`/${bare}/${OLD}${slashed}`, req.url));
   if (hasLang && rest.length && !PAGES.includes(rest[0]) && slashed !== pathname) return NextResponse.rewrite(target(req, slashed));
 
   if (!pathname.endsWith("/")) return addSlash(req, pathname);
@@ -95,5 +148,6 @@ export function middleware(req: NextRequest) {
 
 export const config = {
   // Everything except Next internals, API routes and files with an extension (images, robots.txt, sitemaps…).
-  matcher: ["/((?!_next/|api/|admin/api/|.*opengraph-image|.*\\.[a-zA-Z0-9]+$).*)"],
+  // Plus the per-domain files (robots.txt, sitemaps, llms.txt).
+  matcher: ["/((?!_next/|api/|admin/api/|.*opengraph-image|.*\\.[a-zA-Z0-9]+$).*)", "/(robots\\.txt|sitemap\\.xml|llms\\.txt|sitemap-[a-z]+-[a-z]+\\.xml)"],
 };

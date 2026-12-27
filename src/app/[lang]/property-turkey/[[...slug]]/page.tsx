@@ -1,11 +1,13 @@
 import { permanentRedirect } from "next/navigation";
 import { getAllProperties, getPropertyDetails } from "@/lib/api";
 import { FEATURES, TYPES, cardPath, geoIndex, listingPath, type Query } from "@/lib/catalog";
+import { hrefFor } from "@/lib/domains";
 import { slugify } from "@/lib/geo";
 import { setLang } from "@/lib/lang";
 
 // Old URLs of azpo.ru and of the first demo: /ru/property-turkey/1044, /property-turkey/alanya/villas,
-// /en/property-turkey/Alanya/Mahmutlar/… They answer with one permanent redirect to the new structure.
+// /en/property-turkey/Alanya/Mahmutlar/… They answer with one permanent redirect to the new structure
+// (on the language's own domain when there are two).
 export const dynamic = "force-dynamic";
 
 export default async function Legacy({ params }: { params: Promise<{ lang: string; slug?: string[] }> }) {
@@ -20,7 +22,7 @@ export default async function Legacy({ params }: { params: Promise<{ lang: strin
     // A sold object is no longer in the list, but still has its page.
     const p = all.find((x) => x.id === id) ?? (await getPropertyDetails(id))?.property;
     // A removed object: the catalogue.
-    permanentRedirect(p ? cardPath(p) : listingPath({}));
+    permanentRedirect(hrefFor(p ? cardPath(p) : listingPath({})));
   }
 
   const q: Omit<Query, "page"> = {};
@@ -40,5 +42,5 @@ export default async function Legacy({ params }: { params: Promise<{ lang: strin
   }
   if (q.feature && !q.type) q.feature = undefined;
   if (q.type) q.deal = "sale";
-  permanentRedirect(listingPath(q));
+  permanentRedirect(hrefFor(listingPath(q)));
 }

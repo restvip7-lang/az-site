@@ -5,7 +5,7 @@ import { objects } from "@/lib/format";
 import { cityName, districtName } from "@/lib/geo";
 import { R } from "@/lib/routes";
 import { serviceHref, servicesHere } from "@/lib/services";
-import { SITE_URL } from "@/lib/site";
+import { absUrl } from "@/lib/site";
 import { LEADER_SLUG } from "@/lib/leader";
 import { langList } from "@/lib/content";
 import { getTeam } from "@/lib/team";
@@ -17,7 +17,7 @@ import { CITIZEN_RULES_RU, CITIZEN_TERM_RU, RESIDENCE_CLOSED_RU, RESIDENCE_FAMIL
 export const revalidate = 600;
 
 const eur = (n: number | null) => (n ? `${n.toLocaleString("ru-RU")} €` : "нет данных");
-const u = (p: string) => `${SITE_URL}${p}`;
+const u = (p: string) => absUrl(p);
 
 export async function GET() {
   const all = await getAllProperties();

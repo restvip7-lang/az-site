@@ -8,7 +8,7 @@ import { alternates } from "@/lib/i18n";
 import { isEn, setLang, tr } from "@/lib/lang";
 import { LEADER_CONTACTS, LEADER_SLUG, leader } from "@/lib/leader";
 import { R } from "@/lib/routes";
-import { JsonLd, SITE_URL } from "@/lib/site";
+import { JsonLd, SITE_URL, absUrl } from "@/lib/site";
 import { publishedArticles } from "@/lib/admin/articles";
 import { ArticleCard } from "@/components/blog";
 import { Breadcrumbs } from "@/components/catalog-blocks";
@@ -54,11 +54,11 @@ export default async function Member({ params }: Props) {
   const person = {
     "@context": "https://schema.org",
     "@type": "Person",
-    "@id": `${SITE_URL}${R.member(slug)}#person`,
+    "@id": `${absUrl(R.member(slug))}#person`,
     name: l.name,
     jobTitle: l.role,
     image: `${SITE_URL}${l.photo}`,
-    url: `${SITE_URL}${R.member(slug)}`,
+    url: absUrl(R.member(slug)),
     knowsLanguage: l.languages,
     telephone: LEADER_CONTACTS.phoneHref.replace("tel:", ""),
     email: LEADER_CONTACTS.email,

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Crumb, LayoutRow, LinkItem, SeoBlock } from "@/lib/catalog";
 import { formatPrice, objects } from "@/lib/format";
-import { JsonLd, SITE_URL } from "@/lib/site";
+import { JsonLd, absUrl } from "@/lib/site";
 import { isEn, tr } from "@/lib/lang";
 import type { Source } from "@/lib/legal";
 
@@ -33,7 +33,7 @@ export function Breadcrumbs({ items, current }: { items: Crumb[]; current?: stri
             "@type": "ListItem",
             position: i + 1,
             name: c.name,
-            ...(c.href ? { item: `${SITE_URL}${c.href}` } : {}),
+            ...(c.href ? { item: absUrl(c.href) } : {}),
           })),
         }}
       />

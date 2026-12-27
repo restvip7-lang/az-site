@@ -1,25 +1,45 @@
 // Language versions and hreflang (spec 4). Each language has its own URL prefix (/ru/…, /en/…), the
 // language of a page is taken only from the URL. hreflang links only pages that exist in both languages:
 // a page without a translation (a blog article, an object without an English description) names only itself.
-import { DEFAULT_LANG, LANGS, curLang, isLang, type Lang } from "./lang";
+// With two domains (domains.ts) the links are absolute: Russian on azpo.ru, the rest on azpo.com.
+import { baseFor, splitDomains } from "./domains";
+import { DEFAULT_LANG, LANGS, LANG_PREFIX, curLang, isLang, type Lang } from "./lang";
 
 export { LANGS, DEFAULT_LANG, isLang, type Lang };
 export const OG_LOCALE: Record<Lang, string> = { ru: "ru_RU", en: "en_US" };
 
 /** "/ru/turkey/alanya/" → "/turkey/alanya/". */
-export const stripLang = (path: string) => path.replace(/^\/(ru|en)(?=\/)/, "");
+export const stripLang = (path: string) => path.replace(new RegExp(`${LANG_PREFIX.source}(?=/)`), "");
 /** The same page in another language: "/ru/turkey/alanya/" → "/en/turkey/alanya/". */
 export const inLang = (path: string, lang: Lang) => `/${lang}${stripLang(path)}`;
 
-/** hreflang set for a path; `langs` are the languages the page exists in (all by default). */
+/** Sections that exist in Russian only (the blog, FAQ and the services marked ruOnly in lib/services). */
+const RU_ONLY = /^\/(blog|faq|services\/(viewing-tour|online-viewing|legal-consultation|sell-property))\//;
+
+/** The page in another language for the language switch; a Russian-only page leads to the other language's home. */
+export function langHref(path: string, to: Lang) {
+  const rest = path.replace(LANG_PREFIX, "") || "/";
+  if (to !== "ru" && RU_ONLY.test(rest)) return `/${to}/`;
+  return `/${to}${rest.endsWith("/") ? rest : `${rest}/`}`;
+}
+
+/**
+ * hreflang set for a path; `langs` are the languages the page exists in (all by default).
+ * x-default, the page for readers of any other language: on one domain the Russian version (azpo.ru is a
+ * Russian-language domain); with azpo.com the English one, when there is one.
+ */
 export function languageAlternates(pathWithoutLang: string, langs: readonly Lang[] = LANGS) {
-  const out: Record<string, string> = Object.fromEntries(langs.map((l) => [l, `/${l}${pathWithoutLang}`]));
-  // x-default: the Russian version (azpo.ru is a Russian-language domain), or the only one there is.
-  if (langs.length > 1) out["x-default"] = `/${langs.includes(DEFAULT_LANG) ? DEFAULT_LANG : langs[0]}${pathWithoutLang}`;
+  const split = splitDomains();
+  const href = (l: Lang) => `${split ? baseFor(l) : ""}/${l}${pathWithoutLang}`;
+  const out: Record<string, string> = Object.fromEntries(langs.map((l) => [l, href(l)]));
+  if (langs.length > 1) {
+    const def: Lang = split && langs.includes("en") ? "en" : langs.includes(DEFAULT_LANG) ? DEFAULT_LANG : langs[0];
+    out["x-default"] = href(def);
+  }
   return out;
 }
 
-/** Canonical + hreflang for metadata.alternates. */
+/** Canonical + hreflang for metadata.alternates (the canonical is resolved against the language's own domain). */
 export function alternates(path: string, langs: readonly Lang[] = LANGS) {
   return { canonical: path, languages: languageAlternates(stripLang(path), langs) };
 }
