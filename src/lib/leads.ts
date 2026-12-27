@@ -6,9 +6,9 @@ import { db, hasDb } from "@/lib/db";
 import { notify } from "@/lib/notify/send";
 import { parseSource, sourceLine, type LeadSource } from "@/lib/lead-source";
 import { bitrixSettings } from "@/lib/admin/settings";
-import { directionOf, responsibleFor } from "@/lib/bitrix/types";
+import { directionOf } from "@/lib/bitrix/types";
 import type { CrmState } from "@/lib/bitrix/queue";
-import { leadCard, leadSubject, whoGets } from "@/lib/lead-card";
+import { leadCard, leadSubject, responsibleNow } from "@/lib/lead-card";
 import type { LeadStatus } from "@/lib/lead-status";
 import { objectOfLead, officeOfCity, officeOfLead, type Office } from "@/lib/offices";
 
@@ -144,6 +144,7 @@ export async function notifyLead(id: number, adminUrl: string) {
     const lead = await getLead(id);
     if (!lead) return false;
     const s = await bitrixSettings();
+    const who = responsibleNow(lead, s);
     const text = [
       `Имя: ${lead.name}`,
       `Телефон: ${lead.phone}`,
@@ -151,7 +152,7 @@ export async function notifyLead(id: number, adminUrl: string) {
       lead.message && `Сообщение: ${lead.message}`,
       lead.page && `Страница: ${lead.page}`,
       `Источник: ${sourceLine(lead.source)}`,
-      `Ответственный: ${whoGets(lead, responsibleFor(lead, s))}`,
+      who && `Ответственный: ${who}`,
       `\nВсе заявки: ${adminUrl}`,
     ].filter(Boolean).join("\n");
     const { sent, cards } = await notify("lead", leadSubject(id, lead), text, leadCard(lead, s));

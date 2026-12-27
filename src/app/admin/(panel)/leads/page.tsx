@@ -2,6 +2,7 @@ import { canChange, requireArea } from "@/lib/admin/auth";
 import { leadCounts, listLeads, type LeadRow } from "@/lib/leads";
 import { LEAD_STATUSES, isLeadStatus } from "@/lib/lead-status";
 import { responsibleNow } from "@/lib/lead-card";
+import { headOf } from "@/lib/offices";
 import PageHead from "@/components/admin/PageHead";
 import Tabs from "@/components/admin/Tabs";
 import { leadToCrmAction, setLeadStatusAction } from "../../actions";
@@ -122,7 +123,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
                     ) : (
                       t(LEAD_STATUSES.find((s) => s.value === r.status)?.label ?? r.status)
                     )}
-                    {r.office && r.status !== "spam" && <p className="mt-1 text-xs text-slate-500">{t("Ответственный")}: <b className="text-ink">{responsibleNow(r, b24)}</b></p>}
+                    {r.office && r.status !== "spam" && <p className="mt-1 text-xs text-slate-500">{t("Ответственный")}: <b className="text-ink">{responsibleNow(r, b24) ?? t(headOf(r.office))}</b></p>}
                     {r.status_by && r.status_at && <p className="text-xs text-slate-500">{r.status_by}, {when(r.status_at)}</p>}
                     {r.status === "spam" && r.flag && <p className="mt-1 max-w-[16rem] text-xs text-amber-800">{r.flag}</p>}
                   </td>

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { normaliseBitrix } from "@/lib/bitrix/types";
-import { leadCard, responsibleNow } from "@/lib/lead-card";
+import { leadCard, maskPhone, responsibleNow } from "@/lib/lead-card";
 import type { LeadRow } from "@/lib/leads";
 import { objectOfLead, officeOfCity, officeOfLead } from "@/lib/offices";
 
@@ -64,13 +64,24 @@ describe("the lead's card in Telegram", () => {
     for (const v of [leadCard(given, settings).text, leadCard(given, settings).html]) expect(v).not.toMatch(/Отказ|→|●/);
   });
 
-  it("names the head of sales before Bitrix24 is connected", () => {
-    expect(responsibleNow(lead, normaliseBitrix(null))).toBe("Акиф Бахтияр");
-    expect(responsibleNow({ ...lead, office: null }, normaliseBitrix(null))).toBe("не назначен");
+  it("names nobody until someone is chosen in Bitrix24", () => {
+    expect(responsibleNow(lead, normaliseBitrix(null))).toBeNull();
+    for (const v of [leadCard(lead, normaliseBitrix(null)).text, leadCard(lead, normaliseBitrix(null)).html]) expect(v).not.toMatch(/Отвечает|РОП/);
+  });
+
+  it("hides the middle of the phone", () => {
+    expect(maskPhone("+90 (504) 185 23-23")).toBe("+90 504 ••• 23-23");
+    expect(maskPhone("+7 905 123-45-67")).toBe("+7 905 ••• 45-67");
+    expect(maskPhone("905041852323")).toBe("+90 504 ••• 23-23");
+    expect(maskPhone("+372 5123 4567")).toBe("+372 5 ••• 45-67");
+    expect(maskPhone("12345")).toMatch(/^•••|\d+ •••/);
+    const c = leadCard(lead, settings);
+    expect(c.text).toContain("Телефон: +7 905 ••• 45-67");
+    expect(c.html).not.toContain("tel:");
   });
 
   it("gives a transfer to its own person", () => {
-    expect(responsibleNow({ ...lead, context: "Трансфер", office: null }, settings)).toBe("не назначен");
+    expect(responsibleNow({ ...lead, context: "Трансфер", office: null }, settings)).toBeNull();
     expect(responsibleNow({ ...lead, context: "Трансфер", office: null }, normaliseBitrix({ transfer: { id: 3, name: "Абдулла" } }))).toBe("Абдулла");
   });
 });
