@@ -4,7 +4,7 @@ import { canSeal, secretInfo, type SecretInfo } from "@/lib/admin/secrets";
 import { notifySettings } from "@/lib/admin/settings";
 import { EVENTS } from "@/lib/notify/types";
 import { recipientsFor } from "@/lib/notify/send";
-import { addRecipientAction, deleteBotTokenAction, leadButtonsAction, saveBotTokenAction, saveMailAction, saveRecipientsAction } from "../../../notify-actions";
+import { addRecipientAction, deleteBotTokenAction, saveBotTokenAction, saveMailAction, saveRecipientsAction } from "../../../notify-actions";
 import { ActionForm, ConfirmButton, Fold, Submit } from "@/components/admin/AdminUI";
 import PageHead from "@/components/admin/PageHead";
 import ConfirmCard from "@/components/admin/ConfirmCard";
@@ -173,16 +173,6 @@ export default async function NotifyPage() {
           <SecretState info={token} what={t("Токен")} />
         </div>
         {hasToken && <TelegramChats />}
-        {hasToken && (
-          <ActionForm action={leadButtonsAction} className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <p className="min-w-64 flex-1 text-sm text-slate-600">
-              <b className="text-ink">{t("Кнопки статуса под заявками")}</b>{" "}
-              <span className={`adm-badge ${s.buttons ? "bg-emerald-50 text-emerald-800" : "bg-slate-100 text-slate-600"}`}>{s.buttons ? t("Включены") : t("Выключены")}</span><br />
-              {t("«Взять в работу», «Показ назначен», «Сделка», «Отказ». Нажать может любой участник группы, его имя видно в заявке.")}
-            </p>
-            {confirmed && <Submit name="buttons" value={s.buttons ? "0" : "1"} className="adm-btn-ghost px-3 py-1.5 text-xs">{s.buttons ? t("Выключить") : t("Включить")}</Submit>}
-          </ActionForm>
-        )}
         <Fold className="mt-4" open={!hasToken} summary={hasToken ? t("Заменить или удалить токен") : t("Как подключить бота")}>
           <Steps
             items={[

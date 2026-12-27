@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { db, hasDb } from "@/lib/db";
 import { notify } from "@/lib/notify/send";
 import { parseSource, sourceLine, type LeadSource } from "@/lib/lead-source";
-import { bitrixSettings, notifySettings } from "@/lib/admin/settings";
+import { bitrixSettings } from "@/lib/admin/settings";
 import { directionOf, responsibleFor } from "@/lib/bitrix/types";
 import type { CrmState } from "@/lib/bitrix/queue";
 import { leadCard, whoGets } from "@/lib/lead-card";
@@ -16,8 +16,8 @@ import { objectOfLead, officeOfCity, officeOfLead, type Office } from "@/lib/off
 export interface LeadInput { name: string; phone: string; message?: string; context?: string; page?: string; lang?: string; source?: LeadSource | null }
 export interface LeadRow extends LeadInput {
   id: number; created_at: Date; status: LeadStatus; notified: boolean; flag: string | null;
-  /** The office that gets the lead, who took it, who changed the status last. */
-  office: Office | null; taken_by: string | null; status_by: string | null; status_at: Date | null;
+  /** The office that gets the lead, who changed the status last. */
+  office: Office | null; status_by: string | null; status_at: Date | null;
   /** The lead in Bitrix24: the deal, and its responsible person there. */
   crm_state: CrmState | null; crm_deal: string | null; crm_error: string | null; crm_person: number | null; crm_name: string | null;
 }
@@ -137,7 +137,7 @@ export function leadSubject(id: number, lead: Pick<LeadInput, "lang" | "page">):
   return `Новая заявка №${id} с ${lang === "en" ? "английского " : lang === "ru" ? "русского " : ""}сайта`;
 }
 
-const COLUMNS = ["id", "created_at", "name", "phone", "message", "context", "page", "lang", "status", "notified", "flag", "source", "office", "taken_by", "status_by", "status_at", "crm_state", "crm_deal", "crm_error", "crm_person", "crm_name"];
+const COLUMNS = ["id", "created_at", "name", "phone", "message", "context", "page", "lang", "status", "notified", "flag", "source", "office", "status_by", "status_at", "crm_state", "crm_deal", "crm_error", "crm_person", "crm_name"];
 
 export async function getLead(id: number): Promise<LeadRow | null> {
   const sql = await db();
@@ -160,7 +160,7 @@ export async function notifyLead(id: number, adminUrl: string) {
       `Ответственный: ${whoGets(lead, responsibleFor(lead, s))}`,
       `\nВсе заявки: ${adminUrl}`,
     ].filter(Boolean).join("\n");
-    const { sent, cards } = await notify("lead", leadSubject(id, lead), text, leadCard(lead, { settings: s, adminUrl, buttons: (await notifySettings()).buttons }));
+    const { sent, cards } = await notify("lead", leadSubject(id, lead), text, leadCard(lead, s));
     const sql = await db();
     // Changed while the card was on its way (Bitrix24 took the lead, someone was quick): the card is redrawn.
     if (sent) await sql`update leads set notified = true, cards = ${sql.json(cards as never)}, cards_stale = (status <> 'new' or crm_deal is not null) where id = ${id}`;

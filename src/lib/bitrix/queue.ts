@@ -63,7 +63,7 @@ export async function flushLeads(limit = 20): Promise<{ sent: number; failed: nu
 
 type Moving = { id: number; status: LeadStatus; crm_deal: string; context: string | null; page: string | null };
 
-/** Moves the deals of the leads whose status was changed on the site or in Telegram. What fails is tried again for a week. */
+/** Moves the deals of the leads whose status was changed on the site. What fails is tried again for a week. */
 export async function pushMoves(): Promise<number> {
   let moved = 0;
   try {

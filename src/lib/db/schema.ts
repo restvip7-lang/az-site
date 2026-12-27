@@ -451,7 +451,6 @@ export const MIGRATIONS: Migration[] = [
   alter table leads
     add column if not exists office text,
     add column if not exists by_turn boolean not null default false,
-    add column if not exists taken_by text,
     add column if not exists status_by text,
     add column if not exists status_at timestamptz,
     add column if not exists crm_state text,

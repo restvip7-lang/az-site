@@ -1,9 +1,8 @@
-// A lead moving on: its status changed in the admin, by a button in Telegram or in Bitrix24, and the other two follow.
+// A lead moving on: its status changed in the admin or in Bitrix24; the other one and the card in Telegram follow.
 import "server-only";
 import { db } from "@/lib/db";
 import { getSecret } from "@/lib/admin/secrets";
-import { bitrixSettings, notifySettings } from "@/lib/admin/settings";
-import { SITE_URL } from "@/lib/site";
+import { bitrixSettings } from "@/lib/admin/settings";
 import { getLead, type LeadRow } from "@/lib/leads";
 import { leadCard } from "@/lib/lead-card";
 import type { LeadStatus } from "@/lib/lead-status";
@@ -12,16 +11,15 @@ import { editCard, type SentCard } from "@/lib/notify/telegram";
 export const CRM = "Битрикс24";
 
 /**
- * Changes the status and remembers who did it; the first to take the lead into work stays on it until it is new again.
- * Returns false when the lead is gone or already has this status (two people pressed at once).
+ * Changes the status and remembers who did it.
+ * Returns false when the lead is gone or already has this status.
  * by CRM: the deal was moved there, so there is nothing to send back; a change of ours still on its way wins.
  */
 export async function changeStatus(id: number, status: LeadStatus, by: string): Promise<boolean> {
   const sql = await db();
   const crm = by === CRM;
   const rows = await sql`
-    update leads set status = ${status}, status_by = ${by}, status_at = now(), crm_move = ${!crm}, cards_stale = true,
-      taken_by = case when ${status} = 'new' then null when ${status} = 'in_work' and ${!crm} then coalesce(taken_by, ${by}) else taken_by end
+    update leads set status = ${status}, status_by = ${by}, status_at = now(), crm_move = ${!crm}, cards_stale = true
     where id = ${id} and status <> ${status} ${crm ? sql`and not crm_move` : sql``} returning id`;
   return rows.length > 0;
 }
@@ -38,10 +36,10 @@ export async function redrawCards(limit = 20): Promise<number> {
     if (!rows.length) return 0;
     const token = await getSecret("telegram_token");
     if (!token) return 0;
-    const o = { settings: await bitrixSettings(), adminUrl: `${SITE_URL}/admin/leads/`, buttons: (await notifySettings()).buttons };
+    const s = await bitrixSettings();
     for (const { id, cards } of rows) {
       const lead = (await getLead(id)) as LeadRow;
-      const sent = await Promise.all(cards.map((c) => editCard(token, c, leadCard(lead, o))));
+      const sent = await Promise.all(cards.map((c) => editCard(token, c, leadCard(lead, s))));
       if (sent.every((r) => r.ok)) done++;
       else await sql`update leads set cards_stale = true where id = ${id}`;
     }

@@ -123,8 +123,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
                       t(LEAD_STATUSES.find((s) => s.value === r.status)?.label ?? r.status)
                     )}
                     {r.office && r.status !== "spam" && <p className="mt-1 text-xs text-slate-500">{t("Ответственный")}: <b className="text-ink">{responsibleNow(r, b24)}</b></p>}
-                    {r.taken_by && <p className="text-xs text-slate-500">{t("В работе у")}: <b className="text-ink">{r.taken_by}</b></p>}
-                    {r.status_by && r.status_at && r.status_by !== r.taken_by && <p className="text-xs text-slate-500">{r.status_by}, {when(r.status_at)}</p>}
+                    {r.status_by && r.status_at && <p className="text-xs text-slate-500">{r.status_by}, {when(r.status_at)}</p>}
                     {r.status === "spam" && r.flag && <p className="mt-1 max-w-[16rem] text-xs text-amber-800">{r.flag}</p>}
                   </td>
                 </tr>

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { recipientsFor } from "@/lib/notify/send";
 import type { NotifySettings } from "@/lib/notify/types";
 
-const empty: NotifySettings = { recipients: [], mail: { tenant: "", clientId: "", from: "" }, bot: "", buttons: false };
+const empty: NotifySettings = { recipients: [], mail: { tenant: "", clientId: "", from: "" }, bot: "" };
 
 describe("who gets a notification", () => {
   afterEach(() => vi.unstubAllEnvs());
