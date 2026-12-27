@@ -102,6 +102,9 @@ export function middleware(req: NextRequest) {
   const hasLang = (LANGS as readonly string[]).includes(parts[0]);
   const rest = hasLang ? parts.slice(1) : parts;
   const slashed = pathname.endsWith("/") ? pathname : `${pathname}/`;
+  // The old site opened an object at /property-turkey/820 and at /property-turkey-details/820.
+  const details = rest[0] === "property-turkey-details";
+  const catalogue = details || rest[0] === "property-turkey";
 
   if (onIntl) {
     // azpo.com: the English home; Russian pages and the admin (its sign-in and keys belong to azpo.ru) on azpo.ru.
@@ -110,7 +113,7 @@ export function middleware(req: NextRequest) {
   } else if (onRu && hasLang && parts[0] !== "ru") {
     // azpo.ru/en/…: the English pages live on azpo.com. Old English addresses (/en/blog/…, /en/property-turkey/…,
     // /en/contact-us) are resolved below, straight to their final address there.
-    const old = rest[0] === "blog" || rest[0] === "property-turkey" || (rest.length === 1 && LEGACY_PAGES[rest[0]]);
+    const old = rest[0] === "blog" || catalogue || (rest.length === 1 && LEGACY_PAGES[rest[0]]);
     if (!old) return go(req, slashed, 301);
   }
 
@@ -126,8 +129,8 @@ export function middleware(req: NextRequest) {
   // Old catalogue URLs (/property-turkey/1044, /en/property-turkey/alanya, /ru/property-turkey/570 …) are
   // resolved by the property-turkey handler, which knows the data and redirects straight to the final URL,
   // in English for /en/ ones.
-  if (rest[0] === "property-turkey" && (parts[0] !== "ru" || !pathname.endsWith("/"))) {
-    return NextResponse.rewrite(target(req, `/${hasLang ? parts[0] : bare}/${rest.join("/")}/`));
+  if (catalogue && (details || parts[0] !== "ru" || !pathname.endsWith("/"))) {
+    return NextResponse.rewrite(target(req, `/${[hasLang ? parts[0] : bare, "property-turkey", ...rest.slice(1)].join("/")}/`));
   }
 
   // Any other old URL (/en/blog/…, /some-page/) goes to the catch-all, which looks it up among the redirects set
