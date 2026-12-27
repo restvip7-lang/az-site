@@ -18,7 +18,7 @@ import { isGeo } from "@/lib/admin/options";
 import { normalisePath } from "@/lib/admin/seo";
 import { storage } from "@/lib/admin/storage";
 import { getLead, giveOffice } from "@/lib/leads";
-import { changeStatus, redrawCards } from "@/lib/lead-flow";
+import { changeStatus } from "@/lib/lead-flow";
 import { isLeadStatus } from "@/lib/lead-status";
 import { bitrixSettings } from "@/lib/admin/settings";
 import { flushLeads, pushMoves, queueLead } from "@/lib/bitrix/queue";
@@ -462,7 +462,6 @@ export async function setLeadStatusAction(fd: FormData) {
     if ((await bitrixSettings()).on) await queueLead(id);
   }
   after(async () => {
-    await redrawCards();
     if (was === "spam") await flushLeads();
     await pushMoves();
   });

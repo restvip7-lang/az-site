@@ -31,27 +31,24 @@ describe("the office of a lead", () => {
 describe("the lead's card in Telegram", () => {
   it("shows a new lead with its responsible person and a WhatsApp button", () => {
     const c = leadCard(lead, settings);
-    expect(c.html).toContain("<h3>Заявка №157 · Новая</h3>");
+    expect(c.html).toContain("<h3>Заявка №157</h3>");
     expect(c.html).toContain("Иван &lt;b&gt;");
     expect(c.html).toContain("Квартира &amp; море");
     expect(c.html).toContain("<b>РОП Анталии · Бахтияр Акиф</b>");
     expect(c.html).toContain('url="https://wa.me/79051234567"');
-    expect(c.html).toContain("<b>● Новая</b> → В работе → Показ → Сделка");
     expect(c.text).toContain("Время: 27.12, 16:20");
     expect(c.button).toEqual({ text: "Написать в WhatsApp", url: "https://wa.me/79051234567" });
     expect(c.html).not.toContain("callback_data");
   });
 
-  it("shows who has it and where it is", () => {
+  it("shows who has it, but not the status", () => {
     const at = new Date("2026-12-27T14:00:00Z");
     const work: LeadRow = { ...lead, status: "in_work", status_by: "Наталия", status_at: at, crm_state: "sent", crm_deal: "512", crm_person: 9, crm_name: "Бахтияр Акиф" };
     expect(responsibleNow(work, settings)).toBe("РОП Анталии · Бахтияр Акиф");
-    expect(leadCard(work, settings).text).toContain("В работе: Наталия, 27.12, 17:00");
     expect(leadCard(work, settings).text).toContain("https://azpo.bitrix24.ru/crm/deal/details/512/");
     const given: LeadRow = { ...work, status: "refused", status_by: "Битрикс24", crm_person: 12, crm_name: "Елена Гечер" };
     expect(responsibleNow(given, settings)).toBe("Елена Гечер");
-    expect(leadCard(given, settings).text).toContain("Отказ: Битрикс24, 27.12, 17:00");
-    expect(leadCard(given, settings).html).toContain("<b>● Отказ</b>");
+    for (const v of [leadCard(given, settings).text, leadCard(given, settings).html]) expect(v).not.toMatch(/Отказ|→|●/);
   });
 
   it("gives a transfer to its own person", () => {

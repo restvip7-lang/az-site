@@ -1,4 +1,5 @@
-// A lead moving on: its status changed in the admin or in Bitrix24; the other one and the card in Telegram follow.
+// A lead moving on: its status changed in the admin or in Bitrix24, and the other one follows. Also redraws its card in
+// Telegram, which shows who is responsible.
 import "server-only";
 import { db } from "@/lib/db";
 import { getSecret } from "@/lib/admin/secrets";
@@ -19,7 +20,7 @@ export async function changeStatus(id: number, status: LeadStatus, by: string): 
   const sql = await db();
   const crm = by === CRM;
   const rows = await sql`
-    update leads set status = ${status}, status_by = ${by}, status_at = now(), crm_move = ${!crm}, cards_stale = true
+    update leads set status = ${status}, status_by = ${by}, status_at = now(), crm_move = ${!crm}
     where id = ${id} and status <> ${status} ${crm ? sql`and not crm_move` : sql``} returning id`;
   return rows.length > 0;
 }
@@ -31,7 +32,7 @@ export async function redrawCards(limit = 20): Promise<number> {
     const sql = await db();
     const rows = await sql<{ id: number; cards: SentCard[] }[]>`
       update leads set cards_stale = false where id in (
-        select id from leads where cards_stale and jsonb_array_length(cards) > 0 order by status_at desc nulls last limit ${limit} for update skip locked
+        select id from leads where cards_stale and jsonb_array_length(cards) > 0 order by id desc limit ${limit} for update skip locked
       ) returning id, cards`;
     if (!rows.length) return 0;
     const token = await getSecret("telegram_token");

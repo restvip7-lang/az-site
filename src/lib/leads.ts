@@ -162,8 +162,8 @@ export async function notifyLead(id: number, adminUrl: string) {
     ].filter(Boolean).join("\n");
     const { sent, cards } = await notify("lead", leadSubject(id, lead), text, leadCard(lead, s));
     const sql = await db();
-    // Changed while the card was on its way (Bitrix24 took the lead, someone was quick): the card is redrawn.
-    if (sent) await sql`update leads set notified = true, cards = ${sql.json(cards as never)}, cards_stale = (status <> 'new' or crm_deal is not null) where id = ${id}`;
+    // Changed while the card was on its way (Bitrix24 took the lead): the card is redrawn.
+    if (sent) await sql`update leads set notified = true, cards = ${sql.json(cards as never)}, cards_stale = (crm_deal is not null) where id = ${id}`;
     return sent > 0;
   } catch (err) {
     console.error("Lead not notified", id, err);
