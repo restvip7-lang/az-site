@@ -1,7 +1,8 @@
 // A lead's card in the managers' Telegram chat: what the client wants, who is responsible, and a button to write to the
 // client. The status is kept in the admin and in Bitrix24 only. The card is edited in place when the lead gets a manager.
 import { directionOf, responsibleFor, type BitrixSettings, type Person } from "@/lib/bitrix/types";
-import { absUrl } from "@/lib/domains";
+import { absUrl, baseFor, hostOf, langOfPath, splitDomains } from "@/lib/domains";
+import { LANGS } from "@/lib/langs";
 import { sourceLine } from "@/lib/lead-source";
 import { headOf } from "@/lib/offices";
 import type { LeadRow } from "@/lib/leads";
@@ -30,10 +31,11 @@ export function responsibleNow(lead: LeadRow, s: BitrixSettings): string {
   return lead.crm_name && lead.crm_person !== first?.id ? lead.crm_name : whoGets(lead, first);
 }
 
-/** The first line of the message: the managers see at once which language to answer in. */
+/** The first line of the message: the site the lead came from, which also tells the language to answer in. */
 export function leadSubject(id: number, lead: { lang?: string | null; page?: string | null }): string {
-  const lang = lead.page?.match(/^\/(ru|en)(?:\/|$)/)?.[1] ?? lead.lang?.slice(0, 2);
-  return `Новая заявка №${id} с ${lang === "en" ? "английского " : lang === "ru" ? "русского " : ""}сайта`;
+  const known = (v?: string) => LANGS.find((l) => l === v);
+  const lang = known(langOfPath(lead.page ?? "")) ?? known(lead.lang?.slice(0, 2)) ?? "ru";
+  return `Новая заявка №${id} с ${hostOf(baseFor(lang))}${lang === "ru" || splitDomains() ? "" : `/${lang}`}`;
 }
 
 export function leadCard(lead: LeadRow, s: BitrixSettings): Card {
@@ -43,17 +45,22 @@ export function leadCard(lead: LeadRow, s: BitrixSettings): Card {
   const link = (url: string, text: string) => `<a href="${esc(url)}">${esc(text)}</a>`;
 
   // [name, as plain text, as markup where it differs]
-  const rows = ([
-    ["Имя", lead.name],
-    ["Телефон", lead.phone, link(`tel:+${digits}`, lead.phone)],
+  type Row = [string, string | null | undefined, (string | null)?];
+  const filled = (rows: Row[]) => rows.filter((r) => r[1]);
+  // Long texts stand above the table and the names in it are short: a phone cuts off a table wider than the message.
+  const about = filled([
     ["Что нужно", lead.context],
     ["Сообщение", lead.message],
     ["Страница", page, page && link(page, lead.page!.length > 60 ? `${lead.page!.slice(0, 59)}…` : lead.page!)],
+  ]);
+  const rows = filled([
+    ["Имя", lead.name],
+    ["Телефон", lead.phone, link(`tel:+${digits}`, lead.phone)],
     ["Источник", sourceLine(lead.source)],
     ["Время", time(lead.created_at)],
-    ["Ответственный", responsibleNow(lead, s), `<b>${esc(responsibleNow(lead, s))}</b>`],
+    ["Отвечает", responsibleNow(lead, s), `<b>${esc(responsibleNow(lead, s))}</b>`],
     ["Битрикс24", deal, deal && link(deal, `Сделка ${lead.crm_deal}`)],
-  ] as [string, string | null | undefined, (string | null)?][]).filter((r) => r[1]);
+  ]);
 
   const button = { text: "Написать в WhatsApp", url: `https://wa.me/${digits}` };
   const title = leadSubject(lead.id, lead);
@@ -61,10 +68,11 @@ export function leadCard(lead: LeadRow, s: BitrixSettings): Card {
   return {
     html: [
       `<h3>${esc(title)}</h3>`,
+      ...about.map(([k, v, html]) => `<p><b>${esc(k)}:</b> ${html ?? esc(v!)}</p>`),
       `<table bordered striped compact>${rows.map(([k, v, html]) => `<tr><td>${esc(k)}</td><td>${html ?? esc(v!)}</td></tr>`).join("")}</table>`,
       `<tg-button-row align="center"><tg-button type="url" style="success" url="${button.url}">${button.text}</tg-button></tg-button-row>`,
     ].join("\n"),
-    text: [title, "", ...rows.map(([k, v]) => `${k}: ${v}`)].join("\n"),
+    text: [title, "", ...[...about, ...rows].map(([k, v]) => `${k}: ${v}`)].join("\n"),
     button,
   };
 }

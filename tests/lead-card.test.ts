@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { normaliseBitrix } from "@/lib/bitrix/types";
 import { leadCard, responsibleNow } from "@/lib/lead-card";
 import type { LeadRow } from "@/lib/leads";
@@ -30,9 +30,12 @@ describe("the office of a lead", () => {
 });
 
 describe("the lead's card in Telegram", () => {
+  beforeEach(() => vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://azpo.ru"));
+  afterEach(() => vi.unstubAllEnvs());
+
   it("shows a new lead with its responsible person and a WhatsApp button", () => {
     const c = leadCard(lead, settings);
-    expect(c.html).toContain("<h3>Новая заявка №157 с русского сайта</h3>");
+    expect(c.html).toContain("<h3>Новая заявка №157 с azpo.ru</h3>");
     expect(c.html).toContain("Иван &lt;b&gt;");
     expect(c.html).toContain("Квартира &amp; море");
     expect(c.html).toContain("<b>РОП Анталии · Бахтияр Акиф</b>");
@@ -40,6 +43,15 @@ describe("the lead's card in Telegram", () => {
     expect(c.text).toContain("Время: 27.12, 16:20");
     expect(c.button).toEqual({ text: "Написать в WhatsApp", url: "https://wa.me/79051234567" });
     expect(c.html).not.toContain("callback_data");
+  });
+
+  it("keeps long texts out of the table: a phone cuts off a wide one", () => {
+    const { html } = leadCard({ ...lead, message: "Позвоните вечером" }, settings);
+    const [above, table] = html.split("<table");
+    expect(above).toContain("<p><b>Что нужно:</b> просмотр объекта ID 147");
+    expect(above).toContain("<p><b>Сообщение:</b> Позвоните вечером</p>");
+    expect(above).toContain('<a href="https://azpo.ru/ru/turkey/antalya/az00147/">/ru/turkey/antalya/az00147/</a>');
+    for (const [, name] of table.matchAll(/<tr><td>([^<]*)/g)) expect(name.length).toBeLessThan(10);
   });
 
   it("shows who has it, but not the status", () => {
