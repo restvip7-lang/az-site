@@ -1,5 +1,5 @@
 # The site on our own server: a self-contained Next.js build in a small Node image.
-# Build: docker build --network host --add-host api.azpo.ru:127.0.0.1 --build-arg ... -t azpo-site .
+# Build: docker build --network host --build-arg ... -t azpo-site .
 # The build reads the database (migrations, pages made at build time), so POSTGRES_URL is passed as a secret.
 FROM node:22-bookworm-slim AS deps
 WORKDIR /app

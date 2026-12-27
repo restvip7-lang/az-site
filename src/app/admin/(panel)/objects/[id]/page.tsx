@@ -52,7 +52,7 @@ export default async function EditObject({ params, searchParams }: { params: Pro
       <ObjectForm key={o.updated_at.toISOString()} action={saveObjectAction} options={await objectOptions(await adminLang())} values={values} />
       <form action={deleteObjectAction} className="mt-10 border-t border-brand-500/10 pt-6">
         <input type="hidden" name="id" value={o.id} />
-        <ConfirmButton message={o.source ? t("Удалить «{0}»? Это нельзя отменить. Объект пропадёт с сайта и не вернётся при следующем переносе с azpo.ru. Чтобы только скрыть его, выберите статус «Черновик».", [o.title]) : t("Удалить «{0}» вместе с фотографиями? Это нельзя отменить.", [o.title])}>{t("Удалить объект")}</ConfirmButton>
+        <ConfirmButton message={t("Удалить «{0}» вместе с фотографиями? Это нельзя отменить. Чтобы только скрыть объект, выберите статус «Черновик».", [o.title])}>{t("Удалить объект")}</ConfirmButton>
       </form>
       </ReadOnly>
     </>

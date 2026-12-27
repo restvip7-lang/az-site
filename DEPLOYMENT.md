@@ -16,7 +16,6 @@
 |---|---|
 | `POSTGRES_URL` (или `DATABASE_URL`, любые `*_POSTGRES_URL`) | база админки |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` / `SUPABASE_SECRET_KEY` | хранилище фото |
-| `AZPO_API_BASE` | фид каталога, по умолчанию `https://api.azpo.ru/api` |
 | `AZPO_BLOG_API` | WordPress API для импорта блога |
 | `NEXT_PUBLIC_SITE_URL` / `SITE_URL` | абсолютные URL в canonical, sitemap, OG |
 | `NEXT_PUBLIC_INDEXABLE=1` | открыть индексацию (только на боевом домене) |
@@ -36,9 +35,9 @@ npm run dev        # http://localhost:3000
 npm run build && npm start   # production-режим
 npm test           # unit-тесты (vitest)
 npm run typecheck
-node scripts/mock-api.mjs   # мок фида на :4010 для сборки без api.azpo.ru
+node scripts/mock-api.mjs   # мок API блога на :4010
 ```
-Без доступа к api.azpo.ru укажите `AZPO_API_BASE` на мок-сервер; без `POSTGRES_URL` админка не работает, каталог берётся из фида.
+Без `POSTGRES_URL` админка не работает, каталог пустой.
 
 ## Чек-лист перед переключением домена azpo.ru
 

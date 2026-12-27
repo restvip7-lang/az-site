@@ -62,7 +62,10 @@ const dbError = async (err: unknown): Promise<FormState> => {
 async function dropPhotos(urls: string[]) {
   if (!urls.length) return;
   try {
-    await storage().remove(urls);
+    // A photo can belong to several objects (copies of one project): it goes with the last of them.
+    const sql = await db();
+    const used = new Set((await sql<{ u: string }[]>`select distinct u from objects, unnest(photos) as u where u = any(${urls})`).map((r) => r.u));
+    await storage().remove(urls.filter((u) => !used.has(u)));
   } catch (err) {
     console.error("Unused photos were not removed", err);
   }
@@ -263,8 +266,7 @@ export async function deleteObjectAction(fd: FormData) {
     const sql = await db();
     await sql.begin(async (tx) => {
       await tx`delete from objects where id = ${id}`;
-      // Remember the object: one of the old catalogue does not come back from azpo.ru, and the old URL of any
-      // published one leads to the listing of its district instead of a 404.
+      // Remember the object: the old URL of a published one leads to the listing of its district instead of a 404.
       if (before.source || before.published) {
         await tx`insert into objects_removed (id, city, district, types) values (${id}, ${before.city}, ${before.district}, ${before.types})
           on conflict (id) do update set city = excluded.city, district = excluded.district, types = excluded.types`;

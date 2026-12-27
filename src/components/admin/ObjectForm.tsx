@@ -268,7 +268,7 @@ export default function ObjectForm({ action, values, options }: { action: (s: Fo
           </fieldset>
           <Submit className="w-full">{values.id ? t("Сохранить изменения") : t("Создать объект")}</Submit>
           <p className="adm-hint">{t("После сохранения сайт обновляется в течение минуты.")}</p>
-          {values.source && <p className="adm-hint">{t("Перенесён из каталога")}{" "}{values.source}{t(": дальше объект живёт только здесь, правки на старом сайте сюда не приходят.")}</p>}
+          {values.source && <p className="adm-hint">{t("Перенесён со старого сайта.")}</p>}
         </div>
       </aside>
     </ActionForm>

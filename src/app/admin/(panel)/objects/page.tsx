@@ -1,12 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { canChange, canImport, requireArea } from "@/lib/admin/auth";
+import { canChange, requireArea } from "@/lib/admin/auth";
 import { OBJECTS_PER_PAGE, listObjects, objectStats, type ObjectFilter } from "@/lib/admin/objects";
 import { formatPrice } from "@/lib/format";
 import { CITIES, cityName, districtName, districtSlug } from "@/lib/geo";
 import { cardPath } from "@/lib/paths";
-import { API_BASE } from "@/lib/azpo-feed";
-import ObjectImport from "@/components/admin/ObjectImport";
 import PageHead from "@/components/admin/PageHead";
 import { adminLang, adminFmt, adminT } from "@/lib/admin/i18n/server";
 
@@ -14,8 +12,6 @@ export async function generateMetadata() {
   const t = await adminT();
   return { title: t("Объекты") };
 }
-// The move from azpo.ru runs here in batches; one batch reads up to 25 objects from the old catalogue.
-export const maxDuration = 300;
 
 type Search = { q?: string; city?: string; status?: string; source?: string; page?: string };
 
@@ -49,7 +45,6 @@ export default async function Objects({ searchParams }: { searchParams: Promise<
         sub={t("Весь каталог сайта: новостройки застройщиков и отдельные объекты. Всего {0}, на сайте {1}.", [stats.total, stats.published])}
         action={editable ? { href: "/admin/objects/new/", label: t("+ Добавить") } : undefined}
       />
-      {canImport(me) && <ObjectImport moved={stats.azpo} api={API_BASE} />}
 
       <form className="adm-card mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto]" role="search">
         <label>
@@ -77,7 +72,7 @@ export default async function Objects({ searchParams }: { searchParams: Promise<
           <span className="sr-only">{t("Откуда")}</span>
           <select name="source" defaultValue={filter.source ?? ""} className="adm-input">
             <option value="">{t("Все объекты")}</option>
-            <option value="azpo">{t("С azpo.ru")}</option>
+            <option value="azpo">{t("Со старого сайта")}</option>
             <option value="own">{t("Добавлены здесь")}</option>
           </select>
         </label>
@@ -89,7 +84,7 @@ export default async function Objects({ searchParams }: { searchParams: Promise<
 
       {rows.length === 0 ? (
         <div className="adm-card text-slate-600">
-          {filtered ? t("По этим условиям объектов нет.") : <>{t("Пока ничего нет. Перенесите объекты с azpo.ru кнопкой выше или")}{" "}<Link href="/admin/objects/new/" className="font-bold text-brand-500 hover:underline">{t("добавьте первый объект")}</Link>.</>}
+          {filtered ? t("По этим условиям объектов нет.") : <>{t("Пока ничего нет,")}{" "}<Link href="/admin/objects/new/" className="font-bold text-brand-500 hover:underline">{t("добавьте первый объект")}</Link>.</>}
         </div>
       ) : (
         <div className="adm-card overflow-x-auto p-2 sm:p-3">

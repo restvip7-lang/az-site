@@ -22,7 +22,6 @@ export const mediaDir = () => process.env.MEDIA_DIR?.replace(/\/$/, "") || null;
 const mediaBase = () =>
   (process.env.MEDIA_URL ?? `${(process.env.NEXT_PUBLIC_SITE_URL ?? process.env.SITE_URL ?? "").replace(/\/$/, "")}${MEDIA_PREFIX}`).replace(/\/?$/, "/");
 
-/** The file on disk behind a media URL (absolute or /media/…), or null when it is not one of ours. */
 /** Our copy of a free Unsplash photo in MEDIA_DIR/unsplash/<photo id>.jpg: the photo host is not reachable from our server. */
 export function unsplashFile(url: string): string | null {
   const dir = mediaDir();
@@ -30,15 +29,27 @@ export function unsplashFile(url: string): string | null {
   return dir && m ? path.join(dir, "unsplash", `${m[1]}.jpg`) : null;
 }
 
+/** Photos of the old catalogue: their former addresses, still in caches and search results, open the same files. */
+const OLD_PHOTOS = /^https:\/\/api\.azpo\.(?:ru|com)\/api\/files\/(?=property-images\/)/;
+
+/** The file on disk behind a media URL (absolute, /media/…, or a former address of an old photo), or null when it is not one of ours. */
 export function mediaFile(url: string): string | null {
   const dir = mediaDir();
   if (!dir) return null;
   const base = mediaBase();
-  const rest = url.startsWith(MEDIA_PREFIX) ? url.slice(MEDIA_PREFIX.length) : base.startsWith("http") && url.startsWith(base) ? url.slice(base.length) : null;
+  const rest = url.startsWith(MEDIA_PREFIX) ? url.slice(MEDIA_PREFIX.length)
+    : base.startsWith("http") && url.startsWith(base) ? url.slice(base.length)
+    : OLD_PHOTOS.test(url) ? url.replace(OLD_PHOTOS, "") : null;
   if (rest === null) return null;
-  const rel = rest.split(/[?#]/)[0];
-  if (!/^[A-Za-z0-9/_.-]+$/.test(rel) || rel.split("/").some((p) => p === ".." || p === "" || p === ".")) return null;
-  return path.join(dir, rel);
+  // Old photos keep the names they were uploaded with: spaces, brackets, Cyrillic.
+  let parts: string[];
+  try {
+    parts = rest.split(/[?#]/)[0].split("/").map(decodeURIComponent);
+  } catch {
+    return null;
+  }
+  if (parts.some((p) => p === "" || p === "." || p === ".." || /[/\\\u0000-\u001f]/.test(p))) return null;
+  return path.join(dir, ...parts);
 }
 
 function disk(): Storage | null {

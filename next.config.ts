@@ -28,8 +28,7 @@ const nextConfig: NextConfig = {
     ...(process.env.BUILD_CPUS ? { cpus: Number(process.env.BUILD_CPUS) } : {}),
   },
   cacheMaxMemorySize: 64 * 1024 * 1024,
-  // A page built at deploy time may wait for the azpo.ru list (up to 2 × 25 s from Vercel while the move into
-  // the admin is not finished) on top of the database: more than the default 60 s.
+  // A page built at deploy time may wait for the database on a busy server: more than the default 60 s.
   staticPageGenerationTimeout: 180,
   // Fonts and the photo that the share-image routes read from disk at runtime.
   outputFileTracingIncludes: {
@@ -45,8 +44,8 @@ const nextConfig: NextConfig = {
     loader: "custom",
     loaderFile: "./src/lib/image-loader.ts",
     remotePatterns: [
-      { protocol: "https", hostname: "api.azpo.ru", pathname: "/api/files/**" },
-      { protocol: "https", hostname: "api.azpo.com", pathname: "/api/files/**" },
+      // Photos on our own server (MEDIA_DIR).
+      { protocol: "https", hostname: "azpo.ru", pathname: "/media/**" },
       // Photos uploaded in the admin (Supabase Storage, public bucket).
       { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" },
       // Cover photos of the district guides (Unsplash licence: free use, hotlinking allowed).

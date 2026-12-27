@@ -6,12 +6,8 @@ import { curLang, isEn, tr, type Lang } from "./lang";
 import { TYPES } from "./catalog";
 import { FEATURE_EN, HEATING_EN, VIEW_EN } from "./vocab-en";
 import { catalogueObjects, siteObject, type CatalogueRow, type ObjectRow } from "./admin/objects";
-import { API_BASE, layoutBeds, rowFromAzpo, type AzpoObject } from "./azpo-feed";
 
-export { API_BASE, IMAGE_BASE, imageUrl, htmlToText } from "./azpo-feed";
-
-// Data access for the catalogue. Objects live in the admin database; objects of the old azpo.ru catalogue
-// (its public API) that have not been moved into the admin yet are still read from there.
+// Data access for the catalogue: every object lives in the admin database.
 
 const REVALIDATE = 600; // seconds
 
@@ -52,6 +48,8 @@ export { formatPrice, plural, objects } from "./format";
 export { CONTACTS } from "./contacts";
 import { cardPath, objectName } from "./paths";
 
+/** Bedrooms of a layout: "2+1" → 2, "1+0" (a studio) → 0. */
+const layoutBeds = (l: string) => (/^(1\+0|0\+1)$/.test(l.trim()) ? 0 : Math.floor(parseFloat(l)));
 /** "Студия 1+0", "0+1", "студии": a studio whatever bed_room says ("10+1" is not one). */
 const STUDIO = /студи|(?:^|\D)(?:1\+0|0\+1)(?!\d)/i;
 /** "Квартиры 1+1 и 2+1" → [1, 2]: layouts written in the title. */
@@ -81,42 +79,11 @@ function bedrooms(raw: string, maxBed: number, title: string, layouts: string[] 
   return { bedMin, bedMax, bedKnown, studio };
 }
 
-/** The old azpo.ru catalogue (public API). */
-async function loadFeed(lang: string, attempts: number, timeout: number): Promise<AzpoObject[]> {
-  // The raw list is ~3 MB (every photo of every object), above the 2 MB fetch-cache limit,
-  // so we fetch it uncached and cache a slimmed version (first 8 photos per object) instead.
-  // api.azpo.ru is in Russia and is often slow from Vercel's regions: retry with a timeout.
-  let lastErr: unknown;
-  for (let attempt = 0; attempt < attempts; attempt++) {
-    try {
-      const res = await fetch(`${API_BASE}/real-estates/${lang}?limit=2000`, { cache: "no-store", signal: AbortSignal.timeout(timeout) });
-      if (!res.ok) throw new Error(`API ${res.status}`);
-      const json = (await res.json()) as { realEstates: AzpoObject[] | null };
-      if (json.realEstates?.length) return json.realEstates;
-      lastErr = new Error("API returned no objects");
-    } catch (err) {
-      lastErr = err;
-    }
-  }
-  throw lastErr;
-}
-
-async function loadAllProperties(lang: string): Promise<Property[]> {
-  const started = Date.now();
-  const own = await catalogueObjects();
-  // Once every azpo.ru object is in the admin, the old catalogue only adds objects that appeared there since:
-  // the site does not wait long for it. Until then (nothing moved, or a move that stopped half-way) it holds
-  // the rest of the catalogue and gets more time.
-  const feed = await loadFeed(lang, own.complete ? 1 : 2, own.complete ? 8_000 : 25_000).catch((err: unknown) => (err instanceof Error ? err : new Error(String(err))));
-  console.log(`catalogue: ${own.rows.length} from the admin (${own.complete ? "all moved" : `${own.imported} moved`}), azpo.ru list ${feed instanceof Error ? `failed (${feed.message})` : feed.length}, ${Date.now() - started} ms`);
-  if (feed instanceof Error && !own.complete) {
-    // Part of the catalogue is missing: throwing keeps a short list out of the cache (the previous list stays in use).
-    throw feed;
-  }
-  const eurPerUsd = await getEurPerUsd();
-  // Objects the admin owns (moved from azpo.ru, deleted there, or added by staff) come from the admin only.
-  const old = feed instanceof Error ? [] : feed.filter((p) => !own.owned.has(p.id)).map((p) => fromAdmin(rowFromAzpo(p)));
-  return [...old, ...own.rows.map(fromAdmin)]
+async function loadAllProperties(): Promise<Property[]> {
+  // An unreachable database throws: an empty list never gets into the cache, the previous one stays in use.
+  const [rows, eurPerUsd] = await Promise.all([catalogueObjects(), getEurPerUsd()]);
+  return rows
+    .map(fromAdmin)
     .map((p) => ({
       ...p,
       images: p.images.slice(0, 8),
@@ -126,7 +93,7 @@ async function loadAllProperties(lang: string): Promise<Property[]> {
 }
 
 /** An object from the admin database in the shape of a catalogue object. */
-export function fromAdmin(o: CatalogueRow | Omit<ObjectRow, "updated_at" | "sold_at" | "title_en" | "description_en">): Property {
+export function fromAdmin(o: CatalogueRow | ObjectRow): Property {
   const price = o.price ? Number(o.price) : null;
   const priceMax = o.price_max && price && Number(o.price_max) > price ? Number(o.price_max) : null;
   const beds = bedrooms(o.bed_min === null ? "" : String(o.bed_min), o.bed_max, o.title, o.layouts);
@@ -153,8 +120,7 @@ export function fromAdmin(o: CatalogueRow | Omit<ObjectRow, "updated_at" | "sold
   };
 }
 
-// The key stays "v4": the list cached under it is still valid (fields added since then are optional),
-// and a new key would leave the site without any list while api.azpo.ru is slow to answer from Vercel.
+// The key stays "v4": the list cached under it is still valid (fields added since then are optional).
 const cachedAll = unstable_cache(loadShared, ["all-properties-v4"], { revalidate: REVALIDATE, tags: ["properties"] });
 
 /**
@@ -165,7 +131,7 @@ const building = new Map<string, Promise<Property[]>>();
 function loadShared(lang: string): Promise<Property[]> {
   let p = building.get(lang);
   if (!p) {
-    p = loadAllProperties(lang).finally(() => building.delete(lang));
+    p = loadAllProperties().finally(() => building.delete(lang));
     building.set(lang, p);
   }
   return p;
@@ -209,7 +175,7 @@ export function toCard(p: Property, maxImages = 1): PropertyCard {
 
 
 
-/** The fact list and chips of an object page, from an admin row (or an azpo.ru object converted to one). */
+/** The fact list and chips of an object page, from an admin row. */
 const VIEW: Record<string, string> = { "Море": "Вид на море", "Горы": "Вид на горы", "Природа": "Вид на природу", "Город": "Вид на город", "Бассейн": "Вид на бассейн", "Двор": "Вид во двор" };
 const HEATING: Record<string, string> = { "Газ": "Газовое отопление", "Подогрев пола": "Тёплый пол", "Комбинированный": "Комбинированное отопление" };
 const distText = (v: string | number | null, u: string) => {
@@ -218,7 +184,7 @@ const distText = (v: string | number | null, u: string) => {
   return isEn() ? `${n.toLocaleString("en-US")} ${u === "km" ? "km" : "m"}` : `${n.toLocaleString("ru-RU")} ${u === "km" ? "км" : "м"}`;
 };
 
-function detailsFromRow(o: Omit<ObjectRow, "updated_at" | "sold_at" | "title_en" | "description_en"> & Partial<Pick<ObjectRow, "sold_at" | "title_en" | "description_en">>) {
+function detailsFromRow(o: ObjectRow) {
   const thisYear = new Date().getFullYear();
   const en = isEn();
   const facts: [string, string | null][] = [
@@ -251,7 +217,7 @@ function detailsFromRow(o: Omit<ObjectRow, "updated_at" | "sold_at" | "title_en"
       ...o.heating.map((h) => (en ? HEATING_EN[h] ?? null : HEATING[h] ?? h)),
     ].filter((x): x is string => !!x),
     map: o.map_url && /^https?:\/\//.test(o.map_url) ? o.map_url : null,
-    sold: o.sold_at ?? null,
+    sold: o.sold_at,
   };
 }
 
@@ -260,8 +226,7 @@ export const SOLD_DAYS = 90;
 
 /** Where a deleted object was, for a redirect of its old URL (null: unknown or never existed). */
 export async function getRemovedObject(id: number) {
-  const own = await siteObject(id);
-  const r = own.row ? null : own.removed;
+  const { removed: r } = await siteObject(id);
   return r?.city ? { city: r.city, districtSlug: districtSlug(r.district), types: r.types ?? [] } : null;
 }
 
@@ -271,18 +236,7 @@ export async function priceInEur(p: Pick<Property, "price" | "currency">) {
   return Math.round(p.currency === "EUR" ? p.price : p.price * (await getEurPerUsd()));
 }
 
-export async function getPropertyDetails(id: number, lang = "ru") {
-  // The admin decides about every object it has; the old catalogue only about the ones not moved yet.
-  const own = await siteObject(id);
-  if (own.owned) return own.row ? detailsFromRow(own.row) : null;
-  try {
-    const res = await fetch(`${API_BASE}/dashboard/properties/${id}/${lang}`, { next: { revalidate: REVALIDATE }, signal: AbortSignal.timeout(15_000) });
-    if (!res.ok) return null;
-    const j = await res.json();
-    const d = Array.isArray(j) ? j[0] : j;
-    if (!d || d.id !== id) return null;
-    return detailsFromRow(rowFromAzpo(d));
-  } catch {
-    return null;
-  }
+export async function getPropertyDetails(id: number) {
+  const { row } = await siteObject(id);
+  return row ? detailsFromRow(row) : null;
 }

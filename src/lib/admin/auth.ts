@@ -107,8 +107,6 @@ export const canSee = (s: Pick<Staff, "role">, a: Area) => SEES[s.role].includes
 export const canChange = (s: Pick<Staff, "role">, a: Area) => CHANGES[s.role].includes(a);
 /** Whether this staff member may change anything at all (everyone but "Просмотр"). */
 export const canEdit = (s: Pick<Staff, "role">) => CHANGES[s.role].length > 0;
-/** Moving the whole azpo.ru catalogue in: owners and editors, not managers. */
-export const canImport = (s: Pick<Staff, "role">) => RANK[s.role] >= RANK.editor;
 /** Addresses of the sections this staff member sees, for the menu. */
 export const visibleAreas = (s: Pick<Staff, "role">) => SEES[s.role];
 export const VIEW_ONLY = "У вас нет прав менять этот раздел: это может сделать редактор или владелец.";

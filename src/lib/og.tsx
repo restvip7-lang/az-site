@@ -3,6 +3,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
+import { mediaFile } from "@/lib/admin/storage";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -26,6 +27,8 @@ const asDataUrl = async (input: Buffer, width: number, height: number) =>
 export async function photoDataUrl(url: string | undefined, width: number, height: number) {
   if (!url) return null;
   try {
+    const file = mediaFile(url);
+    if (file) return await asDataUrl(await readFile(file), width, height);
     const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
     if (!res.ok) return null;
     return await asDataUrl(Buffer.from(await res.arrayBuffer()), width, height);

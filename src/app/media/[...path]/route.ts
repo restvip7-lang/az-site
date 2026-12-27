@@ -1,5 +1,5 @@
-// Photos uploaded in the admin on our own server (MEDIA_DIR), served from disk with a year-long cache:
-// every upload gets a new file name, so a file never changes.
+// Photos on our own server (MEDIA_DIR: admin uploads and the old catalogue), served from disk with a year-long
+// cache: every upload gets a new file name, so a file never changes.
 import { readFile } from "node:fs/promises";
 import { NextResponse, type NextRequest } from "next/server";
 import { MEDIA_PREFIX, mediaFile } from "@/lib/admin/storage";
@@ -10,7 +10,7 @@ const TYPES: Record<string, string> = { webp: "image/webp", jpg: "image/jpeg", j
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const { path } = await params;
-  const file = mediaFile(MEDIA_PREFIX + path.join("/"));
+  const file = mediaFile(MEDIA_PREFIX + path.map(encodeURIComponent).join("/"));
   const type = TYPES[(path.at(-1) ?? "").split(".").pop()?.toLowerCase() ?? ""];
   if (!file || !type) return new NextResponse("not found", { status: 404 });
   try {

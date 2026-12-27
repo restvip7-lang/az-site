@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { canChange, canImport, canSee, requireStaff, type Area } from "@/lib/admin/auth";
+import { canChange, canSee, requireStaff, type Area } from "@/lib/admin/auth";
 import { storageHost } from "@/lib/admin/storage";
 import PageHead from "@/components/admin/PageHead";
 import { adminT } from "@/lib/admin/i18n/server";
@@ -55,7 +55,7 @@ export default async function Dashboard() {
       <section className="adm-card mt-8 max-w-3xl text-sm leading-relaxed text-slate-600">
         <h2 className="adm-h2">{t("Как это связано с сайтом")}</h2>
         <ul className="mt-3 list-disc space-y-1.5 pl-5">
-          <li>{t("Все объекты сайта редактируются в разделе «Объекты», объекты azpo.ru уже перенесены туда.")}{canImport(me) && t(" Новые объекты, которые ещё появятся на azpo.ru, добавляет кнопка «Проверить новые»; до этого сайт показывает их из старого каталога.")}</li>
+          <li>{t("Все объекты сайта добавляются и редактируются в разделе «Объекты».")}</li>
           <li>{t("Метки объекта («Вид на море», «Под гражданство»…) решают, в какие подборки он попадёт.")}</li>
           <li>{t("Изменения видны на сайте примерно через минуту после сохранения.")}</li>
         </ul>
