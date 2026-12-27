@@ -18,6 +18,7 @@ describe("the office of a lead", () => {
     expect(officeOfLead({ page: "/ru/", context: "Персональная подборка; Где: Анталия" })).toBe("antalya");
     expect(officeOfLead({ page: "/ru/blog/x/", context: "Алания или Анталия: где жить" })).toBeNull();
     expect(officeOfLead({ page: "/ru/turkey/istanbul/", context: "Квартиры в Стамбуле" })).toBeNull();
+    expect(officeOfLead({ page: "/en/turkey/bodrum/yalikavak/sale/id755/", context: "просмотр объекта ID 755 — Квартира 3+1, Бодрум, Ялыкавак" })).toBeNull();
     expect(officeOfCity("mersin")).toBeNull();
   });
   it("can be looked up by the object", () => {
@@ -31,7 +32,7 @@ describe("the office of a lead", () => {
 describe("the lead's card in Telegram", () => {
   it("shows a new lead with its responsible person and a WhatsApp button", () => {
     const c = leadCard(lead, settings);
-    expect(c.html).toContain("<h3>Заявка №157</h3>");
+    expect(c.html).toContain("<h3>Новая заявка №157 с русского сайта</h3>");
     expect(c.html).toContain("Иван &lt;b&gt;");
     expect(c.html).toContain("Квартира &amp; море");
     expect(c.html).toContain("<b>РОП Анталии · Бахтияр Акиф</b>");

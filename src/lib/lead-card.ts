@@ -30,9 +30,14 @@ export function responsibleNow(lead: LeadRow, s: BitrixSettings): string {
   return lead.crm_name && lead.crm_person !== first?.id ? lead.crm_name : whoGets(lead, first);
 }
 
+/** The first line of the message: the managers see at once which language to answer in. */
+export function leadSubject(id: number, lead: { lang?: string | null; page?: string | null }): string {
+  const lang = lead.page?.match(/^\/(ru|en)(?:\/|$)/)?.[1] ?? lead.lang?.slice(0, 2);
+  return `Новая заявка №${id} с ${lang === "en" ? "английского " : lang === "ru" ? "русского " : ""}сайта`;
+}
+
 export function leadCard(lead: LeadRow, s: BitrixSettings): Card {
   const digits = lead.phone.replace(/\D/g, "");
-  const lang = lead.page?.match(/^\/(ru|en)(?:\/|$)/)?.[1] ?? lead.lang?.slice(0, 2);
   const page = lead.page?.startsWith("/") ? encodeURI(absUrl(lead.page)) : null;
   const deal = lead.crm_state === "sent" && s.portal ? `https://${s.portal}/crm/deal/details/${lead.crm_deal}/` : null;
   const link = (url: string, text: string) => `<a href="${esc(url)}">${esc(text)}</a>`;
@@ -44,7 +49,6 @@ export function leadCard(lead: LeadRow, s: BitrixSettings): Card {
     ["Что нужно", lead.context],
     ["Сообщение", lead.message],
     ["Страница", page, page && link(page, lead.page!.length > 60 ? `${lead.page!.slice(0, 59)}…` : lead.page!)],
-    ["Язык сайта", lang === "en" ? "английский" : lang === "ru" ? "русский" : null],
     ["Источник", sourceLine(lead.source)],
     ["Время", time(lead.created_at)],
     ["Ответственный", responsibleNow(lead, s), `<b>${esc(responsibleNow(lead, s))}</b>`],
@@ -52,7 +56,7 @@ export function leadCard(lead: LeadRow, s: BitrixSettings): Card {
   ] as [string, string | null | undefined, (string | null)?][]).filter((r) => r[1]);
 
   const button = { text: "Написать в WhatsApp", url: `https://wa.me/${digits}` };
-  const title = `Заявка №${lead.id}`;
+  const title = leadSubject(lead.id, lead);
 
   return {
     html: [

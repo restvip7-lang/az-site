@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leadSubject } from "@/lib/leads";
+import { leadSubject } from "@/lib/lead-card";
 
 describe("the heading of a lead notification", () => {
   it("names the language of the page the form was sent from", () => {

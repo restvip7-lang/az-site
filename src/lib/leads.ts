@@ -8,7 +8,7 @@ import { parseSource, sourceLine, type LeadSource } from "@/lib/lead-source";
 import { bitrixSettings } from "@/lib/admin/settings";
 import { directionOf, responsibleFor } from "@/lib/bitrix/types";
 import type { CrmState } from "@/lib/bitrix/queue";
-import { leadCard, whoGets } from "@/lib/lead-card";
+import { leadCard, leadSubject, whoGets } from "@/lib/lead-card";
 import type { LeadStatus } from "@/lib/lead-status";
 import { objectOfLead, officeOfCity, officeOfLead, type Office } from "@/lib/offices";
 
@@ -129,12 +129,6 @@ export async function saveLead(lead: LeadInput, ip: string, guard: { nonce?: str
     returning id`;
   if (!row) return { id: 0, spam: false, duplicate: true };
   return { id: row.id, spam: Boolean(flag) };
-}
-
-/** The first line of the message: the managers see at once which language to answer in. */
-export function leadSubject(id: number, lead: Pick<LeadInput, "lang" | "page">): string {
-  const lang = lead.page?.match(/^\/(ru|en)(?:\/|$)/)?.[1] ?? lead.lang?.slice(0, 2);
-  return `Новая заявка №${id} с ${lang === "en" ? "английского " : lang === "ru" ? "русского " : ""}сайта`;
 }
 
 const COLUMNS = ["id", "created_at", "name", "phone", "message", "context", "page", "lang", "status", "notified", "flag", "source", "office", "status_by", "status_at", "crm_state", "crm_deal", "crm_error", "crm_person", "crm_name"];
