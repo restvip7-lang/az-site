@@ -4,7 +4,7 @@ import { directionOf, responsibleFor, type BitrixSettings, type Person } from "@
 import { absUrl, baseFor, hostOf, langOfPath, splitDomains } from "@/lib/domains";
 import { LANGS } from "@/lib/langs";
 import { sourceLine } from "@/lib/lead-source";
-import { headOf } from "@/lib/offices";
+import { headName } from "@/lib/offices";
 import type { LeadRow } from "@/lib/leads";
 
 export interface Card {
@@ -19,10 +19,10 @@ export interface Card {
 const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const time = (d: Date) => new Date(d).toLocaleString("ru-RU", { timeZone: "Europe/Istanbul", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
-/** «РОП Алании · Имя», or the transfer's person: who a new lead is meant for. */
+/** Surname and name of the one a new lead is meant for. */
 export function whoGets(lead: Pick<LeadRow, "office" | "context" | "page">, person: Person | null): string {
-  const role = directionOf(lead) === "transfer" ? "" : lead.office ? headOf(lead.office) : "";
-  return [role, person?.name].filter(Boolean).join(" · ") || "не назначен";
+  if (person?.name) return person.name;
+  return directionOf(lead) !== "transfer" && lead.office ? headName(lead.office) : "не назначен";
 }
 
 /** Who has the lead now: the manager it was given to in Bitrix24, and until then the one who gives it out. */

@@ -4,7 +4,7 @@ import { leadCard, responsibleNow } from "@/lib/lead-card";
 import type { LeadRow } from "@/lib/leads";
 import { objectOfLead, officeOfCity, officeOfLead } from "@/lib/offices";
 
-const settings = normaliseBitrix({ on: true, portal: "azpo.bitrix24.ru", heads: { antalya: { id: 9, name: "Бахтияр Акиф" } } });
+const settings = normaliseBitrix({ on: true, portal: "azpo.bitrix24.ru", heads: { antalya: { id: 9, name: "Акиф Бахтияр" } } });
 const lead: LeadRow = {
   id: 157, created_at: new Date("2026-12-27T13:20:00Z"), name: "Иван <b>", phone: "+7 905 123-45-67", message: undefined, context: "просмотр объекта ID 147 — Квартира & море",
   page: "/ru/turkey/antalya/az00147/", lang: "ru", source: null, status: "new", notified: true, flag: null, office: "antalya", status_by: null, status_at: null,
@@ -38,7 +38,7 @@ describe("the lead's card in Telegram", () => {
     expect(c.html).toContain("<h3>Новая заявка №157 с azpo.ru</h3>");
     expect(c.html).toContain("Иван &lt;b&gt;");
     expect(c.html).toContain("Квартира &amp; море");
-    expect(c.html).toContain("<b>РОП Анталии · Бахтияр Акиф</b>");
+    expect(c.html).toContain("<td>Отвечает</td><td><b>Акиф Бахтияр</b>");
     expect(c.html).toContain('url="https://wa.me/79051234567"');
     expect(c.text).toContain("Время: 27.12, 16:20");
     expect(c.button).toEqual({ text: "Написать в WhatsApp", url: "https://wa.me/79051234567" });
@@ -56,12 +56,17 @@ describe("the lead's card in Telegram", () => {
 
   it("shows who has it, but not the status", () => {
     const at = new Date("2026-12-27T14:00:00Z");
-    const work: LeadRow = { ...lead, status: "in_work", status_by: "Наталия", status_at: at, crm_state: "sent", crm_deal: "512", crm_person: 9, crm_name: "Бахтияр Акиф" };
-    expect(responsibleNow(work, settings)).toBe("РОП Анталии · Бахтияр Акиф");
+    const work: LeadRow = { ...lead, status: "in_work", status_by: "Наталия", status_at: at, crm_state: "sent", crm_deal: "512", crm_person: 9, crm_name: "Акиф Бахтияр" };
+    expect(responsibleNow(work, settings)).toBe("Акиф Бахтияр");
     expect(leadCard(work, settings).text).toContain("https://azpo.bitrix24.ru/crm/deal/details/512/");
-    const given: LeadRow = { ...work, status: "refused", status_by: "Битрикс24", crm_person: 12, crm_name: "Елена Гечер" };
-    expect(responsibleNow(given, settings)).toBe("Елена Гечер");
+    const given: LeadRow = { ...work, status: "refused", status_by: "Битрикс24", crm_person: 12, crm_name: "Гечер Елена" };
+    expect(responsibleNow(given, settings)).toBe("Гечер Елена");
     for (const v of [leadCard(given, settings).text, leadCard(given, settings).html]) expect(v).not.toMatch(/Отказ|→|●/);
+  });
+
+  it("names the head of sales before Bitrix24 is connected", () => {
+    expect(responsibleNow(lead, normaliseBitrix(null))).toBe("Акиф Бахтияр");
+    expect(responsibleNow({ ...lead, office: null }, normaliseBitrix(null))).toBe("не назначен");
   });
 
   it("gives a transfer to its own person", () => {

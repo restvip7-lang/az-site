@@ -54,7 +54,7 @@ export interface BitrixOptions {
 }
 
 type User = { ID: string; NAME?: string; LAST_NAME?: string };
-const toPerson = (u: User): Person => ({ id: Number(u.ID), name: [u.NAME, u.LAST_NAME].filter(Boolean).join(" ") || `№${u.ID}` });
+const toPerson = (u: User): Person => ({ id: Number(u.ID), name: [u.LAST_NAME, u.NAME].filter(Boolean).join(" ") || `№${u.ID}` });
 
 async function people(webhook?: string): Promise<Person[] | null> {
   const out: Person[] = [];

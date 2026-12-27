@@ -1,12 +1,15 @@
 // The two sales offices. A lead goes to the head of sales of the office its city belongs to, who gives it to a manager.
 
+/** `who`: the head's name until one is chosen in «Настройки → Битрикс24». */
 export const OFFICES = [
-  { id: "alanya", name: "Алания", head: "РОП Алании", cities: ["alanya"], words: /алани|alanya/i },
-  { id: "antalya", name: "Анталия", head: "РОП Анталии", cities: ["antalya", "belek"], words: /антали|antalya|белек|belek/i },
+  { id: "alanya", name: "Алания", head: "РОП Алании", who: "", cities: ["alanya"], words: /алани|alanya/i },
+  { id: "antalya", name: "Анталия", head: "РОП Анталии", who: "Акиф Бахтияр", cities: ["antalya", "belek"], words: /антали|antalya|белек|belek/i },
 ] as const;
 export type Office = (typeof OFFICES)[number]["id"];
 export const isOffice = (v: unknown): v is Office => OFFICES.some((o) => o.id === v);
 export const headOf = (office: Office) => OFFICES.find((o) => o.id === office)!.head;
+/** The head's name; the post only while nobody is named. */
+export const headName = (office: Office) => OFFICES.find((o) => o.id === office)!.who || headOf(office);
 
 /** The office of a city's slug; null for the cities without one: the heads take those in turn. */
 export const officeOfCity = (city?: string | null): Office | null =>
