@@ -7,6 +7,8 @@ import { ruUrl, splitDomains } from "@/lib/domains";
 import { notifyLead, parseLead, saveLead } from "@/lib/leads";
 import { FORM_MIN_MS, readFormToken } from "@/lib/form-token";
 import { serverKey } from "@/lib/admin/secrets";
+import { flushLeads } from "@/lib/bitrix/queue";
+import { redrawCards } from "@/lib/lead-flow";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,8 +42,13 @@ export async function POST(req: NextRequest) {
   try {
     const saved = await saveLead(parsed.lead, ip, { nonce: ticket.nonce, fast: ticket.age < FORM_MIN_MS });
     if ("error" in saved) return json({ error: saved.error }, saved.status);
-    // Sent after the answer: the visitor does not wait for Telegram and the mail server.
-    if (!saved.spam && !saved.duplicate) after(() => notifyLead(saved.id, parsed.lead, `${splitDomains() ? ruUrl() : origin}/admin/leads/`));
+    // Sent after the answer: the visitor does not wait for Telegram, the mail server and Bitrix24.
+    if (!saved.spam && !saved.duplicate) {
+      after(async () => {
+        await Promise.all([notifyLead(saved.id, `${splitDomains() ? ruUrl() : origin}/admin/leads/`), flushLeads()]);
+        await redrawCards();
+      });
+    }
     return json({ ok: true });
   } catch (err) {
     console.error("Lead not saved", err);

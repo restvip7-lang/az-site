@@ -6,7 +6,7 @@ import "server-only";
 import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes } from "node:crypto";
 import { db, envByName } from "@/lib/db";
 
-export type SecretName = "anthropic_key" | "openai_key" | "telegram_token" | "m365_secret";
+export type SecretName = "anthropic_key" | "openai_key" | "telegram_token" | "m365_secret" | "bitrix_webhook";
 
 /** Environment variables that can hold the same secret, for a server set up without the admin. */
 const ENV_FALLBACK: Record<SecretName, string> = {
@@ -14,6 +14,7 @@ const ENV_FALLBACK: Record<SecretName, string> = {
   openai_key: "OPENAI_API_KEY",
   telegram_token: "TELEGRAM_BOT_TOKEN",
   m365_secret: "M365_CLIENT_SECRET",
+  bitrix_webhook: "BITRIX_WEBHOOK",
 };
 const MASTER_SOURCES = ["ADMIN_SECRET", "SUPABASE_JWT_SECRET", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEY", "POSTGRES_PASSWORD"];
 

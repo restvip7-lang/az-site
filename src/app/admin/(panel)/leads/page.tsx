@@ -1,12 +1,14 @@
 import { canChange, requireArea } from "@/lib/admin/auth";
-import { LEAD_STATUSES, isLeadStatus, leadCounts, listLeads } from "@/lib/leads";
+import { leadCounts, listLeads, type LeadRow } from "@/lib/leads";
+import { LEAD_STATUSES, isLeadStatus } from "@/lib/lead-status";
+import { responsibleNow } from "@/lib/lead-card";
 import PageHead from "@/components/admin/PageHead";
 import Tabs from "@/components/admin/Tabs";
-import { setLeadStatusAction } from "../../actions";
+import { leadToCrmAction, setLeadStatusAction } from "../../actions";
 import { adminFmt, adminT } from "@/lib/admin/i18n/server";
 import type { T } from "@/lib/admin/i18n";
 import { channel, type LeadSource } from "@/lib/lead-source";
-import { notifySettings } from "@/lib/admin/settings";
+import { bitrixSettings, notifySettings } from "@/lib/admin/settings";
 import { recipientsFor } from "@/lib/notify/send";
 import Link from "next/link";
 
@@ -21,6 +23,29 @@ function Source({ s, t }: { s?: LeadSource | null; t: T }) {
       {s?.last?.utm_campaign && <p className="break-all text-xs text-slate-500">{t("Кампания: {0}", [s.last.utm_campaign])}</p>}
       {s?.last?.utm_term && <p className="break-all text-xs text-slate-500">{t("Запрос: {0}", [s.last.utm_term])}</p>}
       {first && first !== last && <p className="text-xs text-slate-500">{t("Первый заход: {0}", [first])}</p>}
+    </>
+  );
+}
+
+/** The lead in Bitrix24: a link to its deal, why it is not there yet, or a button to send it. */
+function Crm({ r, portal, on, edit, t }: { r: LeadRow; portal: string; on: boolean; edit: boolean; t: T }) {
+  if (r.crm_state === "sent") {
+    return portal ? (
+      <a href={`https://${portal}/crm/deal/details/${r.crm_deal}/`} target="_blank" rel="noopener noreferrer" className="font-bold text-brand-500 hover:underline">{t("Сделка {0}", [r.crm_deal!])} ↗</a>
+    ) : <span>{t("Сделка {0}", [r.crm_deal!])}</span>;
+  }
+  if (r.status === "spam") return null;
+  return (
+    <>
+      {r.crm_state === "wait" && <p className="font-bold text-amber-800">{t("Ждёт отправки")}</p>}
+      {r.crm_state === "error" && <p className="font-bold text-red-700">{t("Не отправлена")}</p>}
+      {r.crm_error && <p className="text-xs text-slate-500">{t(r.crm_error)}</p>}
+      {on && edit && r.crm_state !== "wait" && (
+        <form action={leadToCrmAction}>
+          <input type="hidden" name="id" value={r.id} />
+          <button type="submit" className="adm-btn adm-btn-ghost mt-1 px-3 py-1.5 text-xs">{t("Отправить")}</button>
+        </form>
+      )}
     </>
   );
 }
@@ -42,8 +67,10 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
   const counts = await leadCounts();
   const edit = canChange(me, "leads");
   const unnotified = recipientsFor(await notifySettings(), "lead").length === 0;
+  const b24 = await bitrixSettings();
+  const showCrm = b24.on || rows.some((r) => r.crm_state);
   const tabs = [
-    { href: "/admin/leads/", label: t("Все, кроме спама"), count: counts.new + counts.in_work + counts.done, active: !status },
+    { href: "/admin/leads/", label: t("Все, кроме спама"), count: LEAD_STATUSES.reduce((n, x) => n + (x.value === "spam" ? 0 : counts[x.value]), 0), active: !status },
     ...LEAD_STATUSES.map((s) => ({ href: `/admin/leads/?status=${s.value}`, label: t(s.label), count: counts[s.value], active: status === s.value })),
   ];
   return (
@@ -64,7 +91,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
       ) : (
         <div className="adm-card overflow-x-auto p-2 sm:p-3">
           <table className="adm-table min-w-[900px]">
-            <thead><tr><th>№</th><th>{t("Когда")}</th><th>{t("Имя и телефон")}</th><th>{t("Интересует")}</th><th>{t("Источник")}</th><th>{t("Статус")}</th></tr></thead>
+            <thead><tr><th>№</th><th>{t("Когда")}</th><th>{t("Имя и телефон")}</th><th>{t("Интересует")}</th><th>{t("Источник")}</th>{showCrm && <th>{t("Битрикс24")}</th>}<th>{t("Статус")}</th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
@@ -82,11 +109,12 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
                     {r.page && <a href={r.page} target="_blank" rel="noopener" className="break-all font-mono text-xs text-slate-500 hover:underline">{r.page}</a>}
                   </td>
                   <td className="max-w-[14rem] text-sm"><Source s={r.source} t={t} /></td>
+                  {showCrm && <td className="max-w-[12rem] text-sm"><Crm r={r} portal={b24.portal} on={b24.on} edit={edit} t={t} /></td>}
                   <td>
                     {edit ? (
                       <form action={setLeadStatusAction} className="flex items-center gap-2">
                         <input type="hidden" name="id" value={r.id} />
-                        <select name="status" defaultValue={r.status} aria-label={t("Статус заявки {0}", [r.id])} className="adm-input py-1.5 text-sm">
+                        <select name="status" defaultValue={r.status} aria-label={t("Статус заявки {0}", [r.id])} className="adm-input min-w-36 py-1.5 text-sm">
                           {LEAD_STATUSES.map((s) => <option key={s.value} value={s.value}>{t(s.label)}</option>)}
                         </select>
                         <button type="submit" className="adm-btn adm-btn-ghost px-3 py-1.5 text-xs">OK</button>
@@ -94,6 +122,9 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
                     ) : (
                       t(LEAD_STATUSES.find((s) => s.value === r.status)?.label ?? r.status)
                     )}
+                    {r.office && r.status !== "spam" && <p className="mt-1 text-xs text-slate-500">{t("Ответственный")}: <b className="text-ink">{responsibleNow(r, b24)}</b></p>}
+                    {r.taken_by && <p className="text-xs text-slate-500">{t("В работе у")}: <b className="text-ink">{r.taken_by}</b></p>}
+                    {r.status_by && r.status_at && r.status_by !== r.taken_by && <p className="text-xs text-slate-500">{r.status_by}, {when(r.status_at)}</p>}
                     {r.status === "spam" && r.flag && <p className="mt-1 max-w-[16rem] text-xs text-amber-800">{r.flag}</p>}
                   </td>
                 </tr>

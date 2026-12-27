@@ -6,72 +6,11 @@ import { createHash } from "node:crypto";
 import { db } from "@/lib/db";
 import { getSecret } from "@/lib/admin/secrets";
 import { notifySettings } from "@/lib/admin/settings";
+import type { Card } from "@/lib/lead-card";
+import { sendCard, sendTelegram, type SentCard } from "./telegram";
 import { EVENTS, isEmail, type NotifyEvent, type NotifySettings, type Recipient } from "./types";
 
-// A relay abroad can stand in for api.telegram.org where it is blocked (TELEGRAM_API_BASE).
-const TG = process.env.TELEGRAM_API_BASE?.replace(/\/$/, "") || "https://api.telegram.org";
-type Sent = { ok: true } | { ok: false; error: string };
-
-/** Telegram's answers, in words a manager can act on. */
-function tgError(status: number, description = ""): string {
-  const d = description.toLowerCase();
-  if (status === 401 || status === 404) return "Telegram не принял токен бота: проверьте его в @BotFather.";
-  if (d.includes("chat not found")) return "Бот не видит этот чат: добавьте бота в группу или попросите человека написать боту /start.";
-  if (d.includes("blocked")) return "Человек заблокировал бота.";
-  if (d.includes("kicked") || d.includes("not a member")) return "Бота удалили из этой группы или канала.";
-  if (d.includes("not enough rights") || d.includes("have no rights")) return "У бота нет права писать в этот чат: в канале его нужно сделать администратором.";
-  if (d.includes("upgraded to a supergroup")) return "Группа стала супергруппой и сменила номер: найдите чат заново.";
-  if (status === 429) return "Telegram просит подождать: слишком много сообщений.";
-  return `Telegram ответил ошибкой ${status}${description ? `: ${description}` : ""}.`;
-}
-
-async function tgCall<T>(token: string, method: string, body: Record<string, unknown> = {}): Promise<{ ok: true; result: T } | { ok: false; error: string }> {
-  try {
-    const res = await fetch(`${TG}/bot${token}/${method}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(10_000),
-      cache: "no-store",
-    });
-    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; result?: T; description?: string };
-    if (!res.ok || !data.ok) return { ok: false, error: tgError(res.status, data.description) };
-    return { ok: true, result: data.result as T };
-  } catch {
-    return { ok: false, error: "Telegram не ответил: нет связи с api.telegram.org." };
-  }
-}
-
-export async function telegramBot(token: string) {
-  const r = await tgCall<{ username: string; first_name: string }>(token, "getMe");
-  return r.ok ? { ok: true as const, username: r.result.username, name: r.result.first_name } : r;
-}
-
-export interface FoundChat { id: string; title: string; kind: string }
-
-/** Chats that wrote to the bot or added it in the last 24 hours (Telegram keeps updates that long). */
-export async function telegramChats(token: string): Promise<{ ok: true; chats: FoundChat[] } | { ok: false; error: string }> {
-  type Chat = { id: number; type: string; title?: string; first_name?: string; last_name?: string; username?: string };
-  type Update = Record<string, { chat?: Chat } | undefined>;
-  const r = await tgCall<Update[]>(token, "getUpdates", { limit: 100, allowed_updates: ["message", "channel_post", "my_chat_member"] });
-  if (!r.ok) return r.error.includes("409") ? { ok: false, error: "У бота настроен вебхук другой программы: она забирает сообщения раньше нас." } : r;
-  const kinds: Record<string, string> = { private: "Человек", group: "Группа", supergroup: "Группа", channel: "Канал" };
-  const seen = new Map<string, FoundChat>();
-  for (const u of r.result) {
-    for (const part of Object.values(u)) {
-      const c = part && typeof part === "object" ? part.chat : undefined;
-      if (!c) continue;
-      const title = c.title ?? ([c.first_name, c.last_name].filter(Boolean).join(" ") || (c.username ? `@${c.username}` : String(c.id)));
-      seen.set(String(c.id), { id: String(c.id), title: title.slice(0, 80), kind: kinds[c.type] ?? c.type });
-    }
-  }
-  return { ok: true, chats: [...seen.values()].reverse() };
-}
-
-async function sendTelegram(token: string, chat: string, text: string): Promise<Sent> {
-  const r = await tgCall(token, "sendMessage", { chat_id: chat, text: text.slice(0, 4000), disable_web_page_preview: true });
-  return r.ok ? { ok: true } : r;
-}
+type Sent = { ok: true; card?: SentCard } | { ok: false; error: string };
 
 /** Mail settings with the hosting's variables as a fallback. */
 function mailConfig(s: NotifySettings["mail"]) {
@@ -160,9 +99,10 @@ async function log(event: string, r: Pick<Recipient, "channel" | "address">, sen
   }
 }
 
-async function deliver(s: NotifySettings, token: string | null, r: Pick<Recipient, "channel" | "address">, subject: string, text: string): Promise<Sent> {
+async function deliver(s: NotifySettings, token: string | null, r: Pick<Recipient, "channel" | "address">, subject: string, text: string, card?: Card): Promise<Sent> {
   if (r.channel === "telegram") {
     if (!token) return { ok: false, error: "Нет токена Telegram-бота: блок «Telegram-бот» на странице уведомлений." };
+    if (card) return sendCard(token, r.address, card);
     return sendTelegram(token, r.address, `${subject}\n\n${text}`);
   }
   return sendEmail(s.mail, r.address, subject, text);
@@ -179,25 +119,25 @@ export function recipientsFor(s: NotifySettings, event: NotifyEvent): Pick<Recip
   ];
 }
 
-/** Sends one event to everyone who gets it. Returns how many got it. */
-export async function notify(event: NotifyEvent, subject: string, text: string): Promise<{ sent: number; failed: number }> {
+/** Sends one event to everyone who gets it. card: how it looks in Telegram, when it is more than text. Returns how many got it. */
+export async function notify(event: NotifyEvent, subject: string, text: string, card?: Card): Promise<{ sent: number; failed: number; cards: SentCard[] }> {
   try {
     const s = await notifySettings();
     const to = recipientsFor(s, event);
-    if (!to.length) return { sent: 0, failed: 0 };
+    if (!to.length) return { sent: 0, failed: 0, cards: [] };
     const token = to.some((r) => r.channel === "telegram") ? await getSecret("telegram_token") : null;
     const results = await Promise.all(
       to.map(async (r) => {
-        const sent = await deliver(s, token, r, subject, text);
+        const sent = await deliver(s, token, r, subject, text, card);
         await log(event, r, sent);
-        return sent.ok;
+        return sent;
       }),
     );
-    const sent = results.filter(Boolean).length;
-    return { sent, failed: results.length - sent };
+    const sent = results.filter((r) => r.ok).length;
+    return { sent, failed: results.length - sent, cards: results.flatMap((r) => (r.ok && r.card ? [r.card] : [])) };
   } catch (err) {
     console.error("notify", event, err);
-    return { sent: 0, failed: 1 };
+    return { sent: 0, failed: 1, cards: [] };
   }
 }
 

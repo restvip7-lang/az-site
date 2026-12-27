@@ -24,6 +24,8 @@ export interface NotifySettings {
   mail: { tenant: string; clientId: string; from: string };
   /** The bot's @name, remembered when its token is saved. */
   bot: string;
+  /** Telegram sends button presses to the site: the lead cards carry status buttons. */
+  buttons: boolean;
 }
 
 export const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && v.length <= 200;
@@ -54,5 +56,5 @@ export function normaliseNotify(raw: unknown): NotifySettings {
     from: typeof m.from === "string" && isEmail(m.from) ? m.from : "",
   };
   const bot = typeof r.bot === "string" && /^[A-Za-z0-9_]{3,40}$/.test(r.bot) ? r.bot : "";
-  return { recipients, mail, bot };
+  return { recipients, mail, bot, buttons: r.buttons === true };
 }

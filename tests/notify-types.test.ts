@@ -33,6 +33,6 @@ describe("notification settings", () => {
     expect(s.recipients[1].on).toBe(false);
     expect(s.mail).toEqual({ tenant: "", clientId: "", from: "noreply@azpo.com" });
     expect(s.bot).toBe("azpo_bot");
-    expect(normaliseNotify(null)).toEqual({ recipients: [], mail: { tenant: "", clientId: "", from: "" }, bot: "" });
+    expect(normaliseNotify(null)).toEqual({ recipients: [], mail: { tenant: "", clientId: "", from: "" }, bot: "", buttons: false });
   });
 });

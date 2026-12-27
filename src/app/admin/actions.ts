@@ -3,6 +3,7 @@
 // (Next also rejects server actions posted from another origin), then revalidates the public pages it affects.
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { CITIES } from "@/lib/geo";
 import { isCategory, isSlug, slugFromTitle } from "@/lib/blog";
 import { db } from "@/lib/db";
@@ -16,7 +17,11 @@ import { importBlog } from "@/lib/admin/importer";
 import { isGeo } from "@/lib/admin/options";
 import { normalisePath } from "@/lib/admin/seo";
 import { storage } from "@/lib/admin/storage";
-import { isLeadStatus } from "@/lib/leads";
+import { getLead, giveOffice } from "@/lib/leads";
+import { changeStatus, redrawCards } from "@/lib/lead-flow";
+import { isLeadStatus } from "@/lib/lead-status";
+import { bitrixSettings } from "@/lib/admin/settings";
+import { flushLeads, pushMoves, queueLead } from "@/lib/bitrix/queue";
 import { OBJECT_DISTANCES, type DistanceKey, type FormState } from "@/lib/admin/forms";
 import { adminT } from "@/lib/admin/i18n/server";
 
@@ -448,9 +453,30 @@ export async function setLeadStatusAction(fd: FormData) {
   const id = Number(str(fd, "id"));
   const status = str(fd, "status");
   if (!Number.isInteger(id) || !isLeadStatus(status)) return;
-  const sql = await db();
-  await sql`update leads set status = ${status} where id = ${id}`;
+  const was = (await getLead(id))?.status;
+  if (!(await changeStatus(id, status, me.name || me.email))) return;
   await audit(me, "lead_status", `#${id} ${status}`);
+  // A real client taken out of «Спам» gets an office and goes to Bitrix24 like any other lead.
+  if (was === "spam") {
+    await giveOffice(id);
+    if ((await bitrixSettings()).on) await queueLead(id);
+  }
+  after(async () => {
+    await redrawCards();
+    if (was === "spam") await flushLeads();
+    await pushMoves();
+  });
+  revalidatePath("/admin/leads/");
+}
+
+/** Sends one lead to Bitrix24 by hand: it came before the connection was set up, or the site gave up on it. */
+export async function leadToCrmAction(fd: FormData) {
+  const me = await may("leads");
+  if (!me) return;
+  const id = Number(str(fd, "id"));
+  if (!Number.isInteger(id) || !(await bitrixSettings()).on || !(await queueLead(id))) return;
+  await audit(me, "lead_crm", `#${id}`);
+  await flushLeads();
   revalidatePath("/admin/leads/");
 }
 

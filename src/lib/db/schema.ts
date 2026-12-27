@@ -444,4 +444,26 @@ export const MIGRATIONS: Migration[] = [
     const [{ n }] = await tx<{ n: number }[]>`select count(*)::int as n from team`;
     if (n === 0) for (const r of teamSeed()) await tx`insert into team ${tx(r)}`;
   },
+  // 25: a lead's way to Bitrix24 (crm_*, src/lib/bitrix/queue.ts), its office and people, its cards in Telegram.
+  `
+  alter table leads drop constraint if exists leads_status_check;
+  alter table leads add constraint leads_status_check check (status in ('new', 'in_work', 'showing', 'deal', 'refused', 'done', 'spam'));
+  alter table leads
+    add column if not exists office text,
+    add column if not exists by_turn boolean not null default false,
+    add column if not exists taken_by text,
+    add column if not exists status_by text,
+    add column if not exists status_at timestamptz,
+    add column if not exists crm_state text,
+    add column if not exists crm_deal bigint,
+    add column if not exists crm_tries int not null default 0,
+    add column if not exists crm_next timestamptz,
+    add column if not exists crm_error text,
+    add column if not exists crm_move boolean not null default false,
+    add column if not exists crm_person int,
+    add column if not exists crm_name text,
+    add column if not exists cards jsonb not null default '[]',
+    add column if not exists cards_stale boolean not null default false;
+  create index if not exists leads_crm_wait on leads (crm_next) where crm_state = 'wait';
+  `,
 ];

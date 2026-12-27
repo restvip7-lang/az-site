@@ -5,19 +5,22 @@ import { createHash } from "node:crypto";
 import { db, hasDb } from "@/lib/db";
 import { notify } from "@/lib/notify/send";
 import { parseSource, sourceLine, type LeadSource } from "@/lib/lead-source";
-
-export type LeadStatus = "new" | "in_work" | "done" | "spam";
-export const LEAD_STATUSES: { value: LeadStatus; label: string }[] = [
-  { value: "new", label: "Новая" },
-  { value: "in_work", label: "В работе" },
-  { value: "done", label: "Обработана" },
-  { value: "spam", label: "Спам" },
-];
-export const isLeadStatus = (v: unknown): v is LeadStatus => LEAD_STATUSES.some((s) => s.value === v);
+import { bitrixSettings, notifySettings } from "@/lib/admin/settings";
+import { directionOf, responsibleFor } from "@/lib/bitrix/types";
+import type { CrmState } from "@/lib/bitrix/queue";
+import { leadCard, whoGets } from "@/lib/lead-card";
+import type { LeadStatus } from "@/lib/lead-status";
+import { objectOfLead, officeOfCity, officeOfLead, type Office } from "@/lib/offices";
 
 /** source: where the visitor came from (advert, search, site), see src/lib/lead-source.ts. */
 export interface LeadInput { name: string; phone: string; message?: string; context?: string; page?: string; lang?: string; source?: LeadSource | null }
-export interface LeadRow extends LeadInput { id: number; created_at: Date; status: LeadStatus; notified: boolean; flag: string | null }
+export interface LeadRow extends LeadInput {
+  id: number; created_at: Date; status: LeadStatus; notified: boolean; flag: string | null;
+  /** The office that gets the lead, who took it, who changed the status last. */
+  office: Office | null; taken_by: string | null; status_by: string | null; status_at: Date | null;
+  /** The lead in Bitrix24: the deal, and its responsible person there. */
+  crm_state: CrmState | null; crm_deal: string | null; crm_error: string | null; crm_person: number | null; crm_name: string | null;
+}
 
 const clip = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
 
@@ -66,6 +69,31 @@ export function spamReason(lead: LeadInput): string | null {
   return null;
 }
 
+/**
+ * The office for a property lead: by the city of its page, subject or object. The rest (other cities, the contacts page,
+ * the blog) go to the two heads in turn. Transfers have their own responsible person.
+ */
+export async function chooseOffice(lead: Pick<LeadInput, "page" | "context">): Promise<{ office: Office | null; byTurn: boolean }> {
+  if (directionOf(lead) === "transfer") return { office: null, byTurn: false };
+  const sql = await db();
+  let office = officeOfLead(lead);
+  const object = office ? null : objectOfLead(lead);
+  if (object) office = officeOfCity((await sql<{ city: string }[]>`select city from objects where id = ${object}`)[0]?.city);
+  if (office) return { office, byTurn: false };
+  const [last] = await sql<{ office: Office }[]>`select office from leads where by_turn order by id desc limit 1`;
+  return { office: last?.office === "alanya" ? "antalya" : "alanya", byTurn: true };
+}
+
+/** Gives an office to a lead saved without one: an old lead, or one taken out of «Спам». */
+export async function giveOffice(id: number): Promise<Office | null> {
+  const sql = await db();
+  const [lead] = await sql<Pick<LeadRow, "page" | "context" | "office">[]>`select page, context, office from leads where id = ${id}`;
+  if (!lead || lead.office) return lead?.office ?? null;
+  const { office, byTurn } = await chooseOffice(lead);
+  if (office) await sql`update leads set office = ${office}, by_turn = ${byTurn} where id = ${id}`;
+  return office;
+}
+
 export type SaveResult = { id: number; spam: boolean; duplicate?: boolean } | { error: string; status: number };
 
 /**
@@ -89,10 +117,14 @@ export async function saveLead(lead: LeadInput, ip: string, guard: { nonce?: str
   const flag = guard.fast
     ? "Отправлена быстрее, чем человек успевает заполнить форму"
     : spamReason(lead) ?? (recent >= FLOOD_PER_10_MIN ? "Слишком много заявок за 10 минут" : null);
+  // Marked for Bitrix24 in the same step: a restart right after this line does not lose the lead for it.
+  const crm = !flag && (await bitrixSettings()).on;
+  const { office, byTurn } = flag ? { office: null, byTurn: false } : await chooseOffice(lead);
   const [row] = await sql<{ id: number }[]>`
-    insert into leads (name, phone, message, context, page, lang, ip_hash, status, flag, nonce, source)
+    insert into leads (name, phone, message, context, page, lang, ip_hash, status, flag, nonce, source, office, by_turn, crm_state, crm_next)
     values (${lead.name}, ${lead.phone}, ${lead.message ?? null}, ${lead.context ?? null}, ${lead.page ?? null}, ${lead.lang ?? null}, ${hash},
-      ${flag ? "spam" : "new"}, ${flag}, ${guard.nonce ?? null}, ${lead.source ? sql.json(lead.source as never) : null})
+      ${flag ? "spam" : "new"}, ${flag}, ${guard.nonce ?? null}, ${lead.source ? sql.json(lead.source as never) : null},
+      ${office}, ${byTurn}, ${crm ? "wait" : null}, ${crm ? sql`now()` : null})
     on conflict (nonce) where nonce is not null do nothing
     returning id`;
   if (!row) return { id: 0, spam: false, duplicate: true };
@@ -105,34 +137,45 @@ export function leadSubject(id: number, lead: Pick<LeadInput, "lang" | "page">):
   return `Новая заявка №${id} с ${lang === "en" ? "английского " : lang === "ru" ? "русского " : ""}сайта`;
 }
 
+const COLUMNS = ["id", "created_at", "name", "phone", "message", "context", "page", "lang", "status", "notified", "flag", "source", "office", "taken_by", "status_by", "status_at", "crm_state", "crm_deal", "crm_error", "crm_person", "crm_name"];
+
+export async function getLead(id: number): Promise<LeadRow | null> {
+  const sql = await db();
+  return (await sql<LeadRow[]>`select ${sql(COLUMNS)} from leads where id = ${id}`)[0] ?? null;
+}
+
 /** Tells the managers about the lead (the page «Настройки → Уведомления» says who). Never throws: the lead is already saved. */
-export async function notifyLead(id: number, lead: LeadInput, adminUrl?: string) {
-  const text = [
-    `Имя: ${lead.name}`,
-    `Телефон: ${lead.phone}`,
-    lead.context && `Интересует: ${lead.context}`,
-    lead.message && `Сообщение: ${lead.message}`,
-    lead.page && `Страница: ${lead.page}`,
-    `Источник: ${sourceLine(lead.source)}`,
-    adminUrl && `\nВсе заявки: ${adminUrl}`,
-  ].filter(Boolean).join("\n");
-  const { sent } = await notify("lead", leadSubject(id, lead), text);
-  if (!sent) return false;
+export async function notifyLead(id: number, adminUrl: string) {
   try {
+    const lead = await getLead(id);
+    if (!lead) return false;
+    const s = await bitrixSettings();
+    const text = [
+      `Имя: ${lead.name}`,
+      `Телефон: ${lead.phone}`,
+      lead.context && `Интересует: ${lead.context}`,
+      lead.message && `Сообщение: ${lead.message}`,
+      lead.page && `Страница: ${lead.page}`,
+      `Источник: ${sourceLine(lead.source)}`,
+      `Ответственный: ${whoGets(lead, responsibleFor(lead, s))}`,
+      `\nВсе заявки: ${adminUrl}`,
+    ].filter(Boolean).join("\n");
+    const { sent, cards } = await notify("lead", leadSubject(id, lead), text, leadCard(lead, { settings: s, adminUrl, buttons: (await notifySettings()).buttons }));
     const sql = await db();
-    await sql`update leads set notified = true where id = ${id}`;
+    // Changed while the card was on its way (Bitrix24 took the lead, someone was quick): the card is redrawn.
+    if (sent) await sql`update leads set notified = true, cards = ${sql.json(cards as never)}, cards_stale = (status <> 'new' or crm_deal is not null) where id = ${id}`;
+    return sent > 0;
   } catch (err) {
-    console.error("Lead notified flag", id, err);
+    console.error("Lead not notified", id, err);
+    return false;
   }
-  return true;
 }
 
 /** Leads of one status, or all but spam; the newest first. */
 export async function listLeads(status: LeadStatus | null = null, limit = 200): Promise<LeadRow[]> {
   const sql = await db();
   return sql<LeadRow[]>`
-    select id, created_at, name, phone, message, context, page, lang, status, notified, flag, source
-    from leads where ${status ? sql`status = ${status}` : sql`status <> 'spam'`}
+    select ${sql(COLUMNS)} from leads where ${status ? sql`status = ${status}` : sql`status <> 'spam'`}
     order by created_at desc limit ${limit}`;
 }
 
@@ -140,7 +183,7 @@ export async function listLeads(status: LeadStatus | null = null, limit = 200): 
 export async function leadCounts(): Promise<Record<LeadStatus, number>> {
   const sql = await db();
   const rows = await sql<{ status: LeadStatus; n: number }[]>`select status, count(*)::int as n from leads group by status`;
-  const out = { new: 0, in_work: 0, done: 0, spam: 0 };
+  const out = { new: 0, in_work: 0, showing: 0, deal: 0, refused: 0, done: 0, spam: 0 };
   for (const r of rows) out[r.status] = r.n;
   return out;
 }

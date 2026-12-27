@@ -137,7 +137,7 @@ export function AdminNav({ areas, owner }: { areas: Area[]; owner: boolean }) {
     : { href: "/admin/staff/", label: "Мой пароль" };
   const allowed = (i: NavItem) => !i.area || areas.includes(i.area);
   const settings: NavItem[] = owner
-    ? [{ href: "/admin/settings/ai/", label: "Настройки", children: [{ href: "/admin/settings/ai/", label: "Искусственный интеллект" }, { href: "/admin/settings/notify/", label: "Уведомления" }] }]
+    ? [{ href: "/admin/settings/ai/", label: "Настройки", children: [{ href: "/admin/settings/ai/", label: "Искусственный интеллект" }, { href: "/admin/settings/notify/", label: "Уведомления" }, { href: "/admin/settings/bitrix/", label: "Битрикс24" }] }]
     : [];
   const items = [...NAV.filter(allowed), ...settings, team];
   const here = (href: string) => (href === "/admin/" ? path === "/admin/" || path === "/admin" : path.startsWith(href));
