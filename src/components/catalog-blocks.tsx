@@ -134,7 +134,7 @@ export const faqLd = (items: QA[]) => ({
 export function Faq({ items, title = tr("Частые вопросы", "Frequently asked questions") }: { items: QA[]; title?: string }) {
   if (!items.length) return null;
   return (
-    <section aria-labelledby="faq-h" className="mt-16">
+    <section id="faq" aria-labelledby="faq-h" className="mt-16 scroll-mt-28">
       <h2 id="faq-h" className="mb-6 text-balance text-2xl font-bold tracking-tight text-ink sm:text-4xl">{title}</h2>
       <FaqList items={items} />
       <JsonLd data={faqLd(items)} />
@@ -165,7 +165,7 @@ export function LayoutPrices({ rows, title }: { rows: LayoutRow[]; title: string
   const loc = isEn() ? "en-GB" : "ru-RU";
   const eur = (n: number) => (isEn() ? `€${n.toLocaleString("en-GB")}` : `${n.toLocaleString("ru-RU")} €`);
   return (
-    <section aria-labelledby="layouts-h" className="mt-10">
+    <section id="layouts" aria-labelledby="layouts-h" className="mt-10 scroll-mt-28">
       <h2 id="layouts-h" className="mb-4 text-balance text-xl font-bold tracking-tight text-ink sm:text-2xl">{title}</h2>
       <div className="overflow-x-auto rounded-[20px] bg-white ring-1 ring-brand-500/8">
         <table className="w-full min-w-[520px] text-left text-sm">

@@ -1,6 +1,7 @@
 // The pages of the site an SEO specialist works with: sections, services and every catalogue landing that is indexed,
 // with the texts the site writes for them by itself (shown as hints in the editor).
 import { getAllProperties } from "@/lib/api";
+import { hasCityPage } from "@/lib/city-pages";
 import { allListings, geoIndex, h1, isIndexable, kindOf, listingPath, metaDescription, metaTitle, select, stats, type Kind } from "@/lib/catalog";
 import { routes } from "@/lib/routes";
 import { SERVICES } from "@/lib/services";
@@ -58,7 +59,7 @@ export async function landings(): Promise<Landing[]> {
   const catalogue: Landing[] = [];
   for (const l of allListings(all, geo)) {
     const kind = kindOf(l.q);
-    if (!l.count || !isIndexable(kind, l.count, l.parentCount)) continue;
+    if (!l.count || !isIndexable(kind, l.count, l.parentCount, hasCityPage(l.q))) continue;
     const path = listingPath(l.q, "ru");
     if (seen.has(path)) continue;
     seen.add(path);

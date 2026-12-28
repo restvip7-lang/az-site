@@ -7,6 +7,7 @@ import {
   listingPath, metaDescription, metaTitle, neighbourHubs, otherTypes, parseSegments, phrase, popular, priceOf, refine,
   sameElsewhere, select, seoText, stats, type GeoIndex, type Query,
 } from "@/lib/catalog";
+import { cityCtx, cityPage } from "@/lib/city-pages";
 import { cityName, districtName } from "@/lib/geo";
 import { OG_LOCALE, alternates } from "@/lib/i18n";
 import { curLang, isEn, setLang, tr } from "@/lib/lang";
@@ -25,6 +26,7 @@ import ObjectPage, { objectH1 } from "@/components/ObjectPage";
 import { GuideTeaser } from "@/components/blog";
 import { blogPath } from "@/lib/blog";
 import { landingOf, type Landing } from "@/lib/landings";
+import { AreaPrices, CityText, EntryPrices, PageJumps } from "@/components/city-page";
 import { Breadcrumbs, Faq, GeoCards, LayoutPrices, LinkBlock, PriceStats, SeoText } from "@/components/catalog-blocks";
 
 // Landing pages and cards are regenerated in the background every 10 minutes (ISR);
@@ -195,7 +197,10 @@ function Listing({ q, all, geo, seo, guide, experts }: { q: Query; all: Property
       }).filter((r) => r.n > 0)
     : [];
   // City and district pages: apartment prices by layout (table + the first lines of the page).
-  const layouts = isHub(k) && q.city ? layoutRows(items) : [];
+  // Alanya, Antalya and Mersin have long texts, questions and a price table by district of their own.
+  const own = items.length ? cityPage(q) : null;
+  const ctx = own && cityCtx(all, items, q, geo);
+  const layouts = (isHub(k) || own) && q.city ? layoutRows(items) : [];
 
   const itemListLd = {
     "@context": "https://schema.org",
@@ -209,14 +214,23 @@ function Listing({ q, all, geo, seo, guide, experts }: { q: Query; all: Property
   const landing = landingOf(q);
   const faqItems = landing
     ? [...landing.faq, ...faq(q, st, geo).filter((i) => !landing.skip?.test(i.q))].slice(0, 8)
-    : faq(q, st, geo);
+    : own && ctx ? own.faq(ctx) : faq(q, st, geo);
+  const jumps: [string, string][] = own && ctx && q.page === 1
+    ? [
+        ...(ctx.areas.length > 1 ? [["districts", tr("Цены по районам", "Prices by district")] as [string, string]] : []),
+        ...(layouts.length || ctx.entry.length > 1 ? [["layouts", tr("Цены по планировкам", "Prices by layout")] as [string, string]] : []),
+        ["about", own.about],
+        ["faq", tr("Вопросы и ответы", "Questions and answers")],
+      ]
+    : [];
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 pb-10 pt-5 sm:px-6">
       <Breadcrumbs items={crumbs(q, geo)} current={q.page > 1 ? tr(`Страница ${q.page}`, `Page ${q.page}`) : undefined} />
       <JsonLd data={itemListLd} />
-      <CatalogHeader title={seo?.h1 ?? h1(q, geo)} sub={seo?.intro ?? lead(q, st, geo, layouts)} img={img} eyebrow={q.page > 1 ? tr(`Страница ${q.page} из ${pages}`, `Page ${q.page} of ${pages}`) : tr("Каталог AZPO", "AZPO catalogue")} />
+      <CatalogHeader title={seo?.h1 ?? h1(q, geo)} sub={seo?.intro ?? (own?.lead && ctx ? own.lead(ctx) : lead(q, st, geo, layouts))} img={img} eyebrow={q.page > 1 ? tr(`Страница ${q.page} из ${pages}`, `Page ${q.page} of ${pages}`) : tr("Каталог AZPO", "AZPO catalogue")} />
       {landing && q.page === 1 && <LandingTerms l={landing} />}
+      {jumps.length > 0 && <PageJumps items={jumps} />}
       {children.length > 0 && <GeoCards title={q.city ? tr(`Районы: ${cityName(q.city)}`, `Districts of ${cityName(q.city)}`) : tr("Города", "Cities")} items={children} images={childImages} />}
       {k === "city" && q.city === "alanya" && q.page === 1 && !isEn() && (
         <p className="-mt-6 mb-10">
@@ -242,9 +256,12 @@ function Listing({ q, all, geo, seo, guide, experts }: { q: Query; all: Property
       )}
 
       {guide && <GuideTeaser a={guide} />}
-      {q.page === 1 && <SeoText blocks={seoText(q, items, st, geo)} />}
+      {q.page === 1 && !own && <SeoText blocks={seoText(q, items, st, geo)} />}
+      {q.page === 1 && ctx && <AreaPrices title={isHub(k) ? tr(`Цены по районам: ${cityName(q.city!)}`, `Prices by district: ${cityName(q.city!)}`) : tr(`Цены на квартиры ${g.in} по районам`, `Apartment prices ${g.in} by district`)} rows={ctx.areas} flats={!isHub(k)} />}
       {q.page === 1 && isHub(k) && <PriceStats title={tr(`Цены на недвижимость ${g.in}`, `Property prices ${g.in}`)} rows={typeRows} />}
       {q.page === 1 && layouts.length > 0 && <LayoutPrices title={tr(`Цены на квартиры ${g.in} по планировкам`, `Apartment prices ${g.in} by layout`)} rows={layouts} />}
+      {q.page === 1 && ctx && !layouts.length && ctx.entry.length > 1 && <EntryPrices title={tr(`Цены на квартиры ${g.in} по планировкам`, `Apartment prices ${g.in} by layout`)} rows={ctx.entry} />}
+      {q.page === 1 && own && ctx && <CityText title={own.about} parts={own.parts(ctx)} />}
       {q.page === 1 && <Faq items={faqItems} />}
 
       <LinkBlock id="neighbours-h" title={tr("Соседние районы", "Neighbouring districts")} items={neighbourHubs(all, q, geo)} />

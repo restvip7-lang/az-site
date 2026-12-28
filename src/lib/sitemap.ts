@@ -2,6 +2,7 @@
 // each <url> with its hreflang alternates. Only canonical, indexable 200 pages go in.
 import { getAllProperties } from "./api";
 import { allListings, geoIndex, isIndexable, kindOf, listingPath } from "./catalog";
+import { hasCityPage } from "./city-pages";
 import { LANGS, inLang, languageAlternates, stripLang, type Lang } from "./i18n";
 import { cardPath } from "./paths";
 import { R } from "./routes";
@@ -72,7 +73,7 @@ export async function groupPaths(group: Group): Promise<Entry[]> {
   const all = await getAllProperties();
   if (group === "categories") {
     const geo = geoIndex(all);
-    return [...new Set(allListings(all, geo).filter((l) => l.count > 0 && isIndexable(kindOf(l.q), l.count, l.parentCount)).map((l) => listingPath(l.q)))];
+    return [...new Set(allListings(all, geo).filter((l) => l.count > 0 && isIndexable(kindOf(l.q), l.count, l.parentCount, hasCityPage(l.q))).map((l) => listingPath(l.q)))];
   }
   // An object has an English page in the sitemap only when it has an English description.
   const en = await englishObjectIds();

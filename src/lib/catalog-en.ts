@@ -4,6 +4,7 @@ import type { Property } from "./api";
 import {
   FEATURE_BY_SLUG, TYPES, TYPE_BY_SLUG, geoOf, isHub, kindOf, phrase, priceOf, type GeoIndex, type LayoutRow, type Query, type SeoBlock, type Stats,
 } from "./catalog";
+import { hasCityPage } from "./city-pages";
 import { formatPrice, num, pluralEn } from "./format";
 import { CITIES, cityName, districtName } from "./geo";
 
@@ -31,7 +32,7 @@ export function phraseEn(q: Query, geo?: GeoIndex) {
 export function h1En(q: Query, geo?: GeoIndex) {
   const k = kindOf(q);
   const g = geoOf(q, geo).in;
-  if (isHub(k)) return `Property ${g}`;
+  if (isHub(k)) return hasCityPage(q) ? `Property for sale ${g}` : `Property ${g}`;
   if (k === "deal") return `Property for sale ${g}`;
   if (k === "type") return `${TYPE_BY_SLUG[q.type!].name} for sale ${g}`;
   return phrase(q, geo);
