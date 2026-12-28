@@ -414,6 +414,8 @@ export function phrase(q: Query, geo?: GeoIndex) {
 }
 
 export function h1(q: Query, geo?: GeoIndex) {
+  const own = cityPage(q)?.h1;
+  if (own) return own;
   if (isEn()) return h1En(q, geo);
   const k = kindOf(q);
   const g = geoOf(q, geo).in;

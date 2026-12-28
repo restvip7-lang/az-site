@@ -3,8 +3,10 @@ import type { ReactNode } from "react";
 import type { Property } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import { isEn, tr } from "@/lib/lang";
-import Collapsible from "./Collapsible";
+import type { LayoutRow } from "@/lib/catalog";
 import type { AreaRow, CityPart, EntryRow } from "@/lib/city-pages";
+import type { RubRates } from "@/lib/fx";
+import Collapsible from "./Collapsible";
 
 const link = "font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 transition-colors duration-150 hover:decoration-brand-500";
 
@@ -62,29 +64,86 @@ function PriceTable({ id, title, head, rows, note, fit = false, more }: { id: st
 const from = (p: Property | null) => (p ? formatPrice(p.price, p.currency) : "—");
 const updated = () => tr(`Обновлено ${new Date().toLocaleDateString("ru-RU")} по каталогу AZPO.`, `Updated ${new Date().toLocaleDateString("en-GB")} from the AZPO catalogue.`);
 
-/** Prices by district of a city, counted from the catalogue; `flats` is the version of the apartments page. */
-export function AreaPrices({ title, rows, flats }: { title: string; rows: AreaRow[]; flats: boolean }) {
+/** What the table compares: everything on sale, apartments, houses, or the first prices of complexes. */
+export type AreaKind = "all" | "flats" | "houses" | "projects";
+
+const AREA_COLS: Record<AreaKind, () => { n: string; cols: [string, (r: AreaRow) => ReactNode][]; note: string }> = {
+  all: () => ({
+    n: tr("Объектов", "Properties"),
+    cols: [[tr("Цена от", "Price from"), (r) => from(r.from)], [tr("м² в квартирах", "Apartments, per m²"), (r) => eur(r.m2)]],
+    note: tr("Цена метра посчитана по готовым квартирам, прочерк значит, что их пока мало.", "The price per m² is for ready apartments; a dash means there are too few of them."),
+  }),
+  flats: () => ({
+    n: tr("Квартир", "Flats"),
+    cols: [
+      [tr("Цена от", "Price from"), (r) => from(r.from)], [tr("Обычная 1+1", "Typical 1+1"), (r) => eur(r.one)],
+      [tr("Обычная 2+1", "Typical 2+1"), (r) => eur(r.two)], [tr("Средняя цена м²", "Average per m²"), (r) => eur(r.m2)],
+    ],
+    note: tr("Обычная цена — середина ряда цен. Прочерк значит, что таких квартир пока мало для подсчёта.", "The typical price is the middle of the range. A dash means there are too few such flats to count."),
+  }),
+  houses: () => ({
+    n: tr("Домов и вилл", "Houses"),
+    cols: [[tr("Цена от", "Price from"), (r) => from(r.from)], [tr("Обычная цена", "Typical price"), (r) => eur(r.middle)], [tr("Средняя цена м²", "Average per m²"), (r) => eur(r.m2)]],
+    note: tr("Обычная цена — середина ряда цен.", "The typical price is the middle of the range."),
+  }),
+  projects: () => ({
+    n: tr("Предложений", "Offers"),
+    cols: [[tr("Цена от", "Price from"), (r) => from(r.from)], [tr("Обычно от", "Usually from"), (r) => eur(r.middle)]],
+    note: tr("У комплекса учтена цена самой маленькой квартиры. «Обычно от» — середина ряда таких цен.", "A complex counts with the price of its smallest flat. “Usually from” is the middle of these prices."),
+  }),
+};
+
+/** Prices by district of a city, or by city of the country (`cities`), counted from the catalogue. */
+export function AreaPrices({ title, rows, kind, cities = false }: { title: string; rows: AreaRow[]; kind: AreaKind; cities?: boolean }) {
   if (rows.length < 2) return null;
+  const t = AREA_COLS[kind]();
   return (
     <PriceTable
       id="districts"
-      fit={!flats}
-      more={tr(`Показать все районы (${rows.length})`, `Show all ${rows.length} districts`)}
+      fit={kind === "all" || kind === "projects"}
+      more={cities ? tr(`Показать все города (${rows.length})`, `Show all ${rows.length} cities`) : tr(`Показать все районы (${rows.length})`, `Show all ${rows.length} districts`)}
       title={title}
-      head={flats
-        ? [tr("Район", "District"), tr("Квартир", "Flats"), tr("Цена от", "Price from"), tr("Обычная 1+1", "Typical 1+1"), tr("Обычная 2+1", "Typical 2+1"), tr("Средняя цена м²", "Average per m²")]
-        : [tr("Район", "District"), tr("Объектов", "Properties"), tr("Цена от", "Price from"), tr("м² в квартирах", "Apartments, per m²")]}
+      head={[cities ? tr("Город", "City") : tr("Район", "District"), t.n, ...t.cols.map(([h]) => h)]}
       rows={rows.map((r) => ({
         key: r.slug,
         name: <>
           <Link href={r.href} className={link}>{r.name}</Link>
-          {!flats && r.note && <span className="mt-0.5 block text-xs font-normal leading-snug text-slate-600">{r.note}</span>}
+          {kind === "all" && r.note && <span className="mt-0.5 block text-xs font-normal leading-snug text-slate-600">{r.note}</span>}
         </>,
-        cells: flats ? [r.n, from(r.from), eur(r.one), eur(r.two), eur(r.m2)] : [r.n, from(r.from), eur(r.m2)],
+        cells: [r.n, ...t.cols.map(([, cell]) => cell(r))],
       }))}
-      note={`${updated()} ${flats
-        ? tr("Показаны районы, где есть хотя бы три квартиры. Обычная цена — середина ряда цен. Прочерк значит, что таких квартир пока мало для подсчёта.", "Districts with at least three flats are shown. The typical price is the middle of the range. A dash means there are too few such flats to count.")
-        : tr("Показаны районы, где есть хотя бы три объекта. Цена метра посчитана по готовым квартирам, прочерк значит, что их пока мало.", "Districts with at least three properties are shown. The price per m² is for ready apartments; a dash means there are too few of them.")}`}
+      note={`${updated()} ${cities
+        ? tr("Показаны города, где есть хотя бы три предложения.", "Cities with at least three offers are shown.")
+        : tr("Показаны районы, где есть хотя бы три предложения.", "Districts with at least three offers are shown.")} ${t.note}`}
+    />
+  );
+}
+
+/** Houses by bedrooms. */
+export function HousePrices({ title, rows }: { title: string; rows: LayoutRow[] }) {
+  return (
+    <PriceTable
+      id="layouts"
+      fit
+      title={title}
+      head={[tr("Планировка", "Layout"), tr("Домов", "Houses"), tr("Цена от", "Price from"), tr("Обычная цена", "Typical price")]}
+      rows={rows.map((r) => ({ key: r.layout, name: r.layout === "5+1" ? tr("5+1 и больше", "5+1 and larger") : r.layout, cells: [r.n, from(r.from), eur(r.median)] }))}
+      note={`${updated()} ${tr("Первая цифра — спальни, вторая — гостиная. Обычная цена — середина ряда цен.", "The first number is the bedrooms, the second is the living room. The typical price is the middle of the range.")}`}
+    />
+  );
+}
+
+/** Typical prices of the page in roubles and tenge, for Russian-speaking buyers. */
+export function RubPrices({ title, rows, rates }: { title: string; rows: { name: string; eur: number }[]; rates: RubRates }) {
+  const m = (n: number, sign: string) => `≈ ${(n / 1e6).toLocaleString("ru-RU", { maximumFractionDigits: 1 })} млн ${sign}`;
+  return (
+    <PriceTable
+      id="rub"
+      fit
+      title={title}
+      head={["Что покупают", "В евро", "В рублях", "В тенге"]}
+      rows={rows.map((r) => ({ key: r.name, name: r.name, cells: [eur(r.eur), m(r.eur * rates.EUR, "₽"), m((r.eur * rates.EUR) / rates.KZT, "₸")] }))}
+      note={`${updated()} Пересчёт обычных цен по курсу Банка России на сегодня, для ориентира. Все цены на сайте можно переключить в рубли или тенге в верхней части страницы.`}
     />
   );
 }

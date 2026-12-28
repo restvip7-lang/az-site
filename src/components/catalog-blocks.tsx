@@ -225,7 +225,7 @@ export function PriceStats({ rows, title }: { rows: { label: string; n: number; 
                 <th scope="row" className="px-5 py-3 font-bold text-ink">{r.label}</th>
                 <td className="px-5 py-3">{r.n}</td>
                 <td className="px-5 py-3">{r.from}</td>
-                <td className="px-5 py-3">{r.avgM2 ? `≈ ${r.avgM2.toLocaleString(isEn() ? "en-GB" : "ru-RU")} €` : "—"}</td>
+                <td className="px-5 py-3">{r.avgM2 ? (isEn() ? `≈ €${r.avgM2.toLocaleString("en-GB")}` : `≈ ${r.avgM2.toLocaleString("ru-RU")} €`) : "—"}</td>
               </tr>
             ))}
           </tbody>

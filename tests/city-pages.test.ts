@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Property } from "@/lib/api";
-import { faq, geoIndex, indexableQuery, metaDescription, metaTitle, select, stats, type Query } from "@/lib/catalog";
-import { CITY_KEYS, cityCtx, cityPage } from "@/lib/city-pages";
+import { faq, geoIndex, h1, indexableQuery, metaDescription, metaTitle, select, stats, type Query } from "@/lib/catalog";
+import { CITY_KEYS, cityCtx, cityPage, countryKind } from "@/lib/city-pages";
 import { withLang, type Lang } from "@/lib/lang";
 
 // Next.js puts it on globalThis; without it withLang() can't switch the language.
@@ -20,13 +20,20 @@ const all = [
   ...three("alanya", "payallar", 60_000), ...three("alanya", "center", 130_000), flat("alanya", "oba", 3, 1_250_000, { types: ["Виллы"] }),
   ...three("antalya", "kepez", 70_000), ...three("antalya", "konyaalti", 180_000),
   ...[1, 1, 1, 2, 0, 5].map((b, i) => project(b, 60_000 + i * 10_000)),
+  ...[3, 3, 3, 4, 4, 4].map((b, i) => flat("fethiye", null, b, 300_000 + i * 50_000, { types: ["Виллы"], seaM: 400 })),
+  ...[1, 1, 1].map((b, i) => flat("antalya", "aksu", b, 95_000 + i * 1000, { tags: ["Новостройка", "От застройщика"], furnished: true })),
 ];
 const geo = geoIndex(all);
-const pages: Query[] = CITY_KEYS.flatMap((city) => [{ city, page: 1 }, { city, deal: "sale", type: "apartments", page: 1 }] as Query[]);
+const country: Query[] = [
+  { page: 1 }, { deal: "sale", type: "apartments", page: 1 }, { deal: "sale", type: "villas", page: 1 }, { deal: "sale", complexes: true, page: 1 },
+  { deal: "sale", type: "apartments", feature: "new", page: 1 }, { deal: "sale", type: "apartments", feature: "from-developer", page: 1 },
+];
+const pages: Query[] = [...CITY_KEYS.flatMap((city) => [{ city, page: 1 }, { city, deal: "sale", type: "apartments", page: 1 }] as Query[]), ...country];
+const rub = { EUR: 100, USD: 85, KZT: 0.17, TRY: 2 };
 const each = (lang: Lang, f: (q: Query) => void) => withLang(lang, () => pages.forEach(f));
-const ctxOf = (q: Query) => cityCtx(all, select(all, q), q, geo);
+const ctxOf = (q: Query) => cityCtx(all, select(all, q), q, geo, rub);
 
-describe.each(["ru", "en"] as Lang[])("main city pages, %s", (lang) => {
+describe.each(["ru", "en"] as Lang[])("main city and country pages, %s", (lang) => {
   it("titles and descriptions fit the search results and differ", () => {
     const seen = new Set<string>();
     each(lang, (q) => {
@@ -49,13 +56,21 @@ describe.each(["ru", "en"] as Lang[])("main city pages, %s", (lang) => {
       asked.push(...page.faq(ctxOf(q)).map((f) => f.q));
     });
     // Only the question on instalments is the same everywhere.
-    expect(asked.length - new Set(asked).size).toBeLessThanOrEqual(3);
+    expect(asked.length - new Set(asked).size).toBeLessThanOrEqual(4);
   });
+  it("every page of the country has a headline of its own", () => withLang(lang, () => {
+    expect(new Set(country.map((q) => h1(q, geo))).size).toBe(country.length);
+  }));
   it("the texts work in an almost empty city too", () => withLang(lang, () => {
     const one = [flat("alanya", null, 1, 90_000)];
     const q: Query = { city: "alanya", page: 1 };
     const c = cityCtx(one, one, q, geoIndex(one));
     expect(JSON.stringify([cityPage(q)!.parts(c), cityPage(q)!.faq(c)])).not.toMatch(/undefined|NaN|null|\[object/);
+    for (const q of country) {
+      const c = cityCtx(one, one, q, geoIndex(one));
+      const page = cityPage(q)!;
+      expect(JSON.stringify([page.lead!(c), page.parts(c), page.faq(c)])).not.toMatch(/undefined|NaN|null|\[object/);
+    }
   }));
 });
 
@@ -70,6 +85,15 @@ describe("city page data", () => {
     const c = ctxOf({ city: "mersin", deal: "sale", type: "apartments", page: 1 });
     expect(c.entry.map((e) => [e.beds, e.n, e.median])).toEqual([[0, 1, null], [1, 3, 70_000], [2, 1, null], [4, 1, null]]);
   });
+  it("the pages of the country compare its cities", () => withLang("ru", () => {
+    const c = ctxOf({ deal: "sale", type: "villas", page: 1 });
+    expect(c.houses.map((h) => [h.layout, h.n, h.median])).toEqual([["3+1", 4, 350_000], ["4+1", 3, 500_000]]);
+    expect(c.sea(500)).toBe(6);
+    expect(ctxOf({ page: 1 }).areas.map((a) => [a.slug, a.href])).toEqual([
+      ["antalya", "/ru/turkey/antalya/"], ["alanya", "/ru/turkey/alanya/"], ["mersin", "/ru/turkey/mersin/"], ["fethiye", "/ru/turkey/fethiye/"],
+    ]);
+    expect([countryKind({ deal: "sale" }), countryKind({ deal: "sale", type: "apartments", feature: "sea-view" })]).toEqual([null, null]);
+  }));
   it("other landings keep the general texts", () => {
     expect(cityPage({ city: "alanya", district: "oba" })).toBeNull();
     expect(cityPage({ city: "alanya", deal: "sale", type: "apartments", feature: "sea-view" })).toBeNull();

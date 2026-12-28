@@ -7,7 +7,7 @@ import {
   listingPath, metaDescription, metaTitle, neighbourHubs, otherTypes, parseSegments, phrase, popular, priceOf, refine,
   sameElsewhere, select, seoText, stats, type GeoIndex, type Query,
 } from "@/lib/catalog";
-import { cityCtx, cityPage } from "@/lib/city-pages";
+import { cityCtx, cityPage, countryKind, type CountryKind, type PriceTables } from "@/lib/city-pages";
 import { cityName, districtName } from "@/lib/geo";
 import { OG_LOCALE, alternates } from "@/lib/i18n";
 import { curLang, isEn, setLang, tr } from "@/lib/lang";
@@ -21,12 +21,12 @@ import { formExperts } from "@/lib/team";
 import CatalogHeader, { DEST_IMG } from "@/components/CatalogHeader";
 import CatalogListing, { type Nav } from "@/components/CatalogListing";
 import LeadForm from "@/components/LeadForm";
-import { getRubRates } from "@/lib/fx";
+import { getRubRates, type RubRates } from "@/lib/fx";
 import ObjectPage, { objectH1 } from "@/components/ObjectPage";
 import { GuideTeaser } from "@/components/blog";
 import { blogPath } from "@/lib/blog";
 import { landingOf, type Landing } from "@/lib/landings";
-import { AreaPrices, CityText, EntryPrices, PageJumps } from "@/components/city-page";
+import { AreaPrices, CityText, EntryPrices, HousePrices, PageJumps, RubPrices, type AreaKind } from "@/components/city-page";
 import { Breadcrumbs, Faq, GeoCards, LayoutPrices, LinkBlock, PriceStats, SeoText } from "@/components/catalog-blocks";
 
 // Landing pages and cards are regenerated in the background every 10 minutes (ISR);
@@ -151,10 +151,22 @@ export default async function Catalog({ params }: Props) {
   const guide = q.district && q.page === 1 && !isEn()
     ? (await publishedArticles()).find((a) => a.category === "area-guides" && a.geo === `${q.city}/${q.district}`) ?? null
     : null;
-  return <Listing q={q} all={all} geo={geo} seo={await seoFor(listingPath(q))} guide={guide} experts={await formExperts(isEn())} />;
+  // Roubles and tenge are shown on the Russian pages of the whole country only.
+  const rub = countryKind(q) && !isEn() ? await getRubRates() : null;
+  return <Listing q={q} all={all} geo={geo} seo={await seoFor(listingPath(q))} guide={guide} experts={await formExperts(isEn())} rub={rub} />;
 }
 
-function Listing({ q, all, geo, seo, guide, experts }: { q: Query; all: Property[]; geo: GeoIndex; seo: SeoRow | null; guide: ArticleRow | null; experts: Expert[] }) {
+/** Headings of the price tables on the pages of the whole country. */
+const AREA_TITLES: Record<CountryKind, [ru: string, en: string]> = {
+  home: ["Цены на недвижимость", "Property prices"],
+  apartments: ["Цены на квартиры", "Apartment prices"],
+  houses: ["Цены на дома и виллы", "Villa and house prices"],
+  complexes: ["Цены в новостройках", "New development prices"],
+  new: ["Цены на новые квартиры", "New-build prices"],
+  developer: ["Цены от застройщиков", "Developer prices"],
+};
+
+function Listing({ q, all, geo, seo, guide, experts, rub }: { q: Query; rub: RubRates | null; all: Property[]; geo: GeoIndex; seo: SeoRow | null; guide: ArticleRow | null; experts: Expert[] }) {
   const k = kindOf(q);
   const items = select(all, q);
   const st = stats(items);
@@ -197,10 +209,19 @@ function Listing({ q, all, geo, seo, guide, experts }: { q: Query; all: Property
       }).filter((r) => r.n > 0)
     : [];
   // City and district pages: apartment prices by layout (table + the first lines of the page).
-  // Alanya, Antalya and Mersin have long texts, questions and a price table by district of their own.
+  // Alanya, Antalya, Mersin and the main pages of the whole country have texts, questions and price tables of their own.
   const own = items.length ? cityPage(q) : null;
-  const ctx = own && cityCtx(all, items, q, geo);
-  const layouts = (isHub(k) || own) && q.city ? layoutRows(items) : [];
+  const ctx = own && cityCtx(all, items, q, geo, rub);
+  const has = (t: PriceTables) => !!own && (own.tables ?? (q.city ? ["layouts", "entry"] : [])).includes(t);
+  const layouts = (isHub(k) && q.city) || has("layouts") ? layoutRows(items) : [];
+  const entry = ctx && has("entry") && !layouts.length && ctx.entry.length > 1 ? ctx.entry : [];
+  const houses = ctx && has("houses") && ctx.houses.length > 1 ? ctx.houses : [];
+  const inRub = !rub || !has("rub") ? []
+    : houses.length ? houses.map((h) => ({ name: `Дом ${h.layout}${h.layout === "5+1" ? " и больше" : ""}`, eur: h.median }))
+    : layouts.slice(0, 4).map((l) => ({ name: `Квартира ${l.layout}`, eur: l.median }));
+  const country = countryKind(q);
+  const areaKind: AreaKind = isHub(k) ? "all" : country === "houses" ? "houses" : country === "complexes" || country === "developer" ? "projects" : "flats";
+  const what = AREA_TITLES[country ?? "apartments"];
 
   const itemListLd = {
     "@context": "https://schema.org",
@@ -217,8 +238,9 @@ function Listing({ q, all, geo, seo, guide, experts }: { q: Query; all: Property
     : own && ctx ? own.faq(ctx) : faq(q, st, geo);
   const jumps: [string, string][] = own && ctx && q.page === 1
     ? [
-        ...(ctx.areas.length > 1 ? [["districts", tr("Цены по районам", "Prices by district")] as [string, string]] : []),
-        ...(layouts.length || ctx.entry.length > 1 ? [["layouts", tr("Цены по планировкам", "Prices by layout")] as [string, string]] : []),
+        ...(ctx.areas.length > 1 ? [["districts", q.city ? tr("Цены по районам", "Prices by district") : tr("Цены по городам", "Prices by city")] as [string, string]] : []),
+        ...(layouts.length || entry.length || houses.length ? [["layouts", houses.length ? tr("Цены по числу спален", "Prices by bedrooms") : tr("Цены по планировкам", "Prices by layout")] as [string, string]] : []),
+        ...(inRub.length ? [["rub", "Цены в рублях"] as [string, string]] : []),
         ["about", own.about],
         ["faq", tr("Вопросы и ответы", "Questions and answers")],
       ]
@@ -257,10 +279,12 @@ function Listing({ q, all, geo, seo, guide, experts }: { q: Query; all: Property
 
       {guide && <GuideTeaser a={guide} />}
       {q.page === 1 && !own && <SeoText blocks={seoText(q, items, st, geo)} />}
-      {q.page === 1 && ctx && <AreaPrices title={isHub(k) ? tr(`Цены по районам: ${cityName(q.city!)}`, `Prices by district: ${cityName(q.city!)}`) : tr(`Цены на квартиры ${g.in} по районам`, `Apartment prices ${g.in} by district`)} rows={ctx.areas} flats={!isHub(k)} />}
+      {q.page === 1 && ctx && <AreaPrices cities={!q.city} kind={areaKind} title={q.city ? isHub(k) ? tr(`Цены по районам: ${cityName(q.city)}`, `Prices by district: ${cityName(q.city)}`) : tr(`Цены на квартиры ${g.in} по районам`, `Apartment prices ${g.in} by district`) : tr(`${what[0]} по городам Турции`, `${what[1]} by city in Turkey`)} rows={ctx.areas} />}
       {q.page === 1 && isHub(k) && <PriceStats title={tr(`Цены на недвижимость ${g.in}`, `Property prices ${g.in}`)} rows={typeRows} />}
-      {q.page === 1 && layouts.length > 0 && <LayoutPrices title={tr(`Цены на квартиры ${g.in} по планировкам`, `Apartment prices ${g.in} by layout`)} rows={layouts} />}
-      {q.page === 1 && ctx && !layouts.length && ctx.entry.length > 1 && <EntryPrices title={tr(`Цены на квартиры ${g.in} по планировкам`, `Apartment prices ${g.in} by layout`)} rows={ctx.entry} />}
+      {q.page === 1 && layouts.length > 0 && <LayoutPrices title={country ? tr(`${what[0]} по планировкам`, `${what[1]} by layout`) : tr(`Цены на квартиры ${g.in} по планировкам`, `Apartment prices ${g.in} by layout`)} rows={layouts} />}
+      {q.page === 1 && entry.length > 0 && <EntryPrices title={country ? tr(`${what[0]} по планировкам`, `${what[1]} by layout`) : tr(`Цены на квартиры ${g.in} по планировкам`, `Apartment prices ${g.in} by layout`)} rows={entry} />}
+      {q.page === 1 && houses.length > 0 && <HousePrices title={tr(`${what[0]} по числу спален`, `${what[1]} by bedrooms`)} rows={houses} />}
+      {q.page === 1 && rub && inRub.length > 0 && <RubPrices title={`${what[0]} в рублях и тенге`} rows={inRub} rates={rub} />}
       {q.page === 1 && own && ctx && <CityText title={own.about} parts={own.parts(ctx)} />}
       {q.page === 1 && <Faq items={faqItems} />}
 

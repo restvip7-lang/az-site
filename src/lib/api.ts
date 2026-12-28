@@ -30,6 +30,13 @@ export interface Property {
   /** Largest layout of a project, m² (optional: lists cached before it existed lack it). */
   areaMax?: number | null;
   bathroomsMax?: number | null;
+  /** Year built, or the year a project is due. */
+  year?: number | null;
+  /** Metres to the sea. */
+  seaM?: number | null;
+  furnished?: boolean;
+  /** Facilities of a project, as codes of EXTRAS. */
+  extras?: string[];
   price: number | null;
   priceMax: number | null;
   currency: "USD" | "EUR";
@@ -92,6 +99,11 @@ async function loadAllProperties(): Promise<Property[]> {
     .sort((a, b) => b.id - a.id);
 }
 
+/** Facilities of complexes that the new-build pages count. */
+const EXTRAS: Record<string, string> = {
+  "Открытый бассейн": "pool", "Закрытый бассейн": "indoor", "Фитнес": "gym", "Сауна": "sauna", "Хамам": "hamam", "Детская площадка": "kids", "Аквапарк": "aqua",
+};
+
 /** An object from the admin database in the shape of a catalogue object. */
 export function fromAdmin(o: CatalogueRow | ObjectRow): Property {
   const price = o.price ? Number(o.price) : null;
@@ -108,6 +120,10 @@ export function fromAdmin(o: CatalogueRow | ObjectRow): Property {
     bathroomsMax: o.bathrooms_max,
     area: o.area,
     areaMax: o.area_max,
+    year: o.year,
+    seaM: Number(o.dist_sea) ? Number(o.dist_sea) * (o.dist_sea_unit === "km" ? 1000 : 1) : null,
+    furnished: !!o.furnished,
+    extras: o.is_project ? (o.features ?? []).map((f) => EXTRAS[f]).filter(Boolean) : undefined,
     price,
     priceMax,
     currency: o.currency,
@@ -121,7 +137,7 @@ export function fromAdmin(o: CatalogueRow | ObjectRow): Property {
 }
 
 // The key stays "v4": the list cached under it is still valid (fields added since then are optional).
-const cachedAll = unstable_cache(loadShared, ["all-properties-v4"], { revalidate: REVALIDATE, tags: ["properties"] });
+const cachedAll = unstable_cache(loadShared, ["all-properties-v5"], { revalidate: REVALIDATE, tags: ["properties"] });
 
 /**
  * One build of the list per server instance at a time: after a change in the admin every catalogue page
@@ -170,7 +186,7 @@ export function toCard(p: Property, maxImages = 1): PropertyCard {
   const type = p.types[0];
   const badge = lang === "en" ? (type ? TYPES.find((t) => t.api === type)?.sg ?? null : p.isProject ? "Project" : null) : type ?? (p.isProject ? "Проект" : null);
   // Staff write titles in Russian; an English teaser shows the generated name instead.
-  return { ...p, title: lang === "en" ? name : p.title, images: p.images.slice(0, maxImages), href: cardPath(p), name, lang, badge };
+  return { ...p, extras: undefined, title: lang === "en" ? name : p.title, images: p.images.slice(0, maxImages), href: cardPath(p), name, lang, badge };
 }
 
 

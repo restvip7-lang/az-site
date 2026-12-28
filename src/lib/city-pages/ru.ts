@@ -7,19 +7,19 @@ import type { Property } from "../api";
 import type { CityCtx, CityPages } from "./index";
 
 const R = routes("ru");
-const eur = (n: number) => `${n.toLocaleString("ru-RU")} €`;
-const price = (p: Property | null) => (p ? formatPrice(p.price, p.currency, "ru") : "");
-const top = (p: Property | null) => (p ? formatPrice(p.priceMax ?? p.price, p.currency, "ru") : "");
-const objectsN = (n: number) => `${n} ${plural(n, ["объект", "объекта", "объектов"])}`;
-const flatsN = (n: number) => `${n} ${plural(n, ["квартира", "квартиры", "квартир"])}`;
-const complexesN = (n: number) => `${n} ${plural(n, ["комплекс", "комплекса", "комплексов"])}`;
-const times = (a: number, b: number) => (a / b).toLocaleString("ru-RU", { maximumFractionDigits: 1 });
-const list = (...x: (string | false | null | undefined | 0)[]) => x.filter(Boolean).join(" ");
+export const eur = (n: number) => `${n.toLocaleString("ru-RU")} €`;
+export const price = (p: Property | null) => (p ? formatPrice(p.price, p.currency, "ru") : "");
+export const top = (p: Property | null) => (p ? formatPrice(p.priceMax ?? p.price, p.currency, "ru") : "");
+export const objectsN = (n: number) => `${n} ${plural(n, ["объект", "объекта", "объектов"])}`;
+export const flatsN = (n: number) => `${n} ${plural(n, ["квартира", "квартиры", "квартир"])}`;
+export const complexesN = (n: number) => `${n} ${plural(n, ["комплекс", "комплекса", "комплексов"])}`;
+export const times = (a: number, b: number) => (a / b).toLocaleString("ru-RU", { maximumFractionDigits: 1 });
+export const list = (...x: (string | false | null | undefined | 0)[]) => x.filter(Boolean).join(" ");
 const geo = (city: string, rest = "") => `/ru/turkey/${city}/${rest}`;
 const guide = (slug: string) => blogPath("area-guides", slug);
 
 /** "Квартира 1+1 обычно стоит около 98 000 €, 2+1 — около 163 000 €." */
-const typical = (c: CityCtx) => {
+export const typical = (c: CityCtx) => {
   const rows = c.layouts.slice(0, 3);
   return rows.length ? `Квартира ${rows.map((r, i) => `${r.layout}${i ? "\u00a0—" : " обычно стоит"} около ${eur(r.median)}`).join(", ")}.` : "";
 };
@@ -29,28 +29,28 @@ const spread = (c: CityCtx) =>
     : "";
 const ones = (c: CityCtx) =>
   c.oneLow && c.oneHigh && `От района зависит многое: обычная 1+1 ${c.oneLow.in} стоит около ${eur(c.oneLow.one!)}, а ${c.oneHigh.in} около ${eur(c.oneHigh.one!)}.`;
-const meter = (c: CityCtx) => c.flats.avgM2 && `Квадратный метр в готовых квартирах стоит в среднем ${eur(c.flats.avgM2)}.`;
+export const meter = (c: CityCtx) => c.flats.avgM2 && `Квадратный метр в готовых квартирах стоит в среднем ${eur(c.flats.avgM2)}.`;
 
-const CHECK_LINKS: [string, string][] = [["Как мы проверяем объект", R.service("due-diligence")], ["ВНЖ при покупке", R.service("residence-permit")]];
+export const CHECK_LINKS: [string, string][] = [["Как мы проверяем объект", R.service("due-diligence")], ["ВНЖ при покупке", R.service("residence-permit")]];
 const residence = (closed: boolean, city: string) =>
   `Да, если жильё в ТАПУ стоит не меньше $200 000 и вы покупаете его, чтобы жить. ${closed ? RESIDENCE_CLOSED_RU : `Кроме цены, важен адрес: часть кварталов Турции закрыта для новых ВНЖ иностранцев. Поэтому адрес ${city} проверяем до задатка.`}`;
-const citizenship = (c: CityCtx, inCity: string) =>
+export const citizenship = (c: CityCtx, inCity: string) =>
   `Да, если купить недвижимость не меньше чем на $400 000 и не продавать её три года. Сумму можно набрать несколькими готовыми объектами. ${c.st.citizenship ? `Сейчас в каталоге ${objectsN(c.st.citizenship)} ${inCity} с отметкой «Под гражданство».` : "Подходящие объекты подберём по запросу."}`;
 const foreigner = (inCity: string) => ({
   q: `Может ли иностранец купить недвижимость ${inCity}?`,
   a: "Да, граждане большинства стран, в том числе России и Казахстана, могут купить жильё в Турции на своё имя. Нельзя покупать в военных и особых зонах, поэтому объект проверяют до сделки. После оплаты покупатель получает ТАПУ, свидетельство о собственности.",
 });
-const remote = (inCity: string) => ({
+export const remote = (inCity: string) => ({
   q: `Можно ли купить недвижимость ${inCity}, не приезжая?`,
   a: "Да. Сначала специалист AZPO показывает объект по видеосвязи: квартиру, вид из окон, двор и дорогу к морю. Затем проверяются документы, а подписать сделку можно по нотариальной доверенности.",
 });
-const installment = (c: CityCtx) => ({
+export const installment = (c: CityCtx) => ({
   q: "Можно ли купить квартиру в рассрочку?",
   a: `Да, но только у застройщика и обычно до сдачи дома. ${c.flats.projects ? `Сейчас в каталоге ${c.flats.projects} ${plural(c.flats.projects, ["проект", "проекта", "проектов"])} застройщиков с квартирами. ` : ""}Первый взнос и срок у каждого проекта свои. На вторичном рынке рассрочка бывает редко, по договорённости с продавцом.`,
 });
 
 /** The 4% deed fee on a typical 1+1 of the page (or on the middle "from" price where there are only projects). */
-const costs = (c: CityCtx, inCity: string) => {
+export const costs = (c: CityCtx, inCity: string) => {
   const base = c.layouts[0]?.median ?? c.middle;
   return {
     q: `Какие расходы при покупке квартиры ${inCity}, кроме цены?`,

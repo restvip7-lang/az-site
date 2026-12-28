@@ -6,19 +6,19 @@ import type { Property } from "../api";
 import type { CityCtx, CityPages } from "./index";
 
 const R = routes("en");
-const eur = (n: number) => `€${n.toLocaleString("en-US")}`;
-const price = (p: Property | null) => (p ? formatPrice(p.price, p.currency, "en") : "");
-const top = (p: Property | null) => (p ? formatPrice(p.priceMax ?? p.price, p.currency, "en") : "");
-const propsN = (n: number) => `${n} ${pluralEn(n, "property", "properties")}`;
-const flatsN = (n: number) => `${n} ${pluralEn(n, "apartment", "apartments")}`;
-const complexesN = (n: number) => `${n} ${pluralEn(n, "complex", "complexes")}`;
-const isAre = (n: number) => pluralEn(n, "is", "are");
-const times = (a: number, b: number) => (a / b).toLocaleString("en-US", { maximumFractionDigits: 1 });
-const list = (...x: (string | false | null | undefined | 0)[]) => x.filter(Boolean).join(" ");
+export const eur = (n: number) => `€${n.toLocaleString("en-US")}`;
+export const price = (p: Property | null) => (p ? formatPrice(p.price, p.currency, "en") : "");
+export const top = (p: Property | null) => (p ? formatPrice(p.priceMax ?? p.price, p.currency, "en") : "");
+export const propsN = (n: number) => `${n} ${pluralEn(n, "property", "properties")}`;
+export const flatsN = (n: number) => `${n} ${pluralEn(n, "apartment", "apartments")}`;
+export const complexesN = (n: number) => `${n} ${pluralEn(n, "complex", "complexes")}`;
+export const isAre = (n: number) => pluralEn(n, "is", "are");
+export const times = (a: number, b: number) => (a / b).toLocaleString("en-US", { maximumFractionDigits: 1 });
+export const list = (...x: (string | false | null | undefined | 0)[]) => x.filter(Boolean).join(" ");
 const geo = (city: string, rest = "") => `/en/turkey/${city}/${rest}`;
 
 /** "A typical 1+1 apartment costs about €98,000, a 2+1 about €163,000." */
-const typical = (c: CityCtx) => {
+export const typical = (c: CityCtx) => {
   const rows = c.layouts.slice(0, 3);
   return rows.length ? `A typical ${rows.map((r, i) => `${r.layout}${i ? "" : " apartment costs"} about ${eur(r.median)}`).join(", a ")}.` : "";
 };
@@ -28,27 +28,27 @@ const spread = (c: CityCtx) =>
     : "";
 const ones = (c: CityCtx) =>
   c.oneLow && c.oneHigh && `The district matters a lot: a typical 1+1 costs about ${eur(c.oneLow.one!)} ${c.oneLow.in} and about ${eur(c.oneHigh.one!)} ${c.oneHigh.in}.`;
-const meter = (c: CityCtx) => c.flats.avgM2 && `Ready apartments cost ${eur(c.flats.avgM2)} per square metre on average.`;
+export const meter = (c: CityCtx) => c.flats.avgM2 && `Ready apartments cost ${eur(c.flats.avgM2)} per square metre on average.`;
 
-const CHECK_LINKS: [string, string][] = [["How we check a property", R.service("due-diligence")], ["Residence permit through property", R.service("residence-permit")]];
+export const CHECK_LINKS: [string, string][] = [["How we check a property", R.service("due-diligence")], ["Residence permit through property", R.service("residence-permit")]];
 const residence = (closed: boolean, inCity: string) =>
   `Yes, if the price of the home in the title deed (TAPU) is at least $200,000 and you buy it to live in. ${closed ? RESIDENCE_CLOSED_EN : `The address matters too: some neighbourhoods in Turkey are closed to new residence permits for foreigners. That is why we check an address ${inCity} before the deposit.`}`;
-const citizenship = (c: CityCtx, inCity: string) =>
+export const citizenship = (c: CityCtx, inCity: string) =>
   `Yes, if you buy property worth at least $400,000 and do not sell it for three years. Several finished properties can add up to this amount. ${c.st.citizenship ? `The catalogue now has ${propsN(c.st.citizenship)} ${inCity} marked as suitable for citizenship.` : "We will find suitable properties on request."}`;
 const foreigner = (inCity: string) => ({
   q: `Can foreigners buy property ${inCity}?`,
   a: "Yes. Citizens of most countries, including the UK, the US and EU states, can buy a home in Turkey in their own name. Property in military and special zones is not available to foreigners, so the address is checked before the deal. After payment the buyer receives the TAPU, the title deed.",
 });
-const remote = (inCity: string) => ({
+export const remote = (inCity: string) => ({
   q: `Can I buy property ${inCity} without travelling?`,
   a: "Yes. First an AZPO specialist shows you the property on a video call: the rooms, the view, the grounds and the way to the sea. Then the documents are checked, and the deal can be signed with a notarised power of attorney.",
 });
-const installment = (c: CityCtx) => ({
+export const installment = (c: CityCtx) => ({
   q: "Can I pay for an apartment in instalments?",
   a: `Yes, but only with a developer and usually until the building is completed. ${c.flats.projects ? `The catalogue now has ${c.flats.projects} developer ${pluralEn(c.flats.projects, "project", "projects")} with apartments. ` : ""}Each project has its own down payment and term. On the resale market instalments are rare and depend on the seller.`,
 });
 /** The 4% deed fee on a typical 1+1 of the page (or on the middle "from" price where there are only projects). */
-const costs = (c: CityCtx, inCity: string) => {
+export const costs = (c: CityCtx, inCity: string) => {
   const base = c.layouts[0]?.median ?? c.middle;
   return {
     q: `What are the costs of buying an apartment ${inCity} besides the price?`,
