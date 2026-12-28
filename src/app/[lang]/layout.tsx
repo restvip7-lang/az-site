@@ -20,6 +20,7 @@ import { getEurPerUsd } from "@/lib/fx";
 import Consent from "@/components/Consent";
 import { R } from "@/lib/routes";
 import { serviceHref, servicesHere } from "@/lib/services";
+import { openVacancies } from "@/lib/vacancies";
 import { baseFor } from "@/lib/domains";
 import { INDEXABLE, JsonLd, SITE_NAME, organizationLd } from "@/lib/site";
 
@@ -109,6 +110,7 @@ export default async function RootLayout({ children, params }: { children: React
   const services: MenuService[] = servicesHere()
     .filter((s) => s.slug !== "citizenship")
     .map((s) => ({ slug: s.slug, href: serviceHref(s.slug, R), label: s.menu ?? s.name, hint: s.hint ?? "" }));
+  const vacancies = (await openVacancies(lang)).length;
   const eurPerUsd = await getEurPerUsd();
   return (
     <html lang={lang}>
@@ -117,7 +119,7 @@ export default async function RootLayout({ children, params }: { children: React
           {tr("Перейти к содержанию", "Skip to content")}
         </a>
         <RatesSeed eurPerUsd={eurPerUsd} />
-        <Header cities={menu} types={types} picks={picks} projects={projects} services={services} />
+        <Header cities={menu} types={types} picks={picks} projects={projects} services={services} vacancies={vacancies} />
         <main id="main" className="flex-1">{children}</main>
         <Footer />
         <FloatingContact />

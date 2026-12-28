@@ -27,6 +27,10 @@ const SERVICE_ICON: Record<string, string> = {
   "after-sales": "M4 11 12 4l8 7v9H4zM9.5 20v-5h5v5",
   "sell-property": "M3.5 12.5 12 4h7a1 1 0 0 1 1 1v7l-8.5 8.5a1.4 1.4 0 0 1-2 0l-6-6a1.4 1.4 0 0 1 0-2zM16 8.5h.01",
   transfer: "M4 13l2-6h12l2 6v4H4zM4 13h16M6 17v2M18 17v2M7.5 15h.01M16.5 15h.01",
+  about: "M4 21V6l8-3v18M12 9l8 3v9M2.5 21h19M8 9h.01M8 13h.01M8 17h.01M16 15h.01M16 18h.01",
+  team: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.3a3.5 3.5 0 0 1 0 6.4M18.5 15c1.7.9 2.7 2.6 3 5",
+  reviews: "M4 5h16v11h-8l-4.5 4v-4H4zM12 7.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z",
+  careers: "M3.5 8h17v11.5h-17zM9 8V5h6v3M3.5 13h17M12 12v2",
 };
 
 export function ServiceIcon({ slug, className = "" }: { slug: string; className?: string }) {
@@ -78,23 +82,39 @@ const panel =
   "invisible absolute inset-x-0 top-full -mt-px translate-y-1 opacity-0 transition-[opacity,translate,visibility] duration-200 ease-out motion-reduce:transition-none";
 const colLink = "flex items-baseline justify-between gap-3 py-1 text-[15px] text-ink transition-colors hover:text-brand-500";
 const showMenu = "group-focus-within/menu:visible group-focus-within/menu:translate-y-0 group-focus-within/menu:opacity-100 group-hover/menu:visible group-hover/menu:translate-y-0 group-hover/menu:opacity-100";
+const showCo = "group-focus-within/co:visible group-focus-within/co:translate-y-0 group-focus-within/co:opacity-100 group-hover/co:visible group-hover/co:translate-y-0 group-hover/co:opacity-100";
 const showSvc = "group-focus-within/svc:visible group-focus-within/svc:translate-y-0 group-focus-within/svc:opacity-100 group-hover/svc:visible group-hover/svc:translate-y-0 group-hover/svc:opacity-100";
+
+/** An entry of the services and company panels: icon, name and a short hint. */
+function PanelTile({ slug, href, label, hint, current }: MenuService & { current: boolean }) {
+  return (
+    <li>
+      <Link href={href} aria-current={current ? "page" : undefined} className="group/s flex h-full items-start gap-3 rounded-[16px] p-3 transition-colors hover:bg-sand">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-sand text-brand-500 transition-colors group-hover/s:bg-brand-500 group-hover/s:text-white"><ServiceIcon slug={slug} /></span>
+        <span>
+          <span className="block font-bold leading-snug text-ink transition-colors group-hover/s:text-brand-500">{label}</span>
+          {hint && <span className="mt-0.5 block text-sm leading-snug text-muted-ink">{hint}</span>}
+        </span>
+      </Link>
+    </li>
+  );
+}
 
 /**
  * Two rows, as on the sites of large agencies: a thin brand strip with the offices, phone and messengers
  * (desktop only), then the white menu without arrows. "Купить" opens a full-width panel with cities,
  * areas, property types and ready-made collections. On a phone: logo, favourites, WhatsApp and the menu.
  */
-export default function Header({ cities, types, picks, projects, services }: { cities: MenuCity[]; types: MenuType[]; picks: MenuPick[]; projects: number; services: MenuService[] }) {
+export default function Header({ cities, types, picks, projects, services, vacancies }: { cities: MenuCity[]; types: MenuType[]; picks: MenuPick[]; projects: number; services: MenuService[]; vacancies: number }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   // A desktop panel opens on hover and focus; after a click on its link (or Esc) it stays shut until the pointer leaves.
-  const [shut, setShut] = useState<"menu" | "svc" | null>(null);
-  const close = (g: "menu" | "svc") => {
+  const [shut, setShut] = useState<"menu" | "svc" | "co" | null>(null);
+  const close = (g: "menu" | "svc" | "co") => {
     setShut(g);
     (document.activeElement as HTMLElement | null)?.blur();
   };
-  const dropdown = (g: "menu" | "svc") => ({
+  const dropdown = (g: "menu" | "svc" | "co") => ({
     onClick: (e: React.MouseEvent) => { if ((e.target as HTMLElement).closest("a")) close(g); },
     onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Escape") close(g); },
     onMouseLeave: () => setShut(null),
@@ -108,8 +128,13 @@ export default function Header({ cities, types, picks, projects, services }: { c
     { href: R.complexes, label: t("Новостройки", "New builds") },
     { href: R.service("citizenship"), label: t("Гражданство", "Citizenship") },
   ];
+  const COMPANY: MenuService[] = [
+    { slug: "about", href: R.about, label: t("О компании", "About us"), hint: t("Кто мы и как работаем", "Who we are and how we work") },
+    { slug: "team", href: R.team, label: t("Команда", "Team"), hint: t("Специалисты и их контакты", "Our people and their contacts") },
+    { slug: "reviews", href: R.reviews, label: t("Отзывы", "Reviews"), hint: t("Истории клиентов и оценки на картах", "Client stories and map ratings") },
+    { slug: "careers", href: R.careers, label: t("Вакансии", "Careers"), hint: vacancies ? t(`Открыто: ${vacancies}`, `Open now: ${vacancies}`) : t("Можно прислать резюме", "Send us your CV") },
+  ];
   const NAV_END = [
-    { href: R.about, label: t("О компании", "About us") },
     ...(en ? [] : [{ href: R.blog, label: "Блог" }]),
     { href: R.contacts, label: t("Контакты", "Contacts") },
   ];
@@ -188,17 +213,7 @@ export default function Header({ cities, types, picks, projects, services }: { c
                   <div>
                     <p className={colTitle}>{t("Услуги AZPO", "AZPO services")}</p>
                     <ul className="grid grid-cols-2 gap-1 xl:grid-cols-4">
-                      {services.map((sv) => (
-                        <li key={sv.href}>
-                          <Link href={sv.href} aria-current={active(sv.href) ? "page" : undefined} className="group/s flex h-full items-start gap-3 rounded-[16px] p-3 transition-colors hover:bg-sand">
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-sand text-brand-500 transition-colors group-hover/s:bg-brand-500 group-hover/s:text-white"><ServiceIcon slug={sv.slug} /></span>
-                            <span>
-                              <span className="block font-bold leading-snug text-ink transition-colors group-hover/s:text-brand-500">{sv.label}</span>
-                              {sv.hint && <span className="mt-0.5 block text-sm leading-snug text-muted-ink">{sv.hint}</span>}
-                            </span>
-                          </Link>
-                        </li>
-                      ))}
+                      {services.map((sv) => <PanelTile key={sv.href} {...sv} current={active(sv.href)} />)}
                     </ul>
                     <div className="mt-4 flex gap-6 border-t border-line px-3 pt-4 text-[15px] font-bold">
                       <Link href={R.services} className="text-brand-500 transition-colors hover:text-brand-700">{t("Все услуги →", "All services →")}</Link>
@@ -211,6 +226,27 @@ export default function Header({ cities, types, picks, projects, services }: { c
                     <span className="absolute inset-x-4 bottom-4 text-white">
                       <span className="block text-xs font-bold uppercase tracking-[0.18em] text-white/80">{t("Mercedes · лицензия", "Mercedes · licensed")}</span>
                       <span className="mt-1 block text-lg font-bold leading-tight">{t("VIP-трансфер из аэропорта →", "VIP airport transfer →")}</span>
+                    </span>
+                  </Link>
+                </div>
+              </div>
+            </div>
+            <div className="group/co flex h-full items-center" {...dropdown("co")}>
+              <Link href={R.about} aria-haspopup="true" aria-current={COMPANY.some((c) => active(c.href)) ? "page" : undefined} className={navLink}>{t("О компании", "About us")}</Link>
+              <div className={`${panel} ${shut === "co" ? "" : showCo}`}>
+                <div className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)_300px] gap-8 rounded-b-[30px] border-t border-line bg-white px-6 py-7 shadow-[0_30px_50px_-30px_rgb(22_52_87/0.45)] 2xl:px-[50px]">
+                  <div>
+                    <p className={colTitle}>{t("Компания", "Company")}</p>
+                    <ul className="grid max-w-3xl grid-cols-2 gap-1">
+                      {COMPANY.map((c) => <PanelTile key={c.href} {...c} current={active(c.href)} />)}
+                    </ul>
+                  </div>
+                  <Link href={R.contacts} className="group/promo relative h-full min-h-[180px] overflow-hidden rounded-[20px]">
+                    <Image src="/img/about/branch/antalya/antalya-1.webp" alt="" fill sizes="300px" className="object-cover transition-transform duration-500 group-hover/promo:scale-105" />
+                    <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,rgb(14_32_56/0.85))]" />
+                    <span className="absolute inset-x-4 bottom-4 text-white">
+                      <span className="block text-xs font-bold uppercase tracking-[0.18em] text-white/80">{t("Алания · Анталия", "Alanya · Antalya")}</span>
+                      <span className="mt-1 block text-lg font-bold leading-tight">{t("Приходите в офис →", "Visit our offices →")}</span>
                     </span>
                   </Link>
                 </div>
@@ -241,7 +277,7 @@ export default function Header({ cities, types, picks, projects, services }: { c
           <div id="mobile-menu" className="fixed inset-x-0 bottom-0 top-16 z-40 flex animate-fade flex-col overflow-y-auto bg-white px-4 pb-24 pt-4 lg:hidden">
             <IdSearch onDone={() => setOpen(false)} />
             <nav aria-label={t("Мобильное меню", "Mobile menu")} className="mt-2 flex flex-col divide-y divide-line">
-              {[{ href: R.sale, label: t("Купить", "Buy") }, ...NAV, { href: R.services, label: t("Услуги", "Services") }, ...NAV_END].map((n) => (
+              {[{ href: R.sale, label: t("Купить", "Buy") }, ...NAV, { href: R.services, label: t("Услуги", "Services") }, COMPANY[0], ...NAV_END].map((n) => (
                 <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined} className="flex items-center justify-between py-3.5 text-[17px] font-bold text-ink aria-[current=page]:text-brand-500">
                   {n.label}
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden className="text-brand-500"><path d="m9 6 6 6-6 6" /></svg>
@@ -251,6 +287,16 @@ export default function Header({ cities, types, picks, projects, services }: { c
             <p className={`${colTitle} mt-5`}>{t("Услуги", "Services")}</p>
             <ul className="grid grid-cols-2 gap-2">
               {services.map((sv) => (
+                <li key={sv.href}>
+                  <Link href={sv.href} className="flex h-full items-center gap-2.5 rounded-[16px] bg-sand px-3 py-2.5 text-sm font-bold leading-snug text-ink">
+                    <ServiceIcon slug={sv.slug} className="h-[18px] w-[18px] shrink-0 text-brand-500" />{sv.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className={`${colTitle} mt-5`}>{t("Компания", "Company")}</p>
+            <ul className="grid grid-cols-2 gap-2">
+              {COMPANY.slice(1).map((sv) => (
                 <li key={sv.href}>
                   <Link href={sv.href} className="flex h-full items-center gap-2.5 rounded-[16px] bg-sand px-3 py-2.5 text-sm font-bold leading-snug text-ink">
                     <ServiceIcon slug={sv.slug} className="h-[18px] w-[18px] shrink-0 text-brand-500" />{sv.label}
