@@ -17,6 +17,9 @@ describe("citizenship example", () => {
     expect(e.min / 400_000).toBeGreaterThan(0.02);
     expect(e.max / 400_000).toBeLessThan(0.05);
   });
+  it("puts every row into one group of the drawing", () => {
+    for (const t of [CITIZENSHIP.ru, CITIZENSHIP.en]) expect(t.COST_GROUPS.flatMap(([, keys]) => keys).sort()).toEqual(e.rows.map((r) => r.key).sort());
+  });
   it("names every row in both languages", () => {
     for (const { key } of e.rows) for (const t of [CITIZENSHIP.ru, CITIZENSHIP.en]) expect(t.COSTS[key][0]).toBeTruthy();
   });

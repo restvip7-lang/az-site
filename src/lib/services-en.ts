@@ -51,7 +51,7 @@ export const SERVICES_EN: Record<string, Partial<ServiceDef>> = {
       },
       {
         id: "compare",
-        h: "Three residence permits for investors compared",
+        h: "Residence permits for 2, 3 and 5 years compared",
         head: ["", "Through property", "Under Decision No. 11994", "While citizenship is processed"],
         rows: [
           ["Amount", "from $200,000", "from $150,000 or from $200,000", "from $400,000 in property"],

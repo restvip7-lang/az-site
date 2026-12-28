@@ -50,10 +50,10 @@ const RU = {
     { t: "Жизнь без продления ВНЖ", d: "Гражданство бессрочно даёт право жить в стране: не нужны ни карта, ни страховка для неё." },
   ],
   WAYS: [
-    ["По происхождению", "если мать или отец граждане Турции. Само рождение в Турции гражданства не даёт"],
-    ["После 5 лет жизни в Турции", "без долгих выездов, с доходом и знанием турецкого"],
-    ["Через брак", "не раньше чем через 3 года брака с гражданином Турции"],
-    ["За инвестиции", "без срока проживания и без экзамена по языку"],
+    { h: "За инвестиции", d: "Без срока проживания и без экзамена по языку.", months: 8, label: "от 8 месяцев до паспорта" },
+    { h: "Через брак с гражданином Турции", months: 36, label: "3 года до заявления" },
+    { h: "После 5 лет жизни в Турции", d: "Без долгих выездов, с доходом и знанием турецкого.", months: 60, label: "5 лет до заявления" },
+    { h: "По происхождению", d: "Если мать или отец граждане Турции. Само рождение в Турции гражданства не даёт." },
   ],
   INVEST: [
     "Недвижимость от $400 000",
@@ -66,18 +66,16 @@ const RU = {
   ],
   FIT: {
     yes: [
-      "Цена в ТАПУ и сумма платежей не меньше $400 000 каждая",
-      "Квартира или другое помещение с отдельным ТАПУ либо участок с построенным домом",
-      "Несколько готовых объектов: их суммы складываются",
-      "Объект целиком записан на инвестора",
-      "Строящаяся квартира, если вся сумма в одном договоре у нотариуса и оплачена заранее",
+      ["Квартира", "или другое помещение с отдельным ТАПУ"],
+      ["Дом с участком", "земля и построенный на ней дом"],
+      ["Несколько объектов", "готовые: их суммы складываются"],
+      ["Строящаяся квартира", "вся сумма в одном договоре у нотариуса и оплачена заранее"],
     ],
     no: [
-      "Пустой участок и сельскохозяйственная земля",
-      "Доля в объекте, даже если второй владелец ваш супруг",
-      "Недвижимость, которая записана на иностранца",
-      "Вторичное жильё, которое иностранец продал турецкому владельцу меньше трёх лет назад",
-      "Объект, по которому гражданство уже получали",
+      ["Пустая земля", "участок без дома и сельхозземля"],
+      ["Доля в объекте", "даже если второй владелец ваш супруг"],
+      ["Объект иностранца", "или проданный им турецкому владельцу меньше трёх лет назад"],
+      ["Уже использован", "по этому объекту гражданство получали раньше"],
     ],
   },
   STEPS: [
@@ -90,12 +88,12 @@ const RU = {
     ["Заявление на гражданство", "Документы подаёте лично в службу гражданства. Окончательное решение принимает Президент Турции."],
   ],
   DOCS: [
-    "Загранпаспорт с переводом",
-    "Свидетельства о рождении, браке или разводе с заверенным переводом",
-    "Справка об отсутствии судимости не старше 6 месяцев",
-    "Справка о соответствии и карта ВНЖ",
-    "Анкета Vat-4 с вашей подписью",
-    "Квитанция за заявление: 135,45 ₺ за каждого человека в 2026 году",
+    ["Загранпаспорт", "с заверенным переводом"],
+    ["Семейные свидетельства", "о рождении, браке или разводе, с заверенным переводом"],
+    ["Справка об отсутствии судимости", "не старше 6 месяцев"],
+    ["Справка о соответствии и карта ВНЖ", "вы получите их на шагах 5 и 6"],
+    ["Анкета Vat-4", "с вашей подписью"],
+    ["Квитанция за заявление", "135,45 ₺ за каждого человека в 2026 году"],
   ],
   COSTS: {
     deed: ["Сбор за ТАПУ", "2%, если вы платите свою половину, 4%, если платите за обе стороны"],
@@ -108,6 +106,14 @@ const RU = {
     utilities: ["Вода и электричество на ваше имя", "договоры и депозиты"],
     people: ["Карты ВНЖ и заявления на гражданство", "на троих, без пошлины за ВНЖ"],
   } satisfies Record<ExampleKey, [string, string]>,
+  /** The same costs in five groups, for the drawing. */
+  COST_GROUPS: [
+    ["Сбор за ТАПУ: 2% за себя или 4% за обе стороны", ["deed"]],
+    ["Кадастр, оценка и справка банка", ["office", "valuation", "certificate"]],
+    ["Вода, электричество и страховка", ["utilities", "dask"]],
+    ["Переводчик и нотариус", ["translator", "papers"]],
+    ["Карты ВНЖ и заявления на троих", ["people"]],
+  ] as [string, ExampleKey[]][],
   FAQ: [
     ["Как быстро можно получить гражданство Турции?", `Гражданство за инвестиции самый быстрый путь. ${CITIZEN_TERM_RU} Общий порядок требует 5 лет жизни в Турции, а через брак подать заявление можно через 3 года.`],
     ["Сколько стоит гражданство Турции за недвижимость?", "Главная сумма, от $400 000, остаётся в вашей недвижимости. Сверх цены платят сбор за ТАПУ, услуги кадастра, оценку, обмен валюты и переводы: обычно это 2–5% цены. Подробный пример есть выше на этой странице."],
@@ -126,7 +132,7 @@ const RU = {
   ],
 };
 
-export type CitizenshipTexts = typeof RU;
+export type CitizenshipTexts = Omit<typeof RU, "WAYS"> & { WAYS: { h: string; d?: string; months?: number; label?: string }[] };
 
 const EN: CitizenshipTexts = {
   EXPERT_POINTS: [
@@ -146,10 +152,10 @@ const EN: CitizenshipTexts = {
     { t: "No permits to renew", d: "Citizenship gives the right to live in the country for good: no residence card and no insurance for it." },
   ],
   WAYS: [
-    ["By descent", "if your mother or father is a Turkish citizen. Being born in Turkey does not give citizenship by itself"],
-    ["After 5 years of living in Turkey", "without long absences, with an income and some Turkish"],
-    ["Through marriage", "no sooner than after 3 years of marriage to a Turkish citizen"],
-    ["By investment", "with no residence period and no language exam"],
+    { h: "By investment", d: "With no residence period and no language exam.", months: 8, label: "from 8 months to a passport" },
+    { h: "Through marriage to a Turkish citizen", months: 36, label: "3 years before you apply" },
+    { h: "After 5 years of living in Turkey", d: "Without long absences, with an income and some Turkish.", months: 60, label: "5 years before you apply" },
+    { h: "By descent", d: "If your mother or father is a Turkish citizen. Being born in Turkey does not give citizenship by itself." },
   ],
   INVEST: [
     "Property from $400,000",
@@ -162,18 +168,16 @@ const EN: CitizenshipTexts = {
   ],
   FIT: {
     yes: [
-      "The deed price and the payments are each at least $400,000",
-      "An apartment or another unit with its own title deed, or a plot with a building on it",
-      "Several finished properties: their amounts are added up",
-      "The whole property is registered to the investor",
-      "An apartment under construction, if the whole amount is in one notarised contract and paid in advance",
+      ["Apartment", "or another unit with its own title deed"],
+      ["House with land", "a plot and the building on it"],
+      ["Several properties", "finished ones: their amounts are added up"],
+      ["Under construction", "the whole amount in one notarised contract, paid in advance"],
     ],
     no: [
-      "Empty plots and agricultural land",
-      "A share in a property, even if the other owner is your spouse",
-      "Property registered to a foreigner",
-      "A resale home that a foreigner sold to a Turkish owner less than three years ago",
-      "A property that has already been used for citizenship",
+      ["Empty land", "a plot without a building, agricultural land"],
+      ["A share", "even if the other owner is your spouse"],
+      ["Owned by a foreigner", "or sold by one to a Turkish owner less than three years ago"],
+      ["Already used", "someone has got citizenship through this property"],
     ],
   },
   STEPS: [
@@ -186,12 +190,12 @@ const EN: CitizenshipTexts = {
     ["Citizenship application", "You file the documents with the citizenship office in person. The President of Turkey makes the final decision."],
   ],
   DOCS: [
-    "Passport with a translation",
-    "Birth, marriage or divorce certificates with a certified translation",
-    "A criminal record certificate no older than 6 months",
-    "The certificate of conformity and the residence card",
-    "Form Vat-4 with your signature",
-    "The receipt for the application: TRY 135.45 per person in 2026",
+    ["Passport", "with a certified translation"],
+    ["Family certificates", "birth, marriage or divorce, with a certified translation"],
+    ["Criminal record certificate", "no older than 6 months"],
+    ["Certificate of conformity and residence card", "you get them at steps 5 and 6"],
+    ["Form Vat-4", "with your signature"],
+    ["Receipt for the application", "TRY 135.45 per person in 2026"],
   ],
   COSTS: {
     deed: ["Title deed fee", "2% if you pay your own half, 4% if you pay for both sides"],
@@ -204,6 +208,13 @@ const EN: CitizenshipTexts = {
     utilities: ["Water and electricity in your name", "contracts and deposits"],
     people: ["Residence cards and citizenship applications", "for three people, without the residence fee"],
   },
+  COST_GROUPS: [
+    ["Title deed fee: 2% for yourself or 4% for both sides", ["deed"]],
+    ["Land registry, valuation and the bank certificate", ["office", "valuation", "certificate"]],
+    ["Water, electricity and insurance", ["utilities", "dask"]],
+    ["Interpreter and notary", ["translator", "papers"]],
+    ["Residence cards and applications for three", ["people"]],
+  ],
   FAQ: [
     ["How quickly can I get Turkish citizenship?", `Citizenship by investment is the fastest route. ${CITIZEN_TERM_EN} The general route requires 5 years of living in Turkey, and through marriage you can apply after 3 years.`],
     ["How much does Turkish citizenship by investment cost?", "The main amount, from $400,000, stays in your property. On top of the price you pay the title deed fee, land registry services, the valuation, currency exchange and translations: usually 2–5% of the price. There is a detailed example above on this page."],
@@ -222,4 +233,4 @@ const EN: CitizenshipTexts = {
   ],
 };
 
-export const CITIZENSHIP = { ru: RU, en: EN };
+export const CITIZENSHIP: Record<"ru" | "en", CitizenshipTexts> = { ru: RU, en: EN };

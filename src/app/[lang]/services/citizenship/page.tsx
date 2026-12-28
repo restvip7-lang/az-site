@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import LeadForm from "@/components/LeadForm";
-import { Arrow, Check, SectionHead } from "@/components/ui";
+import { Arrow, SectionHead } from "@/components/ui";
 import { listingPath } from "@/lib/catalog";
 import { alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
@@ -11,6 +11,8 @@ import { JsonLd } from "@/lib/site";
 import { SERVICE_BY_SLUG, serviceLd } from "@/lib/services";
 import { seoFor, withSeo } from "@/lib/admin/seo";
 import { Breadcrumbs, InfoTable, RulesSources } from "@/components/catalog-blocks";
+import { Art, type ArtName } from "@/components/art";
+import { CitizenPath, CostPicture, FamilyDeed, FitTiles, Folded, Papers, ProofSum, Route, WaitBars, type Tile } from "@/components/infographic";
 import { PageJumps } from "@/components/city-page";
 import { CITIZEN_TERM_EN, CITIZEN_TERM_RU, RULES_CHECKED, citizenshipSources } from "@/lib/legal";
 import { CITIZENSHIP, EXAMPLE, citizenshipExample, usdRange } from "@/lib/citizenship";
@@ -36,6 +38,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   setLang((await params).lang);
   return withSeo(meta(), await seoFor(R.service("citizenship")));
 }
+
+// Pictures for the texts of lib/citizenship.ts, in their order.
+const GIVES_ART: ArtName[] = ["family", "study", "work", "insurance", "key", "passport"];
+const YES_ART: ArtName[] = ["flat", "villa", "several", "build"];
+const NO_ART: ArtName[] = ["plot", "share", "foreign", "used"];
+const STEPS_ART: ArtName[] = ["check", "valuation", "exchange", "deed", "certificate", "card", "visit"];
+const DOCS_ART: ArtName[] = ["abroad", "family", "clean", "certificate", "form", "receipt"];
+const tiles = (items: string[][], art: ArtName[]): Tile[] => items.map(([t, d], i) => ({ t, d, art: art[i] }));
 
 const orbit = () => [
   { t: tr("Получить паспорт?", "Get a passport?"), href: "#form-consul", a: -62 },
@@ -66,22 +76,19 @@ const faqLd = (faq: string[][]) => ({
   mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
 });
 
-function Bullet() {
-  return (
-    <span aria-hidden className="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-500/50">
-      <span className="h-2 w-2 rounded-full bg-brand-500" />
-    </span>
-  );
-}
-
 export default async function Citizenship({ params }: Props) {
   setLang((await params).lang);
   const en = isEn();
-  const { EXPERT_POINTS, GIVES, WAYS, INVEST, FIT, STEPS, DOCS, COSTS, FAQ } = glueAll(CITIZENSHIP[en ? "en" : "ru"]);
+  const { EXPERT_POINTS, GIVES, WAYS, INVEST, FIT, STEPS, DOCS, COSTS, COST_GROUPS, FAQ } = glueAll(CITIZENSHIP[en ? "en" : "ru"]);
   const EXPERTS = en ? EXPERTS_EN : EXPERTS_RU;
   const { rates, live } = await perEur();
   const example = citizenshipExample(rates);
   const usd = (r: { min: number; max: number }) => glue(`≈ ${usdRange(r.min, r.max, en)}`);
+  const groups = COST_GROUPS.map(([h, keys]) => {
+    const rows = example.rows.filter((r) => keys.includes(r.key));
+    const [min, max] = [rows.reduce((n, r) => n + r.min, 0), rows.reduce((n, r) => n + r.max, 0)];
+    return { h, min, max, text: usd({ min, max }) };
+  });
   const FOR_CITIZENSHIP = forCitizenship();
   return (
     <div className="overflow-x-clip">
@@ -135,6 +142,7 @@ export default async function Citizenship({ params }: Props) {
       <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
         <PageJumps
           items={[
+            ["path", tr("Сроки", "Timeline")],
             ["fit", tr("Какой объект подходит", "Which property qualifies")],
             ["steps", tr("Как оформить", "How to apply")],
             ["documents", tr("Документы", "Documents")],
@@ -143,6 +151,12 @@ export default async function Citizenship({ params }: Props) {
           ]}
         />
       </div>
+
+      {/* ───────────── The whole path in one picture ───────────── */}
+      <section id="path" className="mx-auto max-w-7xl scroll-mt-28 px-4 pt-12 sm:px-6 lg:pt-16">
+        <SectionHead title={tr("От покупки квартиры до паспорта Турции", "From buying an apartment to a Turkish passport")} sub={tr("Квартира остаётся вашей, через 3 года её можно продать", "The apartment stays yours, and you can sell it after 3 years")} />
+        <CitizenPath />
+      </section>
 
       {/* ───────────── Expert selection ───────────── */}
       <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 pt-20 sm:px-6 lg:grid-cols-2 lg:pt-28" aria-labelledby="expert-selection">
@@ -177,7 +191,7 @@ export default async function Citizenship({ params }: Props) {
         </h2>
         <div className="mt-12 grid items-center gap-4 lg:grid-cols-[1fr_1.15fr_1fr] lg:gap-6">
           <div className="order-2 grid gap-4 lg:order-1">
-            {GIVES.slice(0, 3).map((g) => <GiveCard key={g.t} {...g} />)}
+            {GIVES.slice(0, 3).map((g, i) => <GiveCard key={g.t} {...g} art={GIVES_ART[i]} />)}
           </div>
           <div className="relative order-1 mx-auto aspect-[1400/966] w-full max-w-[560px] lg:order-2">
             <Image src="/citizenship/azpo-sign.webp" alt="" fill sizes="(max-width: 1024px) 90vw, 480px" className="object-contain" />
@@ -186,7 +200,7 @@ export default async function Citizenship({ params }: Props) {
             </div>
           </div>
           <div className="order-3 grid gap-4">
-            {GIVES.slice(3).map((g) => <GiveCard key={g.t} {...g} />)}
+            {GIVES.slice(3).map((g, i) => <GiveCard key={g.t} {...g} art={GIVES_ART[i + 3]} />)}
           </div>
         </div>
       </section>
@@ -196,9 +210,7 @@ export default async function Citizenship({ params }: Props) {
         <div className="grid gap-5">
           <div className="hatch rounded-[40px] bg-white/80 p-6 sm:p-8">
             <h3 className="text-xl font-bold text-ink sm:text-2xl">{tr("Как получить гражданство Турции?", "How to get Turkish citizenship?")}</h3>
-            <ul className="mt-5 space-y-3 text-ink/85">
-              {WAYS.map(([w, d]) => <li key={w} className="flex gap-3"><Bullet /><span><b>{w}:</b> {d}.</span></li>)}
-            </ul>
+            <WaitBars ways={WAYS} />
           </div>
           <div className="rounded-[40px] bg-brand-500 p-6 text-white sm:p-8">
             <h3 className="text-xl font-bold sm:text-2xl">{tr("Гражданство через инвестиции", "Citizenship by investment")}</h3>
@@ -223,74 +235,45 @@ export default async function Citizenship({ params }: Props) {
       {/* ───────────── What qualifies ───────────── */}
       <section id="fit" className="mx-auto max-w-7xl scroll-mt-28 px-4 pt-24 sm:px-6 lg:pt-32">
         <SectionHead title={tr("Какая недвижимость подходит для гражданства", "Which property qualifies for citizenship")} sub={tr("По правилам земельного кадастра Турции (TKGM)", "Under the rules of the Turkish land registry (TKGM)")} />
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div className="rounded-[32px] bg-white p-6 ring-1 ring-brand-500/10 sm:p-8">
-            <h3 className="text-xl font-bold text-brand-500">{tr("Подходит", "Qualifies")}</h3>
-            <ul className="mt-4 space-y-3">
-              {FIT.yes.map((t) => (
-                <li key={t} className="flex gap-3 text-ink/85">
-                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px] bg-brand-500 text-white [&_svg]:h-3.5 [&_svg]:w-3.5"><Check /></span>
-                  {t}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="rounded-[32px] bg-sand p-6 sm:p-8">
-            <h3 className="text-xl font-bold text-ink">{tr("Не подходит", "Does not qualify")}</h3>
-            <ul className="mt-4 space-y-3">
-              {FIT.no.map((t) => (
-                <li key={t} className="flex gap-3 text-ink/85">
-                  <span aria-hidden className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px] bg-white text-lg font-bold leading-none text-ink/60">×</span>
-                  {t}
-                </li>
-              ))}
-            </ul>
-          </div>
+        <ProofSum />
+        <FitTiles yes={tiles(FIT.yes, YES_ART)} no={tiles(FIT.no, NO_ART)} />
+        <div className="pt-16 sm:pt-20">
+          <SectionHead title={tr("На кого записывать квартиру", "Whose name goes in the deed")} />
+          <FamilyDeed kind="citizenship" />
         </div>
       </section>
 
       {/* ───────────── Steps and papers ───────────── */}
       <section id="steps" className="mx-auto max-w-7xl scroll-mt-28 px-4 pt-24 sm:px-6 lg:pt-32">
         <SectionHead title={tr("Как получить гражданство Турции за недвижимость", "How to get Turkish citizenship by buying property")} sub={tr(CITIZEN_TERM_RU, CITIZEN_TERM_EN)} />
-        <ol className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-          {STEPS.map(([h, d], i) => (
-            <li key={h} className="reveal flex gap-4 rounded-[24px] bg-white p-5 ring-1 ring-brand-500/8 sm:block sm:rounded-[28px] sm:p-6">
-              <span className="w-6 shrink-0 text-3xl font-bold tabular-nums leading-none tracking-tight text-sky sm:text-4xl">{i + 1}</span>
-              <div>
-                <h3 className="text-lg font-bold leading-snug text-ink sm:mt-4">{h}</h3>
-                <p className="mt-1.5 text-pretty text-[15px] leading-relaxed text-ink/70 sm:mt-2">{d}</p>
-              </div>
-            </li>
-          ))}
-          <li id="documents" className="scroll-mt-28 rounded-[28px] bg-brand-700 p-6 text-white sm:col-span-2 lg:col-span-4">
-            <h3 className="text-lg font-bold">{tr("Документы для гражданства", "Documents for citizenship")}</h3>
-            <ul className="mt-4 grid gap-x-8 gap-y-2.5 text-[15px] leading-relaxed text-white/90 sm:grid-cols-2 lg:grid-cols-3">
-              {DOCS.map((t) => <li key={t} className="flex gap-2.5"><span aria-hidden className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-sky" />{t}</li>)}
-            </ul>
-          </li>
-        </ol>
+        <Route four steps={STEPS} art={STEPS_ART} finish={{ art: "passport", t: tr("Паспорт Турции", "Turkish passport"), d: tr("вам, супругу и детям до 18 лет", "for you, your spouse and children under 18") }} />
+        <div id="documents" className="scroll-mt-28 pt-16 sm:pt-20">
+          <SectionHead title={tr("Документы для гражданства", "Documents for citizenship")} />
+          <Papers items={DOCS} art={DOCS_ART} />
+        </div>
       </section>
 
       {/* ───────────── Example of the costs ───────────── */}
       <section id="cost" className="mx-auto max-w-4xl scroll-mt-28 px-4 pt-24 sm:px-6 lg:pt-32">
         <SectionHead title={glue(tr("Сколько стоит гражданство Турции: пример на $400 000", "How much Turkish citizenship costs: an example for $400,000"))} />
-        <InfoTable
-          sums
-          rows={[
-            [<Cost key="p" t={tr("Квартира, цена в ТАПУ", "Apartment, the deed price")} d={tr("остаётся вашей собственностью", "it stays your property")} />, `$${EXAMPLE.price.toLocaleString(en ? "en-US" : "ru-RU")}`],
-            ...example.rows.map((r) => [<Cost key={r.key} t={COSTS[r.key][0]} d={COSTS[r.key][1]} />, usd(r)]),
-          ]}
-          total={[tr("Итого сверх цены", "Total on top of the price"), usd(example)]}
-          note={
-            <>
-              {tr(
-                `Пример для готовой квартиры 100 м² и семьи из трёх человек. Тарифы 2026 года, лиры пересчитаны в доллары по курсу ${live ? "на сегодня" : `на ${date(COSTS_CHECKED)}`}. Сюда не входят пошлина за ВНЖ (она зависит от гражданства), перевод семейных документов и услуги агентства и юриста: эти суммы назовём до задатка. `,
-                `An example for a finished 100 m² apartment and a family of three. Tariffs of 2026, lira converted to dollars at ${live ? "today's rate" : `the rate of ${date(COSTS_CHECKED)}`}. It does not include the residence permit fee (it depends on your citizenship), translations of family documents and the services of the agency and a lawyer: we name these amounts before the deposit. `,
-              )}
-              <Link href={R.guidePage("costs")} className="font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500">{tr("Посчитать расходы для своей цены", "Work out the costs for your price")}</Link>
-            </>
-          }
-        />
+        <CostPicture price={EXAMPLE.price} priceText={`$${EXAMPLE.price.toLocaleString(en ? "en-US" : "ru-RU")}`} extra={example.max} extraText={usd(example)} rows={groups} />
+        <Folded open={tr("Все расходы таблицей", "All the costs in a table")}>
+          <InfoTable
+            sums
+            rows={[
+              [<Cost key="p" t={tr("Квартира, цена в ТАПУ", "Apartment, the deed price")} d={tr("остаётся вашей собственностью", "it stays your property")} />, `$${EXAMPLE.price.toLocaleString(en ? "en-US" : "ru-RU")}`],
+              ...example.rows.map((r) => [<Cost key={r.key} t={COSTS[r.key][0]} d={COSTS[r.key][1]} />, usd(r)]),
+            ]}
+            total={[tr("Итого сверх цены", "Total on top of the price"), usd(example)]}
+          />
+        </Folded>
+        <p className="mt-4 text-pretty text-sm leading-relaxed text-slate-600">
+          {tr(
+            `Пример для готовой квартиры 100 м² и семьи из трёх человек. Тарифы 2026 года, лиры пересчитаны в доллары по курсу ${live ? "на сегодня" : `на ${date(COSTS_CHECKED)}`}. Сюда не входят пошлина за ВНЖ (она зависит от гражданства), перевод семейных документов и услуги агентства и юриста: эти суммы назовём до задатка. `,
+            `An example for a finished 100 m² apartment and a family of three. Tariffs of 2026, lira converted to dollars at ${live ? "today's rate" : `the rate of ${date(COSTS_CHECKED)}`}. It does not include the residence permit fee (it depends on your citizenship), translations of family documents and the services of the agency and a lawyer: we name these amounts before the deposit. `,
+          )}
+          <Link href={R.guidePage("costs")} className="font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500">{tr("Посчитать расходы для своей цены", "Work out the costs for your price")}</Link>
+        </p>
       </section>
 
       {/* ───────────── Expert opinion ───────────── */}
@@ -359,11 +342,14 @@ export default async function Citizenship({ params }: Props) {
   );
 }
 
-function GiveCard({ t, d }: { t: string; d: string }) {
+function GiveCard({ t, d, art }: { t: string; d: string; art: ArtName }) {
   return (
-    <div className="reveal rounded-[20px] bg-white/80 p-5 ring-1 ring-white backdrop-blur">
-      <h3 className="font-bold text-brand-500 sm:text-lg">{t}</h3>
-      <p className="mt-1 text-ink/80">{d}</p>
+    <div className="reveal flex items-center gap-4 rounded-[20px] bg-white/80 p-5 ring-1 ring-white backdrop-blur">
+      <Art name={art} size={60} />
+      <div>
+        <h3 className="font-bold leading-snug text-brand-500 sm:text-lg">{t}</h3>
+        <p className="mt-1 text-[15px] leading-snug text-ink/80">{d}</p>
+      </div>
     </div>
   );
 }
