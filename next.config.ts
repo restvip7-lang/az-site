@@ -33,7 +33,8 @@ const nextConfig: NextConfig = {
   // Fonts and the photo that the share-image routes read from disk at runtime.
   outputFileTracingIncludes: {
     "/api/og/[file]": ["./src/fonts/og/**", "./public/img/dest/**"],
-    "/api/pdf/[file]": ["./src/fonts/og/**"],
+    // pdfkit loads its standard fonts by a computed path, so the tracer misses them.
+    "/api/pdf/[file]": ["./src/fonts/og/**", "./node_modules/pdfkit/js/standard-fonts/**"],
     "/[lang]/opengraph-image": ["./src/fonts/og/**", "./public/img/dest/istanbul.webp"],
     // The image route reads our own pictures from disk (see src/app/api/img/route.ts).
     "/api/img": ["./public/img/**", "./public/brand/**", "./public/citizenship/**"],
