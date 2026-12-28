@@ -20,6 +20,6 @@ export default function Price({ value, currency, approx = false }: { value: numb
   if (v === null) return <span key={cur} className={`${tick} inline-block`}>{approx && value ? "≈\u00a0" : ""}{formatPrice(value, currency, lang)}</span>;
   const text = new Intl.NumberFormat(lang === "en" ? "en-US" : "ru-RU", { style: "currency", currency: cur, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 }).format(v);
   const src = cur === "EUR" || cur === "USD" ? (lang === "en" ? "At the ECB rate" : "По курсу ЕЦБ") : lang === "en" ? "At the Bank of Russia rate" : "По курсу ЦБ РФ";
-  const title = `${src}. ${lang === "en" ? "Listed price" : "Цена объекта"}: ${formatPrice(value, currency, lang)}`;
+  const title = `${src}. ${lang === "en" ? "Listed price" : "Исходная цена"}: ${formatPrice(value, currency, lang)}`;
   return <span key={cur} title={title} className={`${tick} inline-block`}>≈&nbsp;{text}</span>;
 }

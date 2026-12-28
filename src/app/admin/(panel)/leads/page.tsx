@@ -6,6 +6,7 @@ import { headOf } from "@/lib/offices";
 import PageHead from "@/components/admin/PageHead";
 import Tabs from "@/components/admin/Tabs";
 import { leadToCrmAction, setLeadStatusAction } from "../../actions";
+import { confirmText, readBooking } from "@/lib/transfer-booking";
 import { adminFmt, adminT } from "@/lib/admin/i18n/server";
 import type { T } from "@/lib/admin/i18n";
 import { channel, type LeadSource } from "@/lib/lead-source";
@@ -26,6 +27,14 @@ function Source({ s, t }: { s?: LeadSource | null; t: T }) {
       {first && first !== last && <p className="text-xs text-slate-500">{t("Первый заход: {0}", [first])}</p>}
     </>
   );
+}
+
+/** Opens WhatsApp with the answer to a transfer booking already written, in the client's language. */
+function ConfirmBooking({ r, t }: { r: LeadRow; t: T }) {
+  const booking = r.status === "spam" ? null : readBooking(r);
+  if (!booking) return null;
+  const text = confirmText(r.name, booking, r.lang?.slice(0, 2) === "en");
+  return <a href={`https://wa.me/${r.phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener" className="adm-btn adm-btn-ghost mt-2 px-3 py-1.5 text-xs">{t("Подтвердить бронь в WhatsApp")}</a>;
 }
 
 /** The lead in Bitrix24: a link to its deal, why it is not there yet, or a button to send it. */
@@ -103,6 +112,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
                     <a href={`tel:${r.phone.replace(/[^\d+]/g, "")}`} className="tabular-nums text-brand-500 hover:underline">{r.phone}</a>
                     {" · "}
                     <a href={`https://wa.me/${r.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener" className="text-brand-500 hover:underline">WhatsApp</a>
+                    <ConfirmBooking r={r} t={t} />
                   </td>
                   <td className="max-w-xs text-sm">
                     {r.context && <p>{r.context}</p>}

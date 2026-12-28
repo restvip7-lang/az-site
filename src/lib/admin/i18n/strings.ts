@@ -144,6 +144,7 @@ export const STRINGS: [string, string, string][] = [
   ["Здесь пусто.", "Burası boş.", "Nothing here."],
   ["Заявок пока нет.", "Henüz talep yok.", "No leads yet."],
   ["Имя и телефон", "Ad ve telefon", "Name and phone"],
+  ["Подтвердить бронь в WhatsApp", "Rezervasyonu WhatsApp'tan onayla", "Confirm the booking on WhatsApp"],
   ["Интересует", "İlgilendiği", "Interested in"],
   ["Статус заявки {0}", "{0} talebinin durumu", "Status of the lead from {0}"],
   ["Журнал", "Kayıtlar", "Journal"],
