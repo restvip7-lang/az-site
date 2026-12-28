@@ -12,14 +12,13 @@ const fetchToken = () =>
     .then((j: { token?: string } | null) => j?.token ?? null)
     .catch(() => null);
 
-export function useLeadPost() {
+/** Sends a form with its ticket: `post` makes the request with the ticket it is given. */
+export function useTicketPost() {
   const token = useRef<Promise<string | null> | null>(null);
   useEffect(() => {
     token.current = fetchToken();
   }, []);
-  return useCallback(async (body: Record<string, unknown>) => {
-    const post = (t: string | null) =>
-      fetch("/api/lead/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, source: readSource(), token: t }) });
+  return useCallback(async (post: (token: string | null) => Promise<Response>) => {
     let t = (await token.current) ?? null;
     if (!t) {
       t = await fetchToken();
@@ -29,12 +28,23 @@ export function useLeadPost() {
     if (res.status === 403) {
       const j = (await res.clone().json().catch(() => null)) as { code?: string } | null;
       if (j?.code === "stale") {
-        const fresh = await fetchToken();
+        t = await fetchToken();
         await new Promise((r) => setTimeout(r, FORM_MIN_MS));
-        res = await post(fresh);
+        res = await post(t);
       }
     }
-    token.current = fetchToken(); // the next request from this page needs its own ticket
+    // The next request from this page needs its own ticket. One that was refused (a wrong file, say) is sent again with
+    // the same ticket: a new one would make the correction look faster than a person.
+    token.current = res.ok ? fetchToken() : Promise.resolve(t);
     return res;
   }, []);
+}
+
+export function useLeadPost() {
+  const send = useTicketPost();
+  return useCallback(
+    (body: Record<string, unknown>) =>
+      send((token) => fetch("/api/lead/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, source: readSource(), token }) })),
+    [send],
+  );
 }

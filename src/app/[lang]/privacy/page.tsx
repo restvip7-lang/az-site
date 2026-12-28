@@ -25,6 +25,7 @@ const SECTIONS: [string, string[]][] = [
   ]],
   ["2. Какие данные мы получаем", [
     "Из форм на сайте: имя, номер телефона, текст сообщения и объект или услуга, о которых вы спрашиваете.",
+    "Из формы на странице «Вакансии»: имя, телефон, почта, текст о себе и файл резюме.",
     "Технические данные: адрес страницы, с которой отправлена заявка, и обезличенный хеш IP-адреса для защиты от спама (сам IP-адрес не хранится).",
     "Откуда вы пришли на сайт: рекламные метки (UTM), номер клика по рекламе, адрес сайта, с которого был переход. Эти сведения сохраняются вместе с заявкой, чтобы понимать, какая реклама работает.",
     "При вашем согласии на cookies — данные Яндекс Метрики, Google Analytics и пикселя VK Рекламы: действия на сайте, запись сеанса (Вебвизор), сведения об устройстве и браузере, номер посетителя в этих счётчиках (он тоже сохраняется с заявкой).",
@@ -32,6 +33,7 @@ const SECTIONS: [string, string[]][] = [
   ]],
   ["3. Зачем", [
     "Чтобы связаться с вами по заявке, подобрать недвижимость и сопровождать сделку.",
+    "Чтобы рассмотреть отклик на вакансию и пригласить на собеседование.",
     "Чтобы улучшать сайт и понимать, какие страницы полезны.",
     "Мы не продаём данные и не используем их для рассылок без отдельного согласия.",
   ]],
@@ -45,6 +47,7 @@ const SECTIONS: [string, string[]][] = [
   ]],
   ["6. Сколько храним", [
     "Заявки — до 3 лет после последнего общения, затем удаляем или обезличиваем.",
+    "Отклики на вакансии и резюме: 12 месяцев со дня отправки, затем они удаляются с сайта автоматически.",
     "Данные Яндекс Метрики, Google Analytics и VK Рекламы — по правилам Яндекса, Google и VK, не дольше срока, указанного в настройках счётчиков. Сведения о том, откуда вы пришли, хранятся вместе с заявкой.",
   ]],
   ["7. Ваши права", [
@@ -63,6 +66,7 @@ const SECTIONS_EN: [string, string[]][] = [
   ]],
   ["2. What data we receive", [
     "From the forms on the site: your name, phone number, the text of your message and the property or service you are asking about.",
+    "From the form on the Careers page: your name, phone, e-mail, a few words about you and your CV file.",
     "Technical data: the address of the page the request was sent from, and an anonymised hash of the IP address to protect against spam (the IP address itself is not stored).",
     "Where you came from: advertising tags (UTM), the ad click number, and the address of the site that linked to us. These are kept with your request so we know which advertising works.",
     "If you accept cookies: Yandex Metrica, Google Analytics and VK Ads pixel data, meaning actions on the site, session recording (Webvisor), device and browser details, and your visitor number in these counters (also kept with your request).",
@@ -70,6 +74,7 @@ const SECTIONS_EN: [string, string[]][] = [
   ]],
   ["3. Why", [
     "To contact you about your request, find property and support the deal.",
+    "To consider your job application and invite you to an interview.",
     "To improve the site and understand which pages are useful.",
     "We do not sell data and do not use it for mailings without separate consent.",
   ]],
@@ -83,6 +88,7 @@ const SECTIONS_EN: [string, string[]][] = [
   ]],
   ["6. How long we keep it", [
     "Requests: up to 3 years after our last contact, after which we delete or anonymise them.",
+    "Job applications and CVs: 12 months from the day they are sent, after which they are deleted from the site automatically.",
     "Yandex Metrica, Google Analytics and VK Ads data: under Yandex's, Google's and VK's rules, no longer than the period set in the counters' settings. Where you came from is kept with your request.",
   ]],
   ["7. Your rights", [
@@ -107,7 +113,7 @@ export default async function Privacy({ params }: Props) {
           {paras.map((p) => <p key={p} className="mt-3 text-pretty leading-relaxed text-slate-700">{p}</p>)}
         </section>
       ))}
-      <p className="mt-12 text-xs text-slate-500">{tr("Редакция от 25 декабря 2026 г.", "Version of 25 December 2026.")}</p>
+      <p className="mt-12 text-xs text-slate-500">{tr("Редакция от 28 декабря 2026 г.", "Version of 28 December 2026.")}</p>
     </div>
   );
 }

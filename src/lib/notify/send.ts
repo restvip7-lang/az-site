@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { getSecret } from "@/lib/admin/secrets";
 import { notifySettings } from "@/lib/admin/settings";
 import type { Card } from "@/lib/lead-card";
+import { JOBS_EMAIL } from "@/lib/careers";
 import { sendCard, sendTelegram, type SentCard } from "./telegram";
 import { EVENTS, isEmail, type NotifyEvent, type NotifySettings, type Recipient } from "./types";
 
@@ -99,18 +100,26 @@ async function log(event: string, r: Pick<Recipient, "channel" | "address">, sen
   }
 }
 
-async function deliver(s: NotifySettings, token: string | null, r: Pick<Recipient, "channel" | "address">, subject: string, text: string, card?: Card): Promise<Sent> {
+/** What Telegram gets instead of the text: a card, or a shorter text without personal data. */
+interface ForTelegram { card?: Card; short?: string }
+
+async function deliver(s: NotifySettings, token: string | null, r: Pick<Recipient, "channel" | "address">, subject: string, text: string, tg: ForTelegram = {}): Promise<Sent> {
   if (r.channel === "telegram") {
     if (!token) return { ok: false, error: "Нет токена Telegram-бота: блок «Telegram-бот» на странице уведомлений." };
-    if (card) return sendCard(token, r.address, card);
-    return sendTelegram(token, r.address, `${subject}\n\n${text}`);
+    if (tg.card) return sendCard(token, r.address, tg.card);
+    return sendTelegram(token, r.address, `${subject}\n\n${tg.short ?? text}`);
   }
   return sendEmail(s.mail, r.address, subject, text);
 }
 
-/** Who gets this event: the recipients ticked for it, or, while none are set up, the hosting's lead chat and mailboxes. */
+/**
+ * Who gets this event: the recipients ticked for it, or, while none are set up, the hosting's lead chat and mailboxes.
+ * Applications for a job with nobody ticked go to the company's mailbox for them, never to a chat by themselves.
+ */
 export function recipientsFor(s: NotifySettings, event: NotifyEvent): Pick<Recipient, "channel" | "address">[] {
-  if (s.recipients.length || event !== "lead") return s.recipients.filter((r) => r.on && r.events.includes(event));
+  const ticked = s.recipients.filter((r) => r.on && r.events.includes(event));
+  if (event === "job" && !ticked.length) return [{ channel: "email", address: JOBS_EMAIL }];
+  if (s.recipients.length || event !== "lead") return ticked;
   const chat = process.env.TELEGRAM_CHAT_ID?.trim();
   const mails = (process.env.LEAD_MAIL_TO ?? "").split(/[\s,;]+/).filter(isEmail);
   return [
@@ -119,8 +128,8 @@ export function recipientsFor(s: NotifySettings, event: NotifyEvent): Pick<Recip
   ];
 }
 
-/** Sends one event to everyone who gets it. card: how it looks in Telegram, when it is more than text. Returns how many got it. */
-export async function notify(event: NotifyEvent, subject: string, text: string, card?: Card): Promise<{ sent: number; failed: number; cards: SentCard[] }> {
+/** Sends one event to everyone who gets it. tg: what Telegram gets, when it is not the same text. Returns how many got it. */
+export async function notify(event: NotifyEvent, subject: string, text: string, tg?: ForTelegram): Promise<{ sent: number; failed: number; cards: SentCard[] }> {
   try {
     const s = await notifySettings();
     const to = recipientsFor(s, event);
@@ -128,7 +137,7 @@ export async function notify(event: NotifyEvent, subject: string, text: string, 
     const token = to.some((r) => r.channel === "telegram") ? await getSecret("telegram_token") : null;
     const results = await Promise.all(
       to.map(async (r) => {
-        const sent = await deliver(s, token, r, subject, text, card);
+        const sent = await deliver(s, token, r, subject, text, tg);
         await log(event, r, sent);
         return sent;
       }),

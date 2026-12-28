@@ -59,12 +59,12 @@ const LINK = /(?:https?:\/\/|www\.)\S+|(?<![@\w.\/-])[a-z0-9-]+\.(?:com|ru|net|o
 const CODE = /<\s*\/?\s*[a-z]+[^>]*>|\[url|\[link/i;
 const ADS = /(casino|viagra|porn|backlinks?|seo[- ]?(?:services|продвижение)|казино|ставки на спорт|продвижение сайт|раскрутк[аи] сайт)/iu;
 
-/** Why a lead looks like a bot's or an advert, or null. Such a lead is kept under «Спам», never thrown away. */
-export function spamReason(lead: LeadInput): string | null {
+/** Why a lead looks like a bot's or an advert, or null. Such a lead is kept under «Спам», never thrown away. links: how many its message may have. */
+export function spamReason(lead: LeadInput, links = 1): string | null {
   const all = [lead.name, lead.message ?? "", lead.context ?? ""].join(" ");
   if (CODE.test(all)) return "Код или разметка в тексте заявки";
   if ((lead.name.match(LINK) ?? []).length > 0) return "Ссылка в имени";
-  if ((lead.message?.match(LINK) ?? []).length > 1) return "Несколько ссылок в сообщении";
+  if ((lead.message?.match(LINK) ?? []).length > links) return "Несколько ссылок в сообщении";
   if (ADS.test(all)) return "Похоже на рекламную рассылку";
   return null;
 }
@@ -155,7 +155,7 @@ export async function notifyLead(id: number, adminUrl: string) {
       who && `Ответственный: ${who}`,
       `\nВсе заявки: ${adminUrl}`,
     ].filter(Boolean).join("\n");
-    const { sent, cards } = await notify("lead", leadSubject(id, lead), text, leadCard(lead, s));
+    const { sent, cards } = await notify("lead", leadSubject(id, lead), text, { card: leadCard(lead, s) });
     const sql = await db();
     // Changed while the card was on its way (Bitrix24 took the lead): the card is redrawn.
     if (sent) await sql`update leads set notified = true, cards = ${sql.json(cards as never)}, cards_stale = (crm_deal is not null) where id = ${id}`;

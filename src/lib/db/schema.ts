@@ -465,4 +465,55 @@ export const MIGRATIONS: Migration[] = [
     add column if not exists cards_stale boolean not null default false;
   create index if not exists leads_crm_wait on leads (crm_next) where crm_state = 'wait';
   `,
+  // 26: vacancies, edited in the admin, and the applications to them. A résumé is kept in the row itself: the photo
+  // folder is public, and here it is saved, backed up and deleted together with the application.
+  `
+  create table if not exists vacancies (
+    id serial primary key,
+    slug text not null unique,
+    status text not null default 'draft' check (status in ('draft', 'open', 'closed')),
+    office text not null default 'alanya' check (office in ('alanya', 'antalya', 'both')),
+    employment text not null default 'full' check (employment in ('full', 'part', 'contract', 'intern')),
+    title text not null,
+    title_en text not null default '',
+    schedule text not null default '',
+    schedule_en text not null default '',
+    salary text not null default '',
+    salary_en text not null default '',
+    intro text not null default '',
+    intro_en text not null default '',
+    duties text not null default '',
+    duties_en text not null default '',
+    wanted text not null default '',
+    wanted_en text not null default '',
+    terms text not null default '',
+    terms_en text not null default '',
+    published_at timestamptz,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+  );
+  create table if not exists applications (
+    id bigserial primary key,
+    created_at timestamptz not null default now(),
+    vacancy_id int references vacancies(id) on delete set null,
+    vacancy text not null default '',
+    name text not null,
+    phone text not null,
+    email text,
+    message text,
+    lang text,
+    status text not null default 'new' check (status in ('new', 'in_work', 'hired', 'refused', 'spam')),
+    flag text,
+    notified boolean not null default false,
+    consent text not null,
+    ip_hash text,
+    nonce text,
+    file_name text,
+    file_type text,
+    file_size int,
+    file bytea
+  );
+  create unique index if not exists applications_nonce on applications (nonce) where nonce is not null;
+  create index if not exists applications_at on applications (created_at desc);
+  `,
 ];

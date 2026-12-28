@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Image from "next/image";
 import BranchTabs from "@/components/BranchTabs";
 import { SectionHead } from "@/components/ui";
@@ -229,6 +230,13 @@ export default async function About({ params }: Props) {
             </li>
           ); })}
         </ul>
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-[28px] bg-white p-6 sm:p-8">
+          <div>
+            <p className="text-xl font-bold tracking-tight text-ink sm:text-2xl">{tr("Хотите работать с нами?", "Want to work with us?")}</p>
+            <p className="mt-1 text-pretty text-slate-600">{tr("Посмотрите вакансии в Алании и Анталии или пришлите резюме.", "See the vacancies in Alanya and Antalya or send your CV.")}</p>
+          </div>
+          <Link href={R.careers} className="btn btn-primary">{tr("Вакансии", "Careers")}</Link>
+        </div>
       </section>
     </div>
   );

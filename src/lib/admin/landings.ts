@@ -42,6 +42,7 @@ function sitePages(): Landing[] {
     page(r.about, "О компании"),
     page(r.team, "Команда"),
     page(r.member(LEADER_SLUG), "Руководитель компании"),
+    page(r.careers, "Вакансии"),
     page(r.reviews, "Отзывы"),
     page(r.contacts, "Контакты"),
     page(blogPath(), "Блог"),

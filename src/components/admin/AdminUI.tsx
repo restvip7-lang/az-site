@@ -120,6 +120,12 @@ const NAV: NavItem[] = [
   },
   { href: "/admin/team/", label: "Команда на сайте", area: "team" },
   {
+    href: "/admin/careers/", label: "Вакансии", area: "careers", children: [
+      { href: "/admin/careers/", label: "Все вакансии" },
+      { href: "/admin/careers/applications/", label: "Отклики" },
+    ],
+  },
+  {
     href: "/admin/seo/", label: "SEO", area: "seo", children: [
       { href: "/admin/seo/", label: "Посадочные страницы" },
       { href: "/admin/seo/texts/", label: "Свои тексты" },

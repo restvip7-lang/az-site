@@ -16,7 +16,7 @@ import { LANGS } from "@/lib/langs";
 const TOP_LEVEL: string[] = [...LANGS, "admin", "sitemaps"];
 const OLD = "_old";
 /** The site's own pages under /ru/ and /en/ (folders of src/app/[lang]); any other path there is an old or unknown URL. */
-export const PAGES = ["about", "blog", "contacts", "faq", "favorites", "privacy", "property-turkey", "reviews", "services", "team", "transfer", "turkey"];
+export const PAGES = ["about", "blog", "careers", "contacts", "faq", "favorites", "privacy", "property-turkey", "reviews", "services", "team", "transfer", "turkey"];
 
 const FILTER_PARAMS = ["price_from", "price_to", "rooms", "sort", "view", "q", "cur", "area_from", "area_to"];
 

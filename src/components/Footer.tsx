@@ -24,6 +24,7 @@ const buyer = (): [string, string][] => [
 const company = (): [string, string][] => [
   [R.about, tr("О компании", "About us")],
   [R.team, tr("Команда", "Team")],
+  [R.careers, tr("Вакансии", "Careers")],
   [R.reviews, tr("Отзывы клиентов", "Client reviews")],
   ...(isEn() ? [] : ([[R.blog, "Блог"]] as [string, string][])),
   [R.contacts, tr("Контакты", "Contacts")],

@@ -21,11 +21,14 @@ export default async function Dashboard() {
     (select count(*) from articles where not published)::int as articles_draft,
     (select count(*) from seo_pages)::int as seo,
     (select count(*) from redirects)::int as redirects,
-    (select count(*) from leads where status = 'new')::int as leads_new`;
+    (select count(*) from leads where status = 'new')::int as leads_new,
+    (select count(*) from applications where status = 'new')::int as applications_new,
+    (select count(*) from vacancies where status = 'open')::int as vacancies_open`;
   const tiles = ([
     ["/admin/leads/", t("Новых заявок"), c.leads_new, t("с форм сайта"), "leads"],
     ["/admin/objects/", t("Объекты на сайте"), c.objects_live, t("черновиков: {0}", [c.objects_draft]), "objects"],
     ["/admin/articles/", t("Статьи на сайте"), c.articles_live, t("черновиков: {0}", [c.articles_draft]), "articles"],
+    ["/admin/careers/applications/", t("Новых откликов"), c.applications_new, t("вакансий на сайте: {0}", [c.vacancies_open]), "careers"],
     ["/admin/seo/", t("Страниц с SEO-текстами"), c.seo, "title, description, H1", "seo"],
     ["/admin/redirects/", t("Редиректов"), c.redirects, t("старые адреса → новые"), "redirects"],
   ] as [string, string, number, string, Area][]).filter((t) => canSee(me, t[4]));
@@ -35,7 +38,7 @@ export default async function Dashboard() {
       {!storageHost() && (
         <p className="mb-6 rounded-[18px_6px_18px_6px] bg-amber-50 px-5 py-4 text-sm font-bold text-amber-900">{t("Хранилище фото не подключено: загрузка фотографий не заработает, пока в Vercel не появятся SUPABASE_URL и SUPABASE_SERVICE_ROLE_KEY.")}</p>
       )}
-      <ul className={`grid gap-4 sm:grid-cols-2 ${tiles.length > 2 ? "xl:grid-cols-5" : "xl:grid-cols-3"}`}>
+      <ul className={`grid gap-4 sm:grid-cols-2 ${tiles.length > 2 ? "lg:grid-cols-3 2xl:grid-cols-6" : "xl:grid-cols-3"}`}>
         {tiles.map(([href, label, n, sub]) => (
           <li key={href}>
             <Link href={href} className="adm-card block transition-shadow duration-200 hover:shadow-[0_1px_2px_rgb(22_52_87/0.06),0_24px_48px_-28px_rgb(22_52_87/0.7)]">

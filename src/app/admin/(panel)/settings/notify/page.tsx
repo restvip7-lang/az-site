@@ -17,7 +17,7 @@ export async function generateMetadata() {
 }
 export const dynamic = "force-dynamic";
 
-const EVENT_LOG: Record<string, string> = { lead: "Заявка", news: "Новость", security: "Безопасность", test: "Проверка" };
+const EVENT_LOG: Record<string, string> = { lead: "Заявка", job: "Отклик", news: "Новость", security: "Безопасность", test: "Проверка" };
 const chip = "peer-checked:bg-brand-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-sky";
 
 async function SecretState({ info, what }: { info: SecretInfo; what: string }) {
