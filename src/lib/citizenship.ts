@@ -36,6 +36,7 @@ const RU = {
   EXPERT_POINTS: [
     "Работаем в Турции с 2003 года",
     "Офисы в Алании и Анталии",
+    "Свой юрист в офисе",
     "Проверка объекта и документов до задатка",
     "Свой трансфер на показы и на сделку",
     "Обслуживание после покупки",
@@ -131,6 +132,7 @@ const EN: CitizenshipTexts = {
   EXPERT_POINTS: [
     "Working in Turkey since 2003",
     "Offices in Alanya and Antalya",
+    "Our own lawyer in the office",
     "Property and documents checked before the deposit",
     "Our own transfer to viewings and the deal",
     "Service after the purchase",
