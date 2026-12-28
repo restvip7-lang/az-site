@@ -17,20 +17,22 @@ export const langList = (m: Member, en: boolean) => {
 };
 export const waHref = (phone: string) => `https://wa.me/${phone.replace(/\D/g, "")}`;
 
-// Languages and work WhatsApp of the sales team (from Anuar, 22.12.2026), by photo slug.
+// Languages and work WhatsApp of the team (from Anuar, 22 and 28.12.2026), by photo slug.
 // The team below is the starting list of the admin's «Команда на сайте» (DB step 24) and the site's fallback without a database.
 const CONTACT: Record<string, Pick<Member, "langs" | "phone">> = {
   "nataliya-yudakova": { langs: ["ru"], phone: "+90 539 594 31 49" },
   "elena-miroshnik": { langs: ["ru", "tr"], phone: "+90 532 391 16 58" },
-  "bahtiyar-akif": { langs: ["ru", "tr"], phone: "+90 538 011 62 85" },
+  "bahtiyar-akif": { langs: ["ru", "tr", "en"], phone: "+90 538 011 62 85" },
   "hayri-yildirim": { langs: ["tr"], phone: "+90 538 011 63 26" },
-  muslim: { langs: ["ru", "tr", "ce"], phone: "+90 539 617 51 55" },
+  muslim: { langs: ["ru", "tr", "ce", "en"], phone: "+90 539 617 51 55" },
+  "magomed-ozdomirov": { langs: ["ru", "tr", "ce"] },
+  "abdullah-dursun": { langs: ["ru", "tr"] },
 };
 
-// The office each person works in (from Anuar, 28.12.2026), by photo slug; edited later in the admin.
+// Whose office page each person is on (from Anuar, 28.12.2026), by photo slug; edited later in the admin.
 const OFFICE_OF: Record<string, Office> = {
-  "nataliya-yudakova": "alanya", "elena-miroshnik": "alanya", "grigory-lazarev": "alanya", "hayri-yildirim": "alanya", umut: "alanya", "cafer-duran": "alanya", sule: "alanya", "andrey-kasimov": "alanya",
-  "bahtiyar-akif": "antalya", muslim: "antalya", "abdullah-dursun": "antalya", "magomed-ozdomirov": "antalya", ogu: "antalya", empty: "antalya", isa: "antalya",
+  "nataliya-yudakova": "alanya", "elena-miroshnik": "alanya", "hayri-yildirim": "alanya", umut: "alanya", "cafer-duran": "alanya", sule: "alanya", "andrey-kasimov": "alanya",
+  "bahtiyar-akif": "antalya", muslim: "antalya", "abdullah-dursun": "antalya", "magomed-ozdomirov": "antalya", "grigory-lazarev": "antalya",
 };
 
 export const TEAM: Member[] = [
@@ -42,7 +44,7 @@ export const TEAM: Member[] = [
   ["Елена Мирошник", "Эксперт по недвижимости", "elena-miroshnik", "Elena Miroshnik", "Property expert"],
   ["Джафер Дуран", "Специалист по послепродажному обслуживанию", "cafer-duran", "Cafer Duran", "After-sales specialist"],
   ["Андрей Касимов", "Видеооператор", "andrey-kasimov", "Andrey Kasimov", "Videographer"],
-  ["Абдулла Дурсун", "Водитель", "abdullah-dursun", "Abdullah Dursun", "Driver"],
+  ["Абдулла Дурсун", "Послепродажный сервис", "abdullah-dursun", "Abdullah Dursun", "After-sales service"],
   ["Бахтияр Акиф", "Руководитель отдела продаж в Анталии", "bahtiyar-akif", "Bahtiyar Akif", "Head of sales in Antalya"],
   ["Григорий Лазарев", "Эксперт по недвижимости", "grigory-lazarev", "Grigory Lazarev", "Property expert"],
   ["Муслим Шаруддин", "Директор офиса в Анталии", "muslim", "Muslim Sharuddin", "Director of the Antalya office"],

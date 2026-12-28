@@ -16,7 +16,8 @@ describe("office named in a text", () => {
 });
 
 describe("offices of the starting team", () => {
-  it("knows the office of everyone but the owner", () => {
-    expect(teamSeed().filter((m) => !seedOffice(m.photo)).map((m) => m.name)).toEqual(["Расул Чечен"]);
+  it("puts people on the pages of their offices", () => {
+    expect(teamSeed().filter((m) => seedOffice(m.photo) === "alanya")).toHaveLength(7);
+    expect(teamSeed().filter((m) => seedOffice(m.photo) === "antalya").map((m) => m.name)).toEqual(["Абдулла Дурсун", "Бахтияр Акиф", "Григорий Лазарев", "Муслим Шаруддин", "Магомед Оздомиров"]);
   });
 });

@@ -40,9 +40,9 @@ export async function getTeam(): Promise<TeamMember[]> {
   return rows.map(toMember);
 }
 
-/** The people of an office: its heads, then the property experts, then everyone else. */
+/** The people of an office: its director, the head of sales, the property experts, then everyone else. */
 export async function officeTeam(office: Office): Promise<TeamMember[]> {
-  const rank = (m: TeamMember) => (m.leader || /директор|руковод/i.test(m.role) ? 0 : /эксперт/i.test(m.role) ? 1 : 2);
+  const rank = (m: TeamMember) => (m.leader || /директор/i.test(m.role) ? 0 : /руковод/i.test(m.role) ? 1 : /эксперт/i.test(m.role) ? 2 : 3);
   return (await getTeam()).filter((m) => m.photo && (m.office === office || m.office === "both")).sort((a, b) => rank(a) - rank(b));
 }
 
