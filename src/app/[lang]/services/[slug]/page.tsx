@@ -7,6 +7,7 @@ import { CONTACTS } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
 import { isEn, setLang, tr } from "@/lib/lang";
+import { photoOg } from "@/lib/og-default";
 import { OWN_PAGE, SERVICES, SERVICE_BY_SLUG, serviceHref, serviceLd, servicesHere } from "@/lib/services";
 import { JsonLd } from "@/lib/site";
 import { seoFor, withSeo } from "@/lib/admin/seo";
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: { absolute: `${s.title} | AZPO Estate` },
       description: s.description,
       alternates: alternates(url, s.ruOnly ? ["ru"] : undefined),
-      openGraph: { title: s.title, description: s.description, url, images: [s.photo] },
+      openGraph: { title: s.title, description: s.description, url, images: [photoOg(s.photo)] },
     },
     await seoFor(url),
   );
