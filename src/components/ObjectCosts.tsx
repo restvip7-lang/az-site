@@ -3,13 +3,17 @@ import { COST_NAMES } from "@/lib/guide/cost-names";
 import { purchaseCosts, roundEstimate, upkeep } from "@/lib/guide/costs";
 import { isEn, tr } from "@/lib/lang";
 import { R } from "@/lib/routes";
+import AskButton from "./AskButton";
 import Price from "./Price";
 
 /**
  * What this very object costs to buy and to keep: the price with the paperwork on top, then the monthly fee and the
  * yearly payments. The same amounts as in the buyer's guide, counted for the price and the area of the object.
  */
-export default function ObjectCosts({ price, listed, area, isNew, from, aidat, tryPerEur, alanya, className }: {
+export default function ObjectCosts({ id, title, price, listed, area, isNew, from, aidat, tryPerEur, alanya, className }: {
+  id: number;
+  /** The name of the object, for the request. */
+  title: string;
   /** Euros. */
   price: number;
   /** The price as it is listed. */
@@ -101,11 +105,18 @@ export default function ObjectCosts({ price, listed, area, isNew, from, aidat, t
         </div>
       </details>
 
-      <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
-        <a href="#lead" className={link}>{tr("Получить точную смету", "Get an exact estimate")}</a>
+      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px]">
+        <AskButton
+          className="btn btn-primary max-sm:w-full"
+          title={tr("Точная смета по этому объекту", "Exact estimate for this property")}
+          text={tr("Оставьте телефон: эксперт уточнит айдат дома, налог и расходы на оформление и пришлёт расчёт.", "Leave your phone: the expert will check the building's fee, the tax and the paperwork costs and send you the estimate.")}
+          context={tr(`точная смета расходов, объект ID ${id} (${title})`, `exact estimate of costs, property ID ${id} (${title})`)}
+        >
+          {tr("Получить точную смету", "Get an exact estimate")}
+        </AskButton>
         <Link href={R.guidePage("costs")} className={link}>{tr("Калькулятор расходов", "Cost calculator")}</Link>
         <Link href={R.guidePage("aidat")} className={link}>{tr("Что такое айдат", "What aidat is")}</Link>
-      </p>
+      </div>
     </section>
   );
 }

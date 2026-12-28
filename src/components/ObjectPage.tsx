@@ -16,6 +16,7 @@ import { curLang, isEn, tr } from "@/lib/lang";
 import { sayWhat, whatPath, type AlertWhat } from "@/lib/alert-query";
 import AlertButton from "./AlertButton";
 import Gallery from "./Gallery";
+import AskButton from "./AskButton";
 import { PdfButton, PriceCard, SectionTabs, ShareButton } from "./object-parts";
 import type { Expert } from "./ConsultCard";
 import Badge from "./Badge";
@@ -192,6 +193,8 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
   const instalments = !sold && !!p.price && !p.exclusive && (p.isProject || TYPED_FEATURES.some((f) => (f.slug === "from-developer" || f.slug === "new") && f.test(p)));
   const layouts = p.isProject ? (d.facts.find(([k]) => k === tr("Планировки", "Layouts"))?.[1]?.split(", ").filter(Boolean) ?? []) : [];
   const waText = tr(`Здравствуйте! Интересует объект ID ${p.id}`, `Hello! I am interested in property ID ${p.id}`);
+  /** What the manager sees in a request from this page. */
+  const askAbout = sold ? `похожий на проданный объект ID ${p.id} — ${p.title}` : `просмотр объекта ID ${p.id} — ${p.title}`;
   const h2 = "mb-4 text-xl font-bold text-ink";
   const box = "scroll-mt-36 rounded-[30px] bg-white p-6 sm:p-8";
   const where = p.districtSlug ? districtName(p.districtSlug, p.district) : cityName(p.city);
@@ -263,7 +266,7 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
               {tr("Его уже купили, но похожие предложения есть: они ниже. Оставьте заявку, и специалист AZPO подберёт варианты с такой же планировкой и бюджетом, включая объекты, которых ещё нет на сайте.", "It has already been bought, but there are similar properties below. Leave a request and an AZPO specialist will find options with the same layout and budget, including properties not yet on the website.")}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <a href="#lead" className="btn bg-sky text-ink hover:brightness-110">{tr("Подобрать похожий", "Find a similar one")}</a>
+              <AskButton title={tr("Подберём похожий объект", "We'll find a similar property")} context={askAbout} className="btn bg-sky text-ink hover:brightness-110">{tr("Подобрать похожий", "Find a similar one")}</AskButton>
               <AlertButton path={likePath} filters={likeFilters} place="sold" className="btn border border-white/30 text-white hover:bg-white/10">{tr("Сообщить о похожих", "Notify me of similar ones")}</AlertButton>
               {q.city && <Link href={listingPath({ city: q.city, district: q.district })} className="btn border border-white/30 text-white hover:bg-white/10">{tr("Недвижимость", "Property")}: {q.district ? where : cityName(p.city)}</Link>}
             </div>
@@ -309,7 +312,7 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
             saving={compare ? p.saving : null}
             experts={experts}
             waText={sold ? tr(`Здравствуйте! Ищу объект, похожий на проданный ID ${p.id}`, `Hello! I am looking for a property similar to the sold ID ${p.id}`) : waText}
-            context={sold ? `похожий на проданный объект ID ${p.id} — ${p.title}` : `просмотр объекта ID ${p.id} — ${p.title}`}
+            context={askAbout}
           />
         </div>
 
@@ -394,6 +397,8 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
             {instalments && <div id="instalments" className="scroll-mt-36 [&>section]:mt-0"><InstallmentCalc price={p.price!} currency={p.currency} id={p.id} /></div>}
             {costs && (
               <ObjectCosts
+                id={p.id}
+                title={name}
                 price={p.priceEur!}
                 listed={{ value: p.price!, currency: p.currency }}
                 area={p.area ?? 60}
@@ -444,10 +449,10 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
       {/* Phone: a bar about this object over the site-wide one, with its price and the ways to ask about it. */}
       {!sold && (
         <nav data-own-bar aria-label={tr("Связаться по объекту", "Ask about this property")} className="fixed inset-x-0 bottom-0 z-50 flex items-center gap-2 border-t border-black/5 bg-white px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-16px_rgb(22_52_87/0.5)] lg:hidden">
-          <a href="#lead" className="min-w-0 flex-1">
+          <AskButton title={tr("Запись на просмотр", "Book a viewing")} context={askAbout} className="min-w-0 flex-1 text-left">
             <span className="block truncate text-lg font-bold leading-tight tabular-nums text-brand-500">{p.priceMax ? tr("от ", "from ") : ""}<Price value={p.price} currency={p.currency} /></span>
             <span className="block text-xs text-slate-500">ID {p.id} · {tr("записаться на просмотр", "book a viewing")}</span>
-          </a>
+          </AskButton>
           <JivoChatButton label={tr("Онлайн-чат", "Live chat")} className="h-11 w-11 items-center justify-center rounded-full bg-sand text-brand-500"><ChatIcon /></JivoChatButton>
           <a href={`${CONTACTS.whatsapp}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener" aria-label="WhatsApp" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white"><MessengerIcon name="whatsapp" /></a>
           <a href={CONTACTS.telegram} target="_blank" rel="noopener" aria-label="Telegram" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#2AABEE] text-white"><MessengerIcon name="telegram" /></a>

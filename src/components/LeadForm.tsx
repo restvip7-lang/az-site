@@ -38,10 +38,13 @@ export default function LeadForm({ form, context, dark = false, messengers = CON
     track("form_start", { form });
   };
 
-  const waText = t(
-    `Здравствуйте! Меня зовут ${name}, мой телефон ${phone}.${context ? ` Интересует: ${context}.` : ""}`,
-    `Hello! My name is ${name}, my phone is ${phone}.${context ? ` I'm interested in: ${context}.` : ""}`,
-  );
+  // The messenger can be chosen before the form is filled in: then only what is known is said.
+  const waText = [
+    t("Здравствуйте!", "Hello!"),
+    name.trim() && t(`Меня зовут ${name.trim()}.`, `My name is ${name.trim()}.`),
+    phone.trim() && t(`Мой телефон ${phone.trim()}.`, `My phone is ${phone.trim()}.`),
+    context && t(`Интересует: ${context}.`, `I'm interested in: ${context}.`),
+  ].filter(Boolean).join(" ");
   // The server answers in Russian; English pages show their own text instead.
   const failed = t("Не удалось отправить заявку.", "Couldn't send your request.");
   const waHref = `${messengers.whatsapp}?text=${encodeURIComponent(waText)}`;
