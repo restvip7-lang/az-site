@@ -25,6 +25,7 @@ import { Breadcrumbs } from "./catalog-blocks";
 import InstallmentCalc from "./InstallmentCalc";
 import TrackView from "./TrackView";
 import JivoChatButton from "./JivoChatButton";
+import PriceCompare from "./PriceCompare";
 import { SectionHead } from "./ui";
 
 /** Speech bubble, the same as the dock's «Написать». */
@@ -44,6 +45,10 @@ export type Details = {
   titleEn: string | null;
   /** Sold: the page stays (spec 3.3) with a banner, no price and similar objects first. */
   sold: Date | null;
+  exclusiveWhy: string | null;
+  complex: string | null;
+  market: { area: number; floor: number | null; furnished: boolean; sea: boolean; price: number }[];
+  marketAt: Date | null;
 };
 
 export const typeOf = (p: Property) => TYPES.find((t) => p.types.includes(t.api));
@@ -192,8 +197,10 @@ export default function ObjectPage({ d, all, geo, rates, experts }: { d: Details
     [fact("Мебель", "Furniture") ? tr("Есть", "Yes") : null, tr("мебель", "furniture")],
   ] as [string | null, string][]).filter(([v]) => v).slice(0, 5);
 
+  const compare = !sold && !!p.exclusive && !!p.saving;
   const tabs = [
     d.description && { id: "about", label: tr("Описание", "Description") },
+    compare && { id: "compare", label: tr("Сравнение цен", "Price comparison") },
     { id: "facts", label: tr("Характеристики", "Details") },
     layouts.length > 0 && { id: "layouts", label: tr("Планировки", "Layouts") },
     d.features.length > 0 && { id: "infra", label: tr("Инфраструктура", "Facilities") },
@@ -264,6 +271,7 @@ export default function ObjectPage({ d, all, geo, rates, experts }: { d: Details
             from={!!p.priceMax}
             note={[conv && `≈ ${conv.slice(0, 2).join(" · ")}`, perM2 && `${perM2}/${tr("м²", "m²")}`].filter(Boolean).join(" · ") || null}
             instalments={instalments}
+            saving={compare ? p.saving : null}
             experts={experts}
             waText={sold ? tr(`Здравствуйте! Ищу объект, похожий на проданный ID ${p.id}`, `Hello! I am looking for a property similar to the sold ID ${p.id}`) : waText}
             context={sold ? `похожий на проданный объект ID ${p.id} — ${p.title}` : `просмотр объекта ID ${p.id} — ${p.title}`}
@@ -300,6 +308,7 @@ export default function ObjectPage({ d, all, geo, rates, experts }: { d: Details
                 <Collapsible><div className="max-w-none whitespace-pre-line text-pretty text-[15px] leading-relaxed text-ink/85">{d.description}</div></Collapsible>
               </section>
             )}
+            {!sold && p.exclusive && <PriceCompare p={p} d={d} floor={floor} sea={d.features.includes(tr("Вид на море", "Sea view"))} full={compare} />}
             <section id="facts" aria-labelledby="facts-h" className={box}>
               <h2 id="facts-h" className={h2}>{tr("Характеристики", "Details")}</h2>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">

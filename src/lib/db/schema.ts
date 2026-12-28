@@ -559,4 +559,15 @@ export const MIGRATIONS: Migration[] = [
       await tx`update articles set body = replace(body, ${`](${from})`}, ${`](${to})`}) where strpos(body, ${`](${from})`}) > 0`;
     }
   },
+  // 32: AZPO exclusives: the object's status (a contract with the owner, or bought by AZPO), until when, its complex,
+  // and similar listings of the open market for the price comparison (with the source and the date, for staff only).
+  `
+  alter table objects
+    add column if not exists exclusive text not null default '' check (exclusive in ('', 'contract', 'own')),
+    add column if not exists exclusive_until date,
+    add column if not exists exclusive_why text,
+    add column if not exists complex text,
+    add column if not exists market jsonb not null default '[]',
+    add column if not exists market_at date;
+  `,
 ];

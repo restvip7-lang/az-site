@@ -52,6 +52,26 @@ export interface ObjectRow {
   title_en: string | null;
   description_en: string | null;
   updated_at: Date;
+  /** "contract": only AZPO sells it, by a contract with the owner; "own": AZPO bought it. */
+  exclusive: "" | "contract" | "own";
+  exclusive_until: Date | null;
+  /** Why the price is what it is, in one or two sentences for the buyer. */
+  exclusive_why: string | null;
+  complex: string | null;
+  market: MarketRow[];
+  /** When the market rows were last checked. */
+  market_at: Date | null;
+}
+
+/** A similar listing of the open market. source and url are for staff: the site never shows whose listing it is. */
+export interface MarketRow {
+  area: number;
+  floor: number | null;
+  furnished: boolean;
+  sea: boolean;
+  price: number; // euros
+  source?: string;
+  url?: string;
 }
 
 /** Mark of the objects that came from the old azpo.ru catalogue (they keep their ids there). */
@@ -111,7 +131,7 @@ export async function getObject(id: number) {
 }
 
 /** Columns the catalogue needs (no description: the list is cached and must stay small). */
-export type CatalogueRow = Omit<ObjectRow, "description" | "installments" | "map_url" | "developer" | "updated_at" | "sold_at" | "title_en" | "description_en"> & { photo_count?: number };
+export type CatalogueRow = Omit<ObjectRow, "description" | "exclusive_why" | "exclusive_until" | "installments" | "map_url" | "developer" | "updated_at" | "sold_at" | "title_en" | "description_en"> & { photo_count?: number };
 
 /** Published objects for the catalogue. Throws when the database does not answer: the caller keeps its previous list. */
 export async function catalogueObjects(): Promise<CatalogueRow[]> {
@@ -120,7 +140,7 @@ export async function catalogueObjects(): Promise<CatalogueRow[]> {
     select id, source, published, is_project, title, city, district, types, layouts, bed_min, bed_max, bathrooms, bathrooms_max,
       area, area_max, floor, floors, year, furnished, price, price_max, currency, tags, features, views, heating,
       dist_sea, dist_sea_unit, dist_airport, dist_airport_unit, dist_hospital, dist_hospital_unit, dist_shopping, dist_shopping_unit,
-      photos[1:8] as photos, cardinality(photos) as photo_count, updated_at
+      photos[1:8] as photos, cardinality(photos) as photo_count, updated_at, exclusive, complex, market, market_at
     from objects where published and sold_at is null order by id desc`, 20_000, "admin objects"); // the whole catalogue: some 900 rows
 }
 

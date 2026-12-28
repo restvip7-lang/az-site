@@ -181,8 +181,19 @@ export default function CatalogListing({
     </label>
   );
 
+  const isExclusive = nav.current.feature === "exclusive";
+  const onlyExclusive = isExclusive || tags.includes("exclusive");
+  const exclusiveSwitch = (
+    <button type="button" role="switch" aria-checked={onlyExclusive}
+      onClick={() => (isExclusive ? go(nav.reset) : setParam("tags", (onlyExclusive ? tags.filter((x) => x !== "exclusive") : [...tags, "exclusive"]).join(",")))}
+      className="group inline-flex min-h-11 items-center gap-3 rounded-full bg-sand py-1.5 pl-1.5 pr-4 text-sm font-bold text-ink transition-colors aria-checked:bg-brand-900 aria-checked:text-white">
+      <span aria-hidden className="relative h-7 w-12 shrink-0 rounded-full bg-brand-200 transition-colors duration-200 group-aria-checked:bg-sky"><span className="absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 group-aria-checked:translate-x-5" /></span>
+      <span className="inline-flex items-center gap-1.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="#c9a227" aria-hidden><path d="m12 2 3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L2 9.4l7-.8Z" /></svg>{t("Только эксклюзив AZPO", "AZPO exclusives only")}</span>
+    </button>
+  );
   const panel = (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="sm:col-span-2 lg:hidden">{exclusiveSwitch}</div>
       {select(t("Город", "City"), nav.cities, nav.current.city, t("Вся Турция", "All of Turkey"))}
       {select(t("Район", "Area"), nav.districts, nav.current.district, nav.current.city ? t("Все районы", "All areas") : t("Сначала город", "Choose a city first"), !nav.current.city)}
       {select(t("Тип", "Type"), nav.types, nav.current.type, t("Любой тип", "Any type"))}
@@ -231,9 +242,9 @@ export default function CatalogListing({
           </p>
           <SortSelect lang={lang} value={params.sort} onChange={(v) => setParam("sort", v)} />
         </div>
-        {tags.length > 0 && (
+        {tags.filter((x) => x !== "exclusive").length > 0 && (
           <ul className="mt-3 flex flex-wrap gap-2 lg:order-last" aria-label={t("Дополнительные условия", "Extra conditions")}>
-            {tags.map((tag) => (
+            {tags.filter((x) => x !== "exclusive").map((tag) => (
               <li key={tag}>
                 <button type="button" onClick={() => setParam("tags", tags.filter((x) => x !== tag).join(","))} aria-label={t(`Убрать: ${tagLabel(tag)}`, `Remove: ${tagLabel(tag)}`)} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand-50 px-3 text-[13px] font-bold text-brand-500 ring-1 ring-brand-500/20 hover:ring-brand-500">
                   {tagLabel(tag)}<span aria-hidden className="text-muted-ink">×</span>
@@ -262,9 +273,12 @@ export default function CatalogListing({
           document.body,
         )}
         <div className="mt-4 hidden items-center justify-between gap-4 border-t border-slate-100 pt-4 lg:flex">
-          <p className="text-sm font-bold tabular-nums text-slate-600" aria-live="polite">
-            {loading ? t("Загружаем…", "Loading…") : <span key={count} className={`${tick} inline-block`}>{objects(count, lang)}</span>}
-          </p>
+          <div className="flex items-center gap-5">
+            {exclusiveSwitch}
+            <p className="text-sm font-bold tabular-nums text-slate-600" aria-live="polite">
+              {loading ? t("Загружаем…", "Loading…") : <span key={count} className={`${tick} inline-block`}>{objects(count, lang)}</span>}
+            </p>
+          </div>
           <div className="flex items-center gap-3">
             {filtered && <button type="button" className="text-sm font-bold text-brand-500 underline-offset-4 hover:underline" onClick={reset}>{t("Сбросить фильтры", "Reset filters")}</button>}
             {!complexes && <ViewToggle view={view} lang={lang} />}

@@ -43,6 +43,10 @@ export interface Property {
   /** Price converted to euros, for "до 100 000 €" landings and statistics. */
   priceEur: number | null;
   isProject: boolean;
+  /** AZPO exclusive (set in the admin): by a contract with the owner, or AZPO's own property. */
+  exclusive?: "contract" | "own" | null;
+  /** Euros below the cheapest similar listing of the market, when the comparison is fresh. */
+  saving?: number | null;
   types: string[];
   tags: string[];
   images: string[];
@@ -104,6 +108,18 @@ const EXTRAS: Record<string, string> = {
   "Открытый бассейн": "pool", "Закрытый бассейн": "indoor", "Фитнес": "gym", "Сауна": "sauna", "Хамам": "hamam", "Детская площадка": "kids", "Аквапарк": "aqua",
 };
 
+/** The comparison is shown for this many days after the last check. */
+export const MARKET_DAYS = 45;
+export const MARKET_MIN = 3;
+
+/** Euros below the cheapest similar listing: only with enough fresh listings and a real difference. */
+function savingOf(o: Pick<ObjectRow, "exclusive" | "market" | "market_at" | "price" | "currency">) {
+  if (!o.exclusive || !o.price || o.currency !== "EUR" || (o.market?.length ?? 0) < MARKET_MIN || !o.market_at) return null;
+  if (Date.now() - new Date(o.market_at).getTime() > MARKET_DAYS * 86_400_000) return null;
+  const d = Math.min(...o.market.map((m) => m.price)) - Number(o.price);
+  return d >= Number(o.price) * 0.03 ? Math.round(d / 100) * 100 : null;
+}
+
 /** An object from the admin database in the shape of a catalogue object. */
 export function fromAdmin(o: CatalogueRow | ObjectRow): Property {
   const price = o.price ? Number(o.price) : null;
@@ -129,6 +145,8 @@ export function fromAdmin(o: CatalogueRow | ObjectRow): Property {
     currency: o.currency,
     priceEur: null,
     isProject: o.is_project,
+    exclusive: o.exclusive || null,
+    saving: savingOf(o),
     types: o.types,
     tags: o.tags,
     images: o.photos,
@@ -234,6 +252,10 @@ function detailsFromRow(o: ObjectRow) {
     ].filter((x): x is string => !!x),
     map: o.map_url && /^https?:\/\//.test(o.map_url) ? o.map_url : null,
     sold: o.sold_at,
+    exclusiveWhy: en ? null : o.exclusive_why?.trim() || null,
+    complex: o.complex?.trim() || null,
+    market: (o.market ?? []).map(({ area, floor, furnished, sea, price }) => ({ area, floor, furnished, sea, price })),
+    marketAt: o.market_at,
   };
 }
 

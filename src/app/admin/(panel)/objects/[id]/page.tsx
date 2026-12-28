@@ -18,6 +18,8 @@ export async function generateMetadata() {
 
 const s = (v: number | string | null) => (v === null ? "" : String(Number(v)));
 
+const day = (d: Date | null) => (d ? new Date(d).toISOString().slice(0, 10) : "");
+
 export default async function EditObject({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
   const t = await adminT();
   const me = await requireArea("objects");
@@ -40,6 +42,7 @@ export default async function EditObject({ params, searchParams }: { params: Pro
       shopping: { v: s(o.dist_shopping), u: o.dist_shopping_unit },
     },
     map_url: o.map_url ?? "", description: o.description ?? "", title_en: o.title_en ?? "", description_en: o.description_en ?? "", photos: o.photos,
+    ex: { exclusive: o.exclusive, until: day(o.exclusive_until), why: o.exclusive_why ?? "", complex: o.complex ?? "", market: o.market, market_at: day(o.market_at), price: Number(o.price ?? 0) },
   };
   return (
     <>

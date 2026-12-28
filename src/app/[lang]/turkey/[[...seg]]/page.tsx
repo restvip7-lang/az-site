@@ -16,6 +16,7 @@ import { R } from "@/lib/routes";
 import { INDEXABLE, JsonLd, absUrl } from "@/lib/site";
 import { publishedArticles, type ArticleRow } from "@/lib/admin/articles";
 import { redirectFor, seoFor, withSeo, type SeoRow } from "@/lib/admin/seo";
+import ExclusiveHero from "@/components/ExclusiveHero";
 import ConsultCard, { type Expert } from "@/components/ConsultCard";
 import { formExperts } from "@/lib/team";
 import CatalogHeader, { DEST_IMG } from "@/components/CatalogHeader";
@@ -153,7 +154,10 @@ export default async function Catalog({ params }: Props) {
     : null;
   // Roubles and tenge are shown on the Russian pages of the whole country only.
   const rub = countryKind(q) && !isEn() ? await getRubRates() : null;
-  return <Listing q={q} all={all} geo={geo} seo={await seoFor(listingPath(q))} guide={guide} experts={await formExperts(isEn())} rub={rub} />;
+  // The exclusives page opens with the most telling price comparison of its own list.
+  const best = q.feature === "exclusive" && q.page === 1 ? select(all, q).filter((p) => p.saving).sort((a, b) => b.saving! - a.saving!)[0] : undefined;
+  const info = best && (await getPropertyDetails(best.id));
+  return <Listing best={info && { p: best, complex: info.complex, market: info.market.map((m) => m.price) }} q={q} all={all} geo={geo} seo={await seoFor(listingPath(q))} guide={guide} experts={await formExperts(isEn())} rub={rub} />;
 }
 
 /** Headings of the price tables on the pages of the whole country. */
@@ -166,7 +170,7 @@ const AREA_TITLES: Record<CountryKind, [ru: string, en: string]> = {
   developer: ["Цены от застройщиков", "Developer prices"],
 };
 
-function Listing({ q, all, geo, seo, guide, experts, rub }: { q: Query; rub: RubRates | null; all: Property[]; geo: GeoIndex; seo: SeoRow | null; guide: ArticleRow | null; experts: Expert[] }) {
+function Listing({ best, q, all, geo, seo, guide, experts, rub }: { best?: { p: Property; complex: string | null; market: number[] } | null; q: Query; rub: RubRates | null; all: Property[]; geo: GeoIndex; seo: SeoRow | null; guide: ArticleRow | null; experts: Expert[] }) {
   const k = kindOf(q);
   const items = select(all, q);
   const st = stats(items);
@@ -251,7 +255,9 @@ function Listing({ q, all, geo, seo, guide, experts, rub }: { q: Query; rub: Rub
       <Breadcrumbs items={crumbs(q, geo)} current={q.page > 1 ? tr(`Страница ${q.page}`, `Page ${q.page}`) : undefined} />
       <JsonLd data={itemListLd} />
       <CatalogHeader title={seo?.h1 ?? h1(q, geo)} sub={seo?.intro ?? (own?.lead && ctx ? own.lead(ctx) : lead(q, st, geo, layouts))} img={img} eyebrow={q.page > 1 ? tr(`Страница ${q.page} из ${pages}`, `Page ${q.page} of ${pages}`) : tr("Каталог AZPO", "AZPO catalogue")} />
-      {landing && q.page === 1 && <LandingTerms l={landing} />}
+      {landing && q.page === 1 && (q.feature === "exclusive"
+        ? <ExclusiveHero l={landing} best={best?.p} complex={best?.complex} market={best?.market} />
+        : <LandingTerms l={landing} />)}
       {jumps.length > 0 && <PageJumps items={jumps} />}
       {children.length > 0 && <GeoCards title={q.city ? tr(`Районы: ${cityName(q.city)}`, `Districts of ${cityName(q.city)}`) : tr("Города", "Cities")} items={children} images={childImages} />}
       {k === "city" && q.city === "alanya" && q.page === 1 && !isEn() && (
@@ -278,7 +284,7 @@ function Listing({ q, all, geo, seo, guide, experts, rub }: { q: Query; rub: Rub
       )}
 
       {guide && <GuideTeaser a={guide} />}
-      {q.page === 1 && !own && <SeoText blocks={seoText(q, items, st, geo)} />}
+      {q.page === 1 && !own && <SeoText blocks={landing?.text ?? seoText(q, items, st, geo)} />}
       {q.page === 1 && ctx && <AreaPrices cities={!q.city} kind={areaKind} title={q.city ? isHub(k) ? tr(`Цены по районам: ${cityName(q.city)}`, `Prices by district: ${cityName(q.city)}`) : tr(`Цены на квартиры ${g.in} по районам`, `Apartment prices ${g.in} by district`) : tr(`${what[0]} по городам Турции`, `${what[1]} by city in Turkey`)} rows={ctx.areas} />}
       {q.page === 1 && isHub(k) && <PriceStats title={tr(`Цены на недвижимость ${g.in}`, `Property prices ${g.in}`)} rows={typeRows} />}
       {q.page === 1 && layouts.length > 0 && <LayoutPrices title={country ? tr(`${what[0]} по планировкам`, `${what[1]} by layout`) : tr(`Цены на квартиры ${g.in} по планировкам`, `Apartment prices ${g.in} by layout`)} rows={layouts} />}

@@ -160,6 +160,10 @@ const FEATURES_RU: FeatureDef[] = [
     about: "Инвестиционные объекты специалисты AZPO отбирают по потенциалу роста цены и доходу от аренды: локация, ликвидность и стадия строительства.",
   },
   {
+    slug: "exclusive", label: "Эксклюзив AZPO", noun: "Эксклюзивные объекты недвижимости", test: (p) => !!p.exclusive, typeless: true, onlyTypeless: true,
+    about: "Эксклюзивные объекты продаёт только AZPO: с собственником подписан договор или компания выкупила объект сама. Поэтому цена и условия решаются с собственником напрямую, без цепочки агентств.",
+  },
+  {
     slug: "hot", label: "Горячие предложения", noun: "Горячие предложения недвижимости", test: tag("Горячее предложение"), typeless: true, onlyTypeless: true,
     about: "Горячие предложения — объекты, которые эксперты AZPO отметили как самые выгодные сейчас: цена ниже рынка, особые условия от застройщика или собственника. Подборка меняется часто, поэтому условия по конкретному объекту лучше уточнить у эксперта сразу.",
   },
@@ -190,6 +194,7 @@ const FEATURE_EN: Record<string, Partial<FeatureDef>> = {
   new: { label: "New builds", prefix: "New-build", suffix: undefined, about: "New builds are apartments in recently completed or under-construction complexes with pools, gyms and security. Buyers get a home with no wear, and at early stages of construction a lower price too." },
   luxury: { label: "Luxury", prefix: "Luxury", about: "Luxury property means premium-class homes: the best locations, quality materials, extended complex facilities and views." },
   cheap: { label: "Affordable", prefix: "Affordable", about: "Affordable properties are an easy way into the Turkish market for holidays, renting out or a future move. A low price does not mean a risk: every property goes through a legal check." },
+  exclusive: { label: "AZPO exclusives", noun: "Exclusive properties", about: "Exclusive properties are sold only by AZPO: we have a contract with the owner or have bought the property ourselves. Price and terms are settled with the owner directly, without a chain of agencies, and the documents and keys are already with us." },
   hot: { label: "Hot offers", noun: "Hot property offers", about: "Hot offers are properties that AZPO experts have marked as the best deals right now: a price below the market or special terms from the developer or owner. The selection changes often, so it is best to check the terms of a property with an expert right away." },
   investment: { label: "For investment", suffix: "for investment", about: "AZPO specialists select investment properties by their potential for price growth and rental income: location, liquidity and construction stage." },
   ...Object.fromEntries([1, 2, 3, 4].map((n) => [n === 1 ? "1-bedroom" : `${n}-bedrooms`, {
