@@ -5,6 +5,7 @@ import { formatPrice, objects } from "@/lib/format";
 import { JsonLd, absUrl } from "@/lib/site";
 import { isEn, tr } from "@/lib/lang";
 import type { Source } from "@/lib/legal";
+import Collapsible from "./Collapsible";
 
 /** Breadcrumbs: visible <nav><ol> plus BreadcrumbList markup. The last item is the current page. */
 export function Breadcrumbs({ items, current }: { items: Crumb[]; current?: string }) {
@@ -95,13 +96,17 @@ export function GeoCards({ title, items, images }: { title?: string; items: Link
 
 export function SeoText({ blocks }: { blocks: SeoBlock[] }) {
   return (
-    <section aria-label={tr("О подборке", "About this selection")} className="mt-16 grid gap-8 rounded-[40px] bg-white p-6 sm:p-10 lg:grid-cols-2">
-      {blocks.map((b) => (
-        <div key={b.h}>
-          <h2 className="text-balance text-xl font-bold tracking-tight text-ink sm:text-2xl">{b.h}</h2>
-          {b.p.map((t, i) => <p key={i} className="mt-3 text-pretty leading-relaxed text-ink/80">{t}</p>)}
+    <section aria-label={tr("О подборке", "About this selection")} className="mt-16 rounded-[40px] bg-white p-6 sm:p-10">
+      <Collapsible folded height={300} more={tr("Читать полностью", "Read more")}>
+        <div className="grid gap-8 lg:grid-cols-2">
+          {blocks.map((b) => (
+            <div key={b.h}>
+              <h2 className="text-balance text-xl font-bold tracking-tight text-ink sm:text-2xl">{b.h}</h2>
+              {b.p.map((t, i) => <p key={i} className="mt-3 text-pretty leading-relaxed text-ink/80">{t}</p>)}
+            </div>
+          ))}
         </div>
-      ))}
+      </Collapsible>
     </section>
   );
 }
@@ -134,7 +139,7 @@ export const faqLd = (items: QA[]) => ({
 export function Faq({ items, title = tr("Частые вопросы", "Frequently asked questions") }: { items: QA[]; title?: string }) {
   if (!items.length) return null;
   return (
-    <section aria-labelledby="faq-h" className="mt-16">
+    <section id="faq" aria-labelledby="faq-h" className="mt-16 scroll-mt-28">
       <h2 id="faq-h" className="mb-6 text-balance text-2xl font-bold tracking-tight text-ink sm:text-4xl">{title}</h2>
       <FaqList items={items} />
       <JsonLd data={faqLd(items)} />
@@ -165,7 +170,7 @@ export function LayoutPrices({ rows, title }: { rows: LayoutRow[]; title: string
   const loc = isEn() ? "en-GB" : "ru-RU";
   const eur = (n: number) => (isEn() ? `€${n.toLocaleString("en-GB")}` : `${n.toLocaleString("ru-RU")} €`);
   return (
-    <section aria-labelledby="layouts-h" className="mt-10">
+    <section id="layouts" aria-labelledby="layouts-h" className="mt-10 scroll-mt-28">
       <h2 id="layouts-h" className="mb-4 text-balance text-xl font-bold tracking-tight text-ink sm:text-2xl">{title}</h2>
       <div className="overflow-x-auto rounded-[20px] bg-white ring-1 ring-brand-500/8">
         <table className="w-full min-w-[520px] text-left text-sm">

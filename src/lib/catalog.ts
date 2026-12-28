@@ -4,6 +4,7 @@
 
 import type { Property } from "./api";
 import { formatPrice, plural } from "./format";
+import { cityPage, hasCityPage } from "./city-pages";
 import { CITIES, cityIn, cityName, districtName, geoIn, neighbours } from "./geo";
 
 import { curLang, isEn, tr, type Lang } from "./lang";
@@ -423,6 +424,8 @@ export function h1(q: Query, geo?: GeoIndex) {
 }
 
 export function metaTitle(q: Query, st: Stats, geo?: GeoIndex) {
+  const own = st.n ? cityPage(q) : null;
+  if (own) return `${own.title(st)}${q.page > 1 ? tr(` — страница ${q.page}`, `, page ${q.page}`) : ""}`;
   if (isEn()) return metaTitleEn(q, st, geo);
   const k = kindOf(q);
   const g = geoOf(q, geo);
@@ -458,6 +461,8 @@ function fact(st: Stats) {
 }
 
 export function metaDescription(q: Query, st: Stats, geo?: GeoIndex) {
+  const own = st.n ? cityPage(q) : null;
+  if (own) return clip(own.description(st));
   if (isEn()) return clip(metaDescriptionEn(q, st, geo));
   const k = kindOf(q);
   const g = geoOf(q, geo).in;
@@ -807,13 +812,13 @@ export function parentOf(q: Omit<Query, "page">): Omit<Query, "page"> | null {
 /**
  * Index rule: the country page always; any other landing from INDEX_MIN objects, unless it shows exactly
  * the objects of the landing one level up (a district with every object of its city, a type that is the
- * whole district…): such a page is a duplicate of its parent for search engines.
+ * whole district…): such a page is a duplicate of its parent for search engines, unless it has texts of its own.
  */
-export const isIndexable = (k: Kind, count: number, parentCount?: number) =>
-  k === "country" || (count >= INDEX_MIN && count !== parentCount);
+export const isIndexable = (k: Kind, count: number, parentCount?: number, ownText = false) =>
+  k === "country" || (count >= INDEX_MIN && (ownText || count !== parentCount));
 
 /** isIndexable for one landing, counting its objects and its parent's. */
 export function indexableQuery(all: Property[], q: Omit<Query, "page">) {
   const parent = parentOf(q);
-  return isIndexable(kindOf({ ...q, page: 1 }), select(all, q).length, parent ? select(all, parent).length : undefined);
+  return isIndexable(kindOf({ ...q, page: 1 }), select(all, q).length, parent ? select(all, parent).length : undefined, hasCityPage(q));
 }
