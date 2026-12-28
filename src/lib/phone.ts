@@ -32,6 +32,12 @@ const TWO_DIGIT_CODE = /^(?:2[07]|3[0-469]|4[013-9]|5[1-8]|6[0-6]|8[1246]|9[0-58
 /** Codes after which people keep the leading 0 of the domestic number: +90 0539…, +44 (0)7700… */
 const EXTRA_ZERO = /^(90|44|49|380|971|972|994|996|33|31|32|41|43|46)0+/;
 
+/** 9… that is no country's code: a Russian mobile number, "+999 123…" → +7 (999) 123… */
+const NO_SUCH_CODE = /^(?:969|97[89]|99[0179])/;
+/** How a number begins at home when it is typed without a code: 9… in Russia, 5… in Turkey. Both have 10 digits. */
+const HOME_START: Record<PhoneHome, string> = { "7": "9", "90": "5", "": "-" };
+const HOME_DIGITS = 10;
+
 const onlyDigits = (s: string) => s.replace(/\D/g, "");
 
 function codeOf(digits: string) {
@@ -58,6 +64,8 @@ export function readPhone(raw: string, home: PhoneHome = "", international = raw
     }
     // No code in Russia or Kazakhstan starts with 0: these are Turkish (05…) and Belarusian (8 029…) numbers.
     d = d.replace(/^7?05/, "905").replace(/^70(?=25|29|33|44)/, "375");
+    d = d.replace(/^8(?=9)/, "7");
+    if (NO_SUCH_CODE.test(d)) d = `7${d}`;
   }
   if (home === "90") {
     if (!international && d[0] === "5" && d.length <= 10) d = `90${d}`;
@@ -90,6 +98,36 @@ export const phoneFull = (digits: string) => {
   const mask = maskOf(digits);
   return digits.length >= (mask ? codeOf(digits).length + size(mask) : MAX_DIGITS);
 };
+
+/** The field: what it shows, and whether the visitor typed the number without a code, so the home code in it is ours. */
+export interface PhoneState { value: string; bare: boolean }
+
+/**
+ * One edit of the field: raw is its text after the edit, how is the browser's inputType.
+ * An erased field keeps "+", so the code of any country can be typed right away. A number typed without a code gets
+ * the home one, until it turns out too long for it: 905321234567 is +90 (532) 123 45-67, not +7 (905) 321 23-45.
+ */
+export function editPhone(prev: PhoneState, raw: string, how: string, home: PhoneHome, plain = false): PhoneState {
+  const deleting = how.startsWith("delete");
+  const was = onlyDigits(prev.value);
+  if (prev.value && how === "insertText" && !raw.includes("+")) raw = `+${raw}`; // typed over the selected number
+  const now = onlyDigits(raw);
+  if (!now) return { value: raw.includes("+") || (deleting && prev.value) ? "+" : "", bare: false };
+
+  if (prev.bare && raw.split("+").length === 2) {
+    const own = was.startsWith(home) ? (now.startsWith(home) ? now.slice(home.length) : "") : now;
+    if (!own && now === home) return { value: "+", bare: false }; // all they typed is gone, so is the code we added
+    if (own.startsWith(HOME_START[home])) {
+      if (own.length <= HOME_DIGITS) return { value: formatPhone(home + own, plain), bare: true };
+      return NO_SUCH_CODE.test(own) ? prev : { value: formatPhone(readPhone(own, "", true), plain), bare: true };
+    }
+  }
+  if (how === "insertText" && phoneFull(was) && now.length > was.length) return prev; // full: an extra digit is not taken, and the others don't shift
+
+  const bare = !raw.includes("+") && !deleting && now.startsWith(HOME_START[home]);
+  const d = readPhone(raw, home, deleting || raw.includes("+"));
+  return { value: formatPhone(d, plain), bare: bare && d === home + now };
+}
 
 export type PhoneProblem = "code" | "short" | "wrong";
 type NumberCheck = (digits: string) => boolean;

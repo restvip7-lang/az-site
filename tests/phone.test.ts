@@ -2,19 +2,20 @@ import { describe, expect, it } from "vitest";
 import { getExampleNumber, isValidPhoneNumber, type CountryCode } from "libphonenumber-js/min";
 import examples from "libphonenumber-js/mobile/examples";
 import { parseLead } from "@/lib/leads";
-import { formatPhone, phoneFull, phoneProblem, readPhone, type PhoneHome } from "@/lib/phone";
+import { editPhone, formatPhone, phoneFull, phoneProblem, readPhone, type PhoneHome, type PhoneState } from "@/lib/phone";
 
 const check = (d: string) => isValidPhoneNumber(`+${d}`);
 
-/** Types a number key by key, as the field does. */
-const type = (keys: string, home: PhoneHome) => {
-  let v = "";
-  for (const k of keys) {
-    const d = readPhone(v + k, home);
-    v = d ? formatPhone(d) : (v + k).includes("+") ? "+" : "";
+/** Keys as the browser reports them at the end of the field: digits, "+", "<" for Backspace, "x" for "select all, Delete". */
+const keys = (seq: string, home: PhoneHome, state: PhoneState = { value: "", bare: false }) => {
+  for (const k of seq) {
+    if (k === "x") state = editPhone(state, "", "deleteContentBackward", home);
+    else if (k === "<") state = editPhone(state, state.value.slice(0, -1), "deleteContentBackward", home);
+    else state = editPhone(state, state.value + k, "insertText", home);
   }
-  return v;
+  return state;
 };
+const type = (seq: string, home: PhoneHome) => keys(seq, home).value;
 
 describe("phone mask", () => {
   it("shows a Russian number however it is typed", () => {
@@ -48,6 +49,43 @@ describe("phone mask", () => {
     expect(type("99912345678", "7")).toBe("+7 (999) 123 45-67");
     expect(phoneFull("79991234567")).toBe(true);
     expect(phoneFull("7999123456")).toBe(false);
+  });
+});
+
+describe("another country code", () => {
+  it("is typed right after the number is erased", () => {
+    for (const start of ["9991234567", "89991234567", "+79991234567"]) {
+      expect(type(`${start}x`, "7")).toBe("+");
+      expect(type(`${start}x90`, "7")).toBe("+90");
+      expect(type(`${start}x905321234567`, "7")).toBe("+90 (532) 123 45-67");
+      expect(type(`${start}${"<".repeat(14)}375291234567`, "7")).toBe("+375 (29) 123 45-67");
+    }
+    expect(type("5321234567x79991234567", "90")).toBe("+7 (999) 123 45-67");
+    expect(type("447400123456x1", "")).toBe("+1");
+  });
+  it("does not leave +7 behind when only the number was typed", () => {
+    expect(type("99<", "7")).toBe("+7 (9");
+    expect(type("99<<", "7")).toBe("+");
+    expect(type("89<", "7")).toBe("+7");
+    expect(type("89<<", "7")).toBe("+");
+  });
+  it("is typed over the selected number", () => {
+    const full = keys("9991234567", "7");
+    expect(keys("0", "7", editPhone(full, "9", "insertText", "7")).value).toBe("+90");
+  });
+  it("still takes a Russian number after erasing", () => {
+    for (const again of ["79991234567", "89991234567", "+79991234567", "9991234567"]) expect(type(`916x${again}`, "7")).toBe("+7 (999) 123 45-67");
+  });
+  it("is recognised when the number is too long for the home code", () => {
+    expect(type("9053212345", "7")).toBe("+7 (905) 321 23-45");
+    expect(type("905321234567", "7")).toBe("+90 (532) 123 45-67");
+    expect(type("9053212345678", "7")).toBe("+90 (532) 123 45-67");
+    expect(type("998901234567", "7")).toBe("+998 (90) 123 45-67");
+    expect(type("91612345678<", "7")).toBe("+7 (916) 123 45-67");
+  });
+  it("wins when pasted into a started number", () => {
+    const started = keys("999", "7");
+    expect(editPhone(started, `${started.value}+90 532 123 45 67`, "insertFromPaste", "7").value).toBe("+90 (532) 123 45-67");
   });
 });
 

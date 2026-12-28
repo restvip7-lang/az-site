@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import { formatPhone, loadNumberCheck, phoneFull, phoneProblem, readPhone, type PhoneHome, type PhoneProblem } from "@/lib/phone";
+import { editPhone, loadNumberCheck, phoneFull, phoneProblem, type PhoneHome, type PhoneProblem } from "@/lib/phone";
 import FieldBox from "./FieldBox";
 
 type Lang = "ru" | "en" | "tr";
@@ -11,6 +11,9 @@ const TEXT: Record<Lang, Record<PhoneProblem | "ok", string>> = {
   en: { code: "Start with the country code, for example +44", short: "The number is missing some digits", wrong: "Check the country code and the digits", ok: "The number is correct" },
   tr: { code: "Ülke koduyla başlayın, örneğin +90", short: "Numarada eksik rakam var", wrong: "Ülke kodunu ve rakamları kontrol edin", ok: "Numara doğru" },
 };
+
+/** Ten digits from 9 after "+": most likely a Russian number without its code. */
+const NEEDS_7 = "Не хватает цифр. Российский номер начните с +7";
 
 const digitsBefore = (s: string, at: number) => s.slice(0, at).replace(/\D/g, "").length;
 
@@ -35,15 +38,17 @@ export default function PhoneInput({ id, name, label, value, onValue, lang, home
   const input = useRef<HTMLInputElement>(null);
   const [isNumber, setIsNumber] = useState<((d: string) => boolean) | null>(null);
   const [left, setLeft] = useState(false);
+  const bare = useRef(false); // typed without a country code (see editPhone)
+  const erased = useRef(false); // the visitor cleared the field: from then on it starts with "+"
   const digits = value.replace(/\D/g, "");
   const problem = value ? phoneProblem(digits, isNumber) : null;
   const ok = Boolean(value) && !problem;
-  const error = problem && (left || (problem === "wrong" && phoneFull(digits))) ? TEXT[lang][problem] : null;
+  const message = !problem ? "" : home === "7" && problem === "short" && /^9\d{9}$/.test(digits) ? NEEDS_7 : TEXT[lang][problem];
+  const error = problem && (left || (problem === "wrong" && phoneFull(digits))) ? message : null;
 
   const load = () => void loadNumberCheck().then((check) => setIsNumber(() => check));
   const filled = Boolean(value);
   useEffect(() => { if (filled) load(); }, [filled]);
-  const message = problem ? TEXT[lang][problem] : "";
   useEffect(() => { input.current?.setCustomValidity(message); }, [message]);
 
   const change = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -62,21 +67,15 @@ export default function PhoneInput({ id, name, label, value, onValue, lang, home
       }
     }
     const atEnd = caret >= raw.length;
-    const typed = raw.replace(/\D/g, "").length;
-    let next: string;
-    let to: number;
-    if (how === "insertText" && phoneFull(digits) && typed > digits.length) {
-      next = value; // full: an extra digit is not taken, and the others don't shift
-      to = Math.max(0, caret - 1);
-    } else {
-      const d = readPhone(raw, home, deleting || raw.includes("+"));
-      next = d ? formatPhone(d, plain) : raw.includes("+") ? "+" : "";
-      to = atEnd ? next.length : caretAfter(next, digitsBefore(raw, caret) + Math.max(0, d.length - typed));
-    }
-    if (!next) setLeft(false); // a new number: no complaints until it is typed
-    el.value = next;
+    const next = editPhone({ value, bare: bare.current }, raw, how, home, plain);
+    const grown = next.value.replace(/\D/g, "").length - raw.replace(/\D/g, "").length;
+    const to = next.value === value && how === "insertText" ? Math.max(0, caret - 1) : atEnd ? next.value.length : caretAfter(next.value, digitsBefore(raw, caret) + Math.max(0, grown));
+    bare.current = next.bare;
+    if (next.value === "+") erased.current = true;
+    if (next.value.length < 2) setLeft(false); // a new number: no complaints until it is typed
+    el.value = next.value;
     if (document.activeElement === el) el.setSelectionRange(to, to);
-    onValue(next);
+    onValue(next.value);
   };
 
   return (
@@ -84,7 +83,7 @@ export default function PhoneInput({ id, name, label, value, onValue, lang, home
       <input
         ref={input} id={id} name={name} type="tel" inputMode="tel" autoComplete={name ? "off" : "tel"} required={required}
         className={`${className} tabular-nums`} placeholder={EXAMPLE[home]} value={value} onChange={change}
-        onFocus={load} onBlur={() => { setLeft(true); if (value === "+") onValue(""); }}
+        onFocus={() => { load(); if (!value && erased.current) onValue("+"); }} onBlur={() => { setLeft(Boolean(digits)); if (value === "+") onValue(""); }}
         aria-invalid={error ? true : undefined} aria-describedby={error ? `${uid}-e` : undefined}
       />
       <span role="status" className="sr-only">{ok ? TEXT[lang].ok : ""}</span>
