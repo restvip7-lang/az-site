@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Logo from "./Logo";
 import { FavLink } from "./FavButton";
-import { CONTACTS } from "@/lib/contacts";
+import { CONTACTS, OFFICE_HOURS } from "@/lib/contacts";
 import { routes } from "@/lib/routes";
 import { useLang } from "@/lib/use-lang";
 import LangSwitch from "./LangSwitch";
@@ -32,6 +32,7 @@ const SERVICE_ICON: Record<string, string> = {
   reviews: "M4 5h16v11h-8l-4.5 4v-4H4zM12 7.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z",
   office: "M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
   careers: "M3.5 8h17v11.5h-17zM9 8V5h6v3M3.5 13h17M12 12v2",
+  contacts: "M5 4h4l1.5 4.5L8 10a12 12 0 0 0 6 6l1.5-2.5L20 15v4a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4z",
 };
 
 export function ServiceIcon({ slug, className = "" }: { slug: string; className?: string }) {
@@ -75,6 +76,7 @@ function IdSearch({ onDone }: { onDone?: () => void }) {
   );
 }
 
+type Panel = "menu" | "svc" | "co" | "ct";
 const navLink =
   "relative flex h-full items-center whitespace-nowrap text-[14px] font-bold text-ink transition-colors hover:text-brand-500 aria-[current=page]:text-brand-500 xl:text-[15px] " +
   "after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-full after:bg-brand-500 after:opacity-0 after:transition-opacity hover:after:opacity-100 aria-[current=page]:after:opacity-100";
@@ -84,6 +86,7 @@ const panel =
 const colLink = "flex items-baseline justify-between gap-3 py-1 text-[15px] text-ink transition-colors hover:text-brand-500";
 const showMenu = "group-focus-within/menu:visible group-focus-within/menu:translate-y-0 group-focus-within/menu:opacity-100 group-hover/menu:visible group-hover/menu:translate-y-0 group-hover/menu:opacity-100";
 const showCo = "group-focus-within/co:visible group-focus-within/co:translate-y-0 group-focus-within/co:opacity-100 group-hover/co:visible group-hover/co:translate-y-0 group-hover/co:opacity-100";
+const showCt = "group-focus-within/ct:visible group-focus-within/ct:translate-y-0 group-focus-within/ct:opacity-100 group-hover/ct:visible group-hover/ct:translate-y-0 group-hover/ct:opacity-100";
 const showSvc = "group-focus-within/svc:visible group-focus-within/svc:translate-y-0 group-focus-within/svc:opacity-100 group-hover/svc:visible group-hover/svc:translate-y-0 group-hover/svc:opacity-100";
 
 /** An entry of the services and company panels: icon, name and a short hint. */
@@ -101,6 +104,20 @@ function PanelTile({ slug, href, label, hint, current }: MenuService & { current
   );
 }
 
+/** A photo card at the end of a panel. */
+function PanelPhoto({ href, src, over, title, className = "" }: { href: string; src: string; over: string; title: string; className?: string }) {
+  return (
+    <Link href={href} className={`group/promo relative h-full min-h-[200px] overflow-hidden rounded-[20px] ${className}`}>
+      <Image src={src} alt="" fill sizes="360px" className="object-cover transition-transform duration-500 group-hover/promo:scale-105" />
+      <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,rgb(14_32_56/0.85))]" />
+      <span className="absolute inset-x-4 bottom-4 text-white">
+        <span className="block text-sm text-white/85">{over}</span>
+        <span className="mt-1 block text-lg font-bold leading-tight">{title}</span>
+      </span>
+    </Link>
+  );
+}
+
 /**
  * Two rows, as on the sites of large agencies: a thin brand strip with the offices, phone and messengers
  * (desktop only), then the white menu without arrows. "Купить" opens a full-width panel with cities,
@@ -110,12 +127,12 @@ export default function Header({ cities, types, picks, projects, services, vacan
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   // A desktop panel opens on hover and focus; after a click on its link (or Esc) it stays shut until the pointer leaves.
-  const [shut, setShut] = useState<"menu" | "svc" | "co" | null>(null);
-  const close = (g: "menu" | "svc" | "co") => {
+  const [shut, setShut] = useState<Panel | null>(null);
+  const close = (g: Panel) => {
     setShut(g);
     (document.activeElement as HTMLElement | null)?.blur();
   };
-  const dropdown = (g: "menu" | "svc" | "co") => ({
+  const dropdown = (g: Panel) => ({
     onClick: (e: React.MouseEvent) => { if ((e.target as HTMLElement).closest("a")) close(g); },
     onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Escape") close(g); },
     onMouseLeave: () => setShut(null),
@@ -134,12 +151,10 @@ export default function Header({ cities, types, picks, projects, services, vacan
     { slug: "team", href: R.team, label: t("Команда", "Team"), hint: t("Специалисты и их контакты", "Our people and their contacts") },
     { slug: "reviews", href: R.reviews, label: t("Отзывы", "Reviews"), hint: t("Истории клиентов и оценки на картах", "Client stories and map ratings") },
     { slug: "careers", href: R.careers, label: t("Вакансии", "Careers"), hint: vacancies ? t(`Открыто: ${vacancies}`, `Open now: ${vacancies}`) : t("Можно прислать резюме", "Send us your CV") },
-    ...CONTACTS.offices.map((o) => ({ slug: "office", href: R.office(o.id), label: t(`Офис в ${o.cityIn}`, `${o.cityEn} office`), hint: t(o.hint.ru, o.hint.en) })),
   ];
-  const NAV_END = [
-    ...(en ? [] : [{ href: R.blog, label: "Блог" }]),
-    { href: R.contacts, label: t("Контакты", "Contacts") },
-  ];
+  const OFFICES = CONTACTS.offices.map((o) => ({ slug: "office", href: R.office(o.id), label: t(`Офис в ${o.cityIn}`, `${o.cityEn} office`), hint: t(o.hint.ru, o.hint.en) }));
+  const NAV_END = en ? [] : [{ href: R.blog, label: "Блог" }];
+  const CONTACT = { href: R.contacts, label: t("Контакты", "Contacts") };
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
@@ -234,27 +249,35 @@ export default function Header({ cities, types, picks, projects, services, vacan
               </div>
             </div>
             <div className="group/co flex h-full items-center" {...dropdown("co")}>
-              <Link href={R.about} aria-haspopup="true" aria-current={COMPANY.some((c) => c.slug !== "office" && active(c.href)) ? "page" : undefined} className={navLink}>{t("О компании", "About us")}</Link>
+              <Link href={R.about} aria-haspopup="true" aria-current={COMPANY.some((c) => active(c.href)) ? "page" : undefined} className={navLink}>{t("О компании", "About us")}</Link>
               <div className={`${panel} ${shut === "co" ? "" : showCo}`}>
                 <div className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)_300px] gap-8 rounded-b-[30px] border-t border-line bg-white px-6 py-7 shadow-[0_30px_50px_-30px_rgb(22_52_87/0.45)] 2xl:px-[50px]">
                   <div>
                     <p className={colTitle}>{t("Компания", "Company")}</p>
-                    <ul className="grid grid-cols-2 gap-1 xl:grid-cols-3">
+                    <ul className="grid grid-cols-2 gap-1">
                       {COMPANY.map((c) => <PanelTile key={c.href} {...c} current={active(c.href)} />)}
                     </ul>
                   </div>
-                  <Link href={R.contacts} className="group/promo relative h-full min-h-[180px] overflow-hidden rounded-[20px]">
-                    <Image src="/img/about/branch/antalya/antalya-1.webp" alt="" fill sizes="300px" className="object-cover transition-transform duration-500 group-hover/promo:scale-105" />
-                    <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,rgb(14_32_56/0.85))]" />
-                    <span className="absolute inset-x-4 bottom-4 text-white">
-                      <span className="block text-xs font-bold uppercase tracking-[0.18em] text-white/80">{t("Алания · Анталия", "Alanya · Antalya")}</span>
-                      <span className="mt-1 block text-lg font-bold leading-tight">{t("Приходите в офис →", "Visit our offices →")}</span>
-                    </span>
-                  </Link>
+                  <PanelPhoto href={R.team} src="/img/about/cover.webp" over={t("Специалисты в Алании и Анталии", "Our people in Alanya and Antalya")} title={t("Познакомьтесь с командой →", "Meet the team →")} className="!min-h-[180px]" />
                 </div>
               </div>
             </div>
             {NAV_END.map((n) => <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined} className={navLink}>{n.label}</Link>)}
+            <div className="group/ct flex h-full items-center" {...dropdown("ct")}>
+              <Link href={CONTACT.href} aria-haspopup="true" aria-current={active(CONTACT.href) ? "page" : undefined} className={navLink}>{CONTACT.label}</Link>
+              <div className={`${panel} ${shut === "ct" ? "" : showCt}`}>
+                <div className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)_300px_300px] gap-6 rounded-b-[30px] border-t border-line bg-white px-6 py-7 shadow-[0_30px_50px_-30px_rgb(22_52_87/0.45)] xl:grid-cols-[minmax(0,1fr)_360px_360px] 2xl:px-[50px]">
+                  <div>
+                    <p className={colTitle}>{CONTACT.label}</p>
+                    <ul className="grid max-w-md gap-1">
+                      <PanelTile slug="contacts" href={CONTACT.href} label={t("Все контакты", "All contacts")} hint={t("Телефон, мессенджеры и форма", "Phone, messengers and a form")} current={path === CONTACT.href} />
+                      {OFFICES.map((o) => <PanelTile key={o.href} slug={o.slug} href={o.href} label={o.label} hint={o.hint} current={active(o.href)} />)}
+                    </ul>
+                  </div>
+                  {CONTACTS.offices.map((o, i) => <PanelPhoto key={o.id} href={OFFICES[i].href} src={o.photo} over={OFFICE_HOURS.map((h) => `${en ? h.en : h.ru} ${h.opens}–${h.closes}`).join(", ")} title={`${OFFICES[i].label} →`} className="!min-h-[220px]" />)}
+                </div>
+              </div>
+            </div>
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
@@ -279,7 +302,7 @@ export default function Header({ cities, types, picks, projects, services, vacan
           <div id="mobile-menu" className="fixed inset-x-0 bottom-0 top-16 z-40 flex animate-fade flex-col overflow-y-auto bg-white px-4 pb-24 pt-4 lg:hidden">
             <IdSearch onDone={() => setOpen(false)} />
             <nav aria-label={t("Мобильное меню", "Mobile menu")} className="mt-2 flex flex-col divide-y divide-line">
-              {[{ href: R.sale, label: t("Купить", "Buy") }, ...NAV, { href: R.services, label: t("Услуги", "Services") }, COMPANY[0], ...NAV_END].map((n) => (
+              {[{ href: R.sale, label: t("Купить", "Buy") }, ...NAV, { href: R.services, label: t("Услуги", "Services") }, COMPANY[0], ...NAV_END, CONTACT].map((n) => (
                 <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined} className="flex items-center justify-between py-3.5 text-[17px] font-bold text-ink aria-[current=page]:text-brand-500">
                   {n.label}
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden className="text-brand-500"><path d="m9 6 6 6-6 6" /></svg>
@@ -302,6 +325,16 @@ export default function Header({ cities, types, picks, projects, services, vacan
                 <li key={sv.href}>
                   <Link href={sv.href} className="flex h-full items-center gap-2.5 rounded-[16px] bg-sand px-3 py-2.5 text-sm font-bold leading-snug text-ink">
                     <ServiceIcon slug={sv.slug} className="h-[18px] w-[18px] shrink-0 text-brand-500" />{sv.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className={`${colTitle} mt-5`}>{t("Наши офисы", "Our offices")}</p>
+            <ul className="grid grid-cols-2 gap-2">
+              {OFFICES.map((o) => (
+                <li key={o.href}>
+                  <Link href={o.href} className="flex h-full items-center gap-2.5 rounded-[16px] bg-sand px-3 py-2.5 text-sm font-bold leading-snug text-ink">
+                    <ServiceIcon slug={o.slug} className="h-[18px] w-[18px] shrink-0 text-brand-500" />{o.label}
                   </Link>
                 </li>
               ))}
