@@ -28,7 +28,7 @@ const RU: Record<string, Landing> = {
   citizenship: {
     title: "Условия программы гражданства",
     facts: [
-      ["от $400 000", "стоимость недвижимости: один объект или несколько, желательно по одному договору"],
+      ["от $400 000", "цена в ТАПУ: один готовый объект или несколько, суммы складываются"],
       ["3 года", "обязательство не продавать недвижимость"],
       ["Вся семья", "супруг и дети до 18 лет получают гражданство вместе с инвестором"],
       ["от 8 месяцев", "обычный срок до паспорта; точного срока закон не задаёт"],
@@ -50,7 +50,7 @@ const RU: Record<string, Landing> = {
     title: "ВНЖ при покупке недвижимости",
     facts: [
       ["от $200 000", "цена жилья в ТАПУ: так во всех городах для покупок с 16.10.2023"],
-      ["Проверка до задатка", "юристы AZPO проверяют квартал: часть закрыта для новых ВНЖ иностранцев"],
+      ["Проверка до задатка", "мы проверяем квартал: часть закрыли для новых ВНЖ иностранцев"],
       ["Для семьи", "супруг и дети получают ВНЖ по этой же недвижимости, если они совладельцы в ТАПУ"],
       ["Продление", "ВНЖ выдаётся на срок и продлевается, пока недвижимость в собственности"],
     ],
@@ -160,7 +160,7 @@ const EN: Record<string, Landing> = {
   citizenship: {
     title: "Citizenship programme terms",
     facts: [
-      ["from $400,000", "property value: one property or several, preferably under one contract"],
+      ["from $400,000", "deed price: one finished property or several, the amounts are added up"],
       ["3 years", "you undertake not to sell the property"],
       ["The whole family", "spouse and children under 18 get citizenship with the investor"],
       ["from 8 months", "the usual time to a passport; the law sets no exact term"],
@@ -182,7 +182,7 @@ const EN: Record<string, Landing> = {
     title: "Residence permit through property",
     facts: [
       ["from $200,000", "the home price in the deed: in every city for purchases from 16.10.2023"],
-      ["Checked before the deposit", "AZPO lawyers check the neighbourhood: some are closed to new permits for foreigners"],
+      ["Checked before the deposit", "we check the neighbourhood: some were closed to new permits for foreigners"],
       ["For the family", "the spouse and children get permits on the same property if they are co-owners in the deed"],
       ["Renewal", "the permit is issued for a period and renewed while you own the property"],
     ],

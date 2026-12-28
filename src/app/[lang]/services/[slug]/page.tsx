@@ -11,10 +11,14 @@ import { OWN_PAGE, SERVICES, SERVICE_BY_SLUG, serviceHref, serviceLd, servicesHe
 import { JsonLd } from "@/lib/site";
 import { seoFor, withSeo } from "@/lib/admin/seo";
 import LeadForm from "@/components/LeadForm";
-import { Breadcrumbs, Faq, RulesSources } from "@/components/catalog-blocks";
+import { Breadcrumbs, Faq, InfoTable, RulesSources } from "@/components/catalog-blocks";
+import { glueAll } from "@/lib/guide";
 import { RULES_CHECKED, residenceSources } from "@/lib/legal";
 import { MessengerIcon } from "@/components/icons";
 import { ArrowDot, Check, SectionHead } from "@/components/ui";
+import { Art, type ArtName } from "@/components/art";
+import { PageJumps } from "@/components/city-page";
+import { FamilyDeed, FitTiles, Folded, Papers, PermitLife, PermitTerms, PriceStairs, Route } from "@/components/infographic";
 
 // Citizenship and the transfer have their own pages; the other services are rendered from lib/services.
 export function generateStaticParams() {
@@ -45,6 +49,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   );
 }
 
+/** Pictures for the texts of a service, in their order; the services without them keep the plain cards. */
+const PICTURES: Record<string, { checks: ArtName[]; steps: ArtName[]; docs: ArtName[] }> = {
+  "residence-permit": {
+    checks: ["check", "bank", "certificate", "form", "visit", "renew"],
+    steps: ["talk", "check", "key", "family", "visit", "post"],
+    docs: ["form", "abroad", "deed", "photo", "insurance", "receipt", "family"],
+  },
+};
+
 /** Catalogue landings that fit each service. */
 const related = (): Record<string, [string, string][]> => {
   const apts = (feature?: string, city?: string) => listingPath({ city, deal: "sale", type: "apartments", feature });
@@ -70,6 +83,7 @@ const related = (): Record<string, [string, string][]> => {
       [tr("Квартиры под ВНЖ", "Apartments for a residence permit"), apts("residence-permit")],
       [tr("Квартиры в Алании", "Apartments in Alanya"), apts(undefined, "alanya")],
       [tr("Квартиры в Анталии", "Apartments in Antalya"), apts(undefined, "antalya")],
+      [tr("Виллы", "Villas"), listingPath({ deal: "sale", type: "villas" })],
     ],
     "due-diligence": [
       [tr("Вторичное жильё", "Resale homes"), apts("resale")],
@@ -87,12 +101,25 @@ const related = (): Record<string, [string, string][]> => {
 export default async function ServicePage({ params }: Props) {
   const { lang, slug } = await params;
   setLang(lang);
-  const s = find(slug);
-  if (!s) notFound();
+  const found = find(slug);
+  if (!found) notFound();
+  const s = glueAll(found);
   const url = R.service(s.slug);
   const rel = related()[s.slug];
   const others = servicesHere().filter((x) => x.slug !== s.slug);
   const seo = await seoFor(url);
+  const art = PICTURES[s.slug];
+  const tables = s.tables?.map((t) => (
+    <InfoTable
+      key={t.id}
+      id={art ? undefined : t.id}
+      title={art ? undefined : t.h}
+      head={t.head}
+      rows={t.rows}
+      note={(t.note || t.link) && <>{t.note} {t.link && <Link href={R.service(t.link[1])} className="font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500">{t.link[0]}</Link>}</>}
+      className={art ? "" : "pt-12 sm:pt-16"}
+    />
+  ));
 
   return (
     <div className="overflow-x-clip pb-16">
@@ -149,16 +176,21 @@ export default async function ServicePage({ params }: Props) {
       </section>
 
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
+        {/* ───────────── Conditions ───────────── */}
+        {s.slug === "residence-permit" && tables ? <PermitRules titles={s.tables!.map((t) => t.h)} tables={tables} /> : tables}
+
         {/* ───────────── What is included ───────────── */}
         {s.checks && (
           <section className="pt-16 sm:pt-24">
             <SectionHead title={s.checks.h} sub={s.checksSub} />
             <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-              {s.checks.items.map(([h, d]) => (
-                <li key={h} className="reveal rounded-[28px] bg-white p-6 ring-1 ring-brand-500/8 sm:p-7">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-[16px] bg-brand-500 text-white"><Check /></span>
-                  <h3 className="mt-5 text-lg font-bold leading-snug text-ink">{h}</h3>
-                  <p className="mt-2 text-pretty text-[15px] leading-relaxed text-ink/70">{d}</p>
+              {s.checks.items.map(([h, d], i) => (
+                <li key={h} className={`reveal rounded-[28px] bg-white ring-1 ring-brand-500/8 sm:p-7 ${art ? "flex gap-4 p-4 sm:block" : "p-6"}`}>
+                  {art ? <Art name={art.checks[i]} className="h-14 w-14 sm:h-[72px] sm:w-[72px]" /> : <span className="flex h-12 w-12 items-center justify-center rounded-[16px] bg-brand-500 text-white"><Check /></span>}
+                  <div>
+                    <h3 className={`text-lg font-bold leading-snug text-ink ${art ? "sm:mt-5" : "mt-5"}`}>{h}</h3>
+                    <p className={`text-pretty text-[15px] leading-relaxed text-ink/70 ${art ? "mt-1 sm:mt-2" : "mt-2"}`}>{d}</p>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -168,16 +200,26 @@ export default async function ServicePage({ params }: Props) {
         {/* ───────────── Steps ───────────── */}
         <section className="pt-16 sm:pt-24">
           <SectionHead title={isEn() ? <>How we <span className="slant">work</span></> : <>Как мы <span className="slant">работаем</span></>} />
-          <ol className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-            {s.steps.map(([h, d], i) => (
-              <li key={h} className="reveal rounded-[28px] bg-white p-6 ring-1 ring-brand-500/8">
-                <span className="text-5xl font-bold tabular-nums leading-none tracking-tight text-sky">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="mt-4 text-lg font-bold text-ink">{h}</h3>
-                <p className="mt-2 text-pretty text-[15px] leading-relaxed text-ink/70">{d}</p>
-              </li>
-            ))}
-          </ol>
+          {art ? <Route steps={s.steps} art={art.steps} /> : (
+            <ol className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+              {s.steps.map(([h, d], i) => (
+                <li key={h} className="reveal rounded-[28px] bg-white p-6 ring-1 ring-brand-500/8">
+                  <span className="text-5xl font-bold tabular-nums leading-none tracking-tight text-sky">{String(i + 1).padStart(2, "0")}</span>
+                  <h3 className="mt-4 text-lg font-bold text-ink">{h}</h3>
+                  <p className="mt-2 text-pretty text-[15px] leading-relaxed text-ink/70">{d}</p>
+                </li>
+              ))}
+            </ol>
+          )}
         </section>
+
+        {/* ───────────── Papers ───────────── */}
+        {s.docs && (
+          <section id="documents" className="scroll-mt-28 pt-16 sm:pt-24">
+            <SectionHead title={s.docs.h} />
+            <Papers items={s.docs.items} art={art.docs} note={s.docs.note} />
+          </section>
+        )}
 
         {/* ───────────── Timing and cost ───────────── */}
         {s.terms.length > 0 && (
@@ -266,5 +308,51 @@ export default async function ServicePage({ params }: Props) {
         {s.draft && <p className="mt-10 text-xs text-slate-500">{tr("Информация на странице общая и не заменяет консультацию по вашей ситуации.", "The information on this page is general and does not replace advice on your own case.")}</p>}
       </div>
     </div>
+  );
+}
+
+/** The rules of the residence permit as pictures, with the full tables folded under them. */
+function PermitRules({ titles, tables }: { titles: string[]; tables: React.ReactNode[] }) {
+  const part = "scroll-mt-28 pt-14 sm:pt-20";
+  return (
+    <>
+      <div className="pt-8">
+        <PageJumps
+          items={[
+            ["conditions", tr("Условия", "Rules")],
+            ["family", tr("ВНЖ для семьи", "Family")],
+            ["compare", tr("На 2, 3 или 5 лет", "2, 3 or 5 years")],
+            ["timing", tr("Сроки и продление", "Timing and renewal")],
+            ["documents", tr("Документы", "Documents")],
+            ["faq", tr("Вопросы", "Questions")],
+          ]}
+        />
+      </div>
+      <section id="conditions" className="scroll-mt-28 pt-4 sm:pt-8">
+        <SectionHead title={titles[0]} sub={tr("Что даёт цена, записанная в ТАПУ", "What the price written in the deed gives you")} />
+        <PriceStairs />
+        <div className="pt-10 sm:pt-14">
+          <FitTiles
+            yes={[{ art: "flat", t: tr("Квартира", "Apartment") }, { art: "villa", t: tr("Вилла", "Villa") }]}
+            no={[{ art: "plot", t: tr("Земля", "Land") }, { art: "shop", t: tr("Магазин", "Shop") }, { art: "office", t: tr("Офис", "Office") }]}
+            short
+          />
+        </div>
+        <Folded open={tr("Все условия таблицей", "All the rules in a table")}>{tables[0]}</Folded>
+      </section>
+      <section id="family" className={part}>
+        <SectionHead title={tr("Как получить ВНЖ всей семье", "How the whole family gets residence permits")} sub={tr("Важно, кто записан в ТАПУ", "It depends on who is in the deed")} />
+        <FamilyDeed kind="permit" />
+      </section>
+      <section id="compare" className={part}>
+        <SectionHead title={titles[1]} sub={tr("На сколько лет дают карту и за какие вложения", "How long the card lasts and what you invest in")} />
+        <PermitTerms />
+        <Folded open={tr("Сравнить в таблице", "Compare in a table")}>{tables[1]}</Folded>
+      </section>
+      <section id="timing" className={part}>
+        <SectionHead title={tr("Сколько ждать ВНЖ и когда продлевать", "How long it takes and when to renew")} />
+        <PermitLife />
+      </section>
+    </>
   );
 }

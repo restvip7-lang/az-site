@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { Crumb, LayoutRow, LinkItem, SeoBlock } from "@/lib/catalog";
 import { formatPrice, objects } from "@/lib/format";
 import { JsonLd, absUrl } from "@/lib/site";
@@ -147,12 +148,54 @@ export function Faq({ items, title = tr("Частые вопросы", "Frequent
   );
 }
 
+/**
+ * A table in words. Without `head` it is a list of names and values; `sums` keeps the values on one line at the right edge.
+ * With three columns or more it turns into blocks with labelled lines on a phone.
+ */
+export function InfoTable({ id, title, head, rows, total, note, sums = false, className = "" }: { id?: string; title?: string; head?: string[]; rows: ReactNode[][]; total?: ReactNode[]; note?: ReactNode; sums?: boolean; className?: string }) {
+  const wide = !!head && head.length > 2;
+  const value = sums ? "whitespace-nowrap text-right font-bold text-ink" : "text-ink/80";
+  return (
+    <section id={id} aria-labelledby={title && `${id}-h`} className={`scroll-mt-28 ${className}`}>
+      {title && <h2 id={`${id}-h`} className="mb-4 text-balance text-xl font-bold tracking-tight text-ink sm:text-2xl">{title}</h2>}
+      <div className="overflow-hidden rounded-[20px] bg-white ring-1 ring-brand-500/8">
+        <table className={`w-full text-left text-[15px] leading-snug ${wide ? "max-sm:block" : ""}`}>
+          {head && (
+            <thead className={`bg-sand text-xs uppercase tracking-wider text-brand-700 ${wide ? "max-sm:sr-only" : ""}`}>
+              <tr>{head.map((h, i) => (h ? <th key={h} scope="col" className="px-4 py-3 sm:px-5">{h}</th> : <td key={i} />))}</tr>
+            </thead>
+          )}
+          <tbody className={`tabular-nums ${wide ? "max-sm:block" : ""}`}>
+            {rows.map(([name, ...cells], i) => (
+              <tr key={i} className={`border-t border-slate-100 first:border-t-0 ${wide ? "max-sm:block max-sm:py-3.5" : ""}`}>
+                <th scope="row" className={`px-4 py-3.5 align-top font-bold text-ink sm:px-5 ${sums ? "" : "w-[34%]"} ${wide ? "max-sm:block max-sm:w-auto max-sm:pb-1.5 max-sm:pt-0" : ""}`}>{name}</th>
+                {cells.map((c, k) => (
+                  <td key={k} className={`px-4 py-3.5 align-top sm:px-5 ${value} ${wide ? "max-sm:flex max-sm:gap-3 max-sm:py-1" : ""}`}>
+                    {wide && <span aria-hidden className="w-[42%] shrink-0 text-sm text-ink/60 sm:hidden">{head[k + 1]}</span>}
+                    <span>{c}</span>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+          {total && (
+            <tfoot className="bg-sand font-bold text-ink">
+              <tr>{total.map((c, i) => (i ? <td key={i} className={`px-4 py-4 tabular-nums sm:px-5 ${value}`}>{c}</td> : <th key={i} scope="row" className="px-4 py-4 sm:px-5">{c}</th>))}</tr>
+            </tfoot>
+          )}
+        </table>
+      </div>
+      {note && <p className="mt-2.5 text-pretty text-sm leading-relaxed text-slate-600">{note}</p>}
+    </section>
+  );
+}
+
 /** When the legal rules on a page were checked and the official sources they come from (lib/legal). */
 export function RulesSources({ sources, checked, className = "mt-8" }: { sources: Source[]; checked: string; className?: string }) {
   return (
     <aside className={`rounded-[20px] bg-white p-5 text-sm leading-relaxed text-ink/75 ring-1 ring-brand-500/8 sm:p-6 ${className}`}>
       <p className="font-bold text-ink">{tr(`Правила проверены: ${checked}`, `Rules checked: ${checked}`)}</p>
-      <p className="mt-1">{tr("Правила меняются, поэтому юрист AZPO сверяет их ещё раз перед вашей сделкой. Источники:", "Rules change, so an AZPO lawyer checks them again before your purchase. Sources:")}</p>
+      <p className="mt-1">{tr("Правила меняются, поэтому перед вашей сделкой мы сверяем их ещё раз. Источники:", "Rules change, so we check them again before your purchase. Sources:")}</p>
       <ul className="mt-2 grid gap-1.5">
         {sources.map((s) => (
           <li key={s.name} className="flex gap-2">
