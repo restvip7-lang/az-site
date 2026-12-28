@@ -30,6 +30,7 @@ const SERVICE_ICON: Record<string, string> = {
   about: "M4 21V6l8-3v18M12 9l8 3v9M2.5 21h19M8 9h.01M8 13h.01M8 17h.01M16 15h.01M16 18h.01",
   team: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.3a3.5 3.5 0 0 1 0 6.4M18.5 15c1.7.9 2.7 2.6 3 5",
   reviews: "M4 5h16v11h-8l-4.5 4v-4H4zM12 7.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z",
+  office: "M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
   careers: "M3.5 8h17v11.5h-17zM9 8V5h6v3M3.5 13h17M12 12v2",
 };
 
@@ -133,6 +134,7 @@ export default function Header({ cities, types, picks, projects, services, vacan
     { slug: "team", href: R.team, label: t("Команда", "Team"), hint: t("Специалисты и их контакты", "Our people and their contacts") },
     { slug: "reviews", href: R.reviews, label: t("Отзывы", "Reviews"), hint: t("Истории клиентов и оценки на картах", "Client stories and map ratings") },
     { slug: "careers", href: R.careers, label: t("Вакансии", "Careers"), hint: vacancies ? t(`Открыто: ${vacancies}`, `Open now: ${vacancies}`) : t("Можно прислать резюме", "Send us your CV") },
+    ...CONTACTS.offices.map((o) => ({ slug: "office", href: R.office(o.id), label: t(`Офис в ${o.cityIn}`, `${o.cityEn} office`), hint: t(o.hint.ru, o.hint.en) })),
   ];
   const NAV_END = [
     ...(en ? [] : [{ href: R.blog, label: "Блог" }]),
@@ -232,12 +234,12 @@ export default function Header({ cities, types, picks, projects, services, vacan
               </div>
             </div>
             <div className="group/co flex h-full items-center" {...dropdown("co")}>
-              <Link href={R.about} aria-haspopup="true" aria-current={COMPANY.some((c) => active(c.href)) ? "page" : undefined} className={navLink}>{t("О компании", "About us")}</Link>
+              <Link href={R.about} aria-haspopup="true" aria-current={COMPANY.some((c) => c.slug !== "office" && active(c.href)) ? "page" : undefined} className={navLink}>{t("О компании", "About us")}</Link>
               <div className={`${panel} ${shut === "co" ? "" : showCo}`}>
                 <div className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)_300px] gap-8 rounded-b-[30px] border-t border-line bg-white px-6 py-7 shadow-[0_30px_50px_-30px_rgb(22_52_87/0.45)] 2xl:px-[50px]">
                   <div>
                     <p className={colTitle}>{t("Компания", "Company")}</p>
-                    <ul className="grid max-w-3xl grid-cols-2 gap-1">
+                    <ul className="grid grid-cols-2 gap-1 xl:grid-cols-3">
                       {COMPANY.map((c) => <PanelTile key={c.href} {...c} current={active(c.href)} />)}
                     </ul>
                   </div>

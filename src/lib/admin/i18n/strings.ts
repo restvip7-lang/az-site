@@ -1222,4 +1222,9 @@ export const STRINGS: [string, string, string][] = [
   ["Приняли", "İşe alındı", "Hired"],
   ["Отказали", "Reddedildi", "Refused"],
   ["Отправлена быстрее, чем человек успевает заполнить форму", "Bir insanın formu doldurabileceğinden daha hızlı gönderildi", "Sent faster than a person can fill in the form"],
+  ["Не указан", "Belirtilmedi", "Not set"],
+  ["Оба офиса", "Her iki ofis", "Both offices"],
+  ["Человек появится на странице этого офиса.", "Kişi bu ofisin sayfasında görünür.", "The person will appear on this office's page."],
+  ["Офис в Алании", "Alanya ofisi", "Alanya office"],
+  ["Офис в Анталии", "Antalya ofisi", "Antalya office"],
 ];

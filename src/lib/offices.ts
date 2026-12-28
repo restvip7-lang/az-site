@@ -12,13 +12,18 @@ export const headOf = (office: Office) => OFFICES.find((o) => o.id === office)!.
 export const officeOfCity = (city?: string | null): Office | null =>
   OFFICES.find((o) => (o.cities as readonly string[]).includes(city ?? ""))?.id ?? null;
 
+/** The only office a text names («Директор офиса в Анталии»); null when it names none or both. */
+export function officeOfText(text: string): Office | null {
+  const named = OFFICES.filter((o) => o.words.test(text));
+  return named.length === 1 ? named[0].id : null;
+}
+
 /** The office a lead's page or subject names: /ru/turkey/alanya/…, «Квартиры в Анталии». A text about both names neither. */
 export function officeOfLead(lead: { page?: string | null; context?: string | null }): Office | null {
   const city = lead.page?.match(/^\/(?:ru|en)\/turkey\/([a-z-]+)\//)?.[1];
   const byPage = officeOfCity(city);
   if (byPage) return byPage;
-  const named = OFFICES.filter((o) => o.words.test(lead.context ?? ""));
-  return named.length === 1 ? named[0].id : null;
+  return officeOfText(lead.context ?? "");
 }
 
 /** The object a lead is about, by its number in the subject («объекта ID 147») or in the page's address (…/az00147/). */

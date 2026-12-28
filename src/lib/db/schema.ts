@@ -6,7 +6,8 @@ import guideFixes from "@/content/area-guides-fixes.json";
 import oldBlog from "@/content/old-blog.json";
 import { LAWS_2026, MOVE_TO_LAWS } from "@/content/laws-2026";
 import { LAWS_2026_MORE } from "@/content/laws-2026-more";
-import { teamSeed } from "@/lib/content";
+import { seedOffice, teamSeed } from "@/lib/content";
+import { officeOfText } from "@/lib/offices";
 
 export type Migration = string | ((tx: TransactionSql) => Promise<unknown>);
 
@@ -515,5 +516,26 @@ export const MIGRATIONS: Migration[] = [
   );
   create unique index if not exists applications_nonce on applications (nonce) where nonce is not null;
   create index if not exists applications_at on applications (created_at desc);
+  `,
+  // 27: the office a person of the team works in, for the pages of the offices. Known at once where the job title names it.
+  async (tx) => {
+    await tx`alter table team add column if not exists office text not null default '' check (office in ('', 'alanya', 'antalya', 'both'))`;
+    for (const { id, role } of await tx<{ id: number; role: string }[]>`select id, role from team where office = ''`) {
+      const office = officeOfText(role);
+      if (office) await tx`update team set office = ${office} where id = ${id}`;
+    }
+  },
+  // 28: everyone else's office, by the starting list.
+  async (tx) => {
+    for (const { id, photo } of await tx<{ id: number; photo: string }[]>`select id, photo from team where office = ''`) {
+      const office = seedOffice(photo);
+      if (office) await tx`update team set office = ${office} where id = ${id}`;
+    }
+  },
+  // 29: Elena's surname, photo and office (from Anuar, 28.12.2026).
+  `
+  update team set name = 'Елена Мирошник', name_en = 'Elena Miroshnik', photo = '/img/about/team/elena-miroshnik.webp', office = 'alanya'
+    where photo = '/img/about/team/elena-gecher.webp';
+  update staff set name = replace(name, 'Гечер', 'Мирошник') where name like '%Гечер%';
   `,
 ];

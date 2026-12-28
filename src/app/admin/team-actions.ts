@@ -7,6 +7,7 @@ import { VIEW_ONLY, audit, canChange, requireStaff } from "@/lib/admin/auth";
 import { getTeamMember } from "@/lib/admin/team";
 import { storage } from "@/lib/admin/storage";
 import { LANG_NAMES } from "@/lib/content";
+import { isOffice } from "@/lib/offices";
 import type { FormState } from "@/lib/admin/forms";
 import { adminT } from "@/lib/admin/i18n/server";
 
@@ -46,6 +47,7 @@ export async function saveTeamAction(_: FormState, fd: FormData): Promise<FormSt
   const name = str(fd, "name");
   const photo = str(fd, "photo");
   const tel = phone(str(fd, "phone"));
+  const office = str(fd, "office");
   const row = {
     name,
     name_en: str(fd, "name_en"),
@@ -57,6 +59,7 @@ export async function saveTeamAction(_: FormState, fd: FormData): Promise<FormSt
     on_site: on(fd, "on_site"),
     on_home: on(fd, "on_home"),
     in_form: on(fd, "in_form"),
+    office: isOffice(office) || office === "both" ? office : "",
   };
   if (!name) return { error: t("Укажите имя.") };
   if (!row.role) return { error: t("Укажите должность.") };
