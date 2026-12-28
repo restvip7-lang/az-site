@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useId, useMemo, useRef, useState } from "react";
-import { CITIZENSHIP_USD, RESIDENCE_USD, purchaseCosts, roundEstimate, type CalcCur, type CostKey, type PerEur } from "@/lib/guide/costs";
+import { CITIZENSHIP_USD, RESIDENCE_USD, purchaseCosts, roundEstimate, type CalcCur, type PerEur } from "@/lib/guide/costs";
+import { COST_NAMES } from "@/lib/guide/cost-names";
 import { trIn } from "@/lib/lang";
 import { routes } from "@/lib/routes";
 import { track } from "@/lib/track";
@@ -10,20 +11,6 @@ import { useLang } from "@/lib/use-lang";
 const CURS: [CalcCur, string][] = [["EUR", "€"], ["USD", "$"], ["RUB", "₽"], ["TRY", "₺"]];
 const MIN_EUR = 30_000;
 const MAX_EUR = 600_000;
-
-type Pair = [ru: string, en: string];
-const ROW: Record<CostKey, { name: Pair; note: Pair }> = {
-  deed: { name: ["Сбор за ТАПУ", "Title deed fee"], note: ["от цены в договоре", "of the price in the deed"] },
-  office: { name: ["Услуги кадастра", "Land registry service"], note: ["тариф 2026 года для сделки с иностранцем", "2026 tariff for a deal with a foreigner"] },
-  certificate: { name: ["Справка об обмене валюты", "Currency exchange certificate"], note: ["зависит от банка", "depends on the bank"] },
-  translator: { name: ["Переводчик на сделке", "Interpreter at the signing"], note: ["присяжный, если вы не говорите по-турецки", "sworn, if you do not speak Turkish"] },
-  papers: { name: ["Перевод паспорта", "Passport translation"], note: ["с заверением у нотариуса", "certified by a notary"] },
-  dask: { name: ["Страховка DASK", "DASK insurance"], note: ["на год, зависит от площади и района", "for a year, depends on the area and the district"] },
-  utilities: { name: ["Вода и электричество", "Water and electricity"], note: ["договоры на ваше имя", "contracts in your name"] },
-  iskan: { name: ["Искан", "Occupancy permit (iskan)"], note: ["ноль, если застройщик включил его в цену", "zero if the developer included it in the price"] },
-  proxy: { name: ["Доверенность", "Power of attorney"], note: ["нотариус и перевод", "notary and translation"] },
-  valuation: { name: ["Отчёт об оценке", "Valuation report"], note: ["нужен для гражданства", "needed for citizenship"] },
-};
 
 function Toggle({ checked, onChange, title, hint }: { checked: boolean; onChange: (v: boolean) => void; title: string; hint: string }) {
   return (
@@ -157,8 +144,8 @@ export default function CostCalc({ perEur, rateNote }: { perEur: PerEur; rateNot
             {rows.map((r) => (
               <div key={r.key} className="flex items-baseline justify-between gap-4 py-2.5">
                 <dt className="min-w-0">
-                  <span className="block text-[15px] font-bold leading-snug">{ROW[r.key].name[en ? 1 : 0]}</span>
-                  <span className="block text-[13px] leading-snug text-white/65">{r.key === "deed" ? `${wholeFee ? 4 : 2}% ` : ""}{ROW[r.key].note[en ? 1 : 0]}</span>
+                  <span className="block text-[15px] font-bold leading-snug">{COST_NAMES[r.key].name[en ? 1 : 0]}</span>
+                  <span className="block text-[13px] leading-snug text-white/65">{r.key === "deed" ? `${wholeFee ? 4 : 2}% ` : ""}{COST_NAMES[r.key].note[en ? 1 : 0]}</span>
                 </dt>
                 <dd className="shrink-0 whitespace-nowrap text-right text-[15px] font-bold tabular-nums">{money(r.min, r.max)}</dd>
               </div>

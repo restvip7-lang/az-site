@@ -25,6 +25,7 @@ import { bitrixSettings } from "@/lib/admin/settings";
 import { flushLeads, pushMoves, queueLead } from "@/lib/bitrix/queue";
 import { OBJECT_DISTANCES, type DistanceKey, type FormState } from "@/lib/admin/forms";
 import { adminT } from "@/lib/admin/i18n/server";
+import { pointOfUrl } from "@/lib/map-point";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const opt = (fd: FormData, k: string) => str(fd, k) || null;
@@ -180,6 +181,10 @@ export async function endOneSessionAction(fd: FormData) {
 /** Checked values of a chip group: short strings, each once. */
 const list = (fd: FormData, k: string, max = 40) => [...new Set(fd.getAll(k).map((v) => String(v).trim()).filter((v) => v && v.length <= 60))].slice(0, max);
 const whole = (v: number | null) => (v === null ? null : Math.round(v));
+const placeOf = (mapUrl: string | null) => {
+  const p = mapUrl ? pointOfUrl(mapUrl) : null;
+  return { map_lat: p?.lat ?? null, map_lng: p?.lng ?? null, map_checked: null };
+};
 
 export async function saveObjectAction(_: FormState, fd: FormData): Promise<FormState> {
   const t = await adminT();
@@ -189,7 +194,7 @@ export async function saveObjectAction(_: FormState, fd: FormData): Promise<Form
   const title = str(fd, "title");
   const city = str(fd, "city");
   const currency = str(fd, "currency") === "USD" ? "USD" : "EUR";
-  const keys = ["bed_min", "bed_max", "bathrooms", "bathrooms_max", "area", "area_max", "floor", "floors", "year", "price", "price_max"] as const;
+  const keys = ["bed_min", "bed_max", "bathrooms", "bathrooms_max", "area", "area_max", "floor", "floors", "year", "price", "price_max", "aidat"] as const;
   const n = Object.fromEntries(keys.map((k) => [k, num(fd, k)])) as Record<(typeof keys)[number], number | null>;
   const dist = Object.fromEntries(OBJECT_DISTANCES.map(([k]) => [k, num(fd, `dist_${k}`)])) as Record<DistanceKey, number | null>;
   if (!title) return { error: t("Укажите название.") };
@@ -248,6 +253,7 @@ export async function saveObjectAction(_: FormState, fd: FormData): Promise<Form
     heating: list(fd, "heating"),
     ...Object.fromEntries(OBJECT_DISTANCES.flatMap(([k]) => [[`dist_${k}`, dist[k]], [`dist_${k}_unit`, str(fd, `dist_${k}_unit`) === "km" ? "km" : "m"]])),
     map_url: mapUrl,
+    aidat: whole(n.aidat) || null,
     description: opt(fd, "description")?.replace(/\r\n?/g, "\n") ?? null,
     title_en: opt(fd, "title_en"),
     description_en: opt(fd, "description_en")?.replace(/\r\n?/g, "\n") ?? null,
@@ -263,11 +269,13 @@ export async function saveObjectAction(_: FormState, fd: FormData): Promise<Form
       if (!before) return { error: t("Объект не найден: возможно, его уже удалили.") };
       // The sale date stays the first one: the page's 90 days count from it.
       const soldAt = sold ? (before.sold_at ?? new Date()) : null;
-      await sql`update objects set ${sql({ ...row, ...listings, sold_at: soldAt })}, updated_at = now() where id = ${before.id}`;
+      // Another map link: its place is read again (a short link by the cron, within a few minutes).
+      const place = mapUrl === before.map_url ? {} : placeOf(mapUrl);
+      await sql`update objects set ${sql({ ...row, ...listings, ...place, sold_at: soldAt })}, updated_at = now() where id = ${before.id}`;
       savedId = before.id;
       await dropPhotos(before.photos.filter((u) => !photos.includes(u)));
     } else {
-      const [r] = await sql`insert into objects ${sql({ ...row, ...listings, sold_at: sold ? new Date() : null })} returning id`;
+      const [r] = await sql`insert into objects ${sql({ ...row, ...listings, ...placeOf(mapUrl), sold_at: sold ? new Date() : null })} returning id`;
       savedId = r.id;
     }
   } catch (err) {

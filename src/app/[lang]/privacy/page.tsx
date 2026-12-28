@@ -42,7 +42,7 @@ const SECTIONS: [string, string[]][] = [
   ]],
   ["5. Кому передаём", [
     "Сотрудникам AZPO Estate, которые ведут вашу заявку.",
-    "Подрядчикам, которые технически обслуживают сайт: хостинг и база данных, мессенджер для уведомлений менеджеров, CRM-система Битрикс24, где ведётся ваша заявка, онлайн-чат Jivo, а также Яндекс (Метрика), Google (Analytics) и VK (Реклама), эти три только при согласии. Данные могут храниться на серверах за пределами страны вашего проживания.",
+    "Подрядчикам, которые технически обслуживают сайт: хостинг и база данных, мессенджер для уведомлений менеджеров, CRM-система Битрикс24, где ведётся ваша заявка, онлайн-чат Jivo, а также Яндекс (Метрика), Google (Analytics) и VK (Реклама), эти три только при согласии. Карту на странице объекта показывают Яндекс Карты: она открывается при согласии на cookies или когда вы сами нажали «Показать на карте», и тогда Яндекс получает ваш IP-адрес и сведения о браузере. Данные могут храниться на серверах за пределами страны вашего проживания.",
     "Государственным органам — только когда этого требует закон.",
   ]],
   ["6. Сколько храним", [
@@ -83,7 +83,7 @@ const SECTIONS_EN: [string, string[]][] = [
   ]],
   ["5. Who we share it with", [
     "AZPO Estate employees who handle your request.",
-    "Contractors who run the site technically: hosting and database, the messenger used to notify managers, the Bitrix24 CRM where your request is handled, the Jivo live chat, and Yandex (Metrica), Google (Analytics) and VK (Ads), these three only with consent. Data may be stored on servers outside your country of residence.",
+    "Contractors who run the site technically: hosting and database, the messenger used to notify managers, the Bitrix24 CRM where your request is handled, the Jivo live chat, and Yandex (Metrica), Google (Analytics) and VK (Ads), these three only with consent. The map on a property page comes from Yandex Maps: it opens if you accepted cookies or pressed “Show the map”, and Yandex then receives your IP address and browser details. Data may be stored on servers outside your country of residence.",
     "Government authorities, only when the law requires it.",
   ]],
   ["6. How long we keep it", [

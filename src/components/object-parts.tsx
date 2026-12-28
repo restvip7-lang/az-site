@@ -9,6 +9,7 @@ import { MessengerIcon } from "./icons";
 import type { Expert } from "./ConsultCard";
 import { CONTACTS } from "@/lib/contacts";
 import { trIn } from "@/lib/lang";
+import { track } from "@/lib/track";
 import { useLang } from "@/lib/use-lang";
 import { useRotation } from "@/lib/use-rotation";
 
@@ -113,7 +114,7 @@ export function SectionTabs({ items }: { items: { id: string; label: string }[] 
 }
 
 /** "Поделиться": the phone's share sheet where there is one, otherwise the link is copied. */
-export function ShareButton({ title }: { title: string }) {
+export function ShareButton({ title, compact }: { title: string; compact?: boolean }) {
   const lang = useLang();
   const t = (ru: string, en: string) => trIn(lang, ru, en);
   const [done, setDone] = useState(false);
@@ -129,7 +130,19 @@ export function ShareButton({ title }: { title: string }) {
   return (
     <button type="button" onClick={share} className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-bold text-brand-500 ring-1 ring-brand-500/25 transition-[box-shadow] duration-150 hover:ring-brand-500/60">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13" /></svg>
-      <span aria-live="polite">{done ? t("Ссылка скопирована", "Link copied") : t("Поделиться", "Share")}</span>
+      <span aria-live="polite" className={compact && !done ? "max-sm:sr-only" : undefined}>{done ? t("Ссылка скопирована", "Link copied") : t("Поделиться", "Share")}</span>
     </button>
+  );
+}
+
+/** The presentation of the object as a file: to save, print or forward. */
+export function PdfButton({ id }: { id: number }) {
+  const lang = useLang();
+  return (
+    <a href={`/api/pdf/${lang === "en" ? "en-" : ""}${id}.pdf`} target="_blank" rel="nofollow noopener" onClick={() => track("object_pdf", { id })}
+      className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 max-sm:px-3 text-sm font-bold text-brand-500 ring-1 ring-brand-500/25 transition-[box-shadow] duration-150 hover:ring-brand-500/60">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16" /></svg>
+      {trIn(lang, "Скачать PDF", "Download PDF")}
+    </a>
   );
 }

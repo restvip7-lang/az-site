@@ -33,6 +33,7 @@ const nextConfig: NextConfig = {
   // Fonts and the photo that the share-image routes read from disk at runtime.
   outputFileTracingIncludes: {
     "/api/og/[file]": ["./src/fonts/og/**", "./public/img/dest/**"],
+    "/api/pdf/[file]": ["./src/fonts/og/**"],
     "/[lang]/opengraph-image": ["./src/fonts/og/**", "./public/img/dest/istanbul.webp"],
     // The image route reads our own pictures from disk (see src/app/api/img/route.ts).
     "/api/img": ["./public/img/**", "./public/brand/**", "./public/citizenship/**"],

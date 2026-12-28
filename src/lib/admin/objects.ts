@@ -45,6 +45,11 @@ export interface ObjectRow {
   dist_hospital: string | number | null; dist_hospital_unit: Unit;
   dist_shopping: string | number | null; dist_shopping_unit: Unit;
   map_url: string | null;
+  /** Where the map link points; null until it is read or when the link has no coordinates. */
+  map_lat: number | null;
+  map_lng: number | null;
+  /** Monthly fee of the building, lira. */
+  aidat: number | null;
   description: string | null;
   photos: string[];
   /** When the object was sold: its page stays with a "Продано" banner, it leaves the catalogue. */
@@ -131,7 +136,7 @@ export async function getObject(id: number) {
 }
 
 /** Columns the catalogue needs (no description: the list is cached and must stay small). */
-export type CatalogueRow = Omit<ObjectRow, "description" | "exclusive_why" | "complex" | "installments" | "map_url" | "developer" | "updated_at" | "sold_at" | "title_en" | "description_en"> & { photo_count?: number; quarter?: string | null };
+export type CatalogueRow = Omit<ObjectRow, "description" | "exclusive_why" | "complex" | "installments" | "map_url" | "map_lat" | "map_lng" | "aidat" | "developer" | "updated_at" | "sold_at" | "title_en" | "description_en"> & { photo_count?: number; quarter?: string | null };
 
 /**
  * Parts of Antalya that buyers look for but the catalogue has no field for: named in the title or the description.

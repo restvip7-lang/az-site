@@ -596,4 +596,11 @@ export const MIGRATIONS: Migration[] = [
     }
     await tx`select setval('objects_id_seq', ${last})`;
   },
+  // 34: where an object stands, read from its map link (map_checked: when the link was last opened for it),
+  // and the monthly fee of its building in lira.
+  `alter table objects
+    add column if not exists map_lat double precision,
+    add column if not exists map_lng double precision,
+    add column if not exists map_checked timestamptz,
+    add column if not exists aidat int;`,
 ];

@@ -1,9 +1,10 @@
 // Keeps the leads, Bitrix24 and the cards in Telegram in step: tries again what did not go, reads the deals back.
-// Also deletes old applications for a job. The server's cron calls it every few minutes. Like the news address, it needs CRON_SECRET when that is set.
+// Also deletes old applications for a job and reads the places of new objects from their map links. The server's cron calls it every few minutes. Like the news address, it needs CRON_SECRET when that is set.
 import { NextResponse, type NextRequest } from "next/server";
 import { flushLeads, pullDeals, pushMoves } from "@/lib/bitrix/queue";
 import { redrawCards } from "@/lib/lead-flow";
 import { dropOldApplications } from "@/lib/applications";
+import { fillMapPoints } from "@/lib/admin/map-points";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,5 +18,6 @@ export async function GET(req: NextRequest) {
   const changed = await pullDeals();
   const cards = await redrawCards();
   await dropOldApplications(); // résumés are kept for a year, as the applicants were told
-  return NextResponse.json({ ...leads, moved, changed, cards }, { headers: { "Cache-Control": "no-store" } });
+  const maps = await fillMapPoints().catch(() => null);
+  return NextResponse.json({ ...leads, moved, changed, cards, maps }, { headers: { "Cache-Control": "no-store" } });
 }

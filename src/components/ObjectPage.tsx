@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Property } from "@/lib/api";
-import { CONTACTS, toCard } from "@/lib/api";
+import { CONTACTS, nearLabel, toCard, type Near } from "@/lib/api";
+import type { MapPoint } from "@/lib/map-point";
 import {
   INDEX_MIN, TYPED_FEATURES, TYPES, crumbs, listingPath, select, type GeoIndex, type Query,
 } from "@/lib/catalog";
@@ -13,7 +14,7 @@ import { R } from "@/lib/routes";
 import { JsonLd, SITE_URL, absUrl } from "@/lib/site";
 import { isEn, tr } from "@/lib/lang";
 import Gallery from "./Gallery";
-import { PriceCard, SectionTabs, ShareButton } from "./object-parts";
+import { PdfButton, PriceCard, SectionTabs, ShareButton } from "./object-parts";
 import type { Expert } from "./ConsultCard";
 import Badge from "./Badge";
 import { badgesOf } from "@/lib/badges";
@@ -23,6 +24,8 @@ import FavButton from "./FavButton";
 import PropertyCard, { HIGHLIGHT } from "./PropertyCard";
 import { Breadcrumbs } from "./catalog-blocks";
 import InstallmentCalc from "./InstallmentCalc";
+import ObjectCosts from "./ObjectCosts";
+import ObjectMap from "./ObjectMap";
 import TrackView from "./TrackView";
 import JivoChatButton from "./JivoChatButton";
 import PriceCompare from "./PriceCompare";
@@ -41,6 +44,10 @@ export type Details = {
   facts: [string, string | null][];
   features: string[];
   map: string | null;
+  point: MapPoint | null;
+  near: Near[];
+  /** Monthly fee of the building, lira. */
+  aidat: number | null;
   hasEn: boolean;
   titleEn: string | null;
   /** Sold: the page stays (spec 3.3) with a banner, no price and similar objects first. */
@@ -86,6 +93,10 @@ function factIcon(label: string): FactIconName {
   return "type";
 }
 
+const NEAR_ICON: Record<Near["key"], FactIconName> = { sea: "sea", shopping: "cart", hospital: "hospital", airport: "plane" };
+/** Minutes on foot at 80 metres a minute. */
+const walk = (metres: number) => Math.max(1, Math.round(metres / 80));
+
 /** "≈ 14,3 млн ₽ · 85,2 млн ₸ · 165 000 $": the price in the buyers' own currencies (Bank of Russia rates). */
 function converted(price: number, currency: "USD" | "EUR", r: RubRates) {
   const en = isEn();
@@ -97,7 +108,7 @@ function converted(price: number, currency: "USD" | "EUR", r: RubRates) {
   return [big(rub, en ? "RUB" : "₽"), big(rub / r.KZT, en ? "KZT" : "₸"), other];
 }
 
-export default function ObjectPage({ d, all, geo, rates, experts }: { d: Details; all: Property[]; geo: GeoIndex; rates?: RubRates | null; experts: Expert[] }) {
+export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: { d: Details; all: Property[]; geo: GeoIndex; rates?: RubRates | null; tryPerEur: number; experts: Expert[] }) {
   const p = d.property;
   const t = typeOf(p);
   // Crumbs only through listings that exist: a sold object may have been the last one of its district.
@@ -137,7 +148,8 @@ export default function ObjectPage({ d, all, geo, rates, experts }: { d: Details
     [tr("Площадь", "Area"), p.area ? `${p.areaMax ? `${p.area}–${p.areaMax}` : p.area} ${tr("м²", "m²")}` : null],
     [tr("Санузлы", "Bathrooms"), p.bathrooms ? (p.bathroomsMax ? `${p.bathrooms}–${p.bathroomsMax}` : String(p.bathrooms)) : null],
     [tr("Статус", "Status"), p.tags.includes("Новостройка") || p.isProject ? tr("Новостройка", "New build") : p.tags.includes("Вторичное жилье") ? tr("Вторичное жильё", "Resale") : null],
-    ...d.facts,
+    // The distances stand by the map.
+    ...d.facts.filter(([k]) => !d.near.some((n) => nearLabel(n.key) === k)),
   ];
 
   const url = absUrl(`${R.catalog}${p.city}/${p.districtSlug ? `${p.districtSlug}/` : ""}sale/id${p.id}/`);
@@ -198,6 +210,7 @@ export default function ObjectPage({ d, all, geo, rates, experts }: { d: Details
     [fact("Мебель", "Furniture") ? tr("Есть", "Yes") : null, tr("мебель", "furniture")],
   ] as [string | null, string][]).filter(([v]) => v).slice(0, 5);
 
+  const costs = !sold && !!p.price && !!p.priceEur && (p.isProject || !!t?.residential);
   const compare = !sold && !!p.exclusive && !!p.saving;
   const tabs = [
     d.description && { id: "about", label: tr("Описание", "Description") },
@@ -206,7 +219,8 @@ export default function ObjectPage({ d, all, geo, rates, experts }: { d: Details
     layouts.length > 0 && { id: "layouts", label: tr("Планировки", "Layouts") },
     d.features.length > 0 && { id: "infra", label: tr("Инфраструктура", "Facilities") },
     instalments && { id: "instalments", label: tr("Рассрочка", "Instalments") },
-    d.map && { id: "location", label: tr("Расположение", "Location") },
+    costs && { id: "costs", label: tr("Расходы", "Costs") },
+    (d.map || d.near.length > 0) && { id: "location", label: tr("Расположение", "Location") },
     !sold && sim.length > 0 && { id: "similar", label: tr("Похожие", "Similar") },
   ].filter((x): x is { id: string; label: string } => !!x);
 
@@ -243,7 +257,7 @@ export default function ObjectPage({ d, all, geo, rates, experts }: { d: Details
       <div className="mt-3 flex flex-wrap items-end gap-x-6 gap-y-3">
         <div className="mr-auto min-w-0">
           {!sold && marks.length > 0 && <div className="mb-3 flex flex-wrap gap-1.5">{marks.map((b, i) => <Badge key={b.key} b={b} lang={isEn() ? "en" : "ru"} size="md" accent={i === 0} />)}</div>}
-          <h1 className="text-balance text-[26px] font-bold leading-tight text-ink sm:text-[32px]">{objectH1(p)}</h1>
+          <h1 className="text-balance text-[26px] font-bold leading-tight text-ink sm:text-[32px]">{objectH1(p).replace(/ (?=м²|m²)/, "\u00a0")}</h1>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[15px] text-slate-600">
             <FactIcon name="pin" size={16} className="text-brand-500" />
             {/* District and city lead to their catalogue pages. */}
@@ -255,9 +269,10 @@ export default function ObjectPage({ d, all, geo, rates, experts }: { d: Details
           </p>
           {(isEn() ? d.titleEn : p.title) && <p className="mt-1 text-pretty text-[15px] text-ink/70">{isEn() ? d.titleEn : p.title}</p>}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           {!sold && <FavButton id={p.id} variant="page" />}
-          <ShareButton title={name} />
+          {!sold && <PdfButton id={p.id} />}
+          <ShareButton title={name} compact />
         </div>
       </div>
 
@@ -358,12 +373,38 @@ export default function ObjectPage({ d, all, geo, rates, experts }: { d: Details
               </section>
             )}
             {instalments && <div id="instalments" className="scroll-mt-36 [&>section]:mt-0"><InstallmentCalc price={p.price!} currency={p.currency} id={p.id} /></div>}
-            {d.map && (
+            {costs && (
+              <ObjectCosts
+                price={p.priceEur!}
+                listed={{ value: p.price!, currency: p.currency }}
+                area={p.area ?? 60}
+                isNew={p.isProject || p.tags.includes("Новостройка")}
+                from={!!p.priceMax}
+                aidat={d.aidat}
+                tryPerEur={tryPerEur}
+                alanya={p.city === "alanya"}
+                className={box}
+              />
+            )}
+            {(d.map || d.near.length > 0) && (
               <section id="location" aria-labelledby="location-h" className={box}>
                 <h2 id="location-h" className={h2}>{tr("Расположение", "Location")}</h2>
-                <p className="text-pretty text-[15px] text-ink/80">{where}{p.districtSlug ? `, ${cityName(p.city)}` : ""}. {tr("Точный адрес и время до моря, магазинов и аэропорта эксперт расскажет на просмотре.", "The expert will give the exact address and the time to the sea, shops and airport at the viewing.")}</p>
+                {d.near.length > 0 && (
+                  <ul className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {d.near.map((n) => (
+                      <li key={n.key} className="rounded-[20px] bg-sand p-4">
+                        <FactIcon name={NEAR_ICON[n.key]} size={22} className="text-brand-500" />
+                        <b className="mt-2 block text-[19px] leading-tight tabular-nums text-ink">{n.text}</b>
+                        <span className="mt-0.5 block text-[13px] leading-snug text-slate-600">{nearLabel(n.key).toLowerCase()}</span>
+                        {n.metres <= 1500 && <span className="block text-[13px] leading-snug text-slate-600">{tr(`≈ ${walk(n.metres)} мин пешком`, `≈ ${walk(n.metres)} min on foot`)}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {d.point && <ObjectMap point={d.point} title={tr(`Карта: ${where}`, `Map: ${where}`)} />}
+                <p className={`${d.point ? "mt-3" : ""} text-pretty text-[15px] text-ink/80`}>{where}{p.districtSlug ? `, ${cityName(p.city)}` : ""}. {d.point ? tr("Точка на карте может стоять рядом с домом: точный адрес эксперт назовёт перед просмотром.", "The pin may stand next to the building: the expert gives the exact address before the viewing.") : tr("Точный адрес эксперт назовёт перед просмотром.", "The expert gives the exact address before the viewing.")}</p>
                 <div className="mt-4 flex flex-wrap gap-3">
-                  <a href={d.map} target="_blank" rel="noopener" className="btn btn-primary">{tr("Открыть на карте", "Open the map")}</a>
+                  {d.map && <a href={d.map} target="_blank" rel="noopener" className={`btn ${d.point ? "btn-ghost" : "btn-primary"}`}>{/yandex\./.test(d.map) ? tr("Открыть в Яндекс Картах", "Open in Yandex Maps") : tr("Открыть в Google Картах", "Open in Google Maps")}</a>}
                   {p.districtSlug && <Link href={listingPath(geoQ)} className="btn btn-ghost">{tr("Все объекты района", "All properties in the area")}</Link>}
                 </div>
               </section>

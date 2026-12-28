@@ -33,7 +33,7 @@ export default async function EditObject({ params, searchParams }: { params: Pro
     city: o.city, district: o.district ?? "", types: o.types, layouts: o.layouts,
     bed_min: s(o.bed_min), bed_max: o.bed_max > (o.bed_min ?? 0) ? s(o.bed_max) : "", bathrooms: s(o.bathrooms), bathrooms_max: s(o.bathrooms_max),
     area: s(o.area), area_max: s(o.area_max), floor: s(o.floor), floors: s(o.floors), year: s(o.year),
-    furnished: o.furnished, installments: o.installments ?? "", price: s(o.price), price_max: s(o.price_max), currency: o.currency,
+    furnished: o.furnished, installments: o.installments ?? "", aidat: s(o.aidat), price: s(o.price), price_max: s(o.price_max), currency: o.currency,
     tags: o.tags, features: o.features, views: o.views, heating: o.heating,
     dist: {
       sea: { v: s(o.dist_sea), u: o.dist_sea_unit },

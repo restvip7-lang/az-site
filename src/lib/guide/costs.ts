@@ -25,6 +25,9 @@ export const UTILITIES_RESALE = [2000, 12400] as const;
 /** The bank's cost of the currency certificate (DAB), euros. */
 export const CERTIFICATE_EUR = [150, 600] as const;
 
+/** Monthly fee (aidat) of a home in a complex with a pool in Alanya, as usual there, lira. */
+export const AIDAT = [1500, 5000] as const;
+
 /** Property prices from which the residence permit and citizenship are possible, dollars. */
 export const RESIDENCE_USD = 200_000;
 export const CITIZENSHIP_USD = 400_000;
@@ -64,6 +67,19 @@ export function purchaseCosts(i: CostInput, tryPerEur: number): { rows: CostRow[
   if (i.remote) lira("proxy", PROXY);
   if (i.citizenship) lira("valuation", VALUATION);
   return { rows, min: rows.reduce((s, r) => s + r.min, 0), max: rows.reduce((s, r) => s + r.max, 0) };
+}
+
+export interface UpkeepInput {
+  area: number;
+  /** The fee of this very building, lira a month, when it is known. */
+  aidat: number | null;
+}
+type Range = { min: number; max: number };
+
+/** What a home costs to keep, euros: the building's fee a month and the insurance a year. */
+export function upkeep({ area, aidat }: UpkeepInput, tryPerEur: number): { aidat: Range; known: boolean; dask: Range } {
+  const range = ([min, max]: readonly [number, number]): Range => ({ min: min / tryPerEur, max: max / tryPerEur });
+  return { aidat: range(aidat ? [aidat, aidat] : AIDAT), known: !!aidat, dask: range([DASK_M2[0] * area, DASK_M2[1] * area]) };
 }
 
 export type CalcCur = "EUR" | "USD" | "RUB" | "TRY";

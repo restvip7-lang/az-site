@@ -210,6 +210,17 @@ const distText = (v: string | number | null, u: string) => {
   return isEn() ? `${n.toLocaleString("en-US")} ${u === "km" ? "km" : "m"}` : `${n.toLocaleString("ru-RU")} ${u === "km" ? "км" : "м"}`;
 };
 
+/** Texts of the old site carry codes of signs: "105 м&sup2;". */
+const SIGNS: Record<string, string> = { sup2: "²", euro: "€", nbsp: "\u00a0", amp: "&", quot: "\"", laquo: "«", raquo: "»", ndash: "–", mdash: "—", bull: "•", ldquo: "“", rdquo: "”" };
+const plain = (s: string | null) => s?.replace(/&([a-z0-9]+);/gi, (m, k: string) => SIGNS[k.toLowerCase()] ?? m).replace(/([^\s—])— /g, "$1\n— ").trim() || null;
+
+/** Places whose distance is known, nearest needs first. */
+const NEAR = ["sea", "shopping", "hospital", "airport"] as const;
+export const nearLabel = (k: Near["key"]) => ({
+  sea: tr("До моря", "To the sea"), shopping: tr("До магазинов", "To the shops"), hospital: tr("До больницы", "To the hospital"), airport: tr("До аэропорта", "To the airport"),
+})[k];
+export type Near = { key: (typeof NEAR)[number]; text: string; metres: number };
+
 function detailsFromRow(o: ObjectRow) {
   const thisYear = new Date().getFullYear();
   const en = isEn();
@@ -221,28 +232,31 @@ function detailsFromRow(o: ObjectRow) {
     [tr("Мебель", "Furniture"), o.furnished ? tr("С мебелью", "Furnished") : null],
     // Free text typed in Russian: shown on the Russian page only.
     [tr("Рассрочка", "Instalments"), en ? null : o.installments?.trim() || null],
-    [tr("До моря", "To the sea"), distText(o.dist_sea, o.dist_sea_unit)],
-    [tr("До аэропорта", "To the airport"), distText(o.dist_airport, o.dist_airport_unit)],
-    [tr("До больницы", "To the hospital"), distText(o.dist_hospital, o.dist_hospital_unit)],
-    [tr("До магазинов", "To the shops"), distText(o.dist_shopping, o.dist_shopping_unit)],
+    ...NEAR.map((k): [string, string | null] => [nearLabel(k), distText(o[`dist_${k}`], o[`dist_${k}_unit`])]),
   ];
-  const descriptionEn = o.description_en?.trim() || null;
+  const descriptionEn = plain(o.description_en);
   const pick = (v: string, dict: Record<string, string>) => (en ? dict[v] ?? null : v);
   return {
     property: fromAdmin(o),
     // The English page shows only an English description: never the Russian text under /en/ (spec 4.3).
-    description: en ? descriptionEn : o.description?.trim() || null,
+    description: en ? descriptionEn : plain(o.description),
     /** The object has an English description: its English page is indexed and linked by hreflang. */
     hasEn: Boolean(descriptionEn),
     titleEn: o.title_en?.trim() || null,
     facts,
     features: [
       ...(o.developer ? [`${tr("Застройщик", "Developer")}: ${o.developer}`] : []),
-      ...o.features.map((f) => pick(f, FEATURE_EN)),
+      ...o.features.map((f) => pick(f, FEATURE_EN)?.replace("24 7", "24/7") ?? null),
       ...o.views.map((v) => (en ? VIEW_EN[v] ?? null : VIEW[v] ?? v)),
       ...o.heating.map((h) => (en ? HEATING_EN[h] ?? null : HEATING[h] ?? h)),
     ].filter((x): x is string => !!x),
     map: o.map_url && /^https?:\/\//.test(o.map_url) ? o.map_url : null,
+    point: o.map_lat !== null && o.map_lng !== null ? { lat: o.map_lat, lng: o.map_lng } : null,
+    near: NEAR.flatMap((k) => {
+      const v = Number(o[`dist_${k}`]);
+      return v ? [{ key: k, text: distText(v, o[`dist_${k}_unit`])!, metres: o[`dist_${k}_unit`] === "km" ? v * 1000 : v }] : [];
+    }),
+    aidat: o.aidat,
     sold: o.sold_at,
     exclusiveWhy: en ? null : o.exclusive_why?.trim() || null,
     complex: o.complex?.trim() || null,
