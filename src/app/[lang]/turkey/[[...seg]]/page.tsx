@@ -11,6 +11,7 @@ import { cityCtx, cityPage, countryKind, type CountryKind, type PriceTables } fr
 import { cityName, districtName } from "@/lib/geo";
 import { OG_LOCALE, alternates } from "@/lib/i18n";
 import { curLang, isEn, setLang, tr } from "@/lib/lang";
+import { landingOg, objectOg } from "@/lib/og-default";
 import { objectName } from "@/lib/paths";
 import { R } from "@/lib/routes";
 import { INDEXABLE, JsonLd, absUrl } from "@/lib/site";
@@ -92,7 +93,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       alternates: alternates(path, d.hasEn ? ["ru", "en"] : ["ru"]),
       robots: robots(!isEn() || d.hasEn),
       // A sold object has no price picture: the site's default image is used.
-      openGraph: { type: "website", siteName: "AZPO Estate", locale: OG_LOCALE[curLang()], title, description: desc, url: path, ...(d.sold ? {} : { images: [{ url: `/api/og/${p.id}.jpg`, width: 1200, height: 630, alt: base }] }) },
+      openGraph: { type: "website", siteName: "AZPO Estate", locale: OG_LOCALE[curLang()], title, description: desc, url: path, ...(d.sold ? {} : { images: [objectOg(p.id, curLang(), base)] }) },
     }, await seoFor(path));
   }
 
@@ -110,7 +111,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     robots: robots(indexableQuery(all, q)),
     openGraph: {
       type: "website", siteName: "AZPO Estate", locale: OG_LOCALE[curLang()], title, description, url: path,
-      images: [{ url: `/api/og/landing.jpg?p=${encodeURIComponent(listingPath({ ...q, page: 1 }))}`, width: 1200, height: 630, alt: h1(q, geo) }],
+      images: [landingOg(listingPath({ ...q, page: 1 }), h1(q, geo))],
     },
   }, await seoFor(path));
 }

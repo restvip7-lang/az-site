@@ -13,6 +13,7 @@ import { CATEGORY_BY_SLUG, blogPath, readingMinutes } from "@/lib/blog";
 import { CONTACTS } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
 import { setLang } from "@/lib/lang";
+import { photoOg } from "@/lib/og-default";
 import { Markdown, outline, parseBlocks, plainText } from "@/lib/markdown";
 import { R } from "@/lib/routes";
 import { JsonLd, SITE_URL, absUrl } from "@/lib/site";
@@ -78,7 +79,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       type: "article", title, description, url, siteName: "AZPO Estate", locale: "ru_RU",
       publishedTime: a.published_at?.toISOString(), modifiedTime: a.updated_at.toISOString(),
-      images: a.cover ? [{ url: a.cover }] : undefined,
+      images: a.cover ? [{ url: photoOg(a.cover) }] : undefined,
     },
   }, await seoFor(url));
 }
