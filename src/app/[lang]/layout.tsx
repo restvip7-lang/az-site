@@ -107,6 +107,10 @@ export default async function RootLayout({ children, params }: { children: React
       return { label, href: listingPath(q), count: select(all, q).length };
     })
     .filter((p) => p.count >= INDEX_MIN);
+  // The exclusives come first, from the first object on.
+  const exclusive: Omit<Query, "page"> = { deal: "sale", feature: "exclusive" };
+  const exclusives = select(all, exclusive).length;
+  if (exclusives) picks.unshift({ label: tr("Эксклюзив AZPO", "AZPO exclusives"), href: listingPath(exclusive), count: exclusives });
   const projects = all.filter((p) => p.isProject).length;
   const services: MenuService[] = servicesHere()
     .filter((s) => s.slug !== "citizenship")
