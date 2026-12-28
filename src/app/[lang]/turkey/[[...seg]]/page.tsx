@@ -17,6 +17,7 @@ import { INDEXABLE, JsonLd, absUrl } from "@/lib/site";
 import { publishedArticles, type ArticleRow } from "@/lib/admin/articles";
 import { redirectFor, seoFor, withSeo, type SeoRow } from "@/lib/admin/seo";
 import ExclusiveHero from "@/components/ExclusiveHero";
+import ExclusiveSoon from "@/components/ExclusiveSoon";
 import ConsultCard, { type Expert } from "@/components/ConsultCard";
 import { formExperts } from "@/lib/team";
 import CatalogHeader, { DEST_IMG } from "@/components/CatalogHeader";
@@ -190,7 +191,7 @@ function Listing({ best, q, all, geo, seo, guide, experts, rub }: { best?: { p: 
     types: TYPES.filter((t) => all.some((p) => p.types.includes(t.api))).map((t) => ({ value: t.slug, label: t.name, href: listingPath({ city: q.city, district: q.district, deal: "sale", type: t.slug, feature: t.residential && !(q.feature && FEATURE_BY_SLUG[q.feature].onlyTypeless) ? q.feature : undefined }) })),
     features: q.complexes ? [] : q.type
       ? TYPED_FEATURES.map((f) => ({ value: f.slug, label: f.label, href: listingPath({ city: q.city, district: q.district, deal: "sale", type: q.type, feature: f.slug }) }))
-      : TYPELESS_FEATURES.map((f) => ({ value: f.slug, label: f.label, href: listingPath({ city: q.city, district: q.district, deal: "sale", feature: f.slug }) })),
+      : TYPELESS_FEATURES.filter((f) => !f.onlyTypeless || f.slug === q.feature || all.some(f.test)).map((f) => ({ value: f.slug, label: f.label, href: listingPath({ city: q.city, district: q.district, deal: "sale", feature: f.slug }) })),
     current: { city: q.city, district: q.district, type: q.type, feature: q.feature },
     reset: listingPath({ city: q.city, district: q.district, deal: q.deal }),
   };
@@ -237,6 +238,8 @@ function Listing({ best, q, all, geo, seo, guide, experts, rub }: { best?: { p: 
 
   const parent = crumbs(q, geo).slice(-2)[0];
   const landing = landingOf(q);
+  // No exclusives yet: instead of an empty list, how they get here and the newest objects of the catalogue.
+  const soon = q.feature === "exclusive" && !items.length ? newest(all.filter((p) => !q.city || p.city === q.city)).map((p) => toCard(p, 1)) : null;
   const faqItems = landing
     ? [...landing.faq, ...faq(q, st, geo).filter((i) => !landing.skip?.test(i.q))].slice(0, 8)
     : own && ctx ? own.faq(ctx) : faq(q, st, geo);
@@ -268,19 +271,19 @@ function Listing({ best, q, all, geo, seo, guide, experts, rub }: { best?: { p: 
         </p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
-        <CatalogListing key={basePath} initial={pageItems} total={items.length} page={q.page} pages={pages} basePath={basePath} nav={nav} complexes={!!q.complexes} />
+      {soon ? <ExclusiveSoon others={soon} /> : <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
+        <CatalogListing key={basePath} initial={pageItems} total={items.length} page={q.page} pages={pages} basePath={basePath} nav={nav} complexes={!!q.complexes} exclusives={items.some((p) => p.exclusive)} />
         <div className="hidden lg:block"><ConsultCard experts={experts} context={h1(q, geo)} /></div>
-      </div>
+      </div>}
 
-      {!items.length && parent && (
+      {!items.length && !soon && parent && (
         <p className="mt-6"><Link href={parent.href} className="btn btn-ghost">{tr("Смотреть", "See")}: {parent.name}</Link></p>
       )}
 
       {isHub(k) ? (
         <LinkBlock id="popular-h" title={tr(`Популярное ${g.in}`, `Popular ${g.in}`)} items={popular(all, q, geo)} />
       ) : (
-        <LinkBlock id="refine-h" title={tr("Уточнить запрос", "Refine your search")} items={refine(all, q)} />
+        <LinkBlock id="refine-h" title={q.feature === "exclusive" ? tr("Другие подборки", "Other selections") : tr("Уточнить запрос", "Refine your search")} items={refine(all, q)} />
       )}
 
       {guide && <GuideTeaser a={guide} />}
@@ -328,6 +331,17 @@ function Listing({ best, q, all, geo, seo, guide, experts, rub }: { best?: { p: 
       </section>
     </div>
   );
+}
+
+/** The three newest ready homes with enough photos, one per district. */
+function newest(all: Property[]) {
+  const seen = new Set<string>();
+  return [...all].sort((a, b) => b.id - a.id).filter((p) => {
+    const place = `${p.city}/${p.districtSlug}`;
+    if (p.isProject || !p.images[0] || p.photoCount < 4 || seen.has(place)) return false;
+    seen.add(place);
+    return true;
+  }).slice(0, 3);
 }
 
 /** Terms of a landing across all types (citizenship, residence permit, investment, hot offers): facts, service link, form. */

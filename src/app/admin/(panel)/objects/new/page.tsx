@@ -29,6 +29,7 @@ export default async function NewObject() {
           tags: ["Новостройка", "От застройщика"], features: [], views: [], heating: [],
           dist: { sea: none, airport: { v: "", u: "km" }, hospital: { v: "", u: "km" }, shopping: none },
           map_url: "", description: "", title_en: "", description_en: "", photos: [],
+          ex: { exclusive: "", until: "", why: "", complex: "", market: [], market_at: "" },
         }}
       />
     </>

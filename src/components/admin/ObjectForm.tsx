@@ -49,7 +49,7 @@ export interface ObjectValues {
   title_en: string;
   description_en: string;
   photos: string[];
-  ex?: ExclusiveValues;
+  ex: ExclusiveValues;
 }
 
 export interface ObjectOptions {
@@ -178,7 +178,7 @@ export default function ObjectForm({ action, values, options }: { action: (s: Fo
           <Chips legend={t("Планировки")} name="layouts" vocab={OBJECT_LAYOUTS} values={values.layouts} hint={t("Спальни + гостиные: 2+1 — две спальни и гостиная, 1+0 — студия. У новостройки отметьте все планировки комплекса.")} />
         </section>
 
-        {values.ex && !isProject && <ExclusiveCard values={values.ex} />}
+        <ExclusiveCard values={values.ex} project={isProject} />
 
         <section className="adm-card space-y-5">
           <h2 className="adm-h2">{t("Дом и условия")}</h2>

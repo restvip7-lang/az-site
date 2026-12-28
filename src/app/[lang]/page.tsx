@@ -174,13 +174,18 @@ export default async function Home({ params }: Props) {
 
   const cities = [...geo.cities.entries()].sort((a, b) => b[1].count - a[1].count);
 
+  // Exclusives join the search once there are any.
+  const searchFeatures = [
+    ...(all.some((p) => p.exclusive) ? [FEATURE_BY_SLUG.exclusive] : []),
+    ...TYPED_FEATURES.filter((f) => !f.slug.startsWith("price-") && !/bedroom/.test(f.slug)),
+  ];
   const options: HeroOptions = {
     cities: cities.filter(([k]) => CITIES[k]).map(([k]) => ({ value: k, label: cityName(k) })),
     districts: Object.fromEntries(cities.map(([k, c]) => [k, [...c.districts]
       .map(([slug, d]) => ({ value: slug, label: `${districtName(slug, d.name)} (${d.count})` }))
       .sort((a, b) => a.label.localeCompare(b.label, en ? "en" : "ru"))])),
     types: TYPES.filter((t) => all.some((p) => p.types.includes(t.api))).map((t) => ({ value: t.slug, label: t.name, residential: t.residential })),
-    features: TYPED_FEATURES.filter((f) => !f.slug.startsWith("price-") && !/bedroom/.test(f.slug)).map((f) => ({ value: f.slug, label: f.label })),
+    features: searchFeatures.map((f) => ({ value: f.slug, label: f.label })),
   };
 
   const quick = quickLinks().map(([label, q]) => ({ label, href: listingPath(q), n: count(q) })).filter((l) => l.n >= INDEX_MIN);
@@ -196,7 +201,7 @@ export default async function Home({ params }: Props) {
     cities: cities.filter(([k]) => CITIES[k]).map(([k]) => ({ slug: k, label: cityName(k), forms: [CITIES[k].ru, CITIES[k].in, CITIES[k].en] })),
     districts: cities.flatMap(([k, c]) => [...c.districts].map(([slug, d]) => ({ slug, city: k, label: districtName(slug, d.name), forms: districtForms(slug, d.name) }))),
     types: TYPES.filter((t) => all.some((p) => p.types.includes(t.api))).map((t) => ({ slug: t.slug, label: t.name, residential: t.residential })),
-    features: TYPED_FEATURES.filter((f) => !f.slug.startsWith("price-") && !/bedroom/.test(f.slug)).map((f) => ({ slug: f.slug, label: f.label })),
+    features: searchFeatures.map((f) => ({ slug: f.slug, label: f.label })),
   };
 
   // Each collection gets its own picture from the catalogue, chosen by what it is about: a photo is used once, and a

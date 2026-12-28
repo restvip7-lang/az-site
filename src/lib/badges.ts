@@ -17,7 +17,7 @@ export interface BadgeDef {
 const has = (...t: string[]) => (p: { tags: string[] }) => t.some((x) => p.tags.includes(x));
 
 /**
- * Marks on object photos, most important first. "Горячее предложение" and "Эксклюзив" are ticked by managers
+ * Marks on object photos, most important first. "Горячее предложение" and the exclusives are ticked by managers
  * in the admin; the others come from the object's tags. A card shows the first three that apply.
  */
 export const BADGES: BadgeDef[] = [

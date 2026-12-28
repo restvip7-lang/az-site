@@ -35,7 +35,7 @@ export default function PriceCompare({ p, d, floor, sea, full }: { p: Property; 
         <p className="flex items-center gap-1.5 text-sm font-bold text-white/85"><Star />{tr("Эксклюзив AZPO", "AZPO exclusive")}</p>
         <h2 id="compare-h" className="mt-2 text-balance text-2xl font-bold tracking-tight sm:text-[28px]">
           {full
-            ? <>{tr("Минимум на ", "At least ")}<Price value={p.saving!} currency="EUR" />{tr(` дешевле похожих ${layout} в ${d.complex ?? "этом районе"}`, ` below similar ${layout} homes in ${d.complex ?? "this area"}`)}</>
+            ? <>{tr("Минимум на ", "At least ")}<Price value={p.saving!} currency={p.currency} />{tr(` дешевле похожих ${layout} в ${d.complex ?? "этом районе"}`, ` below similar ${layout} homes in ${d.complex ?? "this area"}`)}</>
             : tr("Этот объект есть только у нас", "Only we have this property")}
         </h2>
         <ul className="mt-4 grid gap-2 text-[14px] leading-snug text-white/85 sm:grid-cols-3 sm:gap-5">
@@ -62,8 +62,8 @@ export default function PriceCompare({ p, d, floor, sea, full }: { p: Property; 
                   </th>
                   <td className={`mt-1.5 block px-4 align-middle sm:mt-0 sm:table-cell sm:py-3 sm:pl-0 ${r.own ? "sm:rounded-r-[18px]" : ""}`}>
                     <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-                      <span className={`text-[17px] tabular-nums ${r.own ? "font-bold text-brand-500" : "font-bold text-ink/80"}`}><Price value={r.price} currency="EUR" /></span>
-                      {!r.own && <span className="text-[13px] tabular-nums text-slate-600">+{formatPrice(r.price - p.price!, "EUR")}</span>}
+                      <span className={`text-[17px] tabular-nums ${r.own ? "font-bold text-brand-500" : "font-bold text-ink/80"}`}><Price value={r.price} currency={p.currency} /></span>
+                      {!r.own && <span className="text-[13px] tabular-nums text-slate-600">+{formatPrice(r.price - p.price!, p.currency)}</span>}
                     </span>
                     <span aria-hidden className="mt-1.5 block h-2 rounded-full bg-transparent"><span className={`block h-full rounded-r-[4px] ${r.own ? "bg-brand-500" : "bg-brand-200"}`} style={{ width: `${(r.price / max) * 100}%` }} /></span>
                   </td>
@@ -78,7 +78,7 @@ export default function PriceCompare({ p, d, floor, sea, full }: { p: Property; 
             </div>
           )}
           <p className="mt-4 text-pretty text-[13px] leading-snug text-slate-600">
-            {tr(`Цены из открытых объявлений, проверено ${date}. Это цены предложения, а не сделок; лиры пересчитаны в евро. Ссылки на источники эксперт покажет по запросу.`, `Prices from public listings, checked on ${date}. These are asking prices, not deal prices; liras are converted to euros. An expert will show the sources on request.`)}
+            {tr(`Цены из открытых объявлений, проверено ${date}. Это цены предложения, а не сделок; цены в лирах пересчитаны по курсу. Ссылки на источники эксперт покажет по запросу.`, `Prices from public listings, checked on ${date}. These are asking prices, not deal prices; lira prices are converted at the current rate. An expert will show the sources on request.`)}
           </p>
         </div>
       )}

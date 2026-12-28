@@ -70,8 +70,8 @@ const pagePath = (base: string, n: number) => (n > 1 ? `${base}page-${n}/` : bas
  * and moves the address to /page-N/.
  */
 export default function CatalogListing({
-  initial, total, page, pages, basePath, nav, complexes = false,
-}: { initial: Card[]; total: number; page: number; pages: number; basePath: string; nav: Nav; complexes?: boolean }) {
+  initial, total, page, pages, basePath, nav, complexes = false, exclusives = false,
+}: { initial: Card[]; total: number; page: number; pages: number; basePath: string; nav: Nav; complexes?: boolean; exclusives?: boolean }) {
   const router = useRouter();
   const lang = useLang();
   const t = (ru: string, en: string) => trIn(lang, ru, en);
@@ -183,7 +183,7 @@ export default function CatalogListing({
 
   const isExclusive = nav.current.feature === "exclusive";
   const onlyExclusive = isExclusive || tags.includes("exclusive");
-  const exclusiveSwitch = (
+  const exclusiveSwitch = exclusives && (
     <button type="button" role="switch" aria-checked={onlyExclusive}
       onClick={() => (isExclusive ? go(nav.reset) : setParam("tags", (onlyExclusive ? tags.filter((x) => x !== "exclusive") : [...tags, "exclusive"]).join(",")))}
       className="group inline-flex min-h-11 items-center gap-3 rounded-full bg-sand py-1.5 pl-1.5 pr-4 text-sm font-bold text-ink transition-colors aria-checked:bg-brand-900 aria-checked:text-white">
@@ -193,7 +193,7 @@ export default function CatalogListing({
   );
   const panel = (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <div className="sm:col-span-2 lg:hidden">{exclusiveSwitch}</div>
+      {exclusiveSwitch && <div className="sm:col-span-2 lg:hidden">{exclusiveSwitch}</div>}
       {select(t("Город", "City"), nav.cities, nav.current.city, t("Вся Турция", "All of Turkey"))}
       {select(t("Район", "Area"), nav.districts, nav.current.district, nav.current.city ? t("Все районы", "All areas") : t("Сначала город", "Choose a city first"), !nav.current.city)}
       {select(t("Тип", "Type"), nav.types, nav.current.type, t("Любой тип", "Any type"))}

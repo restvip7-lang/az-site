@@ -569,5 +569,10 @@ export const MIGRATIONS: Migration[] = [
     add column if not exists complex text,
     add column if not exists market jsonb not null default '[]',
     add column if not exists market_at date;
+  -- The old tag stood on every fourth object, developers' projects included: staff mark the real exclusives anew,
+  -- and the objects that had it are kept here.
+  create table if not exists objects_old_exclusive (id int primary key, tags text[] not null);
+  insert into objects_old_exclusive (id, tags) select id, tags from objects where 'Эксклюзив' = any(tags) on conflict (id) do nothing;
+  update objects set tags = array_remove(tags, 'Эксклюзив') where 'Эксклюзив' = any(tags);
   `,
 ];

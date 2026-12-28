@@ -3,11 +3,12 @@
 // One module decides URLs, what a page lists, whether it is indexable, and its texts.
 
 import type { Property } from "./api";
-import { formatPrice, plural } from "./format";
+import { formatPrice, objects, plural } from "./format";
 import { cityPage, hasCityPage } from "./city-pages";
 import { CITIES, cityIn, cityName, districtName, geoIn, neighbours } from "./geo";
 
 import { curLang, isEn, tr, type Lang } from "./lang";
+import { landingOf } from "./landings";
 import { faqEn, geoAboutEn, h1En, leadEn, metaDescriptionEn, metaTitleEn, phraseEn, popularLabelsEn, seoTextEn } from "./catalog-en";
 export { cardPath } from "./paths";
 export const PAGE_SIZE = 24;
@@ -470,6 +471,9 @@ function fact(st: Stats) {
 export function metaDescription(q: Query, st: Stats, geo?: GeoIndex) {
   const own = st.n ? cityPage(q) : null;
   if (own) return clip(own.description(st));
+  const l = landingOf(q);
+  if (!st.n && l?.empty) return l.empty;
+  if (l?.description) return clip(l.description(objects(st.n), st.min ? tr(` от ${priceOf(st.min)}`, ` from ${priceOf(st.min)}`) : ""));
   if (isEn()) return clip(metaDescriptionEn(q, st, geo));
   const k = kindOf(q);
   const g = geoOf(q, geo).in;
@@ -488,6 +492,9 @@ export function metaDescription(q: Query, st: Stats, geo?: GeoIndex) {
 }
 
 export function lead(q: Query, st: Stats, geo?: GeoIndex, layouts: LayoutRow[] = []) {
+  const own = landingOf(q);
+  if (!st.n && own?.empty) return own.empty;
+  if (own?.lead) return own.lead(objects(st.n), st.min ? tr(` от ${priceOf(st.min)}`, ` from ${priceOf(st.min)}`) : "");
   if (isEn()) return leadEn(q, st, geo, layouts);
   const k = kindOf(q);
   const g = geoOf(q, geo).in;
@@ -821,11 +828,14 @@ export function parentOf(q: Omit<Query, "page">): Omit<Query, "page"> | null {
  * the objects of the landing one level up (a district with every object of its city, a type that is the
  * whole district…): such a page is a duplicate of its parent for search engines, unless it has texts of its own.
  */
-export const isIndexable = (k: Kind, count: number, parentCount?: number, ownText = false) =>
-  k === "country" || (count >= INDEX_MIN && (ownText || count !== parentCount));
+export const isIndexable = (k: Kind, count: number, parentCount?: number, ownText = false, min = INDEX_MIN) =>
+  k === "country" || (count >= min && (ownText || count !== parentCount));
+
+/** Objects a landing needs for search engines: the exclusives of the whole country have texts of their own, one is enough. */
+export const indexMin = (q: Omit<Query, "page">) => (q.feature === "exclusive" && !q.city ? 1 : INDEX_MIN);
 
 /** isIndexable for one landing, counting its objects and its parent's. */
 export function indexableQuery(all: Property[], q: Omit<Query, "page">) {
   const parent = parentOf(q);
-  return isIndexable(kindOf({ ...q, page: 1 }), select(all, q).length, parent ? select(all, parent).length : undefined, hasCityPage(q));
+  return isIndexable(kindOf({ ...q, page: 1 }), select(all, q).length, parent ? select(all, parent).length : undefined, hasCityPage(q), indexMin(q));
 }

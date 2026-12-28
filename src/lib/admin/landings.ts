@@ -2,7 +2,7 @@
 // with the texts the site writes for them by itself (shown as hints in the editor).
 import { getAllProperties } from "@/lib/api";
 import { hasCityPage } from "@/lib/city-pages";
-import { allListings, geoIndex, h1, isIndexable, kindOf, listingPath, metaDescription, metaTitle, select, stats, type Kind } from "@/lib/catalog";
+import { allListings, geoIndex, h1, indexMin, isIndexable, kindOf, listingPath, metaDescription, metaTitle, select, stats, type Kind } from "@/lib/catalog";
 import { routes } from "@/lib/routes";
 import { SERVICES } from "@/lib/services";
 import { BLOG_CATEGORIES, blogPath } from "@/lib/blog";
@@ -63,7 +63,7 @@ export async function landings(): Promise<Landing[]> {
   const catalogue: Landing[] = [];
   for (const l of allListings(all, geo)) {
     const kind = kindOf(l.q);
-    if (!l.count || !isIndexable(kind, l.count, l.parentCount, hasCityPage(l.q))) continue;
+    if (!l.count || !isIndexable(kind, l.count, l.parentCount, hasCityPage(l.q), indexMin(l.q))) continue;
     const path = listingPath(l.q, "ru");
     if (seen.has(path)) continue;
     seen.add(path);

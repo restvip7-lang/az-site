@@ -7,7 +7,7 @@ export interface Classic { city: string; district: string; type: string; feature
 export const EMPTY: Classic = { city: "", district: "", type: "", feature: "", rooms: "", min: "", max: "", id: "", complexes: "" };
 const LANDING_BUDGETS = [100_000, 150_000, 200_000];
 /** Features with a landing across all property types (catalog TYPELESS_FEATURES). */
-const TYPELESS = ["citizenship", "residence-permit", "investment"];
+const TYPELESS = ["citizenship", "residence-permit", "investment", "exclusive"];
 export const digits = (v: string) => Number(v.replace(/\D/g, "")) || 0;
 
 /**
@@ -28,6 +28,8 @@ export function classicHref(s: Classic, types: { value: string; residential: boo
   const all = !s.type && TYPELESS.includes(s.feature);
   const ty = all ? undefined : types.find((x) => x.value === (s.type || (s.feature ? "apartments" : "")));
   let feat = s.feature;
+  // Exclusives of one type are that type with a condition: there are no such landings.
+  if (feat === "exclusive" && !all) { feat = ""; params.set("tags", "exclusive"); }
   if (!feat && ty?.residential && Number(s.rooms) >= 1 && Number(s.rooms) <= 4) feat = s.rooms === "1" ? "1-bedroom" : `${s.rooms}-bedrooms`;
   else if (s.rooms) params.set("rooms", s.rooms);
   const maxN = digits(s.max);

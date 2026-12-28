@@ -40,7 +40,7 @@ export function PriceCard({ value, currency, from, note, saving, sold, instalmen
           {note && <p className="mt-2 text-sm tabular-nums text-slate-600">{note}</p>}
           {saving ? (
             <a href="#compare" className="mt-3 flex items-center justify-between gap-3 rounded-[16px] bg-permit/8 px-4 py-3 text-[14px] font-bold leading-snug text-permit transition-colors hover:bg-permit/14">
-              <span>{t("На ", "")}<Price value={saving} currency="EUR" />{t(" дешевле похожих в этом комплексе", " below similar ones in this complex")}</span>
+              <span>{t("На ", "")}<Price value={saving} currency={currency} />{t(" дешевле похожих в этом комплексе", " below similar ones in this complex")}</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden><path d="M12 5v14m0 0 6-6m-6 6-6-6" /></svg>
             </a>
           ) : null}

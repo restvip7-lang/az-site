@@ -28,6 +28,9 @@ export async function GET() {
   const total = stats(all);
   const team = await getTeam();
 
+  const exclusives = select(all, { deal: "sale", feature: "exclusive" });
+  const exclusiveUrl = () => u(listingPath({ deal: "sale", feature: "exclusive" }));
+
   const lines: string[] = [
     "# AZPO Estate",
     "",
@@ -57,6 +60,7 @@ export async function GET() {
     "",
     `- [Каталог недвижимости в Турции](${u(R.catalog)}): ${objects(total.n)}`,
     `- [Новостройки от застройщиков](${u(R.complexes)})`,
+    ...(exclusives.length ? [`- [Эксклюзивы AZPO](${exclusiveUrl()}): ${objects(exclusives.length)}, продаёт только AZPO по договору с собственником или как владелец; цена рядом с ценами похожих квартир в том же комплексе`] : []),
     ...servicesHere().map((s) => `- [${s.name}](${u(serviceHref(s.slug, R))}): ${s.short}`),
     ...guideMenu().map((g) => `- [${g.label}](${u(g.href)}): ${g.hint.toLowerCase()}`),
     `- [Вопросы и ответы](${u(R.faq)})`,
@@ -72,6 +76,7 @@ export async function GET() {
     ...withLang("en", () => [
       `- [Property in Turkey](${u(R.catalog)}): ${objects(total.n)}`,
       `- [New builds from developers](${u(R.complexes)})`,
+      ...(exclusives.length ? [`- [AZPO exclusives](${exclusiveUrl()}): ${objects(exclusives.length)}, sold only by AZPO under a contract with the owner or as the owner; the price next to similar homes in the same complex`] : []),
       ...servicesHere().map((s) => `- [${s.name}](${u(serviceHref(s.slug, R))}): ${s.short}`),
       ...guideMenu().map((g) => `- [${g.label}](${u(g.href)}): ${g.hint.toLowerCase()}`),
       `- [About AZPO Estate](${u(R.about)}): in the Turkish property market since 2003, licence no. 0703734 (Taşınmaz Ticareti Yetki Belgesi), offices in Alanya and Antalya; Russian, English and Turkish spoken`,

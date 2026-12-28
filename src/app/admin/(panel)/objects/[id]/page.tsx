@@ -42,7 +42,7 @@ export default async function EditObject({ params, searchParams }: { params: Pro
       shopping: { v: s(o.dist_shopping), u: o.dist_shopping_unit },
     },
     map_url: o.map_url ?? "", description: o.description ?? "", title_en: o.title_en ?? "", description_en: o.description_en ?? "", photos: o.photos,
-    ex: { exclusive: o.exclusive, until: day(o.exclusive_until), why: o.exclusive_why ?? "", complex: o.complex ?? "", market: o.market, market_at: day(o.market_at), price: Number(o.price ?? 0) },
+    ex: { exclusive: o.exclusive, until: day(o.exclusive_until), why: o.exclusive_why ?? "", complex: o.complex ?? "", market: o.market, market_at: day(o.market_at) },
   };
   return (
     <>

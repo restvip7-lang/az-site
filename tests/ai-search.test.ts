@@ -24,10 +24,18 @@ const v: AiVocab = {
     { slug: "residence-permit", label: "Под ВНЖ" },
     { slug: "new", label: "Новостройки" },
     { slug: "investment", label: "Для инвестиций" },
+    { slug: "exclusive", label: "Эксклюзив AZPO" },
   ],
 };
 
 const href = (q: string) => requestHref(parseRequest(q, v), v);
+
+describe("exclusives", () => {
+  it("go to their own landing, or stay a condition next to a type", () => {
+    expect(href("эксклюзивы в Алании")).toBe("/ru/turkey/alanya/sale/exclusive/");
+    expect(href("эксклюзивная квартира в Алании до 120000 евро")).toBe("/ru/turkey/alanya/sale/apartments/?price_to=120000&tags=exclusive");
+  });
+});
 
 describe("AI search rules", () => {
   it("reads city, rooms, budget and a feature", () => {
