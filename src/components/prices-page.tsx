@@ -13,7 +13,7 @@ import { perEur } from "@/lib/guide";
 import { OG_LOCALE, alternates } from "@/lib/i18n";
 import { curLang, isEn, tr } from "@/lib/lang";
 import { Markdown, headingId, parseBlocks, plainText } from "@/lib/markdown";
-import { cardPath, roomsLabel } from "@/lib/paths";
+import { cardPath, objectName } from "@/lib/paths";
 import { PRICE_CITIES, budgetData, districtRows, priceCtx, pricePage, type Cell, type PlaceRow, type PriceCity, type PriceCtx, type PriceSlug, type SeaRow } from "@/lib/prices";
 import { EURO_YEAR, FOREIGN_PART, INDEX_YEAR, INDEX_YEAR_EUR, MARKET_CHECKED, marketSources } from "@/lib/prices/market";
 import { R } from "@/lib/routes";
@@ -241,7 +241,7 @@ function Exclusives({ items, href }: { items: Property[]; href: string }) {
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                   <span className="min-w-0">
-                    <span className="block truncate font-bold text-ink transition-colors group-hover:text-brand-500">{[roomsLabel(p), p.area ? tr(`${p.area} м²`, `${p.area} m²`) : null].filter(Boolean).join(", ") || tr("Объект", "Property")}</span>
+                    <span className="block truncate font-bold text-ink transition-colors group-hover:text-brand-500">{objectName(p, { where: false })}</span>
                     <span className="block truncate text-[14px] text-slate-600">{[p.districtSlug ? districtName(p.districtSlug, p.district) : null, cityName(p.city)].filter(Boolean).join(", ")}</span>
                   </span>
                   <span className="flex shrink-0 flex-wrap items-baseline gap-x-2 sm:block sm:text-right">
