@@ -16,6 +16,7 @@ export function routes(lang: Lang) {
     reviews: `${p}/reviews/`,
     blog: `${p}/blog/`,
     contacts: `${p}/contacts/`,
+    office: (id: string) => `${p}/contacts/${id}/`,
     favorites: `${p}/favorites/`,
     privacy: `${p}/privacy/`,
     search: `${p}/search/`,

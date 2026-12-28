@@ -45,6 +45,8 @@ function sitePages(): Landing[] {
     page(r.careers, "Вакансии"),
     page(r.reviews, "Отзывы"),
     page(r.contacts, "Контакты"),
+    page(r.office("alanya"), "Офис в Алании"),
+    page(r.office("antalya"), "Офис в Анталии"),
     page(blogPath(), "Блог"),
     ...BLOG_CATEGORIES.map((c) => page(blogPath(c.slug), `Блог: ${c.name}`)),
   ];

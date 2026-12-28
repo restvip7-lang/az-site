@@ -27,7 +27,7 @@ export default async function EditMember({ params }: { params: Promise<{ id: str
           key={r.photo + r.name}
           action={saveTeamAction}
           lang={await adminLang()}
-          values={{ id: r.id, name: r.name, name_en: r.name_en, role: r.role, role_en: r.role_en, photo: r.photo, langs: r.langs, phone: r.phone ?? "", on_site: r.on_site, on_home: r.on_home, in_form: r.in_form }}
+          values={{ id: r.id, name: r.name, name_en: r.name_en, role: r.role, role_en: r.role_en, photo: r.photo, langs: r.langs, phone: r.phone ?? "", on_site: r.on_site, on_home: r.on_home, in_form: r.in_form, office: r.office }}
         />
         <form action={deleteTeamAction} className="mt-10 border-t border-brand-500/10 pt-6">
           <input type="hidden" name="id" value={r.id} />

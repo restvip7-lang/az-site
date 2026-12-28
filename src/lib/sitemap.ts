@@ -8,6 +8,7 @@ import { R } from "./routes";
 import { vacancySlugs } from "./vacancies";
 import { SERVICES } from "./services";
 import { LEADER_SLUG } from "./leader";
+import { OFFICES } from "./offices";
 import { absUrl, baseFor } from "./domains";
 import { publishedArticles } from "./admin/articles";
 import { englishObjectIds } from "./admin/objects";
@@ -60,7 +61,7 @@ export async function groupPaths(group: Group): Promise<Entry[]> {
   if (group === "static") {
     const services: Entry[] = SERVICES.filter((s) => s.slug !== "transfer").map((s) => (s.ruOnly ? { path: R.service(s.slug), langs: ["ru"] } : R.service(s.slug)));
     const vacancies: Entry[] = (await vacancySlugs()).map((v) => ({ path: R.vacancy(v.slug), langs: v.langs }));
-    return [R.home, R.services, ...services, R.transfer, { path: R.faq, langs: ["ru"] }, R.about, R.team, R.member(LEADER_SLUG), R.careers, ...vacancies, R.reviews, R.contacts, R.privacy];
+    return [R.home, R.services, ...services, R.transfer, { path: R.faq, langs: ["ru"] }, R.about, R.team, R.member(LEADER_SLUG), R.careers, ...vacancies, R.reviews, R.contacts, ...OFFICES.map((o) => R.office(o.id)), R.privacy];
   }
   if (group === "blog") {
     // The blog is Russian only.

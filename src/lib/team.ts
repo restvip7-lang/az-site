@@ -5,14 +5,18 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { db, hasDb } from "@/lib/db";
 import { langList, teamSeed, type Member, type TeamSeed } from "@/lib/content";
+import { officeOfText, type Office } from "@/lib/offices";
 
-export interface TeamMember extends Member { id: number; onSite: boolean; onHome: boolean; inForm: boolean; leader: boolean; sort: number }
+export interface TeamMember extends Member { id: number; onSite: boolean; onHome: boolean; inForm: boolean; leader: boolean; sort: number; office: TeamOffice }
 
-export interface TeamRow extends TeamSeed { id: number }
+/** Where a person works; empty while nobody has said. */
+export type TeamOffice = Office | "both" | "";
+
+export interface TeamRow extends TeamSeed { id: number; office: TeamOffice }
 
 export const toMember = (r: TeamRow): TeamMember => ({
   id: r.id, name: r.name, nameEn: r.name_en || r.name, role: r.role, roleEn: r.role_en || r.role, photo: r.photo,
-  langs: r.langs, phone: r.phone ?? undefined, sort: r.sort, onSite: r.on_site, onHome: r.on_home, inForm: r.in_form, leader: r.leader,
+  langs: r.langs, phone: r.phone ?? undefined, sort: r.sort, onSite: r.on_site, onHome: r.on_home, inForm: r.in_form, leader: r.leader, office: r.office,
 });
 
 const load = unstable_cache(
@@ -26,14 +30,21 @@ const load = unstable_cache(
       return null;
     }
   },
-  ["team-v1"],
+  ["team-v2"],
   { revalidate: 600, tags: ["team"] },
 );
 
 /** Everyone shown on the site, in the admin's order. */
 export async function getTeam(): Promise<TeamMember[]> {
-  const rows = (await load()) ?? teamSeed().map((r, i) => ({ ...r, id: -(i + 1) }));
+  const rows = (await load()) ?? teamSeed().map((r, i) => ({ ...r, id: -(i + 1), office: officeOfText(r.role) ?? ("" as const) }));
   return rows.map(toMember);
+}
+
+/** The people of an office, its heads first. */
+export async function officeTeam(office: Office): Promise<TeamMember[]> {
+  const people = (await getTeam()).filter((m) => m.photo && (m.office === office || m.office === "both"));
+  const head = (m: TeamMember) => m.leader || /директор|руковод/i.test(m.role);
+  return [...people.filter(head), ...people.filter((m) => !head(m))];
 }
 
 /** Property experts of the consultation form (catalogue and property pages). */

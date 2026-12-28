@@ -80,7 +80,7 @@ export default async function Footer() {
               {CONTACTS.offices.map((o) => (
                 <li key={o.city} className="flex gap-2.5">
                   <FactIcon name="pin" size={20} className="mt-0.5 shrink-0 text-sky" />
-                  <span><b>{tr(o.city, o.cityEn)}</b><br /><span className="text-white/75">{o.address}</span></span>
+                  <span><Link href={R.office(o.id)} className="font-bold hover:text-sky">{tr(o.city, o.cityEn)}</Link><br /><span className="text-white/75">{o.address}</span></span>
                 </li>
               ))}
             </ul>
