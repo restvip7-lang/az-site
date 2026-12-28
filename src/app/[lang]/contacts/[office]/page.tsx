@@ -86,7 +86,7 @@ export default async function OfficeView({ params }: Props) {
       <JsonLd data={{
         "@context": "https://schema.org",
         ...officeLd(o, absUrl(url)),
-        image: [o.photo, ...p.gallery.map((g) => g.src)].map((src) => `${SITE_URL}${src}`),
+        image: [...p.gallery, p.cover].map((g) => `${SITE_URL}${g.src}`),
         areaServed: { "@type": "City", name: tr(o.city, o.cityEn) },
         ...(people.length ? { employee: people.map((m) => ({ "@type": "Person", name: en ? m.nameEn : m.name, jobTitle: en ? m.roleEn : m.role })) } : {}),
       }} />
@@ -117,7 +117,7 @@ export default async function OfficeView({ params }: Props) {
           </div>
         </div>
         <div className="relative order-first min-h-[250px] overflow-hidden rounded-[32px] bg-brand-900 sm:min-h-[400px] lg:order-none lg:min-h-[560px] lg:rounded-[40px]">
-          <Image src={o.photo} alt={tr(`Офис AZPO Estate ${p.where}, вход`, `The AZPO Estate office ${p.where}, the entrance`)} fill priority sizes="(max-width: 1024px) 100vw, 640px" className="object-cover object-[60%_50%]" />
+          <Image src={p.cover.src} alt={p.cover.alt} fill priority sizes="(max-width: 1024px) 100vw, 640px" className="object-cover object-[60%_50%]" />
         </div>
       </header>
 

@@ -13,6 +13,8 @@ export interface OfficePage {
   lead: string;
   /** The way to the office: [from where or what, how far]. */
   way: { icon: "plane" | "pin" | "bus" | "car"; name: string; text: string; from?: string }[];
+  /** The photo beside the address; the facade opens the gallery. */
+  cover: { src: string; alt: string };
   gallery: { src: string; alt: string }[];
   /** Districts next to the office, in the catalogue's slugs. */
   near: string[];
@@ -47,11 +49,12 @@ export function officePage(id: Office): OfficePage {
         { icon: "car", name: tr("Парковка", "Parking"), text: tr("Гостевая, у входа в офис", "For guests, at the entrance") },
         { icon: "bus", name: tr("Автобус", "Bus"), text: tr("Остановка на бульваре, рядом с офисом", "A stop on the boulevard, next to the office") },
       ],
+      cover: { src: img(id, 15), alt: tr("Бульвар Кейкубат и море, метка стоит над офисом AZPO", "Keykubat Boulevard and the sea; the pin marks the AZPO office") },
       gallery: [
+        { src: img(id, 14), alt: tr("Вход в офис AZPO в Алании, снаружи", "The entrance of AZPO's Alanya office from outside") },
         { src: img(id, 3), alt: tr("Стойка администратора в офисе AZPO в Алании", "The reception of AZPO's Alanya office") },
         { src: img(id, 1), alt: tr("Кабинет для встреч в офисе AZPO в Алании", "A meeting room in AZPO's Alanya office") },
         { src: img(id, 17), alt: tr("Офис AZPO на бульваре Кейкубат, вид сверху", "The AZPO office on Keykubat Boulevard from above") },
-        { src: img(id, 15), alt: tr("Бульвар Кейкубат и море, метка стоит над офисом AZPO", "Keykubat Boulevard and the sea; the pin marks the AZPO office") },
       ],
       near: ["center", "oba", "tosmur", "cikcili"],
       nearText: tr("Центр Алании, Оба, Тосмур и Джикджилли: на просмотр можно поехать прямо из офиса.", "Alanya Centre, Oba, Tosmur and Cikcilli: a viewing can start right from the office."),
@@ -69,9 +72,10 @@ export function officePage(id: Office): OfficePage {
       { icon: "pin", name: tr("Ориентир", "Landmark"), text: tr("Торговый центр TerraCity, 650 метров, 9 минут пешком", "The TerraCity shopping centre, 650 metres, a 9-minute walk") },
       { icon: "car", name: tr("Парковка", "Parking"), text: tr("Гостевая, у входа в офис", "For guests, at the entrance") },
     ],
+    cover: { src: img(id, "antalya-3"), alt: tr("Вывеска офиса AZPO в Анталии и минивэн компании", "The sign of AZPO's Antalya office and the company's minivan") },
     gallery: [
+      { src: img(id, "antalya-1"), alt: tr("Вход в офис AZPO в Анталии, снаружи", "The entrance of AZPO's Antalya office from outside") },
       { src: img(id, "antalya-4"), alt: tr("Стойка администратора в офисе AZPO в Анталии", "The reception of AZPO's Antalya office") },
-      { src: img(id, "antalya-13"), alt: tr("Зона отдыха для гостей в офисе AZPO в Анталии", "The guest lounge in AZPO's Antalya office") },
       { src: img(id, "antalya-8"), alt: tr("Переговорная в офисе AZPO в Анталии", "The meeting room in AZPO's Antalya office") },
       { src: img(id, "antalya-5"), alt: tr("Рабочий зал офиса AZPO в Анталии", "The open-plan floor of AZPO's Antalya office") },
     ],
