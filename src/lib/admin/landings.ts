@@ -7,6 +7,7 @@ import { routes } from "@/lib/routes";
 import { SERVICES } from "@/lib/services";
 import { BLOG_CATEGORIES, blogPath } from "@/lib/blog";
 import { LEADER_SLUG } from "@/lib/leader";
+import { guideMenu } from "@/lib/guide/menu";
 
 export type LandingGroup = "pages" | "geo" | "types" | "picks" | "complexes";
 
@@ -39,6 +40,7 @@ function sitePages(): Landing[] {
     page(r.catalog, "Каталог: недвижимость в Турции"),
     page(r.services, "Услуги"),
     ...SERVICES.map((s) => page(s.slug === "transfer" ? r.transfer : r.service(s.slug), s.name)),
+    ...guideMenu().map((g) => page(r.guidePage(g.slug), `Справочник: ${g.label}`)),
     page(r.faq, "Вопросы и ответы"),
     page(r.about, "О компании"),
     page(r.team, "Команда"),

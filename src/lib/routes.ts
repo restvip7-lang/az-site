@@ -22,6 +22,8 @@ export function routes(lang: Lang) {
     search: `${p}/search/`,
     transfer: `${p}/transfer/`,
     faq: `${p}/faq/`,
+    guide: `${p}/guide/`,
+    guidePage: (slug: string) => (slug ? `${p}/guide/${slug}/` : `${p}/guide/`),
     careers: `${p}/careers/`,
     vacancy: (slug: string) => `${p}/careers/${slug}/`,
     careersConsent: `${p}/careers/consent/`,

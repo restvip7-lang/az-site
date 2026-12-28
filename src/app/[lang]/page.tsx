@@ -115,7 +115,7 @@ function homeFaqEn(all: Property[]) {
     },
     {
       q: "What taxes and costs come with a purchase?",
-      a: "The main one-off cost is the title deed (TAPU) registration fee, about 4% of the appraised value. You also pay for the mandatory valuation, DASK earthquake insurance, a sworn translator and a notary. After the purchase there is an annual property tax and utility bills. An AZPO specialist will calculate the exact costs for a specific property.",
+      a: "The main one-off cost is the title deed (TAPU) registration fee, 4% of the price in the deed. By law the buyer and the seller pay half each, but in practice the buyer often pays it all. You also pay the land registry's service charge, DASK earthquake insurance, a sworn interpreter and a notary. After the purchase there is an annual property tax and utility bills. An AZPO specialist will calculate the exact costs for a specific property.",
     },
     {
       q: "Can I get a residence permit or citizenship with a purchase?",
@@ -147,7 +147,7 @@ function homeFaq(all: Property[]) {
     },
     {
       q: "Какие налоги и расходы есть при покупке?",
-      a: "Основной разовый расход — сбор за регистрацию права собственности (ТАПУ), около 4% от стоимости объекта по оценке. Также оплачиваются обязательная оценка объекта, страховка от землетрясений DASK, присяжный переводчик и нотариус. После покупки остаются ежегодный налог на имущество и коммунальные платежи. Точный расчёт специалист AZPO сделает под конкретный объект.",
+      a: "Основной разовый расход — сбор за регистрацию права собственности (ТАПУ), 4% от цены в договоре. По закону его платят пополам покупатель и продавец, но на практике часто всё платит покупатель. Также оплачиваются услуги кадастра, страховка от землетрясений DASK, присяжный переводчик и нотариус. После покупки остаются ежегодный налог на имущество и коммунальные платежи. Точный расчёт специалист AZPO сделает под конкретный объект.",
     },
     {
       q: "Можно ли получить ВНЖ или гражданство при покупке?",

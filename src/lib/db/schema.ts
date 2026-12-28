@@ -548,4 +548,15 @@ export const MIGRATIONS: Migration[] = [
   update team set office = 'antalya' where photo = '/img/about/team/grigory-lazarev.webp';
   update team set office = '' where photo in ('/img/about/team/ogu.webp', '/img/about/team/empty.webp', '/img/about/team/isa.webp');
   `,
+  // 31: the old article about the purchase gives way to the buyer's guide (/ru/guide/), which covers it with the rules of 2026.
+  async (tx) => {
+    const slug = "protsedura-pokupki-nedvizhimosti-v-turtsii";
+    const to = "/ru/guide/";
+    await tx`update articles set published = false, updated_at = now() where slug = ${slug}`;
+    for (const from of [`/ru/blog/laws/${slug}/`, `/ru/blog/news/${slug}/`]) {
+      await tx`update redirects set to_path = ${to} where to_path = ${from}`;
+      await tx`insert into redirects (from_path, to_path) values (${from}, ${to}) on conflict (from_path) do update set to_path = excluded.to_path`;
+      await tx`update articles set body = replace(body, ${`](${from})`}, ${`](${to})`}) where strpos(body, ${`](${from})`}) > 0`;
+    }
+  },
 ];

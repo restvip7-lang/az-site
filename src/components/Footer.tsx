@@ -4,6 +4,7 @@ import { getAllProperties } from "@/lib/api";
 import { geoIndex, listingPath, popular, type LinkItem } from "@/lib/catalog";
 import { CONTACTS } from "@/lib/contacts";
 import { cityName, districtName } from "@/lib/geo";
+import { guideMenu } from "@/lib/guide/menu";
 import { R } from "@/lib/routes";
 import { isEn, tr } from "@/lib/lang";
 import FooterBandText from "./FooterBandText";
@@ -11,14 +12,17 @@ import Logo from "./Logo";
 import { FactIcon, MessengerIcon } from "./icons";
 
 // Built per request: R and tr() follow the language of the page. The blog is Russian only.
-const buyer = (): [string, string][] => [
+const guide = (): [string, string][] => [
+  ...guideMenu().map((g) => [g.href, g.label] as [string, string]),
+  ...(isEn() ? [] : ([[R.faq, "Вопросы и ответы"]] as [string, string][])),
+];
+const services = (): [string, string][] => [
   [R.service("citizenship"), tr("Гражданство за инвестиции", "Citizenship by investment")],
   [R.service("residence-permit"), tr("ВНЖ при покупке", "Residence permit with a purchase")],
   [R.service("due-diligence"), tr("Юридическая проверка", "Legal due diligence")],
   ...(isEn() ? [] : ([[R.service("viewing-tour"), "Ознакомительный тур"]] as [string, string][])),
   [R.service("after-sales"), tr("Сервис после покупки", "After-sales service")],
   [R.transfer, tr("VIP-трансфер из аэропорта", "VIP airport transfer")],
-  ...(isEn() ? [] : ([[R.faq, "Вопросы и ответы"]] as [string, string][])),
   [R.services, tr("Все услуги", "All services")],
 ];
 const company = (): [string, string][] => [
@@ -47,7 +51,7 @@ const round = "flex h-11 w-11 items-center justify-center rounded-full bg-white/
 
 /**
  * A contact band above a solid dark-blue footer: logo, offices, phone and messengers on the left,
- * the link columns of the SEO spec (6.3) on the right: top landings of Alanya, top areas, buyer pages, company.
+ * the link columns of the SEO spec (6.3) on the right: top landings of Alanya, top areas, the buyer's guide, services, company.
  */
 export default async function Footer() {
   const all = await getAllProperties();
@@ -95,10 +99,11 @@ export default async function Footer() {
               <li><a href={CONTACTS.youtube} target="_blank" rel="noopener" aria-label="YouTube" className={`${round} hover:bg-[#ff0000] hover:ring-[#ff0000]`}><MessengerIcon name="youtube" size={20} /></a></li>
             </ul>
           </div>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-3 xl:grid-cols-5">
             <Col title={tr("Недвижимость в Алании", "Property in Alanya")} links={alanya.map((l) => [l.href, l.label.replace(/ (в Алании|in Alanya)$/, "")])} />
             <Col title={tr("Районы", "Areas")} links={districts.map((d) => [listingPath({ city: d.city, district: d.d }), `${districtName(d.d, d.name)}, ${cityName(d.city)}`])} />
-            <Col title={tr("Покупателю", "For buyers")} links={buyer()} />
+            <Col title={tr("Покупателю", "Buyer's guide")} links={guide()} />
+            <Col title={tr("Услуги", "Services")} links={services()} />
             <Col title={tr("Компания", "Company")} links={company()} />
           </div>
         </div>

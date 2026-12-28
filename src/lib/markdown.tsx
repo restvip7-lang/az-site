@@ -91,7 +91,7 @@ export const headingId = (text: string) => slugFromTitle(plainText(text), 60) ||
 export const outline = (blocks: Block[]) =>
   blocks.flatMap((b) => (b.t === "h2" ? [{ id: headingId(b.text), text: plainText(b.text) }] : []));
 
-export function Markdown({ blocks }: { blocks: Block[] }) {
+export function Markdown({ blocks, stack = false }: { blocks: Block[]; stack?: boolean }) {
   return (
     <div className="text-pretty text-[17px] leading-[1.75] text-ink/85">
       {blocks.map((b, i) => {
@@ -120,18 +120,24 @@ export function Markdown({ blocks }: { blocks: Block[] }) {
                 {b.alt && <figcaption className="mt-2 text-sm text-slate-500">{b.alt}</figcaption>}
               </figure>
             ) : null;
-          case "table":
+          case "table": {
+            // A stacked row on a phone: its name, then each value with the column's name before it.
+            const st = stack && b.rows[0]?.length === 3;
+            const pad = stack && b.rows[0]?.length > 3 ? "px-2.5 sm:px-4" : "px-4";
             return (
               <div key={k} className="my-7 overflow-x-auto rounded-[20px] ring-1 ring-brand-500/15">
-                <table className="w-full border-collapse bg-white text-left text-[15px]">
-                  <tbody>{b.rows.map((r, j) => (
-                    <tr key={j} className={j === 0 ? "bg-brand-500 text-white" : "border-t border-brand-500/10"}>
-                      {r.map((c, n) => (j === 0 ? <th key={n} scope="col" className="px-4 py-3 font-bold">{inline(c, `${k}-${j}-${n}`)}</th> : <td key={n} className="px-4 py-3 align-top">{inline(c, `${k}-${j}-${n}`)}</td>))}
+                <table className={`w-full border-collapse bg-white text-left text-[15px] ${st ? "max-sm:block" : ""}`}>
+                  <tbody className={st ? "max-sm:block" : ""}>{b.rows.map((r, j) => (
+                    <tr key={j} className={`${j === 0 ? "bg-brand-500 text-white" : "border-t border-brand-500/10"} ${st ? (j === 0 ? "max-sm:sr-only" : "max-sm:block max-sm:px-4 max-sm:py-3 max-sm:[&:nth-child(2)]:border-t-0") : ""}`}>
+                      {r.map((c, n) => (j === 0
+                        ? <th key={n} scope="col" className={`${pad} py-3 font-bold`}>{inline(c, `${k}-${j}-${n}`)}</th>
+                        : <td key={n} data-th={st && n ? `${plainText(b.rows[0][n])}: ` : undefined} className={`${pad} py-3 align-top ${st ? `max-sm:block max-sm:px-0 max-sm:py-0.5 ${n ? "max-sm:before:text-muted-ink max-sm:before:content-[attr(data-th)]" : "max-sm:font-bold max-sm:text-ink"}` : ""}`}>{inline(c, `${k}-${j}-${n}`)}</td>))}
                     </tr>
                   ))}</tbody>
                 </table>
               </div>
             );
+          }
         }
       })}
     </div>

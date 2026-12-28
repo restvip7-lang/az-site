@@ -7,6 +7,7 @@ import { R } from "@/lib/routes";
 import { serviceHref, servicesHere } from "@/lib/services";
 import { absUrl } from "@/lib/site";
 import { LEADER_SLUG } from "@/lib/leader";
+import { guideMenu } from "@/lib/guide/menu";
 import { langList } from "@/lib/content";
 import { getTeam } from "@/lib/team";
 import { withLang } from "@/lib/lang";
@@ -57,6 +58,7 @@ export async function GET() {
     `- [Каталог недвижимости в Турции](${u(R.catalog)}): ${objects(total.n)}`,
     `- [Новостройки от застройщиков](${u(R.complexes)})`,
     ...servicesHere().map((s) => `- [${s.name}](${u(serviceHref(s.slug, R))}): ${s.short}`),
+    ...guideMenu().map((g) => `- [${g.label}](${u(g.href)}): ${g.hint.toLowerCase()}`),
     `- [Вопросы и ответы](${u(R.faq)})`,
     `- [О компании](${u(R.about)})`,
     `- [Вакансии](${u(R.careers)}): работа в офисах в Алании и Анталии, форма для резюме`,
@@ -71,6 +73,7 @@ export async function GET() {
       `- [Property in Turkey](${u(R.catalog)}): ${objects(total.n)}`,
       `- [New builds from developers](${u(R.complexes)})`,
       ...servicesHere().map((s) => `- [${s.name}](${u(serviceHref(s.slug, R))}): ${s.short}`),
+      ...guideMenu().map((g) => `- [${g.label}](${u(g.href)}): ${g.hint.toLowerCase()}`),
       `- [About AZPO Estate](${u(R.about)}): in the Turkish property market since 2003, licence no. 0703734 (Taşınmaz Ticareti Yetki Belgesi), offices in Alanya and Antalya; Russian, English and Turkish spoken`,
       `- [Careers](${u(R.careers)}): jobs in the Alanya and Antalya offices, a form to send a CV`,
       `- [Contacts and offices](${u(R.contacts)})`,
