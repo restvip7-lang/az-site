@@ -59,7 +59,7 @@ const page = (path, host) =>
     if (BROKEN.test(r.text.replace(/<script[\s\S]*?<\/script>/g, ""))) return "error text on the page";
   });
 
-const ruPages = ["", "turkey/", ...(MIN_OBJECTS || OBJECT ? ["turkey/alanya/"] : []), "services/", "services/citizenship/", "about/", "team/", "reviews/", "blog/", "faq/", "contacts/", "privacy/"];
+const ruPages = ["", "turkey/", ...(MIN_OBJECTS || OBJECT ? ["turkey/alanya/"] : []), "services/", "services/citizenship/", "about/", "team/", "reviews/", "careers/", "blog/", "faq/", "contacts/", "privacy/"];
 const enPages = ["", "turkey/", "services/", "about/", "contacts/"];
 
 await Promise.all([
@@ -111,7 +111,14 @@ await Promise.all([
       if (f === picture && !r.type.startsWith("image/")) return `${f} is ${r.type}`;
     }
   }),
-  check("catalogue and an object page", async () => {
+  check("picture for messengers", async () => {
+    const link = (await ask("/ru/")).text.match(/property="og:image" content="([^"]+)"/)?.[1];
+    if (!link) return "none on the home page";
+    const { pathname, search } = new URL(link.replaceAll("&amp;", "&"));
+    const r = await ask(pathname + search);
+    if (r.status !== 200 || !r.type.startsWith("image/")) return `${pathname} status ${r.status}`;
+  }),
+  check("catalogue, an object page and its PDF", async () => {
     const map = (await Promise.all(["objects", "complexes"].map((g) => ask(`/sitemap-${g}-ru.xml`)))).map((r) => r.text).join("");
     const urls = [...map.matchAll(/<loc>([^<]+\/id\d+\/)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
     if (urls.length < MIN_OBJECTS) return `${urls.length} objects, expected at least ${MIN_OBJECTS}`;
@@ -119,6 +126,8 @@ await Promise.all([
     if (!path) return;
     const r = await ask(path);
     if (r.status !== 200 || !/<h1[\s>]/.test(r.text)) return `${path} status ${r.status}`;
+    const pdf = await ask(`/api/pdf/${path.match(/id(\d+)/)[1]}.pdf`);
+    if (pdf.status !== 200 || !pdf.text.startsWith("%PDF")) return `PDF of ${path} status ${pdf.status}`;
   }),
 ]);
 

@@ -39,13 +39,15 @@ jobs:
       - name: Unit tests
         run: npm test
       - name: Production build (with an empty database)
-        run: npm run build
-      - name: Main pages of the built site
+        run: BUILD_STANDALONE=1 npm run build
+      - name: Main pages of the built site (as in the Docker image)
         run: |
           psql "$POSTGRES_URL" -qc "insert into objects (id, published, title, city, types, price, currency, bed_min, bed_max, area, photos)
             values (1, true, 'Квартира 2+1 в Алании', 'alanya', '{apartment}', 100000, 'EUR', 2, 2, 90, '{}')"
-          rm -rf .next/cache/fetch-cache
-          npx next start &
+          mv .next/standalone "$RUNNER_TEMP/site"
+          mv .next/static "$RUNNER_TEMP/site/.next/static"
+          cp -r public "$RUNNER_TEMP/site/public"
+          (cd "$RUNNER_TEMP/site" && rm -rf .next/cache && node server.js) &
           for i in $(seq 1 30); do curl -sfo /dev/null http://127.0.0.1:3000/robots.txt && break; sleep 1; done
           OBJECT=/ru/turkey/alanya/sale/id1/ node scripts/smoke.mjs http://127.0.0.1:3000
       - name: Dependency audit (production, critical only)
