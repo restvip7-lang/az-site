@@ -338,7 +338,8 @@ function newest(all: Property[]) {
   const seen = new Set<string>();
   return [...all].sort((a, b) => b.id - a.id).filter((p) => {
     const place = `${p.city}/${p.districtSlug}`;
-    if (p.isProject || !p.images[0] || p.photoCount < 4 || seen.has(place)) return false;
+    // "Эксклюзивная вилла…" in a title would read as one of the exclusives.
+    if (p.isProject || !p.images[0] || p.photoCount < 4 || seen.has(place) || /эксклюзив|exclusive/i.test(p.title)) return false;
     seen.add(place);
     return true;
   }).slice(0, 3);
