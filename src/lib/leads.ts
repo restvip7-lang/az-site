@@ -10,6 +10,7 @@ import { directionOf } from "@/lib/bitrix/types";
 import type { CrmState } from "@/lib/bitrix/queue";
 import { leadCard, leadSubject, responsibleNow } from "@/lib/lead-card";
 import type { LeadStatus } from "@/lib/lead-status";
+import { confirmText, readBooking } from "@/lib/transfer-booking";
 import { objectOfLead, officeOfCity, officeOfLead, type Office } from "@/lib/offices";
 
 /** source: where the visitor came from (advert, search, site), see src/lib/lead-source.ts. */
@@ -145,6 +146,7 @@ export async function notifyLead(id: number, adminUrl: string) {
     if (!lead) return false;
     const s = await bitrixSettings();
     const who = responsibleNow(lead, s);
+    const booking = readBooking(lead);
     const text = [
       `Имя: ${lead.name}`,
       `Телефон: ${lead.phone}`,
@@ -153,6 +155,7 @@ export async function notifyLead(id: number, adminUrl: string) {
       lead.page && `Страница: ${lead.page}`,
       `Источник: ${sourceLine(lead.source)}`,
       who && `Ответственный: ${who}`,
+      booking && `\nОтвет клиенту (https://wa.me/${lead.phone.replace(/\D/g, "")}):\n\n${confirmText(lead.name, booking, lead.lang?.slice(0, 2) === "en")}`,
       `\nВсе заявки: ${adminUrl}`,
     ].filter(Boolean).join("\n");
     const { sent, cards } = await notify("lead", leadSubject(id, lead), text, { card: leadCard(lead, s) });

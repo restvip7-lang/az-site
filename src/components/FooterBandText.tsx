@@ -14,7 +14,7 @@ export default function FooterBandText() {
       </p>
       <p className="mt-2 text-white/85">
         {transfer
-          ? t("Напишите дату, время и номер рейса: диспетчер подтвердит поездку и цену.", "Send the date, time and flight number: the dispatcher will confirm the trip and the price.")
+          ? t("Напишите дату, время и номер рейса: менеджер подтвердит поездку и цену.", "Send the date, time and flight number: the manager will confirm the trip and the price.")
           : t("Напишите в мессенджер или позвоните, эксперт ответит и пришлёт варианты.", "Message us or call: an expert will reply and send you options.")}
       </p>
     </div>
