@@ -2,11 +2,10 @@
 import type { Source } from "../legal";
 
 const URLS = {
-  valuation: "https://www.tkgm.gov.tr/sites/default/files/2024-12/Kilavuz-2.pdf",
+  valuation: "https://www.tkgm.gov.tr/media-library/b9463be4696e4f83828ea22e321a85ff.pdf",
   guide2026: "https://tr.schindhelm.com/en/news-jusful/news/real-estate-acquisition-by-foreigners-in-tuerkiye-comprehensive-guide-2026",
-  dab: "https://www.tkgm.gov.tr/yabanci-gercek-kisi-edinimlerinde-doviz-alim-belgesi-hakkinda-duyuru",
+  dab: "https://www.tkgm.gov.tr/duyurular/yabanci-gercek-kisi-edinimlerinde-doviz-alim-belgesi-hakkinda-duyuru",
   gos: "https://hukukcularevi.com/tapuda-guvenli-odeme-sistemi-2026-1-aralik-zorunlu-kimleri-kapsar-cek-kapora-ceza-tasinmaz-ticareti-yonetmeligi-ek-madde-1/",
-  tariff: "https://www.tkgm.gov.tr/sites/default/files/2025-12/2026%20tarife%20ctv.pdf",
   coefficients: "https://www.tapumevzuati.com.tr/tapu-harci/doner-sermaye/antalya/",
   deedFee: "https://www.alomaliye.com/2026/07/09/gibden-gayrimenkul-alim-satiminda-tapu-harci-uyarisi/",
   vat: "https://www.ffkpartnerhukuk.com.tr/gayrimenkulde-kdv-oranlari-2026-guncel-hukuki-rehber/",
@@ -27,7 +26,8 @@ const URLS = {
   mortgageForeign: "https://simplytr.com/en/blog/foreigner-mortgage-turkey-2026-guide/",
   mortgageLawyer: "https://rafetaslan.av.tr/en/mortgage-options-for-foreigners-in-antalya",
 } as const;
-type Key = keyof typeof URLS | "market" | "utilities";
+// tariff: the registry took the file off its new site.
+type Key = keyof typeof URLS | "market" | "utilities" | "tariff";
 
 const list = (names: Record<Key, string>) =>
   Object.fromEntries(Object.entries(names).map(([k, name]) => [k, { name, url: URLS[k as keyof typeof URLS] }])) as Record<Key, Source>;
