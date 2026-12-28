@@ -17,7 +17,6 @@ import { MessengerIcon } from "@/components/icons";
 import { ArrowDot, Check, SectionHead } from "@/components/ui";
 
 // Citizenship and the transfer have their own pages; the other services are rendered from lib/services.
-export const dynamicParams = false;
 export function generateStaticParams() {
   return SERVICES.filter((s) => !OWN_PAGE.has(s.slug)).map((s) => ({ slug: s.slug }));
 }
