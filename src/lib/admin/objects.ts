@@ -1,5 +1,5 @@
 // Objects of the catalogue, all in the admin database: the ones moved from the old azpo.ru (they keep their AZPO ids)
-// and the ones added by AZPO staff (ids from 900001). Published ones are shown on the site.
+// and the ones added by AZPO staff. Published ones are shown on the site.
 import "server-only";
 import { db, hasDb } from "@/lib/db";
 import type { ExclusiveKind, MarketRow } from "@/lib/exclusive";
@@ -66,7 +66,6 @@ export interface ObjectRow {
 
 /** Mark of the objects that came from the old azpo.ru catalogue (they keep their ids there). */
 const SOURCE_AZPO = "azpo.ru";
-export const ADMIN_ID_MIN = 900000;
 
 /** What is left of a deleted object: where it was (null for objects deleted before this was kept). */
 export interface RemovedObject {
@@ -124,9 +123,10 @@ export async function objectStats() {
   return s;
 }
 
+/** By its id, or by the long number (900001…) it had until 28.12.2026. */
 export async function getObject(id: number) {
   const sql = await db();
-  const [row] = await sql<ObjectRow[]>`select * from objects where id = ${id}`;
+  const [row] = await sql<ObjectRow[]>`select * from objects where id = ${id} or old_id = ${id}`;
   return row ?? null;
 }
 
@@ -180,7 +180,7 @@ export async function englishObjectIds(): Promise<Set<number>> {
 export async function siteObject(id: number): Promise<{ row: ObjectRow | null; removed: RemovedObject | null }> {
   if (!hasDb()) return { row: null, removed: null };
   const sql = await limit(db(), 5000, "database");
-  const [row] = await limit(sql<ObjectRow[]>`select * from objects where id = ${id}`, 5000, "object");
+  const [row] = await limit(sql<ObjectRow[]>`select * from objects where id = ${id} or old_id = ${id}`, 5000, "object");
   if (row) return { row: row.published ? row : null, removed: null };
   const [removed] = await limit(sql<RemovedObject[]>`select city, district, types from objects_removed where id = ${id}`, 5000, "removed object");
   return { row: null, removed: removed ?? null };

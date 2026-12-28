@@ -79,7 +79,7 @@ export async function chooseOffice(lead: Pick<LeadInput, "page" | "context">): P
   const sql = await db();
   let office = officeOfLead(lead);
   const object = office ? null : objectOfLead(lead);
-  if (object) office = officeOfCity((await sql<{ city: string }[]>`select city from objects where id = ${object}`)[0]?.city);
+  if (object) office = officeOfCity((await sql<{ city: string }[]>`select city from objects where id = ${object} or old_id = ${object}`)[0]?.city);
   if (office) return { office, byTurn: false };
   const [last] = await sql<{ office: Office }[]>`select office from leads where by_turn order by id desc limit 1`;
   return { office: last?.office === "alanya" ? "antalya" : "alanya", byTurn: true };

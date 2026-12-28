@@ -174,7 +174,8 @@ export default function ObjectPage({ d, all, geo, rates, experts }: { d: Details
   const sim = similar(all, p).map((x) => toCard(x, 1));
   const conv = !sold && p.price && rates ? converted(p.price, p.currency, rates) : null;
   const perM2 = !sold && !p.priceMax && p.priceEur && p.area ? formatPrice(Math.round(p.priceEur / p.area), "EUR") : null;
-  const instalments = !sold && !!p.price && (p.isProject || TYPED_FEATURES.some((f) => (f.slug === "from-developer" || f.slug === "new") && f.test(p)));
+  // An exclusive is sold by its owner or by AZPO: no developer's instalment plan, even in a new building.
+  const instalments = !sold && !!p.price && !p.exclusive && (p.isProject || TYPED_FEATURES.some((f) => (f.slug === "from-developer" || f.slug === "new") && f.test(p)));
   const layouts = p.isProject ? (d.facts.find(([k]) => k === tr("Планировки", "Layouts"))?.[1]?.split(", ").filter(Boolean) ?? []) : [];
   const waText = tr(`Здравствуйте! Интересует объект ID ${p.id}`, `Hello! I am interested in property ID ${p.id}`);
   const h2 = "mb-4 text-xl font-bold text-ink";

@@ -140,7 +140,7 @@ export default async function Catalog({ params }: Props) {
       if (gone) permanentRedirect(placeOf(gone, geo));
       return missing(seg);
     }
-    const listed = all.find((x) => x.id === parsed.id);
+    const listed = all.find((x) => x.id === d.property.id);
     // Not in the catalogue and not sold: a draft or an object that is not there any more.
     if (!listed && !d.sold) return missing(seg);
     // Sold long ago (spec 3.3: 60–90 days): the page has done its job, the URL leads to the district.

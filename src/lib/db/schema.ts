@@ -575,4 +575,25 @@ export const MIGRATIONS: Migration[] = [
   insert into objects_old_exclusive (id, tags) select id, tags from objects where 'Эксклюзив' = any(tags) on conflict (id) do nothing;
   update objects set tags = array_remove(tags, 'Эксклюзив') where 'Эксклюзив' = any(tags);
   `,
+  // 33: the old catalogue is switched off (it gave out ids up to 1048), so objects added in the admin continue its numbers.
+  // The ones already numbered from 900001 get the next free ones; old_id keeps their earlier links working.
+  async (tx) => {
+    await tx`alter table objects add column if not exists old_id int unique`;
+    let [{ last }] = await tx<{ last: number }[]>`
+      select greatest(1048, (select max(id) from objects where id < 900000), (select max(id) from objects_removed where id < 900000))::int as last`;
+    for (const { id } of await tx<{ id: number }[]>`select id from objects where id > 900000 order by id`) {
+      const [from, to] = [`/id${id}/`, `/id${++last}/`];
+      await tx`update objects set id = ${last}, old_id = ${id} where id = ${id}`;
+      await tx`update seo_pages set path = replace(path, ${from}, ${to}) where strpos(path, ${from}) > 0`;
+      await tx`update redirects set to_path = replace(to_path, ${from}, ${to}) where strpos(to_path, ${from}) > 0`;
+      await tx`update articles set body = replace(body, ${from}, ${to}) where strpos(body, ${from}) > 0`;
+      // Picked for the home page: {"ids": [900001, …]}.
+      await tx`
+        update settings set value = jsonb_set(value, '{ids}', (
+          select jsonb_agg(case when x = to_jsonb(${id}::int) then to_jsonb(${last}::int) else x end order by n)
+          from jsonb_array_elements(value->'ids') with ordinality e(x, n)))
+        where key = 'home_best' and value->'ids' @> to_jsonb(${id}::int)`;
+    }
+    await tx`select setval('objects_id_seq', ${last})`;
+  },
 ];

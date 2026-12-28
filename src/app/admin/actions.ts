@@ -263,7 +263,8 @@ export async function saveObjectAction(_: FormState, fd: FormData): Promise<Form
       if (!before) return { error: t("Объект не найден: возможно, его уже удалили.") };
       // The sale date stays the first one: the page's 90 days count from it.
       const soldAt = sold ? (before.sold_at ?? new Date()) : null;
-      await sql`update objects set ${sql({ ...row, ...listings, sold_at: soldAt })}, updated_at = now() where id = ${id}`;
+      await sql`update objects set ${sql({ ...row, ...listings, sold_at: soldAt })}, updated_at = now() where id = ${before.id}`;
+      savedId = before.id;
       await dropPhotos(before.photos.filter((u) => !photos.includes(u)));
     } else {
       const [r] = await sql`insert into objects ${sql({ ...row, ...listings, sold_at: sold ? new Date() : null })} returning id`;
@@ -284,15 +285,15 @@ export async function deleteObjectAction(fd: FormData) {
   if (before) {
     const sql = await db();
     await sql.begin(async (tx) => {
-      await tx`delete from objects where id = ${id}`;
+      await tx`delete from objects where id = ${before.id}`;
       // Remember the object: the old URL of a published one leads to the listing of its district instead of a 404.
       if (before.source || before.published) {
-        await tx`insert into objects_removed (id, city, district, types) values (${id}, ${before.city}, ${before.district}, ${before.types})
+        await tx`insert into objects_removed (id, city, district, types) values (${before.id}, ${before.city}, ${before.district}, ${before.types})
           on conflict (id) do update set city = excluded.city, district = excluded.district, types = excluded.types`;
       }
     });
     await dropPhotos(before.photos);
-    await audit(me, "object_delete", `#${id} ${before.title}`);
+    await audit(me, "object_delete", `#${before.id} ${before.title}`);
     await refreshCatalogue();
   }
   redirect("/admin/objects/");
