@@ -11,7 +11,8 @@ import { OWN_PAGE, SERVICES, SERVICE_BY_SLUG, serviceHref, serviceLd, servicesHe
 import { JsonLd } from "@/lib/site";
 import { seoFor, withSeo } from "@/lib/admin/seo";
 import LeadForm from "@/components/LeadForm";
-import { Breadcrumbs, Faq, RulesSources } from "@/components/catalog-blocks";
+import { Breadcrumbs, Faq, InfoTable, RulesSources } from "@/components/catalog-blocks";
+import { glueAll } from "@/lib/guide";
 import { RULES_CHECKED, residenceSources } from "@/lib/legal";
 import { MessengerIcon } from "@/components/icons";
 import { ArrowDot, Check, SectionHead } from "@/components/ui";
@@ -70,6 +71,7 @@ const related = (): Record<string, [string, string][]> => {
       [tr("Квартиры под ВНЖ", "Apartments for a residence permit"), apts("residence-permit")],
       [tr("Квартиры в Алании", "Apartments in Alanya"), apts(undefined, "alanya")],
       [tr("Квартиры в Анталии", "Apartments in Antalya"), apts(undefined, "antalya")],
+      [tr("Виллы", "Villas"), listingPath({ deal: "sale", type: "villas" })],
     ],
     "due-diligence": [
       [tr("Вторичное жильё", "Resale homes"), apts("resale")],
@@ -87,8 +89,9 @@ const related = (): Record<string, [string, string][]> => {
 export default async function ServicePage({ params }: Props) {
   const { lang, slug } = await params;
   setLang(lang);
-  const s = find(slug);
-  if (!s) notFound();
+  const found = find(slug);
+  if (!found) notFound();
+  const s = glueAll(found);
   const url = R.service(s.slug);
   const rel = related()[s.slug];
   const others = servicesHere().filter((x) => x.slug !== s.slug);
@@ -149,6 +152,19 @@ export default async function ServicePage({ params }: Props) {
       </section>
 
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
+        {/* ───────────── Conditions ───────────── */}
+        {s.tables?.map((t) => (
+          <InfoTable
+            key={t.id}
+            id={t.id}
+            title={t.h}
+            head={t.head}
+            rows={t.rows}
+            note={(t.note || t.link) && <>{t.note} {t.link && <Link href={R.service(t.link[1])} className="font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500">{t.link[0]}</Link>}</>}
+            className="pt-12 sm:pt-16"
+          />
+        ))}
+
         {/* ───────────── What is included ───────────── */}
         {s.checks && (
           <section className="pt-16 sm:pt-24">
@@ -178,6 +194,26 @@ export default async function ServicePage({ params }: Props) {
             ))}
           </ol>
         </section>
+
+        {/* ───────────── Papers ───────────── */}
+        {s.docs && (
+          <section id="documents" aria-labelledby="documents-h" className="scroll-mt-28 pt-16 sm:pt-24">
+            <div className="grid gap-6 rounded-[32px] bg-white p-6 ring-1 ring-brand-500/8 sm:rounded-[40px] sm:p-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-10">
+              <div>
+                <h2 id="documents-h" className="text-balance text-2xl font-bold leading-tight tracking-tight text-ink sm:text-3xl">{s.docs.h}</h2>
+                <p className="mt-3 max-w-sm text-pretty text-ink/70">{s.docs.note}</p>
+              </div>
+              <ul className="divide-y divide-slate-100">
+                {s.docs.items.map(([h, d]) => (
+                  <li key={h} className="flex gap-3 py-3.5 first:pt-0 last:pb-0">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px] bg-brand-500 text-white [&_svg]:h-3.5 [&_svg]:w-3.5"><Check /></span>
+                    <span><b className="block text-ink">{h}</b><span className="text-[15px] leading-relaxed text-ink/70">{d}</span></span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
 
         {/* ───────────── Timing and cost ───────────── */}
         {s.terms.length > 0 && (

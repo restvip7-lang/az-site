@@ -60,6 +60,14 @@ function ctx(tryPerEur: number): GuideCtx {
 export const glue = (s: string) =>
   s.replace(/(\d) (?=\d{3}(?!\d))/g, "$1\u00a0").replace(/(\d) (?=[₺€₽%]|млн|м²|м³|кВт)/g, "$1\u00a0").replace(/(≈|№|TRY) (?=[\d€])/g, "$1\u00a0");
 
+/** The same for every string of a page's texts. */
+export function glueAll<T>(v: T): T {
+  if (typeof v === "string") return glue(v) as T;
+  if (Array.isArray(v)) return v.map(glueAll) as T;
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, glueAll(x)])) as T;
+  return v;
+}
+
 export async function guidePage(slug: GuideSlug): Promise<GuidePage> {
   const { rates } = await perEur();
   const p = (curLang() === "en" ? EN_GUIDE : RU_GUIDE)[slug](ctx(rates.TRY));
