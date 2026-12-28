@@ -26,6 +26,8 @@ export function routes(lang: Lang) {
     faq: `${p}/faq/`,
     guide: `${p}/guide/`,
     guidePage: (slug: string) => (slug ? `${p}/guide/${slug}/` : `${p}/guide/`),
+    prices: `${p}/prices/`,
+    pricesCity: (slug: string) => (slug ? `${p}/prices/${slug}/` : `${p}/prices/`),
     careers: `${p}/careers/`,
     vacancy: (slug: string) => `${p}/careers/${slug}/`,
     careersConsent: `${p}/careers/consent/`,

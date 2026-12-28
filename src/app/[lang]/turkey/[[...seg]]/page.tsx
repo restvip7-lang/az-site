@@ -26,6 +26,8 @@ import LeadForm from "@/components/LeadForm";
 import { getRubRates, type RubRates } from "@/lib/fx";
 import ObjectPage, { objectH1 } from "@/components/ObjectPage";
 import { AreaTeaser } from "@/components/area-page";
+import { PriceTeaser } from "@/components/prices-page";
+import { isPriceCity } from "@/lib/prices/slugs";
 import { GuideTeaser } from "@/components/blog";
 import { areaFor } from "@/lib/areas";
 import { blogPath } from "@/lib/blog";
@@ -305,6 +307,7 @@ function Listing({ best, q, all, geo, seo, guide, experts, rub }: { best?: { p: 
       {q.page === 1 && entry.length > 0 && <EntryPrices title={country ? tr(`${what[0]} по планировкам`, `${what[1]} by layout`) : tr(`Цены на квартиры ${g.in} по планировкам`, `Apartment prices ${g.in} by layout`)} rows={entry} />}
       {q.page === 1 && houses.length > 0 && <HousePrices title={tr(`${what[0]} по числу спален`, `${what[1]} by bedrooms`)} rows={houses} />}
       {q.page === 1 && rub && inRub.length > 0 && <RubPrices title={`${what[0]} в рублях и тенге`} rows={inRub} rates={rub} />}
+      {q.page === 1 && ctx && (!q.city || isPriceCity(q.city)) && <PriceTeaser slug={q.city && isPriceCity(q.city) ? q.city : ""} />}
       {q.page === 1 && own && ctx && <CityText title={own.about} parts={own.parts(ctx)} />}
       {q.page === 1 && <Faq items={faqItems} />}
 

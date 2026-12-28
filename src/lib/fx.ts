@@ -2,7 +2,7 @@ import { unstable_cache } from "next/cache";
 
 // Objects are priced in USD or EUR. Landing pages like "до 100 000 €" and the price statistics
 // compare them in euros, using the ECB reference rate (refreshed daily; else the Bank of Russia cross rate).
-const FALLBACK_EUR_PER_USD = 0.86;
+const FALLBACK_EUR_PER_USD = 0.935;
 
 async function loadRate(): Promise<number> {
   try {

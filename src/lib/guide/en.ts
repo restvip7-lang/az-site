@@ -161,7 +161,7 @@ Turkish rules limit the commission to 4% of the price plus VAT for both sides to
       { q: "Can I save on the costs?", a: "The honest ways: agree with the seller to split the deed fee, buy from a developer without VAT and compare the exchange terms of two or three banks. Understating the price in the TAPU is dangerous." },
     ],
     sources: [S.deedFee, S.tariff, S.coefficients, S.guide2026, S.valuation, S.vat, S.commission, S.dask, S.utilities, S.market],
-    links: [["How to buy, step by step", R.guide], ["Taxes after the purchase", G("taxes")], ["Property check", R.service("due-diligence")], ["Property catalogue", R.catalog]],
+    links: [["How to buy, step by step", R.guide], ["Taxes after the purchase", G("taxes")], ["Property check", R.service("due-diligence")], ["Prices by city and district", R.prices]],
   }),
 
   taxes: (c) => ({

@@ -46,6 +46,7 @@ export const GOALS = {
   catalog_filter: { group: "micro", name: "Фильтр каталога", when: "Изменён фильтр или сортировка в каталоге." },
   ai_search: { group: "micro", name: "Поиск словами (ИИ)", when: "Запрос в поиске на главной." },
   district_compare: { group: "micro", name: "Сравнение районов", when: "Включён фильтр или сортировка в сравнении районов." },
+  budget_calc: { group: "micro", name: "Подобрал по бюджету", when: "Изменён бюджет или фильтр в подборе по бюджету на странице цен." },
   currency_switch: { group: "micro", name: "Сменил валюту", when: "Переключатель валюты цен." },
 } as const;
 

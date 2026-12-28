@@ -190,12 +190,15 @@ export function InfoTable({ id, title, head, rows, total, note, sums = false, cl
   );
 }
 
-/** When the legal rules on a page were checked and the official sources they come from (lib/legal). */
-export function RulesSources({ sources, checked, className = "mt-8" }: { sources: Source[]; checked: string; className?: string }) {
+/** When the legal rules (or the market statistics) on a page were checked and the official sources they come from. */
+export function RulesSources({ sources, checked, kind = "rules", className = "mt-8" }: { sources: Source[]; checked: string; kind?: "rules" | "market"; className?: string }) {
+  const [title, text] = kind === "rules"
+    ? [tr(`Правила проверены: ${checked}`, `Rules checked: ${checked}`), tr("Правила меняются, поэтому перед вашей сделкой мы сверяем их ещё раз. Источники:", "Rules change, so we check them again before your purchase. Sources:")]
+    : [tr(`Статистика рынка проверена: ${checked}`, `Market statistics checked: ${checked}`), tr("Цены по городам и районам считаются по каталогу AZPO и меняются вместе с ним. Источники обзора рынка:", "Prices by city and district are counted from the AZPO catalogue and change with it. Sources of the market review:")];
   return (
     <aside className={`rounded-[20px] bg-white p-5 text-sm leading-relaxed text-ink/75 ring-1 ring-brand-500/8 sm:p-6 ${className}`}>
-      <p className="font-bold text-ink">{tr(`Правила проверены: ${checked}`, `Rules checked: ${checked}`)}</p>
-      <p className="mt-1">{tr("Правила меняются, поэтому перед вашей сделкой мы сверяем их ещё раз. Источники:", "Rules change, so we check them again before your purchase. Sources:")}</p>
+      <p className="font-bold text-ink">{title}</p>
+      <p className="mt-1">{text}</p>
       <ul className="mt-2 grid gap-1.5">
         {sources.map((s) => (
           <li key={s.name} className="flex gap-2">

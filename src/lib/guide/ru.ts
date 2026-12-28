@@ -161,7 +161,7 @@ export const RU_GUIDE: GuideTexts = {
       { q: "Можно ли сэкономить на расходах?", a: "Честные способы такие: договориться с продавцом о делении сбора, купить у застройщика без НДС и заранее сравнить условия обмена валюты в двух-трёх банках. Занижать цену в ТАПУ опасно." },
     ],
     sources: [S.deedFee, S.tariff, S.coefficients, S.guide2026, S.valuation, S.vat, S.commission, S.dask, S.utilities, S.market],
-    links: [["Как купить: по шагам", R.guide], ["Налоги после покупки", G("taxes")], ["Проверка объекта", R.service("due-diligence")], ["Каталог недвижимости", R.catalog]],
+    links: [["Как купить: по шагам", R.guide], ["Налоги после покупки", G("taxes")], ["Проверка объекта", R.service("due-diligence")], ["Цены по городам и районам", R.prices]],
   }),
 
   taxes: (c) => ({

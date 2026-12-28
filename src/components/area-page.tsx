@@ -28,6 +28,7 @@ import PropertyCard from "./PropertyCard";
 import { Breadcrumbs, Faq, LayoutPrices } from "./catalog-blocks";
 import { PageJumps } from "./city-page";
 import { MessengerIcon } from "./icons";
+import { PriceTeaser } from "./prices-page";
 import { Arrow, ArrowDot, Check } from "./ui";
 
 /** Everything but houses: a district where these are a minority is a district of villas. */
@@ -359,6 +360,7 @@ export async function AreasPage() {
             "Цена м² средняя по готовым квартирам каталога AZPO, прочерк значит, что их пока мало. Муратпаша посчитана без Лары: у Лары своя строка. Расстояния указаны на машине от центра района.",
             "The price per m² is the average for ready flats in the AZPO catalogue; a dash means there are too few of them. Muratpaşa is counted without Lara, which has its own row. Distances are by car from the centre of the area.",
           )} />
+          <PriceTeaser slug="antalya" />
         </section>
 
         <div className="mt-12 grid gap-3 sm:mt-16 sm:gap-4 lg:grid-cols-2 lg:items-start"><TextParts parts={parts} /></div>
