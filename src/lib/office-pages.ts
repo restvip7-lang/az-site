@@ -44,6 +44,7 @@ export function officePage(id: Office): OfficePage {
         { icon: "plane", name: tr("Аэропорт Газипаша", "Gazipaşa Airport"), text: tr("39 км, около 40 минут на машине", "39 km, about 40 minutes by car"), from: "Gazipaşa-Alanya Airport" },
         { icon: "plane", name: tr("Аэропорт Анталии", "Antalya Airport"), text: tr("127 км, около 2 часов на машине", "127 km, about 2 hours by car"), from: "Antalya Airport" },
         { icon: "pin", name: tr("Ориентир", "Landmark"), text: tr("Торговый центр Alanyum через дорогу, 110 метров", "The Alanyum shopping centre across the road, 110 metres away") },
+        { icon: "car", name: tr("Парковка", "Parking"), text: tr("Гостевая, у входа в офис", "For guests, at the entrance") },
         { icon: "bus", name: tr("Автобус", "Bus"), text: tr("Остановка на бульваре, рядом с офисом", "A stop on the boulevard, next to the office") },
       ],
       gallery: [

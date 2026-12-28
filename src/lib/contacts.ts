@@ -23,7 +23,7 @@ export const CONTACTS = {
       yandex: "https://yandex.ru/maps/org/azpo_group/132821999791/",
       photos: [14, 3, 1, 15].map((n) => `/img/about/branch/alanya/${n}.webp`),
       hours: OFFICE_HOURS,
-      note: null as null | { ru: string; en: string },
+      note: { ru: "У входа гостевая парковка.", en: "Guest parking at the entrance." } as null | { ru: string; en: string },
     },
     {
       id: "antalya", city: "Анталия", cityIn: "Анталии", cityEn: "Antalya", hint: { ru: "Фенер, 650 метров от TerraCity", en: "Fener, 650 metres from TerraCity" },

@@ -4,8 +4,8 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { db, hasDb } from "@/lib/db";
-import { langList, teamSeed, type Member, type TeamSeed } from "@/lib/content";
-import { officeOfText, type Office } from "@/lib/offices";
+import { langList, seedOffice, teamSeed, type Member, type TeamSeed } from "@/lib/content";
+import type { Office } from "@/lib/offices";
 
 export interface TeamMember extends Member { id: number; onSite: boolean; onHome: boolean; inForm: boolean; leader: boolean; sort: number; office: TeamOffice }
 
@@ -36,15 +36,14 @@ const load = unstable_cache(
 
 /** Everyone shown on the site, in the admin's order. */
 export async function getTeam(): Promise<TeamMember[]> {
-  const rows = (await load()) ?? teamSeed().map((r, i) => ({ ...r, id: -(i + 1), office: officeOfText(r.role) ?? ("" as const) }));
+  const rows = (await load()) ?? teamSeed().map((r, i) => ({ ...r, id: -(i + 1), office: seedOffice(r.photo) }));
   return rows.map(toMember);
 }
 
-/** The people of an office, its heads first. */
+/** The people of an office: its heads, then the property experts, then everyone else. */
 export async function officeTeam(office: Office): Promise<TeamMember[]> {
-  const people = (await getTeam()).filter((m) => m.photo && (m.office === office || m.office === "both"));
-  const head = (m: TeamMember) => m.leader || /директор|руковод/i.test(m.role);
-  return [...people.filter(head), ...people.filter((m) => !head(m))];
+  const rank = (m: TeamMember) => (m.leader || /директор|руковод/i.test(m.role) ? 0 : /эксперт/i.test(m.role) ? 1 : 2);
+  return (await getTeam()).filter((m) => m.photo && (m.office === office || m.office === "both")).sort((a, b) => rank(a) - rank(b));
 }
 
 /** Property experts of the consultation form (catalogue and property pages). */

@@ -6,7 +6,7 @@ import guideFixes from "@/content/area-guides-fixes.json";
 import oldBlog from "@/content/old-blog.json";
 import { LAWS_2026, MOVE_TO_LAWS } from "@/content/laws-2026";
 import { LAWS_2026_MORE } from "@/content/laws-2026-more";
-import { teamSeed } from "@/lib/content";
+import { seedOffice, teamSeed } from "@/lib/content";
 import { officeOfText } from "@/lib/offices";
 
 export type Migration = string | ((tx: TransactionSql) => Promise<unknown>);
@@ -522,6 +522,13 @@ export const MIGRATIONS: Migration[] = [
     await tx`alter table team add column if not exists office text not null default '' check (office in ('', 'alanya', 'antalya', 'both'))`;
     for (const { id, role } of await tx<{ id: number; role: string }[]>`select id, role from team where office = ''`) {
       const office = officeOfText(role);
+      if (office) await tx`update team set office = ${office} where id = ${id}`;
+    }
+  },
+  // 28: everyone else's office, by the starting list.
+  async (tx) => {
+    for (const { id, photo } of await tx<{ id: number; photo: string }[]>`select id, photo from team where office = ''`) {
+      const office = seedOffice(photo);
       if (office) await tx`update team set office = ${office} where id = ${id}`;
     }
   },

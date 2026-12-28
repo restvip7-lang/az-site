@@ -1,5 +1,6 @@
 // Company content shared by several pages: team, client reviews, list of services.
 // Team and reviews are taken from azpo.ru as they are (English versions translated here); they move to the admin in phase 2.
+import type { Office } from "./offices";
 
 export interface Member { name: string; role: string; photo: string; nameEn: string; roleEn: string; langs?: string[]; phone?: string }
 
@@ -24,6 +25,12 @@ const CONTACT: Record<string, Pick<Member, "langs" | "phone">> = {
   "bahtiyar-akif": { langs: ["ru", "tr"], phone: "+90 538 011 62 85" },
   "hayri-yildirim": { langs: ["tr"], phone: "+90 538 011 63 26" },
   muslim: { langs: ["ru", "tr", "ce"], phone: "+90 539 617 51 55" },
+};
+
+// The office each person works in (from Anuar, 28.12.2026), by photo slug; edited later in the admin.
+const OFFICE_OF: Record<string, Office> = {
+  "nataliya-yudakova": "alanya", "grigory-lazarev": "alanya", "hayri-yildirim": "alanya", umut: "alanya", "cafer-duran": "alanya", sule: "alanya", "andrey-kasimov": "alanya",
+  "elena-gecher": "antalya", "bahtiyar-akif": "antalya", muslim: "antalya", "abdullah-dursun": "antalya", "magomed-ozdomirov": "antalya", ogu: "antalya", empty: "antalya", isa: "antalya",
 };
 
 export const TEAM: Member[] = [
@@ -65,6 +72,8 @@ export interface TeamSeed {
   name: string; name_en: string; role: string; role_en: string; photo: string; langs: string[]; phone: string | null;
   sort: number; on_site: boolean; on_home: boolean; in_form: boolean; leader: boolean;
 }
+/** The office of a person of the starting list, by their photo. */
+export const seedOffice = (photo: string): Office | "" => OFFICE_OF[slugOf(photo)] ?? "";
 const slugOf = (photo: string) => photo.split("/").pop()?.replace(/\.webp$/, "") ?? "";
 /** The starting list as table rows: the seed of DB step 24 and the site's fallback. */
 export const teamSeed = (): TeamSeed[] => TEAM.map((m, i) => ({
