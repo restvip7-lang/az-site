@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { Property } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import { isEn, tr } from "@/lib/lang";
+import Collapsible from "./Collapsible";
 import type { AreaRow, CityPart, EntryRow } from "@/lib/city-pages";
 
 const link = "font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 transition-colors duration-150 hover:decoration-brand-500";
@@ -26,27 +27,33 @@ const eur = (n: number | null) => (n === null ? "—" : `≈ ${isEn() ? `€${n.
 
 interface Row { key: string; name: ReactNode; cells: ReactNode[] }
 
+/** A longer table shows its first rows and the button `more`. */
+const FOLD_ROWS = 9;
+
 /** `fit`: the table fits a phone without scrolling, its second column (the count) shows from sm up. */
-function PriceTable({ id, title, head, rows, note, fit = false }: { id: string; title: string; head: string[]; rows: Row[]; note: string; fit?: boolean }) {
+function PriceTable({ id, title, head, rows, note, fit = false, more }: { id: string; title: string; head: string[]; rows: Row[]; note: string; fit?: boolean; more?: string }) {
   const count = fit ? " hidden sm:table-cell" : "";
+  const table = (
+    <div className="overflow-x-auto rounded-[20px] bg-white ring-1 ring-brand-500/8">
+      <table className={`w-full text-left text-sm ${fit ? "" : head.length > 4 ? "min-w-[640px]" : "min-w-[480px]"}`}>
+        <thead className="bg-sand text-xs uppercase tracking-wider text-brand-700">
+          <tr>{head.map((h, i) => <th key={h} scope="col" className={`px-4 py-3 sm:px-5${i === 1 ? count : ""}`}>{h}</th>)}</tr>
+        </thead>
+        <tbody className="tabular-nums">
+          {rows.map((r) => (
+            <tr key={r.key} className="border-t border-slate-100">
+              <th scope="row" className="px-4 py-3 font-bold text-ink sm:px-5">{r.name}</th>
+              {r.cells.map((c, i) => <td key={i} className={`whitespace-nowrap px-4 py-3 sm:px-5${i === 0 ? count : ""}`}>{c}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
   return (
     <section id={id} aria-labelledby={`${id}-h`} className="mt-12 scroll-mt-28">
       <h2 id={`${id}-h`} className="mb-4 text-balance text-xl font-bold tracking-tight text-ink sm:text-2xl">{title}</h2>
-      <div className="overflow-x-auto rounded-[20px] bg-white ring-1 ring-brand-500/8">
-        <table className={`w-full text-left text-sm ${fit ? "" : head.length > 4 ? "min-w-[640px]" : "min-w-[480px]"}`}>
-          <thead className="bg-sand text-xs uppercase tracking-wider text-brand-700">
-            <tr>{head.map((h, i) => <th key={h} scope="col" className={`px-4 py-3 sm:px-5${i === 1 ? count : ""}`}>{h}</th>)}</tr>
-          </thead>
-          <tbody className="tabular-nums">
-            {rows.map((r) => (
-              <tr key={r.key} className="border-t border-slate-100">
-                <th scope="row" className="px-4 py-3 font-bold text-ink sm:px-5">{r.name}</th>
-                {r.cells.map((c, i) => <td key={i} className={`whitespace-nowrap px-4 py-3 sm:px-5${i === 0 ? count : ""}`}>{c}</td>)}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {more && rows.length > FOLD_ROWS ? <Collapsible folded height={520} more={more}>{table}</Collapsible> : table}
       <p className="mt-2 text-xs text-slate-600">{note}</p>
     </section>
   );
@@ -62,6 +69,7 @@ export function AreaPrices({ title, rows, flats }: { title: string; rows: AreaRo
     <PriceTable
       id="districts"
       fit={!flats}
+      more={tr(`Показать все районы (${rows.length})`, `Show all ${rows.length} districts`)}
       title={title}
       head={flats
         ? [tr("Район", "District"), tr("Квартир", "Flats"), tr("Цена от", "Price from"), tr("Обычная 1+1", "Typical 1+1"), tr("Обычная 2+1", "Typical 2+1"), tr("Средняя цена м²", "Average per m²")]
@@ -100,29 +108,31 @@ export function CityText({ title, parts }: { title: string; parts: CityPart[] })
   return (
     <section id="about" aria-labelledby="about-h" className="mt-16 scroll-mt-28 rounded-[40px] bg-white p-6 sm:p-10">
       <h2 id="about-h" className="mb-6 text-balance text-2xl font-bold tracking-tight text-ink sm:text-4xl">{title}</h2>
-      <div className="gap-12 lg:columns-2">
-        {parts.map((b) => (
-          <div key={b.h} className="mb-9 break-inside-avoid">
-            <h3 className="text-balance text-xl font-bold tracking-tight text-ink">{b.h}</h3>
-            {b.p.filter(Boolean).map((t, i) => <p key={i} className="mt-3 text-pretty leading-relaxed text-ink/80">{t}</p>)}
-            {b.list && (
-              <dl className="mt-3 grid gap-3">
-                {b.list.map(([k, v]) => (
-                  <div key={k}>
-                    <dt className="font-bold text-ink">{k}</dt>
-                    <dd className="text-pretty leading-relaxed text-ink/80">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-            {b.links && (
-              <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-                {b.links.map(([l, href]) => <li key={href}><Link href={href} className={link}>{l}</Link></li>)}
-              </ul>
-            )}
-          </div>
-        ))}
-      </div>
+      <Collapsible folded height={340} more={tr("Читать полностью", "Read more")}>
+        <div className="gap-12 lg:columns-2">
+          {parts.map((b) => (
+            <div key={b.h} className="mb-9 break-inside-avoid">
+              <h3 className="text-balance text-xl font-bold tracking-tight text-ink">{b.h}</h3>
+              {b.p.filter(Boolean).map((t, i) => <p key={i} className="mt-3 text-pretty leading-relaxed text-ink/80">{t}</p>)}
+              {b.list && (
+                <dl className="mt-3 grid gap-3">
+                  {b.list.map(([k, v]) => (
+                    <div key={k}>
+                      <dt className="font-bold text-ink">{k}</dt>
+                      <dd className="text-pretty leading-relaxed text-ink/80">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {b.links && (
+                <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                  {b.links.map(([l, href]) => <li key={href}><Link href={href} className={link}>{l}</Link></li>)}
+                </ul>
+              )}
+            </div>
+          ))}
+        </div>
+      </Collapsible>
     </section>
   );
 }

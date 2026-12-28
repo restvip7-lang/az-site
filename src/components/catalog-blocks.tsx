@@ -5,6 +5,7 @@ import { formatPrice, objects } from "@/lib/format";
 import { JsonLd, absUrl } from "@/lib/site";
 import { isEn, tr } from "@/lib/lang";
 import type { Source } from "@/lib/legal";
+import Collapsible from "./Collapsible";
 
 /** Breadcrumbs: visible <nav><ol> plus BreadcrumbList markup. The last item is the current page. */
 export function Breadcrumbs({ items, current }: { items: Crumb[]; current?: string }) {
@@ -95,13 +96,17 @@ export function GeoCards({ title, items, images }: { title?: string; items: Link
 
 export function SeoText({ blocks }: { blocks: SeoBlock[] }) {
   return (
-    <section aria-label={tr("О подборке", "About this selection")} className="mt-16 grid gap-8 rounded-[40px] bg-white p-6 sm:p-10 lg:grid-cols-2">
-      {blocks.map((b) => (
-        <div key={b.h}>
-          <h2 className="text-balance text-xl font-bold tracking-tight text-ink sm:text-2xl">{b.h}</h2>
-          {b.p.map((t, i) => <p key={i} className="mt-3 text-pretty leading-relaxed text-ink/80">{t}</p>)}
+    <section aria-label={tr("О подборке", "About this selection")} className="mt-16 rounded-[40px] bg-white p-6 sm:p-10">
+      <Collapsible folded height={300} more={tr("Читать полностью", "Read more")}>
+        <div className="grid gap-8 lg:grid-cols-2">
+          {blocks.map((b) => (
+            <div key={b.h}>
+              <h2 className="text-balance text-xl font-bold tracking-tight text-ink sm:text-2xl">{b.h}</h2>
+              {b.p.map((t, i) => <p key={i} className="mt-3 text-pretty leading-relaxed text-ink/80">{t}</p>)}
+            </div>
+          ))}
         </div>
-      ))}
+      </Collapsible>
     </section>
   );
 }
