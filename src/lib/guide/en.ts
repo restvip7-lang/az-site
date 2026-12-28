@@ -53,7 +53,7 @@ The seller brings the TAPU, an ID and the municipality's value certificate (rayi
 
 Send the money through a bank, so that there is proof of every payment. For a residence permit and citizenship this is a must: the price in the TAPU is compared with the payments.
 
-On 1 December 2026 Turkey launched a state secure payment system. The money sits in a protected account and goes to the seller at the moment the ownership passes to you. It is optional for now, and the Ministry of Trade will announce later when it becomes compulsory. The system charges ${c.lira(600)} for a deal, taken from the seller.
+On 1 December 2026 Turkey launched a state secure payment system. The money sits in a protected account and goes to the seller at the moment the ownership passes to you. The Ministry of Trade has made the first stage voluntary and will announce later when it becomes compulsory. Its guide has no separate rules for foreigners, and you need the currency exchange certificate (DAB) in any case. The system charges ${c.lira(600)} for a deal, taken from the seller.
 
 Agree on the transfer with your own bank in advance: banks have different rules and timing.
 

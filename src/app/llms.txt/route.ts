@@ -1,4 +1,5 @@
 import { getAllProperties } from "@/lib/api";
+import { AREAS, areaGuide, areaName } from "@/lib/areas";
 import { geoIndex, layoutRows, listingPath, priceOf, select, stats } from "@/lib/catalog";
 import { CONTACTS, RATINGS } from "@/lib/contacts";
 import { objects } from "@/lib/format";
@@ -59,6 +60,8 @@ export async function GET() {
     `- [Новостройки от застройщиков](${u(R.complexes)})`,
     ...servicesHere().map((s) => `- [${s.name}](${u(serviceHref(s.slug, R))}): ${s.short}`),
     ...guideMenu().map((g) => `- [${g.label}](${u(g.href)}): ${g.hint.toLowerCase()}`),
+    `- [Районы Анталии на карте](${u(R.areas)}): море, расстояния, трамвай и цены в восьми районах`,
+    ...AREAS.map((a) => `- [${areaName(a)}](${u(R.area(a.slug))}): ${areaGuide(a.slug).short}`),
     `- [Вопросы и ответы](${u(R.faq)})`,
     `- [О компании](${u(R.about)})`,
     `- [Вакансии](${u(R.careers)}): работа в офисах в Алании и Анталии, форма для резюме`,
@@ -74,6 +77,8 @@ export async function GET() {
       `- [New builds from developers](${u(R.complexes)})`,
       ...servicesHere().map((s) => `- [${s.name}](${u(serviceHref(s.slug, R))}): ${s.short}`),
       ...guideMenu().map((g) => `- [${g.label}](${u(g.href)}): ${g.hint.toLowerCase()}`),
+      `- [Areas of Antalya on the map](${u(R.areas)}): the sea, distances, the tram and prices in eight areas`,
+      ...AREAS.map((a) => `- [${areaName(a)}](${u(R.area(a.slug))}): ${areaGuide(a.slug).short}`),
       `- [About AZPO Estate](${u(R.about)}): in the Turkish property market since 2003, licence no. 0703734 (Taşınmaz Ticareti Yetki Belgesi), offices in Alanya and Antalya; Russian, English and Turkish spoken`,
       `- [Careers](${u(R.careers)}): jobs in the Alanya and Antalya offices, a form to send a CV`,
       `- [Contacts and offices](${u(R.contacts)})`,

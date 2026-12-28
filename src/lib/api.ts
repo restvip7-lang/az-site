@@ -35,6 +35,8 @@ export interface Property {
   /** Metres to the sea. */
   seaM?: number | null;
   furnished?: boolean;
+  /** Part of a municipality with a guide of its own: "lara", "altintas". */
+  quarter?: string | null;
   /** Facilities of a project, as codes of EXTRAS. */
   extras?: string[];
   price: number | null;
@@ -123,6 +125,7 @@ export function fromAdmin(o: CatalogueRow | ObjectRow): Property {
     year: o.year,
     seaM: Number(o.dist_sea) ? Number(o.dist_sea) * (o.dist_sea_unit === "km" ? 1000 : 1) : null,
     furnished: !!o.furnished,
+    quarter: ("quarter" in o && o.quarter) || undefined,
     extras: o.is_project ? (o.features ?? []).map((f) => EXTRAS[f]).filter(Boolean) : undefined,
     price,
     priceMax,
@@ -136,8 +139,8 @@ export function fromAdmin(o: CatalogueRow | ObjectRow): Property {
   };
 }
 
-// The key stays "v4": the list cached under it is still valid (fields added since then are optional).
-const cachedAll = unstable_cache(loadShared, ["all-properties-v5"], { revalidate: REVALIDATE, tags: ["properties"] });
+// A new key when the pages count something the cached list does not have yet.
+const cachedAll = unstable_cache(loadShared, ["all-properties-v6"], { revalidate: REVALIDATE, tags: ["properties"] });
 
 /**
  * One build of the list per server instance at a time: after a change in the admin every catalogue page

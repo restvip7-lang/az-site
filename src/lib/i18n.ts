@@ -3,6 +3,7 @@
 // a page without a translation (a blog article, an object without an English description) names only itself.
 // With two domains (domains.ts) the links are absolute: Russian on azpo.ru, the rest on azpo.com.
 import { baseFor, splitDomains } from "./domains";
+import { AREA_PAGES } from "./areas/slugs";
 import { DEFAULT_LANG, LANGS, LANG_PREFIX, curLang, isLang, type Lang } from "./lang";
 
 export { LANGS, DEFAULT_LANG, isLang, type Lang };
@@ -13,14 +14,15 @@ export const stripLang = (path: string) => path.replace(new RegExp(`${LANG_PREFI
 /** The same page in another language: "/ru/turkey/alanya/" → "/en/turkey/alanya/". */
 export const inLang = (path: string, lang: Lang) => `/${lang}${stripLang(path)}`;
 
-/** Sections that exist in Russian only (the blog, FAQ and the services marked ruOnly in lib/services). */
-const RU_ONLY = /^\/(blog|faq|services\/(viewing-tour|online-viewing|legal-consultation|sell-property))\//;
+/** Sections that exist in Russian only (the blog without the guides to the districts of Antalya, FAQ and the services marked ruOnly in lib/services). */
+const RU_ONLY = new RegExp(`^/(blog(?!/area-guides/(${AREA_PAGES.join("|")})/)|faq|services/(viewing-tour|online-viewing|legal-consultation|sell-property))/`);
 
 /** The page in another language for the language switch; a Russian-only page leads to the other language's home. */
 export function langHref(path: string, to: Lang) {
-  const rest = path.replace(LANG_PREFIX, "") || "/";
+  const bare = path.replace(LANG_PREFIX, "") || "/";
+  const rest = bare.endsWith("/") ? bare : `${bare}/`;
   if (to !== "ru" && RU_ONLY.test(rest)) return `/${to}/`;
-  return `/${to}${rest.endsWith("/") ? rest : `${rest}/`}`;
+  return `/${to}${rest}`;
 }
 
 /**

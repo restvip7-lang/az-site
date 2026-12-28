@@ -8,6 +8,7 @@ import { cardPath } from "./paths";
 import { R } from "./routes";
 import { vacancySlugs } from "./vacancies";
 import { SERVICES } from "./services";
+import { AREA_PAGES } from "./areas/slugs";
 import { GUIDE_SLUGS } from "./guide/menu";
 import { LEADER_SLUG } from "./leader";
 import { OFFICES } from "./offices";
@@ -46,9 +47,8 @@ export async function sitemapIndex(langs: readonly Lang[] = LANGS) {
   const paths = Object.fromEntries(await Promise.all(GROUPS.map(async (g) => [g, await groupPaths(g)] as const))) as Record<Group, Entry[]>;
   // Russian files always (a failed data source must not drop them for search engines). Another language only when
   // it has a page: no object has an English description yet, and Google counts an empty sitemap as an error.
-  // The blog is Russian only, so there is no English blog file.
   const files = langs.flatMap((l) =>
-    GROUPS.filter((g) => (l === "ru" ? true : g !== "blog" && hasLang(paths[g], l))).map((g) => `${baseFor(l)}/sitemap-${g}-${l}.xml`),
+    GROUPS.filter((g) => l === "ru" || hasLang(paths[g], l)).map((g) => `${baseFor(l)}/sitemap-${g}-${l}.xml`),
   );
   const rows = files.map((f) => `<sitemap><loc>${abs(f)}</loc></sitemap>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows}\n</sitemapindex>\n`;
@@ -66,11 +66,11 @@ export async function groupPaths(group: Group): Promise<Entry[]> {
     return [R.home, R.services, ...services, R.transfer, ...GUIDE_SLUGS.map((s) => R.guidePage(s)), { path: R.faq, langs: ["ru"] }, R.about, R.team, R.member(LEADER_SLUG), R.careers, ...vacancies, R.reviews, R.contacts, ...OFFICES.map((o) => R.office(o.id)), R.privacy];
   }
   if (group === "blog") {
-    // The blog is Russian only.
+    // The blog is Russian only, except the guides to the districts of Antalya.
     const ru: Lang[] = ["ru"];
     const articles = await publishedArticles();
     const sections = BLOG_CATEGORIES.filter((c) => articles.some((a) => a.category === c.slug)).map((c) => ({ path: blogPath(c.slug), langs: ru }));
-    return [{ path: blogPath(), langs: ru }, ...sections, ...articles.map((a) => ({ path: blogPath(a.category, a.slug), lastmod: new Date(a.updated_at), langs: ru }))];
+    return [{ path: blogPath(), langs: ru }, ...sections, ...AREA_PAGES.map((s) => R.area(s)), ...articles.map((a) => ({ path: blogPath(a.category, a.slug), lastmod: new Date(a.updated_at), langs: ru }))];
   }
   const all = await getAllProperties();
   if (group === "categories") {

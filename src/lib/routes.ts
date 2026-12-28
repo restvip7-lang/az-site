@@ -15,6 +15,8 @@ export function routes(lang: Lang) {
     member: (slug: string) => `${p}/team/${slug}/`,
     reviews: `${p}/reviews/`,
     blog: `${p}/blog/`,
+    areas: `${p}/blog/area-guides/antalya/`,
+    area: (slug: string) => `${p}/blog/area-guides/${slug}/`,
     contacts: `${p}/contacts/`,
     office: (id: string) => `${p}/contacts/${id}/`,
     favorites: `${p}/favorites/`,

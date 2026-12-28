@@ -38,6 +38,7 @@ const SERVICE_ICON: Record<string, string> = {
   tapu: "M4 4.5h16v11H4zM7.5 8.5h9M7.5 11.5h4M15.5 13.5a2.2 2.2 0 1 0 0 .01M14 15.5V21l1.5-1 1.5 1v-5.5",
   aidat: "M12 3.5s5.5 5.8 5.5 10a5.5 5.5 0 0 1-11 0c0-4.2 5.5-10 5.5-10zM9.5 14a2.5 2.5 0 0 0 2.5 2.5",
   mortgage: "M3.5 9.5 12 4l8.5 5.5zM5.5 9.5V18M10 9.5V18M14 9.5V18M18.5 9.5V18M3.5 20.5h17",
+  areas: "M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6zM9 4v14M15 6v14",
   contacts: "M5 4h4l1.5 4.5L8 10a12 12 0 0 0 6 6l1.5-2.5L20 15v4a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4z",
 };
 
@@ -263,11 +264,11 @@ export default function Header({ cities, types, picks, projects, services, guide
                     <ul className="grid grid-cols-2 gap-1 xl:grid-cols-3">
                       {guide.map((g) => <PanelTile key={g.href} {...g} current={path === g.href} />)}
                     </ul>
-                    {!en && (
-                      <div className="mt-4 border-t border-line px-3 pt-4 text-[15px] font-bold">
-                        <Link href={R.faq} className="text-brand-500 transition-colors hover:text-brand-700">Вопросы и ответы →</Link>
-                      </div>
-                    )}
+                    <div className="mt-4 flex flex-wrap gap-x-8 gap-y-2 border-t border-line px-3 pt-4 text-[15px] font-bold text-brand-500 [&_a]:transition-colors [&_a:hover]:text-brand-700">
+                      <Link href={R.areas}>{t("Районы Анталии →", "Areas of Antalya →")}</Link>
+                      {!en && <Link href={`${R.blog}area-guides/#compare`}>Районы Алании →</Link>}
+                      {!en && <Link href={R.faq}>Вопросы и ответы →</Link>}
+                    </div>
                   </div>
                   <PanelPhoto href={`${R.guidePage("costs")}#calc`} src="/img/dest/alanya.webp" over={t("Налоги, кадастр, перевод, страховка", "Taxes, land registry, translation, insurance")} title={t("Посчитать расходы на покупку →", "Count the cost of buying →")} />
                 </div>
@@ -346,7 +347,7 @@ export default function Header({ cities, types, picks, projects, services, guide
             </ul>
             <p className={`${colTitle} mt-5`}>{t("Справочник покупателя", "Buyer's guide")}</p>
             <ul className="grid grid-cols-2 gap-2">
-              {guide.map((sv) => (
+              {[...guide, { href: R.areas, slug: "areas", label: t("Районы Анталии", "Areas of Antalya") }].map((sv) => (
                 <li key={sv.href}>
                   <Link href={sv.href} className="flex h-full items-center gap-2.5 rounded-[16px] bg-sand px-3 py-2.5 text-sm font-bold leading-snug text-ink">
                     <ServiceIcon slug={sv.slug} className="h-[18px] w-[18px] shrink-0 text-brand-500" />{sv.label}

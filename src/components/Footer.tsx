@@ -14,6 +14,7 @@ import { FactIcon, MessengerIcon } from "./icons";
 // Built per request: R and tr() follow the language of the page. The blog is Russian only.
 const guide = (): [string, string][] => [
   ...guideMenu().map((g) => [g.href, g.label] as [string, string]),
+  [R.areas, tr("Районы Анталии", "Areas of Antalya")],
   ...(isEn() ? [] : ([[R.faq, "Вопросы и ответы"]] as [string, string][])),
 ];
 const services = (): [string, string][] => [

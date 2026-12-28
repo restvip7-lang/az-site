@@ -23,7 +23,9 @@ import CatalogListing, { type Nav } from "@/components/CatalogListing";
 import LeadForm from "@/components/LeadForm";
 import { getRubRates, type RubRates } from "@/lib/fx";
 import ObjectPage, { objectH1 } from "@/components/ObjectPage";
+import { AreaTeaser } from "@/components/area-page";
 import { GuideTeaser } from "@/components/blog";
+import { areaFor } from "@/lib/areas";
 import { blogPath } from "@/lib/blog";
 import { landingOf, type Landing } from "@/lib/landings";
 import { AreaPrices, CityText, EntryPrices, HousePrices, PageJumps, RubPrices, type AreaKind } from "@/components/city-page";
@@ -168,6 +170,7 @@ const AREA_TITLES: Record<CountryKind, [ru: string, en: string]> = {
 
 function Listing({ q, all, geo, seo, guide, experts, rub }: { q: Query; rub: RubRates | null; all: Property[]; geo: GeoIndex; seo: SeoRow | null; guide: ArticleRow | null; experts: Expert[] }) {
   const k = kindOf(q);
+  const area = q.page === 1 ? areaFor(q) : null;
   const items = select(all, q);
   const st = stats(items);
   const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
@@ -261,6 +264,13 @@ function Listing({ q, all, geo, seo, guide, experts, rub }: { q: Query; rub: Rub
           </Link>
         </p>
       )}
+      {k === "city" && q.city === "antalya" && q.page === 1 && (
+        <p className="-mt-6 mb-10">
+          <Link href={R.areas} className="text-sm font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 transition-colors duration-150 hover:decoration-brand-500">
+            {tr("Районы Анталии на карте: море, расстояния и цены →", "Areas of Antalya on the map: the sea, distances and prices →")}
+          </Link>
+        </p>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
         <CatalogListing key={basePath} initial={pageItems} total={items.length} page={q.page} pages={pages} basePath={basePath} nav={nav} complexes={!!q.complexes} />
@@ -278,6 +288,7 @@ function Listing({ q, all, geo, seo, guide, experts, rub }: { q: Query; rub: Rub
       )}
 
       {guide && <GuideTeaser a={guide} />}
+      {area && <AreaTeaser a={area} />}
       {q.page === 1 && !own && <SeoText blocks={seoText(q, items, st, geo)} />}
       {q.page === 1 && ctx && <AreaPrices cities={!q.city} kind={areaKind} title={q.city ? isHub(k) ? tr(`Цены по районам: ${cityName(q.city)}`, `Prices by district: ${cityName(q.city)}`) : tr(`Цены на квартиры ${g.in} по районам`, `Apartment prices ${g.in} by district`) : tr(`${what[0]} по городам Турции`, `${what[1]} by city in Turkey`)} rows={ctx.areas} />}
       {q.page === 1 && isHub(k) && <PriceStats title={tr(`Цены на недвижимость ${g.in}`, `Property prices ${g.in}`)} rows={typeRows} />}

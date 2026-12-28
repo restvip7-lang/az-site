@@ -11,6 +11,7 @@ import { alternates } from "@/lib/i18n";
 import { INDEXABLE } from "@/lib/site";
 import { R } from "@/lib/routes";
 import CatalogHeader from "@/components/CatalogHeader";
+import { AreasBanner } from "@/components/area-page";
 import { ArticleCard, CategoryNav } from "@/components/blog";
 import { Breadcrumbs, Faq } from "@/components/catalog-blocks";
 import DistrictCompare, { type CompareRow } from "@/components/DistrictCompare";
@@ -88,10 +89,11 @@ export default async function Category({ params }: Props) {
       <Breadcrumbs items={[{ name: "Главная", href: R.home }, { name: "Блог", href: blogPath() }, { name: c.name, href: url }]} />
       <CatalogHeader eyebrow="Блог AZPO" title={seo?.h1 ?? c.h1} sub={seo?.intro ?? c.description} img="/img/dest/antalya.webp" />
       <CategoryNav current={c.slug} />
+      {compare && <AreasBanner />}
       {compare && <DistrictCompare rows={compare} />}
       {compare && items.length > 0 && (
         <h2 className="mb-6 flex items-center gap-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-          Гиды по районам
+          Гиды по районам Алании
         </h2>
       )}
       {items.length ? (

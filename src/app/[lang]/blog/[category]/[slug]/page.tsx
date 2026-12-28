@@ -8,15 +8,18 @@ import { alanyaFlatPrices, eur, priceNote } from "@/lib/district-prices";
 import { ALANYA_SCORES, SCORE_LABELS, scoreFor, type ScoreKey } from "@/lib/district-scores";
 import { CITIES, geoIn } from "@/lib/geo";
 import { redirectFor, seoFor, withSeo } from "@/lib/admin/seo";
+import { isArea, isAreaPage } from "@/lib/areas/slugs";
 import { CATEGORY_BY_SLUG, blogPath, readingMinutes } from "@/lib/blog";
 import { CONTACTS } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
+import { setLang } from "@/lib/lang";
 import { Markdown, outline, parseBlocks, plainText } from "@/lib/markdown";
 import { R } from "@/lib/routes";
 import { JsonLd, SITE_URL, absUrl } from "@/lib/site";
 import LeadForm from "@/components/LeadForm";
 import PropertyCard from "@/components/PropertyCard";
 import ScoreDots from "@/components/ScoreDots";
+import AreaGuidePage, { AreasPage, areaMetadata } from "@/components/area-page";
 import { ArticleCard, Cover, articleDate } from "@/components/blog";
 import { Breadcrumbs } from "@/components/catalog-blocks";
 import { Arrow } from "@/components/ui";
@@ -60,7 +63,9 @@ const describe = (a: { seo_description: string | null; excerpt: string | null; b
   a.seo_description || a.excerpt || plainText(a.body).replace(/\s+/g, " ").slice(0, 155).replace(/\s\S*$/, "") + "…";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { category, slug } = await params;
+  const { lang, category, slug } = await params;
+  setLang(lang);
+  if (isAreaPage(category, slug)) return areaMetadata(slug);
   const a = await find(category, slug);
   if (!a) return {};
   const url = blogPath(a.category, a.slug);
@@ -79,7 +84,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ArticlePage({ params }: Props) {
-  const { category, slug } = await params;
+  const { lang, category, slug } = await params;
+  setLang(lang);
+  // The districts of Antalya: written in the code in both languages (src/lib/areas), prices from the catalogue.
+  if (isAreaPage(category, slug)) return isArea(slug) ? <AreaGuidePage slug={slug} /> : <AreasPage />;
   const a = CATEGORY_BY_SLUG[category] ? await find(category, slug) : null;
   if (!a) {
     const to = await redirectFor(blogPath(category, slug));

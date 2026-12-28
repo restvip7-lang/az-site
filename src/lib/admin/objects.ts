@@ -111,7 +111,17 @@ export async function getObject(id: number) {
 }
 
 /** Columns the catalogue needs (no description: the list is cached and must stay small). */
-export type CatalogueRow = Omit<ObjectRow, "description" | "installments" | "map_url" | "developer" | "updated_at" | "sold_at" | "title_en" | "description_en"> & { photo_count?: number };
+export type CatalogueRow = Omit<ObjectRow, "description" | "installments" | "map_url" | "developer" | "updated_at" | "sold_at" | "title_en" | "description_en"> & { photo_count?: number; quarter?: string | null };
+
+/**
+ * Parts of Antalya that buyers look for but the catalogue has no field for: named in the title or the description.
+ * Lara is the east of Muratpaşa ("пляж Лара" alone says nothing), Altıntaş is the new part of Aksu.
+ */
+export const QUARTERS = {
+  beach: "[Пп]ляж[а-я]* Лар[а-я]+|Lara [Bb]each",
+  lara: "Лар[аеыу]([^а-я]|$)|Lara([^a-z]|$)|Фенер|Fener|Гюзелоб|Güzeloba|Шириньял|Şirinyalı|Чаглаян|Çağlayan|Эрменек|Ermenek",
+  altintas: "Алтынта|Alt[ıi]nta",
+};
 
 /** Published objects for the catalogue. Throws when the database does not answer: the caller keeps its previous list. */
 export async function catalogueObjects(): Promise<CatalogueRow[]> {
@@ -120,7 +130,12 @@ export async function catalogueObjects(): Promise<CatalogueRow[]> {
     select id, source, published, is_project, title, city, district, types, layouts, bed_min, bed_max, bathrooms, bathrooms_max,
       area, area_max, floor, floors, year, furnished, price, price_max, currency, tags, features, views, heating,
       dist_sea, dist_sea_unit, dist_airport, dist_airport_unit, dist_hospital, dist_hospital_unit, dist_shopping, dist_shopping_unit,
-      photos[1:8] as photos, cardinality(photos) as photo_count, updated_at
+      photos[1:8] as photos, cardinality(photos) as photo_count, updated_at,
+      case
+        when city <> 'antalya' then null
+        when district ilike 'mura%' and regexp_replace(title || ' ' || coalesce(description, ''), ${QUARTERS.beach}, '', 'g') ~ ${QUARTERS.lara} then 'lara'
+        when district ilike 'aksu%' and title || ' ' || coalesce(description, '') ~ ${QUARTERS.altintas} then 'altintas'
+      end as quarter
     from objects where published and sold_at is null order by id desc`, 20_000, "admin objects"); // the whole catalogue: some 900 rows
 }
 
