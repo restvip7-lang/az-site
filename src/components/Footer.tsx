@@ -16,6 +16,7 @@ const guide = (): [string, string][] => [
   ...guideMenu().map((g) => [g.href, g.label] as [string, string]),
   [R.prices, tr("Цены по городам и районам", "Prices by city and district")],
   [R.areas, tr("Районы Анталии", "Areas of Antalya")],
+  [R.alerts, tr("Подписка на новые объекты", "New property alerts")],
   ...(isEn() ? [] : ([[R.faq, "Вопросы и ответы"]] as [string, string][])),
 ];
 const services = (): [string, string][] => [

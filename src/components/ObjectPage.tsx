@@ -12,7 +12,9 @@ import { cityIn, cityName, districtName } from "@/lib/geo";
 import { objectName, roomsLabel } from "@/lib/paths";
 import { R } from "@/lib/routes";
 import { JsonLd, SITE_URL, absUrl } from "@/lib/site";
-import { isEn, tr } from "@/lib/lang";
+import { curLang, isEn, tr } from "@/lib/lang";
+import { sayWhat, whatPath, type AlertWhat } from "@/lib/alert-query";
+import AlertButton from "./AlertButton";
 import Gallery from "./Gallery";
 import { PdfButton, PriceCard, SectionTabs, ShareButton } from "./object-parts";
 import type { Expert } from "./ConsultCard";
@@ -224,6 +226,22 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
     !sold && sim.length > 0 && { id: "similar", label: tr("Похожие", "Similar") },
   ].filter((x): x is { id: string; label: string } => !!x);
 
+  // A subscription to objects like this one: the same place, type and layout, up to a fifth dearer.
+  const like: AlertWhat = {
+    q: { city: q.city, district: q.district, type: t?.slug },
+    f: { price_to: p.priceEur ? Math.ceil((p.priceEur * 1.2) / 10_000) * 10_000 : undefined, rooms: p.isProject || !t?.residential ? undefined : p.studio ? 0 : Math.min(p.bedMin, 5) || undefined },
+  };
+  const [likePath, likeFilters = ""] = whatPath(like, curLang()).split("?");
+  const alertBox = !sold && (
+    <section aria-labelledby="alert-h" className={`${sim.length ? "mt-6" : "mt-20"} flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-[30px] bg-white p-6 sm:px-8`}>
+      <div className="min-w-0 flex-1 basis-72">
+        <h2 id="alert-h" className="text-lg font-bold text-ink">{tr("Напишем, когда появится похожий", "We will write when a similar one appears")}</h2>
+        <p className="mt-1 text-pretty text-[15px] text-slate-600">{sayWhat(like)}</p>
+      </div>
+      <AlertButton path={likePath} filters={likeFilters} place="object" className="btn btn-ghost">{tr("Сообщить о похожих", "Notify me of similar ones")}</AlertButton>
+    </section>
+  );
+
   const similarBlock = sim.length > 0 && (
     <section id="similar" className={`scroll-mt-36 ${sold ? "mb-12" : "mt-20"}`} aria-label={tr("Похожие объекты", "Similar properties")}>
       <SectionHead title={isEn() ? <>Similar <span className="slant">properties</span></> : <>Похожие <span className="slant">объекты</span></>} action={t && q.city ? <Link href={listingPath({ city: p.city, deal: "sale", type: t.slug })} className="btn btn-ghost">{tr(`Все ${t.lower} в ${cityIn(p.city)}`, `All ${t.lower} in ${cityIn(p.city)}`)}</Link> : undefined} />
@@ -246,6 +264,7 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a href="#lead" className="btn bg-sky text-ink hover:brightness-110">{tr("Подобрать похожий", "Find a similar one")}</a>
+              <AlertButton path={likePath} filters={likeFilters} place="sold" className="btn border border-white/30 text-white hover:bg-white/10">{tr("Сообщить о похожих", "Notify me of similar ones")}</AlertButton>
               {q.city && <Link href={listingPath({ city: q.city, district: q.district })} className="btn border border-white/30 text-white hover:bg-white/10">{tr("Недвижимость", "Property")}: {q.district ? where : cityName(p.city)}</Link>}
             </div>
           </section>
@@ -420,6 +439,7 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
         </div>
       </div>
       {!sold && similarBlock}
+      {alertBox}
 
       {/* Phone: a bar about this object over the site-wide one, with its price and the ways to ask about it. */}
       {!sold && (

@@ -1275,4 +1275,22 @@ export const STRINGS: [string, string, string][] = [
   ["Человек появится на странице этого офиса.", "Kişi bu ofisin sayfasında görünür.", "The person will appear on this office's page."],
   ["Офис в Алании", "Alanya ofisi", "Alanya office"],
   ["Офис в Анталии", "Antalya ofisi", "Antalya office"],
+
+  // Subscriptions to new objects
+  ["Подписки", "Abonelikler", "Subscriptions"],
+  ["Все заявки", "Tüm talepler", "All leads"],
+  ["Подписки на новые объекты", "Yeni ilan abonelikleri", "Subscriptions to new properties"],
+  ["Кто ждёт новые объекты и какие. Письма уходят сами: не чаще раза в день, с 9 до 21 по Стамбулу и через два часа после последнего добавленного объекта. Время стамбульское.",
+    "Kim hangi yeni ilanları bekliyor. E-postalar kendiliğinden gider: günde en fazla bir kez, İstanbul saatiyle 9 ile 21 arasında ve son eklenen ilandan iki saat sonra. Saatler İstanbul saatidir.",
+    "Who is waiting for new properties, and which ones. Letters go out by themselves: once a day at most, from 9 to 21 Istanbul time and two hours after the last property was added. Times are in Istanbul time."],
+  ["Работают", "Etkin", "Active"],
+  ["Ждут подтверждения", "Onay bekliyor", "Waiting for confirmation"],
+  ["Отписались", "Abonelikten çıkanlar", "Unsubscribed"],
+  ["Подписок пока нет. Кнопка «Сообщить о новых» стоит в каталоге и на странице объекта.", "Henüz abonelik yok. «Yenileri bildir» düğmesi katalogda ve ilan sayfasındadır.", "No subscriptions yet. The “Notify me of new ones” button is in the listings and on a property page."],
+  ["Сейчас подходит: {0}", "Şu an uygun: {0}", "Matching now: {0}"],
+  ["Писем отправлено: {0}", "Gönderilen e-posta: {0}", "Letters sent: {0}"],
+  ["последнее {0}", "sonuncusu {0}", "the last one {0}"],
+  ["Письма не доходят, рассылка на этот адрес остановлена.", "E-postalar ulaşmıyor, bu adrese gönderim durduruldu.", "Letters do not arrive, so sending to this address has stopped."],
+  ["Удалить подписку {0}? Человек больше не получит писем, и запись о его согласии тоже исчезнет.", "{0} numaralı abonelik silinsin mi? Kişi artık e-posta almaz, onay kaydı da silinir.", "Delete subscription {0}? The person will get no more letters, and the record of their consent will be gone too."],
+  ["Удалил подписку на новые объекты", "Yeni ilan aboneliğini sildi", "Deleted a subscription to new properties"],
 ];

@@ -36,6 +36,7 @@ export const GOALS = {
   // Interest: for audiences, retargeting and for teaching Direct while leads are few.
   form_start: { group: "micro", name: "Начал заполнять форму", when: "Первый ввод в форму заявки (раз за визит на форму)." },
   job_application: { group: "micro", name: "Отклик на вакансию", when: "Форма на странице «Вакансии» отправлена и сохранена. Это не заявка покупателя." },
+  alert_subscribe: { group: "micro", name: "Подписка на новые объекты", when: "Форма подписки отправлена: человек получит письмо, чтобы её подтвердить." },
   lead_error: { group: "micro", name: "Заявка не отправилась", when: "Сервер не принял форму: смотреть, если растёт." },
   object_view: { group: "micro", name: "Просмотр объекта", when: "Открыта страница объекта или новостройки." },
   gallery_open: { group: "micro", name: "Фото объекта на весь экран", when: "Открыта полноэкранная галерея." },

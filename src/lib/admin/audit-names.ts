@@ -43,6 +43,7 @@ export const ACTIONS: Record<string, string> = {
   application_status: "Сменил статус отклика",
   application_file: "Скачал резюме",
   application_delete: "Удалил отклик",
+  alert_delete: "Удалил подписку на новые объекты",
   home_best: "Изменил лучшие предложения на главной",
   object_exclusive: "Изменил эксклюзивы",
   ai_settings: "Изменил настройки ИИ",
@@ -73,7 +74,7 @@ export const GROUPS: [string, string, string[]][] = [
   ["careers", "Вакансии и отклики", ["vacancy_create", "vacancy_update", "vacancy_status", "vacancy_delete", "application_status", "application_file", "application_delete"]],
   ["articles", "Статьи", ["article_create", "article_update", "article_delete", "blog_import", "news_source_add", "news_source_remove", "news_settings", "news_fill"]],
   ["seo", "SEO и редиректы", ["seo_save", "seo_delete", "redirect_save", "redirect_delete"]],
-  ["leads", "Заявки", ["lead_status", "lead_crm"]],
+  ["leads", "Заявки", ["lead_status", "lead_crm", "alert_delete"]],
   ["settings", "Настройки", ["ai_settings", "ai_key_set", "ai_key_delete", "notify_recipient_add", "notify_recipient_remove", "notify_settings", "notify_token_set", "notify_token_delete", "notify_mail_set", "bitrix_webhook_set", "bitrix_webhook_delete", "bitrix_settings"]],
 ];
 export const ALERT = new Set(["login_failed", "confirm_failed", "second_failed", "second_reset", "recover", "staff_add", "staff_delete", "staff_link", "sessions_end", "ai_key_set", "ai_key_delete",

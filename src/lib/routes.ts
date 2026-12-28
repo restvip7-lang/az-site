@@ -20,6 +20,7 @@ export function routes(lang: Lang) {
     contacts: `${p}/contacts/`,
     office: (id: string) => `${p}/contacts/${id}/`,
     favorites: `${p}/favorites/`,
+    alerts: `${p}/alerts/`,
     privacy: `${p}/privacy/`,
     search: `${p}/search/`,
     transfer: `${p}/transfer/`,

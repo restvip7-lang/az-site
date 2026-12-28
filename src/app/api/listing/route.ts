@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAllProperties, toCard } from "@/lib/api";
 import { FEATURE_BY_SLUG, PAGE_SIZE, geoIndex, parseSegments, select } from "@/lib/catalog";
+import { readWhat, sayWhat } from "@/lib/alert-query";
 import { applyFilters, parseFilters } from "@/lib/listing";
 import { withLang } from "@/lib/lang";
 
@@ -20,6 +21,11 @@ export async function GET(req: NextRequest) {
   const cache = { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" };
   // The hero search only needs the number for its button.
   if (sp.get("count")) return NextResponse.json({ total: items.length }, { headers: cache });
+  // The subscription form names the search in words.
+  if (sp.get("say")) {
+    const what = readWhat(path, sp, geoIndex(all));
+    return NextResponse.json({ total: items.length, say: what && withLang(m[1], () => sayWhat(what)) }, { headers: cache });
+  }
   const page = Math.max(1, Number(sp.get("page")) || 1);
   // The teasers' names, links and chips follow the language of the page that asks.
   const slice = withLang(m[1], () => items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((p) => toCard(p, 1)));

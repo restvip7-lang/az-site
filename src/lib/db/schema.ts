@@ -603,4 +603,30 @@ export const MIGRATIONS: Migration[] = [
     add column if not exists map_lng double precision,
     add column if not exists map_checked timestamptz,
     add column if not exists aidat int;`,
+  // 35: subscriptions to new objects. first_shown: when an object first appeared on the site (hiding and showing it again
+  // does not make it new). alerts.what: the catalogue query; since: objects shown later than this were not sent yet.
+  `alter table objects add column if not exists first_shown timestamptz;
+  update objects set first_shown = created_at where published and first_shown is null;
+  create table if not exists alerts (
+    id bigint generated always as identity primary key,
+    key text not null,
+    channel text not null default 'email',
+    address text not null,
+    lang text not null default 'ru',
+    what jsonb not null,
+    consent text not null,
+    ip_hash text,
+    nonce text unique,
+    created_at timestamptz not null default now(),
+    asked int not null default 1,
+    asked_at timestamptz not null default now(),
+    confirmed_at timestamptz,
+    stopped_at timestamptz,
+    since timestamptz,
+    tried_at timestamptz,
+    sent_at timestamptz,
+    letters int not null default 0,
+    fails int not null default 0
+  );
+  create index if not exists alerts_address on alerts (address);`,
 ];

@@ -8,6 +8,7 @@ import { getSecret } from "@/lib/admin/secrets";
 import { notifySettings } from "@/lib/admin/settings";
 import type { Card } from "@/lib/lead-card";
 import { JOBS_EMAIL } from "@/lib/careers";
+import { CONTACTS } from "@/lib/contacts";
 import { sendCard, sendTelegram, type SentCard } from "./telegram";
 import { EVENTS, isEmail, type NotifyEvent, type NotifySettings, type Recipient } from "./types";
 
@@ -66,7 +67,10 @@ export async function checkMail(): Promise<Sent> {
   return t.ok ? { ok: true } : t;
 }
 
-async function sendEmail(mail: NotifySettings["mail"], to: string, subject: string, text: string): Promise<Sent> {
+/** html: the text is a page; unsubscribe: the address behind the mail program's own «Отписаться». */
+interface Extra { html?: boolean; replyTo?: string; unsubscribe?: string }
+
+async function sendEmail(mail: NotifySettings["mail"], to: string, subject: string, text: string, extra: Extra = {}): Promise<Sent> {
   const { tenant, clientId, from } = mailConfig(mail);
   const secret = await getSecret("m365_secret");
   if (!tenant || !clientId || !from || !secret) return { ok: false, error: "Почта не настроена: блок «Почта» на странице уведомлений." };
@@ -77,7 +81,14 @@ async function sendEmail(mail: NotifySettings["mail"], to: string, subject: stri
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${t.token}` },
       body: JSON.stringify({
-        message: { subject: subject.slice(0, 200), body: { contentType: "Text", content: text }, toRecipients: [{ emailAddress: { address: to } }] },
+        message: {
+          subject: subject.slice(0, 200),
+          body: { contentType: extra.html ? "HTML" : "Text", content: text },
+          toRecipients: [{ emailAddress: { address: to } }],
+          ...(extra.replyTo && { replyTo: [{ emailAddress: { address: extra.replyTo } }] }),
+          // The List-Unsubscribe header: Graph takes only x-… names as headers, this one goes as a property.
+          ...(extra.unsubscribe && { singleValueExtendedProperties: [{ id: "String 0x1045", value: `<${extra.unsubscribe}>` }] }),
+        },
         saveToSentItems: false,
       }),
       signal: AbortSignal.timeout(15_000),
@@ -88,6 +99,12 @@ async function sendEmail(mail: NotifySettings["mail"], to: string, subject: stri
   } catch {
     return { ok: false, error: "Microsoft не ответил: нет связи с graph.microsoft.com." };
   }
+}
+
+/** A letter to a visitor who asked for it (not to staff): answers go to the company's mailbox. */
+export async function sendMail(m: { to: string; subject: string; html: string; unsubscribe?: string }): Promise<Sent> {
+  const s = await notifySettings();
+  return sendEmail(s.mail, m.to, m.subject, m.html, { html: true, replyTo: CONTACTS.email, unsubscribe: m.unsubscribe });
 }
 
 async function log(event: string, r: Pick<Recipient, "channel" | "address">, sent: Sent) {
