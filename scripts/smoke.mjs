@@ -112,7 +112,7 @@ await Promise.all([
     }
   }),
   check("catalogue and an object page", async () => {
-    const map = (await ask("/sitemap-objects-ru.xml")).text;
+    const map = (await Promise.all(["objects", "complexes"].map((g) => ask(`/sitemap-${g}-ru.xml`)))).map((r) => r.text).join("");
     const urls = [...map.matchAll(/<loc>([^<]+\/id\d+\/)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
     if (urls.length < MIN_OBJECTS) return `${urls.length} objects, expected at least ${MIN_OBJECTS}`;
     const path = OBJECT ?? urls[0];
