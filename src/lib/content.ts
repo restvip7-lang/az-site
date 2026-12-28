@@ -21,7 +21,7 @@ export const waHref = (phone: string) => `https://wa.me/${phone.replace(/\D/g, "
 // The team below is the starting list of the admin's «Команда на сайте» (DB step 24) and the site's fallback without a database.
 const CONTACT: Record<string, Pick<Member, "langs" | "phone">> = {
   "nataliya-yudakova": { langs: ["ru"], phone: "+90 539 594 31 49" },
-  "elena-gecher": { langs: ["ru", "tr"], phone: "+90 532 391 16 58" },
+  "elena-miroshnik": { langs: ["ru", "tr"], phone: "+90 532 391 16 58" },
   "bahtiyar-akif": { langs: ["ru", "tr"], phone: "+90 538 011 62 85" },
   "hayri-yildirim": { langs: ["tr"], phone: "+90 538 011 63 26" },
   muslim: { langs: ["ru", "tr", "ce"], phone: "+90 539 617 51 55" },
@@ -29,8 +29,8 @@ const CONTACT: Record<string, Pick<Member, "langs" | "phone">> = {
 
 // The office each person works in (from Anuar, 28.12.2026), by photo slug; edited later in the admin.
 const OFFICE_OF: Record<string, Office> = {
-  "nataliya-yudakova": "alanya", "grigory-lazarev": "alanya", "hayri-yildirim": "alanya", umut: "alanya", "cafer-duran": "alanya", sule: "alanya", "andrey-kasimov": "alanya",
-  "elena-gecher": "antalya", "bahtiyar-akif": "antalya", muslim: "antalya", "abdullah-dursun": "antalya", "magomed-ozdomirov": "antalya", ogu: "antalya", empty: "antalya", isa: "antalya",
+  "nataliya-yudakova": "alanya", "elena-miroshnik": "alanya", "grigory-lazarev": "alanya", "hayri-yildirim": "alanya", umut: "alanya", "cafer-duran": "alanya", sule: "alanya", "andrey-kasimov": "alanya",
+  "bahtiyar-akif": "antalya", muslim: "antalya", "abdullah-dursun": "antalya", "magomed-ozdomirov": "antalya", ogu: "antalya", empty: "antalya", isa: "antalya",
 };
 
 export const TEAM: Member[] = [
@@ -39,7 +39,7 @@ export const TEAM: Member[] = [
   ["Наталия Юдакова", "Эксперт по недвижимости", "nataliya-yudakova", "Nataliya Yudakova", "Property expert"],
   ["Хайри Йылдырым", "Директор Аланийского офиса", "hayri-yildirim", "Hayri Yıldırım", "Director of the Alanya office"],
   ["Умут Гюнал", "Координатор объектов", "umut", "Umut Günal", "Property coordinator"],
-  ["Елена Гечер", "Эксперт по недвижимости", "elena-gecher", "Elena Geçer", "Property expert"],
+  ["Елена Мирошник", "Эксперт по недвижимости", "elena-miroshnik", "Elena Miroshnik", "Property expert"],
   ["Джафер Дуран", "Специалист по послепродажному обслуживанию", "cafer-duran", "Cafer Duran", "After-sales specialist"],
   ["Андрей Касимов", "Видеооператор", "andrey-kasimov", "Andrey Kasimov", "Videographer"],
   ["Абдулла Дурсун", "Водитель", "abdullah-dursun", "Abdullah Dursun", "Driver"],
@@ -63,8 +63,8 @@ export const REVIEWS: Review[] = [
 ];
 
 /** Who the starting list shows on the home page, and the property experts of the consultation form (as on azpo.ru). */
-export const HOME_SLUGS = ["resul", "hayri-yildirim", "muslim", "bahtiyar-akif", "nataliya-yudakova", "elena-gecher", "grigory-lazarev"];
-export const FORM_SLUGS = ["nataliya-yudakova", "elena-gecher", "grigory-lazarev", "bahtiyar-akif"];
+export const HOME_SLUGS = ["resul", "hayri-yildirim", "muslim", "bahtiyar-akif", "nataliya-yudakova", "elena-miroshnik", "grigory-lazarev"];
+export const FORM_SLUGS = ["nataliya-yudakova", "elena-miroshnik", "grigory-lazarev", "bahtiyar-akif"];
 export const LEADER_PHOTO_SLUG = "resul";
 
 /** A row of the team table (without its id). */

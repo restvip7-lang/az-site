@@ -70,7 +70,7 @@ const RU = {
   EXPERTS: [
   { n: "Хайри Йылдырым", r: "Директор Аланийского офиса", img: "/citizenship/hayri.webp", q: "Как директор по продажам, я уделяю особое внимание не только стратегически выгодным локациям и высокому инвестиционному потенциалу, но и возможностям быстрой перепродажи объектов недвижимости в будущем, чтобы наши клиенты могли уверенно вкладываться с максимальной выгодой" },
   { n: "Бахтияр Акиф", r: "Руководитель отдела продаж в Анталии", img: "/citizenship/bakhtiyar.webp", q: "Как менеджер отдела продаж в Анталии, я, Бахтияр Акиф, стремлюсь предложить нашим клиентам объекты с высоким инвестиционным потенциалом, которые не только соответствуют требованиям для получения гражданства, но и обеспечивают уверенность в выгодной перепродаже и стабильном доходе в будущем." },
-  { n: "Елена Мирошник", r: "Эксперт по недвижимости", img: "/citizenship/elena.webp", q: "Я живу в Турции более 10 лет и буду рада познакомить вас со всеми преимуществами жизни в этой стране" },
+  { n: "Елена Мирошник", r: "Эксперт по недвижимости", img: "/citizenship/elena-miroshnik.webp", q: "Я живу в Турции более 10 лет и буду рада познакомить вас со всеми преимуществами жизни в этой стране" },
   { n: "Джафер Дуран", r: "Директор по послепродажному обслуживанию", img: "/citizenship/jafer.webp", q: "Для меня главное — внимание к каждому клиенту. Моя цель — не просто продать, а заслужить доверие и рекомендации" },
   { n: "Наталья Юдакова", r: "Эксперт по недвижимости", img: "/citizenship/natalya.webp", q: "Мой подход строится на честности и индивидуальном подходе. Я готова поддерживать вас на каждом этапе, чтобы ваша инвестиция в недвижимость стала максимально выгодной и долгосрочной" },
 ],
@@ -117,7 +117,7 @@ const EN: typeof RU = {
   EXPERTS: [
     { n: "Hayri Yıldırım", r: "Director of the Alanya office", img: "/citizenship/hayri.webp", q: "As sales director, I pay special attention not only to strategically good locations and high investment potential but also to how quickly a property can be resold in the future, so our clients can invest with confidence and the best return" },
     { n: "Bahtiyar Akif", r: "Head of sales in Antalya", img: "/citizenship/bakhtiyar.webp", q: "As head of sales in Antalya, I aim to offer our clients properties with high investment potential that not only meet the citizenship requirements but also give confidence in a profitable resale and a stable income in the future." },
-    { n: "Elena Miroshnik", r: "Property expert", img: "/citizenship/elena.webp", q: "I have lived in Turkey for more than 10 years and will be happy to show you all the advantages of life in this country" },
+    { n: "Elena Miroshnik", r: "Property expert", img: "/citizenship/elena-miroshnik.webp", q: "I have lived in Turkey for more than 10 years and will be happy to show you all the advantages of life in this country" },
     { n: "Cafer Duran", r: "After-sales director", img: "/citizenship/jafer.webp", q: "What matters most to me is attention to every client. My goal is not just to sell but to earn trust and recommendations" },
     { n: "Natalya Yudakova", r: "Property expert", img: "/citizenship/natalya.webp", q: "My approach is built on honesty and personal attention. I am ready to support you at every stage so that your property investment is as profitable and long-term as possible" },
   ],

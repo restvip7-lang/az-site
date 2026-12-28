@@ -532,4 +532,10 @@ export const MIGRATIONS: Migration[] = [
       if (office) await tx`update team set office = ${office} where id = ${id}`;
     }
   },
+  // 29: Elena's surname, photo and office (from Anuar, 28.12.2026).
+  `
+  update team set name = 'Елена Мирошник', name_en = 'Elena Miroshnik', photo = '/img/about/team/elena-miroshnik.webp', office = 'alanya'
+    where photo = '/img/about/team/elena-gecher.webp';
+  update staff set name = replace(name, 'Гечер', 'Мирошник') where name like '%Гечер%';
+  `,
 ];
