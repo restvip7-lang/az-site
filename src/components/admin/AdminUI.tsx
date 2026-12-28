@@ -109,6 +109,7 @@ const NAV: NavItem[] = [
   {
     href: "/admin/objects/", label: "Объекты", area: "objects", children: [
       { href: "/admin/objects/", label: "Все объекты" },
+      { href: "/admin/objects/exclusive/", label: "Эксклюзивы" },
       { href: "/admin/objects/best/", label: "Лучшие на главной" },
     ],
   },

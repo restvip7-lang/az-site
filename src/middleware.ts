@@ -30,6 +30,8 @@ const LEGACY_PAGES: Record<string, string> = {
   contacts: "contacts/",
   kontakty: "contacts/",
   "azpo-tv": "about/",
+  // The short link for social networks: azpo.ru/exclusive.
+  exclusive: "turkey/sale/exclusive/",
 };
 
 // URLs are built from scratch: a clone of req.nextUrl keeps the slash style of the request,

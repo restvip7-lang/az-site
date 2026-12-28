@@ -15,6 +15,13 @@ export interface Landing {
   faq: { q: string; a: string }[];
   /** Questions of the general FAQ this landing already answers. */
   skip?: RegExp;
+  /** Own text under the listing instead of the generated one. */
+  text?: { h: string; p: string[] }[];
+  /** Own first lines of the page and search description; "n" is "5 объектов", "from" is " от 90 000 €". */
+  lead?: (n: string, from: string) => string;
+  description?: (n: string, from: string) => string;
+  /** The first lines while there are no objects. */
+  empty?: string;
 }
 
 const RU: Record<string, Landing> = {
@@ -77,6 +84,35 @@ const RU: Record<string, Landing> = {
       { q: "Можно ли купить на этапе строительства?", a: "Да. У многих застройщиков можно купить квартиру на этапе строительства с рассрочкой до сдачи дома. Условия по конкретному проекту уточнит эксперт AZPO." },
     ],
   },
+  exclusive: {
+    title: "Почему эти объекты есть только у AZPO",
+    lead: (n, from) => `Только у AZPO: ${n}${from}. Продаём по договору с собственником или как владелец. Где есть с чем сравнить, рядом стоят цены похожих квартир в том же комплексе.`,
+    description: (n, from) => `Эксклюзивы AZPO: ${n}${from}. Договор с собственником или собственный объект компании, сравнение цены с похожими квартирами в том же комплексе.`,
+    empty: "Здесь собираем объекты, которые продаёт только AZPO: по договору с собственником или из собственности компании.",
+    facts: [
+      ["Договор с собственником", "продажу ведёт только AZPO: цена, показ и торг решаются с хозяином напрямую"],
+      ["Наши объекты", "часть квартир компания находит по хорошей цене, выкупает и продаёт сама"],
+      ["Цена в сравнении", "на странице объекта видно, сколько просят за похожие квартиры в этом же комплексе"],
+      ["Проверка до задатка", "ТАПУ, долги и обременения юристы AZPO смотрят до того, как вы платите"],
+    ],
+    service: "due-diligence",
+    serviceLabel: "Как мы проверяем",
+    skip: /новостроек или вторичного/,
+    text: [
+      { h: "Что такое эксклюзивный объект", p: ["Это квартира, вилла или помещение, которое продаёт только AZPO. С собственником подписан договор, и другие агентства этот объект не предлагают. Или компания купила его сама и теперь продаёт как владелец."] },
+      { h: "Почему это выгодно покупателю", p: ["Цена одна, её называет собственник, и её не меняют посредники. На ваше предложение отвечает сам хозяин, без цепочки агентств. И мы первыми знаем, свободен ли объект, поэтому не показываем уже проданное."] },
+      { h: "Как читать сравнение цен", p: ["На странице объекта стоит таблица: наша цена и цены похожих квартир в этом же комплексе из открытых объявлений. Рядом указаны площадь, этаж, мебель и вид, чтобы сравнение было честным. Если выгоды по цене нет, таблицу мы не показываем."] },
+      { h: "Как купить", p: ["Выберите объект и напишите эксперту. Он согласует показ с собственником, на месте или по видео. До задатка юристы AZPO проверяют ТАПУ, долги и обременения, потом стороны подписывают договор и оформляют переход права в кадастре."] },
+    ],
+    cta: "Узнавайте о новых эксклюзивах первыми",
+    ctaSub: "Такие объекты уходят быстро. Оставьте контакт и бюджет: эксперт AZPO пришлёт новые объекты до того, как они появятся в рекламе.",
+    faq: [
+      { q: "Что значит «эксклюзив AZPO»?", a: "Это объект, который продаёт только AZPO: собственник подписал с компанией договор или AZPO выкупила объект сама. В других агентствах его купить нельзя." },
+      { q: "Почему цена бывает ниже, чем в похожих объявлениях?", a: "Между покупателем и собственником нет цепочки агентств, а часть объектов AZPO покупает по выгодной цене сама. Если объект дешевле из-за этажа или вида, мы пишем об этом прямо на его странице." },
+      { q: "Откуда цены в таблице сравнения?", a: "Из открытых объявлений о продаже в том же комплексе с такой же планировкой. У каждой таблицы стоит дата проверки. Это цены предложения, а не сделок." },
+      { q: "Можно ли торговаться?", a: "Да. AZPO говорит с собственником напрямую, поэтому ответ на ваше предложение приходит быстро." },
+    ],
+  },
   hot: {
     title: "Как работают горячие предложения",
     facts: [
@@ -94,6 +130,33 @@ const RU: Record<string, Landing> = {
 };
 
 const EN: Record<string, Landing> = {
+  exclusive: {
+    title: "Why only AZPO has these properties",
+    lead: (n, from) => `Only at AZPO: ${n}${from}. We sell under a contract with the owner or as the owner. Where there is something to compare with, the prices of similar homes in the same complex are shown next to ours.`,
+    description: (n, from) => `AZPO exclusives: ${n}${from}. A contract with the owner or our own property, with the price compared to similar homes in the same complex.`,
+    empty: "This page is for properties sold only by AZPO: under a contract with the owner or owned by the company.",
+    facts: [
+      ["Contract with the owner", "only AZPO runs the sale: the price, viewings and offers are settled with the owner directly"],
+      ["Our own properties", "some homes the company finds at a good price, buys and sells itself"],
+      ["Price in comparison", "the property page shows what others ask for similar homes in the same complex"],
+      ["Checked before the deposit", "AZPO lawyers check the title deed, debts and encumbrances before you pay"],
+    ],
+    skip: /new build or resale/i,
+    text: [
+      { h: "What an exclusive property is", p: ["It is an apartment, villa or commercial unit sold only by AZPO. The owner has signed a contract with us and other agencies do not offer it, or the company has bought it and now sells it as the owner."] },
+      { h: "Why it is good for the buyer", p: ["There is one price, set by the owner and not changed by middlemen. The owner answers your offer personally, without a chain of agencies. And we are the first to know whether the property is still available, so we do not show what has already been sold."] },
+      { h: "How to read the price comparison", p: ["The property page has a table: our price and the prices of similar homes in the same complex from public listings. The area, floor, furniture and view are given next to each price to keep the comparison fair. If there is no price advantage, we do not show the table."] },
+      { h: "How to buy", p: ["Choose a property and write to an expert, who will arrange a viewing with the owner, on site or by video. Before the deposit AZPO lawyers check the title deed, debts and encumbrances; then the parties sign the contract and the transfer is registered at the land registry."] },
+    ],
+    cta: "Be the first to hear about new exclusives",
+    ctaSub: "These properties go fast. Leave your contact and budget: an AZPO expert will send new ones before they are advertised.",
+    faq: [
+      { q: "What does “AZPO exclusive” mean?", a: "It is a property sold only by AZPO: the owner has signed a contract with the company, or AZPO has bought the property itself. Other agencies cannot sell it." },
+      { q: "Why can the price be lower than in similar listings?", a: "There is no chain of agencies between the buyer and the owner, and some properties AZPO buys itself at a good price. If a property is cheaper because of its floor or view, we say so on its page." },
+      { q: "Where do the prices in the comparison come from?", a: "From public sale listings in the same complex with the same layout. Every table has the date of the check. These are asking prices, not deal prices." },
+      { q: "Can I negotiate?", a: "Yes. AZPO talks to the owner directly, so you get an answer to your offer quickly." },
+    ],
+  },
   citizenship: {
     title: "Citizenship programme terms",
     facts: [

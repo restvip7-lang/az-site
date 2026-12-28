@@ -54,6 +54,8 @@ describe("Russian on azpo.ru, other languages on azpo.com", () => {
   it("sends old English pages straight to azpo.com", () => {
     expect(loc("https://azpo.ru/en/contact-us")).toBe("https://azpo.com/en/contacts/");
     expect(loc("https://azpo.com/contact-us")).toBe("https://azpo.com/en/contacts/");
+    expect(loc("https://azpo.com/exclusive")).toBe("https://azpo.com/en/turkey/sale/exclusive/");
+    expect(loc("https://azpo.ru/exclusive/")).toBe("https://azpo.ru/ru/turkey/sale/exclusive/");
     expect(loc("https://azpo.com/citizenship/")).toBe("https://azpo.com/en/services/citizenship/");
     expect(loc("https://azpo.ru/citizenship")).toBe("https://azpo.ru/ru/services/citizenship/");
   });

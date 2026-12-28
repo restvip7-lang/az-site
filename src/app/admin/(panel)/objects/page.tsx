@@ -26,7 +26,7 @@ export default async function Objects({ searchParams }: { searchParams: Promise<
   const filter: ObjectFilter = {
     q: sp.q?.slice(0, 100),
     city: sp.city && CITIES[sp.city] ? sp.city : undefined,
-    status: sp.status === "published" || sp.status === "sold" || sp.status === "draft" || sp.status === "notype" ? sp.status : undefined,
+    status: sp.status === "published" || sp.status === "sold" || sp.status === "draft" || sp.status === "notype" || sp.status === "exclusive" ? sp.status : undefined,
     source: sp.source === "azpo" || sp.source === "own" ? sp.source : undefined,
     page: Math.max(1, Number(sp.page) || 1),
   };
@@ -65,6 +65,7 @@ export default async function Objects({ searchParams }: { searchParams: Promise<
             <option value="draft">{t("Черновики")}</option>
             <option value="published">{t("На сайте")}</option>
             <option value="sold">{t("Проданные")}</option>
+            <option value="exclusive">{t("Эксклюзивы")}</option>
             <option value="notype">{t("На сайте без типа")}</option>
           </select>
         </label>
@@ -103,6 +104,7 @@ export default async function Objects({ searchParams }: { searchParams: Promise<
                     </td>
                     <td>
                       <Link href={`/admin/objects/${o.id}/`} className="font-bold text-ink hover:text-brand-500">{o.title}</Link>
+                      {o.exclusive && <span className="adm-badge ml-2 bg-brand-900 text-white">{o.exclusive === "own" ? t("Наш объект") : t("Эксклюзив")}</span>}
                       <span className="block text-xs text-slate-500">
                         {[o.is_project ? t("Новостройка") : t("Объект"), o.types.map((x) => t(x)).join(", "), o.developer, `ID ${o.id}`, o.source ? t("с {0}", [o.source]) : null].filter(Boolean).join(" · ")}
                       </span>

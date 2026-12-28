@@ -10,6 +10,7 @@ import { db } from "@/lib/db";
 import { headers } from "next/headers";
 import { NO_PASSWORD, VIEW_ONLY, acceptInvite, audit, canChange, checkRecoveryCode, checkSetupCode, confirmPassword, currentStaff, endSession, endSessions, hashPassword, isConfirmed, isRole, newInvite, passwordProblem, requireArea, recoverOwner, requireStaff, roleName, signIn, staffCount, startSession, verifyPassword, type Area, type Role } from "@/lib/admin/auth";
 import { getObject } from "@/lib/admin/objects";
+import { parseMarket } from "@/lib/exclusive";
 import { startPending } from "@/lib/admin/second-factor";
 import { refreshCatalogue } from "@/lib/admin/catalogue";
 import { getArticle } from "@/lib/admin/articles";
@@ -205,6 +206,17 @@ export async function saveObjectAction(_: FormState, fd: FormData): Promise<Form
   const published = status === "live" || status === "sold";
   if (published && !photos.length) return { error: t("Чтобы показать объект на сайте, добавьте хотя бы одно фото. Без фото его можно сохранить как черновик.") };
   const sold = status === "sold";
+  // The exclusive card: without the mark its other fields are not on the form, so they stay as they were.
+  const kind = str(fd, "exclusive");
+  const day = (k: string) => (/^\d{4}-\d{2}-\d{2}$/.test(str(fd, k)) ? str(fd, k) : null);
+  const market = fd.has("market") ? parseMarket(String(fd.get("market"))) : null;
+  const exclusive = kind !== "contract" && kind !== "own" ? { exclusive: "" } : {
+    exclusive: kind,
+    exclusive_until: kind === "contract" ? day("exclusive_until") : null,
+    exclusive_why: opt(fd, "exclusive_why"),
+    complex: opt(fd, "complex"),
+    ...(market ? { market_at: market.length ? day("market_at") ?? new Date().toISOString().slice(0, 10) : null } : {}),
+  };
   const bedMin = whole(n.bed_min);
   const range = (min: number | null, max: number | null) => (max !== null && min !== null && max > min ? whole(max) : null);
   const row = {
@@ -240,19 +252,21 @@ export async function saveObjectAction(_: FormState, fd: FormData): Promise<Form
     title_en: opt(fd, "title_en"),
     description_en: opt(fd, "description_en")?.replace(/\r\n?/g, "\n") ?? null,
     photos,
+    ...exclusive,
   };
   let savedId = id;
   try {
     const sql = await db();
+    const listings = kind && market ? { market: sql.json(market as never) } : {};
     if (id) {
       const before = await getObject(id);
       if (!before) return { error: t("Объект не найден: возможно, его уже удалили.") };
       // The sale date stays the first one: the page's 90 days count from it.
       const soldAt = sold ? (before.sold_at ?? new Date()) : null;
-      await sql`update objects set ${sql({ ...row, sold_at: soldAt })}, updated_at = now() where id = ${id}`;
+      await sql`update objects set ${sql({ ...row, ...listings, sold_at: soldAt })}, updated_at = now() where id = ${id}`;
       await dropPhotos(before.photos.filter((u) => !photos.includes(u)));
     } else {
-      const [r] = await sql`insert into objects ${sql({ ...row, sold_at: sold ? new Date() : null })} returning id`;
+      const [r] = await sql`insert into objects ${sql({ ...row, ...listings, sold_at: sold ? new Date() : null })} returning id`;
       savedId = r.id;
     }
   } catch (err) {

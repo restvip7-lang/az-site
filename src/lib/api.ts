@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { connection } from "next/server";
+import { exclusiveNow, savingOf } from "./exclusive";
 import { districtSlug } from "./geo";
 import { getEurPerUsd } from "./fx";
 import { curLang, isEn, tr, type Lang } from "./lang";
@@ -45,6 +46,10 @@ export interface Property {
   /** Price converted to euros, for "до 100 000 €" landings and statistics. */
   priceEur: number | null;
   isProject: boolean;
+  /** AZPO exclusive (set in the admin): by a contract with the owner, or AZPO's own property. */
+  exclusive?: "contract" | "own" | null;
+  /** How much it costs less than the cheapest similar listing (in its own currency), when the comparison is fresh. */
+  saving?: number | null;
   types: string[];
   tags: string[];
   images: string[];
@@ -132,6 +137,8 @@ export function fromAdmin(o: CatalogueRow | ObjectRow): Property {
     currency: o.currency,
     priceEur: null,
     isProject: o.is_project,
+    exclusive: exclusiveNow(o),
+    saving: savingOf(o),
     types: o.types,
     tags: o.tags,
     images: o.photos,
@@ -237,6 +244,10 @@ function detailsFromRow(o: ObjectRow) {
     ].filter((x): x is string => !!x),
     map: o.map_url && /^https?:\/\//.test(o.map_url) ? o.map_url : null,
     sold: o.sold_at,
+    exclusiveWhy: en ? null : o.exclusive_why?.trim() || null,
+    complex: o.complex?.trim() || null,
+    market: (o.market ?? []).map(({ area, floor, furnished, sea, price }) => ({ area, floor, furnished, sea, price })),
+    marketAt: o.market_at,
   };
 }
 

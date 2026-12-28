@@ -71,6 +71,12 @@ export default function PropertyCard({ p, priority = false, list = false, sizes 
             <li className={tile}><b className="block truncate text-[14px] tabular-nums text-ink">{area ? `${area} ${t("м²", "m²")}` : "–"}</b>{t("площадь", "area")}</li>
             <li className={tile}><b className="block text-[14px] tabular-nums text-ink">{baths}</b>{t("санузлы", "bathrooms")}</li>
           </ul>
+          {p.saving ? (
+            <p className="mt-3 flex items-center gap-1.5 text-[13px] font-bold leading-snug text-permit">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden><path d="M12 5v14m0 0 6-6m-6 6-6-6" /></svg>
+              <span>{t("На ", "")}<Price value={p.saving} currency={p.currency} />{t(" дешевле похожих", " below similar")}</span>
+            </p>
+          ) : null}
           <div className="mt-auto flex items-center gap-2 pt-4">
             <p className="mr-auto min-w-0 text-[20px] font-bold leading-none tabular-nums text-brand-500">
               {p.priceMax ? <span className="mr-1 text-[13px] font-normal text-muted-ink">{t("от", "from")}</span> : null}

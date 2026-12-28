@@ -2,6 +2,7 @@
 // and the ones added by AZPO staff (ids from 900001). Published ones are shown on the site.
 import "server-only";
 import { db, hasDb } from "@/lib/db";
+import type { ExclusiveKind, MarketRow } from "@/lib/exclusive";
 
 /** A public page never waits long for the database: after `ms` it goes on without it. */
 function limit<T>(work: Promise<T>, ms: number, what: string): Promise<T> {
@@ -52,6 +53,15 @@ export interface ObjectRow {
   title_en: string | null;
   description_en: string | null;
   updated_at: Date;
+  /** "contract": only AZPO sells it, by a contract with the owner; "own": AZPO bought it. */
+  exclusive: ExclusiveKind;
+  exclusive_until: Date | null;
+  /** Why the price is what it is, in one or two sentences for the buyer. */
+  exclusive_why: string | null;
+  complex: string | null;
+  market: MarketRow[];
+  /** When the market rows were last checked. */
+  market_at: Date | null;
 }
 
 /** Mark of the objects that came from the old azpo.ru catalogue (they keep their ids there). */
@@ -69,7 +79,7 @@ export interface ObjectFilter {
   q?: string;
   city?: string;
   /** notype: on the site without a property type, shown there as «Недвижимость». */
-  status?: "published" | "sold" | "draft" | "notype";
+  status?: "published" | "sold" | "draft" | "notype" | "exclusive";
   source?: "azpo" | "own";
   page?: number;
 }
@@ -78,23 +88,33 @@ export const OBJECTS_PER_PAGE = 50;
 /** One page of the admin list, newest changes first, with the number of matching objects. */
 export async function listObjects(f: ObjectFilter = {}) {
   const sql = await db();
-  const q = f.q?.trim();
+  const q = f.q?.trim().replace(/^(?:id|№)\s*(?=\d+$)/i, "");
   const id = q && /^\d+$/.test(q) ? Number(q) : null;
   const where = sql`
     where true
-    ${q ? (id ? sql`and id = ${id}` : sql`and (title ilike ${"%" + q + "%"} or developer ilike ${"%" + q + "%"} or district ilike ${"%" + q + "%"})`) : sql``}
+    ${q ? (id ? sql`and id = ${id}` : sql`and (title ilike ${"%" + q + "%"} or developer ilike ${"%" + q + "%"} or district ilike ${"%" + q + "%"} or complex ilike ${"%" + q + "%"})`) : sql``}
     ${f.city ? sql`and city = ${f.city}` : sql``}
-    ${f.status === "published" ? sql`and published and sold_at is null` : f.status === "sold" ? sql`and published and sold_at is not null` : f.status === "draft" ? sql`and not published` : f.status === "notype" ? sql`and published and coalesce(cardinality(types), 0) = 0` : sql``}
+    ${f.status === "published" ? sql`and published and sold_at is null` : f.status === "sold" ? sql`and published and sold_at is not null` : f.status === "draft" ? sql`and not published` : f.status === "exclusive" ? sql`and exclusive <> ''` : f.status === "notype" ? sql`and published and coalesce(cardinality(types), 0) = 0` : sql``}
     ${f.source === "azpo" ? sql`and source = ${SOURCE_AZPO}` : f.source === "own" ? sql`and source is null` : sql``}`;
   const page = Math.max(1, f.page ?? 1);
   const [rows, [{ n }]] = await Promise.all([
-    sql<Pick<ObjectRow, "id" | "source" | "published" | "is_project" | "title" | "developer" | "city" | "district" | "types" | "price" | "currency" | "photos" | "sold_at" | "updated_at">[]>`
-      select id, source, published, is_project, title, developer, city, district, types, price, currency, photos[1:1] as photos, sold_at, updated_at
+    sql<Pick<ObjectRow, "id" | "source" | "published" | "is_project" | "title" | "developer" | "city" | "district" | "types" | "price" | "currency" | "photos" | "sold_at" | "updated_at" | "exclusive">[]>`
+      select id, source, published, is_project, title, developer, city, district, types, price, currency, photos[1:1] as photos, sold_at, updated_at, exclusive
       from objects ${where} order by updated_at desc, id desc
       limit ${OBJECTS_PER_PAGE} offset ${(page - 1) * OBJECTS_PER_PAGE}`,
     sql<{ n: number }[]>`select count(*)::int as n from objects ${where}`,
   ]);
   return { rows, total: n, page };
+}
+
+export type ExclusiveRow = Pick<ObjectRow, "id" | "published" | "is_project" | "title" | "city" | "district" | "price" | "currency" | "photos" | "sold_at" | "exclusive" | "exclusive_until" | "complex" | "market" | "market_at">;
+
+/** Every object marked as an AZPO exclusive, the latest changes first. */
+export async function exclusiveObjects() {
+  const sql = await db();
+  return sql<ExclusiveRow[]>`
+    select id, published, is_project, title, city, district, price, currency, photos[1:1] as photos, sold_at, exclusive, exclusive_until, complex, market, market_at
+    from objects where exclusive <> '' order by sold_at nulls first, updated_at desc, id desc`;
 }
 
 export async function objectStats() {
@@ -111,7 +131,7 @@ export async function getObject(id: number) {
 }
 
 /** Columns the catalogue needs (no description: the list is cached and must stay small). */
-export type CatalogueRow = Omit<ObjectRow, "description" | "installments" | "map_url" | "developer" | "updated_at" | "sold_at" | "title_en" | "description_en"> & { photo_count?: number; quarter?: string | null };
+export type CatalogueRow = Omit<ObjectRow, "description" | "exclusive_why" | "complex" | "installments" | "map_url" | "developer" | "updated_at" | "sold_at" | "title_en" | "description_en"> & { photo_count?: number; quarter?: string | null };
 
 /**
  * Parts of Antalya that buyers look for but the catalogue has no field for: named in the title or the description.
@@ -130,7 +150,7 @@ export async function catalogueObjects(): Promise<CatalogueRow[]> {
     select id, source, published, is_project, title, city, district, types, layouts, bed_min, bed_max, bathrooms, bathrooms_max,
       area, area_max, floor, floors, year, furnished, price, price_max, currency, tags, features, views, heating,
       dist_sea, dist_sea_unit, dist_airport, dist_airport_unit, dist_hospital, dist_hospital_unit, dist_shopping, dist_shopping_unit,
-      photos[1:8] as photos, cardinality(photos) as photo_count, updated_at,
+      photos[1:8] as photos, cardinality(photos) as photo_count, updated_at, exclusive, exclusive_until, market, market_at,
       case
         when city <> 'antalya' then null
         when district ilike 'mura%' and regexp_replace(title || ' ' || coalesce(description, ''), ${QUARTERS.beach}, '', 'g') ~ ${QUARTERS.lara} then 'lara'

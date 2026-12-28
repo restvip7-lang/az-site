@@ -17,8 +17,8 @@ import { useRotation } from "@/lib/use-rotation";
  * visit, then in turn, so all of them are shown equally) and the ways to ask about the object. "Записаться
  * на просмотр" opens the request form right in the card.
  */
-export function PriceCard({ value, currency, from, note, sold, instalments, experts, waText, context }: {
-  value: number | null; currency: "USD" | "EUR"; from: boolean; note: string | null; sold: boolean; instalments: boolean;
+export function PriceCard({ value, currency, from, note, saving, sold, instalments, experts, waText, context }: {
+  value: number | null; currency: "USD" | "EUR"; from: boolean; note: string | null; saving?: number | null; sold: boolean; instalments: boolean;
   experts: Expert[]; waText: string; context: string;
 }) {
   const lang = useLang();
@@ -38,6 +38,12 @@ export function PriceCard({ value, currency, from, note, sold, instalments, expe
             <Price value={value} currency={currency} />
           </p>
           {note && <p className="mt-2 text-sm tabular-nums text-slate-600">{note}</p>}
+          {saving ? (
+            <a href="#compare" className="mt-3 flex items-center justify-between gap-3 rounded-[16px] bg-permit/8 px-4 py-3 text-[14px] font-bold leading-snug text-permit transition-colors hover:bg-permit/14">
+              <span>{t("На ", "")}<Price value={saving} currency={currency} />{t(" дешевле похожих в этом комплексе", " below similar ones in this complex")}</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden><path d="M12 5v14m0 0 6-6m-6 6-6-6" /></svg>
+            </a>
+          ) : null}
           {value ? <CurrencySwitch variant="chips" className="mt-3" /> : null}
           {instalments && <a href="#instalments" className="mt-2 inline-block text-sm font-bold text-brand-500 underline decoration-sky decoration-2 underline-offset-4">{t("Рассчитать рассрочку", "Instalment calculator")}</a>}
         </>
