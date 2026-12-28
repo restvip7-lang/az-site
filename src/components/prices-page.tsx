@@ -1,17 +1,19 @@
 // Pages of /prices/: what a home costs in Turkey, in Alanya and in Antalya, counted from the catalogue,
 // with a short review of the market from official statistics.
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { seoFor, withSeo } from "@/lib/admin/seo";
 import { getAllProperties, type Property } from "@/lib/api";
-import { geoIndex, listingPath } from "@/lib/catalog";
+import { geoIndex, listingPath, select } from "@/lib/catalog";
 import { getRubRates } from "@/lib/fx";
-import { cityName } from "@/lib/geo";
+import { cityName, districtName } from "@/lib/geo";
 import { perEur } from "@/lib/guide";
 import { OG_LOCALE, alternates } from "@/lib/i18n";
 import { curLang, isEn, tr } from "@/lib/lang";
 import { Markdown, headingId, parseBlocks, plainText } from "@/lib/markdown";
+import { cardPath, roomsLabel } from "@/lib/paths";
 import { PRICE_CITIES, budgetData, districtRows, priceCtx, pricePage, type Cell, type PlaceRow, type PriceCity, type PriceCtx, type PriceSlug, type SeaRow } from "@/lib/prices";
 import { EURO_YEAR, FOREIGN_PART, INDEX_YEAR, INDEX_YEAR_EUR, MARKET_CHECKED, marketSources } from "@/lib/prices/market";
 import { R } from "@/lib/routes";
@@ -205,6 +207,58 @@ function Market({ slug }: { slug: PriceSlug }) {
   );
 }
 
+/** Objects AZPO sells by a contract with the owner, or its own. A quiet card of its own, only while there are such objects. */
+function Exclusives({ items, href }: { items: Property[]; href: string }) {
+  const saving = items.some((p) => p.saving);
+  const pros: [string, string][] = [
+    [tr("Цена от хозяина", "The owner's price"), tr("Её называет собственник, и посредники её не меняют.", "The owner sets it, and middlemen do not change it.")],
+    [tr("Торг напрямую", "Direct bargaining"), tr("На ваше предложение отвечает сам собственник.", "The owner answers your offer personally.")],
+    [tr("Проверка до задатка", "Checked before the deposit"), tr("ТАПУ, долги и обременения смотрим заранее.", "We look at the title deed, debts and encumbrances in advance.")],
+    ...(saving ? [[tr("Сравнение с рынком", "Compared with the market"), tr("Видно, сколько просят за похожие квартиры в том же комплексе.", "You see what others ask for similar homes in the same complex.")] as [string, string]] : []),
+  ];
+  const top = [...items].sort((a, b) => (b.saving ?? 0) - (a.saving ?? 0) || (a.priceEur ?? 0) - (b.priceEur ?? 0)).slice(0, 3);
+  return (
+    <section id="owner" aria-labelledby="owner-h" className={`mt-12 grid scroll-mt-28 grid-cols-1 gap-6 p-5 sm:mt-16 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-12 ${card}`}>
+      <div>
+        <h2 id="owner-h" className="text-balance text-xl font-bold leading-tight tracking-tight text-ink sm:text-2xl">{tr("Эксклюзивы AZPO от\u00a0собственника", "AZPO exclusives from the\u00a0owner")}</h2>
+        <p className="mt-2 text-pretty text-[15px] leading-relaxed text-ink/75">{tr("Эти объекты продаёт только AZPO: по договору с хозяином или как владелец.", "Only AZPO sells these properties: under a contract with the owner or as the owner.")}</p>
+        <ul className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2">
+          {pros.map(([h, d]) => (
+            <li key={h} className="border-l-2 border-sky pl-3">
+              <h3 className="text-[15px] font-bold leading-snug text-ink">{h}</h3>
+              <p className="mt-0.5 text-pretty text-[14px] leading-snug text-slate-600">{d}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="flex min-w-0 flex-col">
+        <ul className="divide-y divide-line">
+          {top.map((p) => (
+            <li key={p.id}>
+              <Link href={cardPath(p)} className="group flex items-center gap-3 py-3 sm:gap-4">
+                <span className="relative h-[76px] w-24 shrink-0 overflow-hidden rounded-[14px] bg-brand-100">
+                  {p.images[0] && <Image src={p.images[0]} alt="" fill sizes="96px" className="object-cover" />}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                  <span className="min-w-0">
+                    <span className="block truncate font-bold text-ink transition-colors group-hover:text-brand-500">{[roomsLabel(p), p.area ? tr(`${p.area} м²`, `${p.area} m²`) : null].filter(Boolean).join(", ") || tr("Объект", "Property")}</span>
+                    <span className="block truncate text-[14px] text-slate-600">{[p.districtSlug ? districtName(p.districtSlug, p.district) : null, cityName(p.city)].filter(Boolean).join(", ")}</span>
+                  </span>
+                  <span className="flex shrink-0 flex-wrap items-baseline gap-x-2 sm:block sm:text-right">
+                    <b className="whitespace-nowrap tabular-nums text-ink">{listed(p)}</b>
+                    {p.saving ? <span className="text-[13px] font-bold leading-snug text-permit sm:block">{tr("дешевле похожих на\u00a0", "below similar by\u00a0")}<Price value={p.saving} currency={p.currency} /></span> : null}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-[15px] font-bold"><Link href={href} className={link}>{items.length > top.length ? tr(`Все эксклюзивы (${items.length})`, `All exclusives (${items.length})`) : tr("Подробнее об эксклюзивах", "More about exclusives")}</Link></p>
+      </div>
+    </section>
+  );
+}
+
 function PlaceTable({ c }: { c: PriceCtx }) {
   const name = (r: PlaceRow) => <Link href={r.href} className={link}>{r.name}</Link>;
   return (
@@ -223,6 +277,8 @@ export default async function PricesPage({ slug }: { slug: PriceSlug }) {
   const [all, seo, { rates }, rub] = await Promise.all([getAllProperties(), seoFor(url), perEur(), getRubRates()]);
   const geo = geoIndex(all);
   const c = priceCtx(all, slug, geo, rates, rub);
+  const exclusive = { deal: "sale", feature: "exclusive", city: slug || undefined } as const;
+  const exclusives = select(all, exclusive);
   const p = pricePage(c);
   const budget = budgetData(all, slug, geo);
   const parts = sectionsOf(p.body);
@@ -253,6 +309,7 @@ export default async function PricesPage({ slug }: { slug: PriceSlug }) {
     ...(groups.length ? [["areas", tr("По районам", "By district")] as [string, string]] : []),
     ...(sea.length ? [["sea", tr("У моря", "By the sea")] as [string, string]] : []),
     ...(!isEn() && rub && rubRows.length ? [["rub", "В рублях и тенге"] as [string, string]] : []),
+    ...(exclusives.length ? [["owner", tr("От собственника", "From the owner")] as [string, string]] : []),
     ["market", tr("Обзор рынка", "Market review")],
     ["faq", tr("Вопросы", "Questions")],
   ];
@@ -333,6 +390,8 @@ export default async function PricesPage({ slug }: { slug: PriceSlug }) {
         )}
 
         {!isEn() && rub && rubRows.length > 0 && <RubPrices title={`Цены ${inCity} в рублях и тенге`} rows={rubRows} rates={rub} />}
+
+        {exclusives.length > 0 && <Exclusives items={exclusives} href={listingPath(exclusive)} />}
 
         <Section id="market" title={tr("Обзор рынка недвижимости Турции", "The Turkish property market in brief")} lead={tr(`Последние официальные цифры: ноябрь 2026 года. Проверено ${day(MARKET_CHECKED)}, обновляем раз в квартал.`, `The latest official figures: November 2026. Checked on ${day(MARKET_CHECKED)}, updated every quarter.`)}>
           <Market slug={slug} />
