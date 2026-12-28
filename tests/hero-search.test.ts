@@ -20,6 +20,10 @@ describe("classicHref", () => {
   it("citizenship without a type has its own landing", () => {
     expect(classicHref({ ...EMPTY, city: "alanya", feature: "citizenship" }, types, "ru")).toBe("/ru/turkey/alanya/sale/citizenship/");
   });
+  it("exclusives have their own landing, and with a type they are one more condition", () => {
+    expect(classicHref({ ...EMPTY, city: "alanya", feature: "exclusive" }, types, "ru")).toBe("/ru/turkey/alanya/sale/exclusive/");
+    expect(classicHref({ ...EMPTY, type: "villas", feature: "exclusive" }, types, "en")).toBe("/en/turkey/sale/villas/?tags=exclusive");
+  });
   it("a feature without a type lands under apartments, rooms then go to a parameter", () => {
     expect(classicHref({ ...EMPTY, city: "antalya", feature: "sea-view", rooms: "3" }, types, "en")).toBe("/en/turkey/antalya/sale/apartments/sea-view/?rooms=3");
   });

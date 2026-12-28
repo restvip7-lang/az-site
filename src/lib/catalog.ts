@@ -3,10 +3,12 @@
 // One module decides URLs, what a page lists, whether it is indexable, and its texts.
 
 import type { Property } from "./api";
-import { formatPrice, plural } from "./format";
+import { formatPrice, objects, plural } from "./format";
+import { cityPage, hasCityPage } from "./city-pages";
 import { CITIES, cityIn, cityName, districtName, geoIn, neighbours } from "./geo";
 
 import { curLang, isEn, tr, type Lang } from "./lang";
+import { landingOf } from "./landings";
 import { faqEn, geoAboutEn, h1En, leadEn, metaDescriptionEn, metaTitleEn, phraseEn, popularLabelsEn, seoTextEn } from "./catalog-en";
 export { cardPath } from "./paths";
 export const PAGE_SIZE = 24;
@@ -159,6 +161,10 @@ const FEATURES_RU: FeatureDef[] = [
     about: "Инвестиционные объекты специалисты AZPO отбирают по потенциалу роста цены и доходу от аренды: локация, ликвидность и стадия строительства.",
   },
   {
+    slug: "exclusive", label: "Эксклюзив AZPO", noun: "Эксклюзивные объекты недвижимости", test: (p) => !!p.exclusive, typeless: true, onlyTypeless: true,
+    about: "Эксклюзивные объекты продаёт только AZPO: с собственником подписан договор или компания выкупила объект сама. Поэтому цена и условия решаются с собственником напрямую, без цепочки агентств.",
+  },
+  {
     slug: "hot", label: "Горячие предложения", noun: "Горячие предложения недвижимости", test: tag("Горячее предложение"), typeless: true, onlyTypeless: true,
     about: "Горячие предложения — объекты, которые эксперты AZPO отметили как самые выгодные сейчас: цена ниже рынка, особые условия от застройщика или собственника. Подборка меняется часто, поэтому условия по конкретному объекту лучше уточнить у эксперта сразу.",
   },
@@ -189,6 +195,7 @@ const FEATURE_EN: Record<string, Partial<FeatureDef>> = {
   new: { label: "New builds", prefix: "New-build", suffix: undefined, about: "New builds are apartments in recently completed or under-construction complexes with pools, gyms and security. Buyers get a home with no wear, and at early stages of construction a lower price too." },
   luxury: { label: "Luxury", prefix: "Luxury", about: "Luxury property means premium-class homes: the best locations, quality materials, extended complex facilities and views." },
   cheap: { label: "Affordable", prefix: "Affordable", about: "Affordable properties are an easy way into the Turkish market for holidays, renting out or a future move. A low price does not mean a risk: every property goes through a legal check." },
+  exclusive: { label: "AZPO exclusives", noun: "Exclusive properties", about: "Exclusive properties are sold only by AZPO: we have a contract with the owner or have bought the property ourselves. Price and terms are settled with the owner directly, without a chain of agencies." },
   hot: { label: "Hot offers", noun: "Hot property offers", about: "Hot offers are properties that AZPO experts have marked as the best deals right now: a price below the market or special terms from the developer or owner. The selection changes often, so it is best to check the terms of a property with an expert right away." },
   investment: { label: "For investment", suffix: "for investment", about: "AZPO specialists select investment properties by their potential for price growth and rental income: location, liquidity and construction stage." },
   ...Object.fromEntries([1, 2, 3, 4].map((n) => [n === 1 ? "1-bedroom" : `${n}-bedrooms`, {
@@ -413,6 +420,8 @@ export function phrase(q: Query, geo?: GeoIndex) {
 }
 
 export function h1(q: Query, geo?: GeoIndex) {
+  const own = cityPage(q)?.h1;
+  if (own) return own;
   if (isEn()) return h1En(q, geo);
   const k = kindOf(q);
   const g = geoOf(q, geo).in;
@@ -423,6 +432,8 @@ export function h1(q: Query, geo?: GeoIndex) {
 }
 
 export function metaTitle(q: Query, st: Stats, geo?: GeoIndex) {
+  const own = st.n ? cityPage(q) : null;
+  if (own) return `${own.title(st)}${q.page > 1 ? tr(` — страница ${q.page}`, `, page ${q.page}`) : ""}`;
   if (isEn()) return metaTitleEn(q, st, geo);
   const k = kindOf(q);
   const g = geoOf(q, geo);
@@ -458,6 +469,11 @@ function fact(st: Stats) {
 }
 
 export function metaDescription(q: Query, st: Stats, geo?: GeoIndex) {
+  const own = st.n ? cityPage(q) : null;
+  if (own) return clip(own.description(st));
+  const l = landingOf(q);
+  if (!st.n && l?.empty) return l.empty;
+  if (l?.description) return clip(l.description(objects(st.n), st.min ? tr(` от ${priceOf(st.min)}`, ` from ${priceOf(st.min)}`) : ""));
   if (isEn()) return clip(metaDescriptionEn(q, st, geo));
   const k = kindOf(q);
   const g = geoOf(q, geo).in;
@@ -476,6 +492,9 @@ export function metaDescription(q: Query, st: Stats, geo?: GeoIndex) {
 }
 
 export function lead(q: Query, st: Stats, geo?: GeoIndex, layouts: LayoutRow[] = []) {
+  const own = landingOf(q);
+  if (!st.n && own?.empty) return own.empty;
+  if (own?.lead) return own.lead(objects(st.n), st.min ? tr(` от ${priceOf(st.min)}`, ` from ${priceOf(st.min)}`) : "");
   if (isEn()) return leadEn(q, st, geo, layouts);
   const k = kindOf(q);
   const g = geoOf(q, geo).in;
@@ -807,13 +826,16 @@ export function parentOf(q: Omit<Query, "page">): Omit<Query, "page"> | null {
 /**
  * Index rule: the country page always; any other landing from INDEX_MIN objects, unless it shows exactly
  * the objects of the landing one level up (a district with every object of its city, a type that is the
- * whole district…): such a page is a duplicate of its parent for search engines.
+ * whole district…): such a page is a duplicate of its parent for search engines, unless it has texts of its own.
  */
-export const isIndexable = (k: Kind, count: number, parentCount?: number) =>
-  k === "country" || (count >= INDEX_MIN && count !== parentCount);
+export const isIndexable = (k: Kind, count: number, parentCount?: number, ownText = false, min = INDEX_MIN) =>
+  k === "country" || (count >= min && (ownText || count !== parentCount));
+
+/** Objects a landing needs for search engines: the exclusives of the whole country have texts of their own, one is enough. */
+export const indexMin = (q: Omit<Query, "page">) => (q.feature === "exclusive" && !q.city ? 1 : INDEX_MIN);
 
 /** isIndexable for one landing, counting its objects and its parent's. */
 export function indexableQuery(all: Property[], q: Omit<Query, "page">) {
   const parent = parentOf(q);
-  return isIndexable(kindOf({ ...q, page: 1 }), select(all, q).length, parent ? select(all, parent).length : undefined);
+  return isIndexable(kindOf({ ...q, page: 1 }), select(all, q).length, parent ? select(all, parent).length : undefined, hasCityPage(q), indexMin(q));
 }

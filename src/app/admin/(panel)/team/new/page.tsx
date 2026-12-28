@@ -18,7 +18,7 @@ export default async function NewMember() {
       <TeamForm
         action={saveTeamAction}
         lang={await adminLang()}
-        values={{ name: "", name_en: "", role: "", role_en: "", photo: "", langs: [], phone: "", on_site: true, on_home: false, in_form: false }}
+        values={{ name: "", name_en: "", role: "", role_en: "", photo: "", langs: [], phone: "", on_site: true, on_home: false, in_form: false, office: "" }}
       />
     </>
   );

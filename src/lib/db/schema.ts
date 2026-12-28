@@ -6,7 +6,8 @@ import guideFixes from "@/content/area-guides-fixes.json";
 import oldBlog from "@/content/old-blog.json";
 import { LAWS_2026, MOVE_TO_LAWS } from "@/content/laws-2026";
 import { LAWS_2026_MORE } from "@/content/laws-2026-more";
-import { teamSeed } from "@/lib/content";
+import { seedOffice, teamSeed } from "@/lib/content";
+import { officeOfText } from "@/lib/offices";
 
 export type Migration = string | ((tx: TransactionSql) => Promise<unknown>);
 
@@ -465,4 +466,167 @@ export const MIGRATIONS: Migration[] = [
     add column if not exists cards_stale boolean not null default false;
   create index if not exists leads_crm_wait on leads (crm_next) where crm_state = 'wait';
   `,
+  // 26: vacancies, edited in the admin, and the applications to them. A résumé is kept in the row itself: the photo
+  // folder is public, and here it is saved, backed up and deleted together with the application.
+  `
+  create table if not exists vacancies (
+    id serial primary key,
+    slug text not null unique,
+    status text not null default 'draft' check (status in ('draft', 'open', 'closed')),
+    office text not null default 'alanya' check (office in ('alanya', 'antalya', 'both')),
+    employment text not null default 'full' check (employment in ('full', 'part', 'contract', 'intern')),
+    title text not null,
+    title_en text not null default '',
+    schedule text not null default '',
+    schedule_en text not null default '',
+    salary text not null default '',
+    salary_en text not null default '',
+    intro text not null default '',
+    intro_en text not null default '',
+    duties text not null default '',
+    duties_en text not null default '',
+    wanted text not null default '',
+    wanted_en text not null default '',
+    terms text not null default '',
+    terms_en text not null default '',
+    published_at timestamptz,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+  );
+  create table if not exists applications (
+    id bigserial primary key,
+    created_at timestamptz not null default now(),
+    vacancy_id int references vacancies(id) on delete set null,
+    vacancy text not null default '',
+    name text not null,
+    phone text not null,
+    email text,
+    message text,
+    lang text,
+    status text not null default 'new' check (status in ('new', 'in_work', 'hired', 'refused', 'spam')),
+    flag text,
+    notified boolean not null default false,
+    consent text not null,
+    ip_hash text,
+    nonce text,
+    file_name text,
+    file_type text,
+    file_size int,
+    file bytea
+  );
+  create unique index if not exists applications_nonce on applications (nonce) where nonce is not null;
+  create index if not exists applications_at on applications (created_at desc);
+  `,
+  // 27: the office a person of the team works in, for the pages of the offices. Known at once where the job title names it.
+  async (tx) => {
+    await tx`alter table team add column if not exists office text not null default '' check (office in ('', 'alanya', 'antalya', 'both'))`;
+    for (const { id, role } of await tx<{ id: number; role: string }[]>`select id, role from team where office = ''`) {
+      const office = officeOfText(role);
+      if (office) await tx`update team set office = ${office} where id = ${id}`;
+    }
+  },
+  // 28: everyone else's office, by the starting list.
+  async (tx) => {
+    for (const { id, photo } of await tx<{ id: number; photo: string }[]>`select id, photo from team where office = ''`) {
+      const office = seedOffice(photo);
+      if (office) await tx`update team set office = ${office} where id = ${id}`;
+    }
+  },
+  // 29: Elena's surname, photo and office (from Anuar, 28.12.2026).
+  `
+  update team set name = 'Елена Мирошник', name_en = 'Elena Miroshnik', photo = '/img/about/team/elena-miroshnik.webp', office = 'alanya'
+    where photo = '/img/about/team/elena-gecher.webp';
+  update staff set name = replace(name, 'Гечер', 'Мирошник') where name like '%Гечер%';
+  `,
+  // 30: jobs and languages of the Antalya office, and who is on the pages of the offices (from Anuar, 28.12.2026).
+  `
+  update team set langs = '{ru,tr,ce,en}' where photo = '/img/about/team/muslim.webp';
+  update team set langs = '{ru,tr,en}' where photo = '/img/about/team/bahtiyar-akif.webp';
+  update team set langs = '{ru,tr,ce}' where photo = '/img/about/team/magomed-ozdomirov.webp';
+  update team set langs = '{ru,tr}', role = 'Послепродажный сервис', role_en = 'After-sales service' where photo = '/img/about/team/abdullah-dursun.webp';
+  update team set office = 'both' where photo = '/img/about/team/resul.webp';
+  update team set office = 'antalya' where photo = '/img/about/team/grigory-lazarev.webp';
+  update team set office = '' where photo in ('/img/about/team/ogu.webp', '/img/about/team/empty.webp', '/img/about/team/isa.webp');
+  `,
+  // 31: the old article about the purchase gives way to the buyer's guide (/ru/guide/), which covers it with the rules of 2026.
+  async (tx) => {
+    const slug = "protsedura-pokupki-nedvizhimosti-v-turtsii";
+    const to = "/ru/guide/";
+    await tx`update articles set published = false, updated_at = now() where slug = ${slug}`;
+    for (const from of [`/ru/blog/laws/${slug}/`, `/ru/blog/news/${slug}/`]) {
+      await tx`update redirects set to_path = ${to} where to_path = ${from}`;
+      await tx`insert into redirects (from_path, to_path) values (${from}, ${to}) on conflict (from_path) do update set to_path = excluded.to_path`;
+      await tx`update articles set body = replace(body, ${`](${from})`}, ${`](${to})`}) where strpos(body, ${`](${from})`}) > 0`;
+    }
+  },
+  // 32: AZPO exclusives: the object's status (a contract with the owner, or bought by AZPO), until when, its complex,
+  // and similar listings of the open market for the price comparison (with the source and the date, for staff only).
+  `
+  alter table objects
+    add column if not exists exclusive text not null default '' check (exclusive in ('', 'contract', 'own')),
+    add column if not exists exclusive_until date,
+    add column if not exists exclusive_why text,
+    add column if not exists complex text,
+    add column if not exists market jsonb not null default '[]',
+    add column if not exists market_at date;
+  -- The old tag stood on every fourth object, developers' projects included: staff mark the real exclusives anew,
+  -- and the objects that had it are kept here.
+  create table if not exists objects_old_exclusive (id int primary key, tags text[] not null);
+  insert into objects_old_exclusive (id, tags) select id, tags from objects where 'Эксклюзив' = any(tags) on conflict (id) do nothing;
+  update objects set tags = array_remove(tags, 'Эксклюзив') where 'Эксклюзив' = any(tags);
+  `,
+  // 33: the old catalogue is switched off (it gave out ids up to 1048), so objects added in the admin continue its numbers.
+  // The ones already numbered from 900001 get the next free ones; old_id keeps their earlier links working.
+  async (tx) => {
+    await tx`alter table objects add column if not exists old_id int unique`;
+    let [{ last }] = await tx<{ last: number }[]>`
+      select greatest(1048, (select max(id) from objects where id < 900000), (select max(id) from objects_removed where id < 900000))::int as last`;
+    for (const { id } of await tx<{ id: number }[]>`select id from objects where id > 900000 order by id`) {
+      const [from, to] = [`/id${id}/`, `/id${++last}/`];
+      await tx`update objects set id = ${last}, old_id = ${id} where id = ${id}`;
+      await tx`update seo_pages set path = replace(path, ${from}, ${to}) where strpos(path, ${from}) > 0`;
+      await tx`update redirects set to_path = replace(to_path, ${from}, ${to}) where strpos(to_path, ${from}) > 0`;
+      await tx`update articles set body = replace(body, ${from}, ${to}) where strpos(body, ${from}) > 0`;
+      // Picked for the home page: {"ids": [900001, …]}.
+      await tx`
+        update settings set value = jsonb_set(value, '{ids}', (
+          select jsonb_agg(case when x = to_jsonb(${id}::int) then to_jsonb(${last}::int) else x end order by n)
+          from jsonb_array_elements(value->'ids') with ordinality e(x, n)))
+        where key = 'home_best' and value->'ids' @> to_jsonb(${id}::int)`;
+    }
+    await tx`select setval('objects_id_seq', ${last})`;
+  },
+  // 34: where an object stands, read from its map link (map_checked: when the link was last opened for it),
+  // and the monthly fee of its building in lira.
+  `alter table objects
+    add column if not exists map_lat double precision,
+    add column if not exists map_lng double precision,
+    add column if not exists map_checked timestamptz,
+    add column if not exists aidat int;`,
+  // 35: subscriptions to new objects. first_shown: when an object first appeared on the site (hiding and showing it again
+  // does not make it new). alerts.what: the catalogue query; since: objects shown later than this were not sent yet.
+  `alter table objects add column if not exists first_shown timestamptz;
+  update objects set first_shown = created_at where published and first_shown is null;
+  create table if not exists alerts (
+    id bigint generated always as identity primary key,
+    key text not null,
+    channel text not null default 'email',
+    address text not null,
+    lang text not null default 'ru',
+    what jsonb not null,
+    consent text not null,
+    ip_hash text,
+    nonce text unique,
+    created_at timestamptz not null default now(),
+    asked int not null default 1,
+    asked_at timestamptz not null default now(),
+    confirmed_at timestamptz,
+    stopped_at timestamptz,
+    since timestamptz,
+    tried_at timestamptz,
+    sent_at timestamptz,
+    letters int not null default 0,
+    fails int not null default 0
+  );
+  create index if not exists alerts_address on alerts (address);`,
 ];

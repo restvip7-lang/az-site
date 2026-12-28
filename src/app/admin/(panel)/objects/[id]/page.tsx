@@ -18,6 +18,8 @@ export async function generateMetadata() {
 
 const s = (v: number | string | null) => (v === null ? "" : String(Number(v)));
 
+const day = (d: Date | null) => (d ? new Date(d).toISOString().slice(0, 10) : "");
+
 export default async function EditObject({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
   const t = await adminT();
   const me = await requireArea("objects");
@@ -31,7 +33,7 @@ export default async function EditObject({ params, searchParams }: { params: Pro
     city: o.city, district: o.district ?? "", types: o.types, layouts: o.layouts,
     bed_min: s(o.bed_min), bed_max: o.bed_max > (o.bed_min ?? 0) ? s(o.bed_max) : "", bathrooms: s(o.bathrooms), bathrooms_max: s(o.bathrooms_max),
     area: s(o.area), area_max: s(o.area_max), floor: s(o.floor), floors: s(o.floors), year: s(o.year),
-    furnished: o.furnished, installments: o.installments ?? "", price: s(o.price), price_max: s(o.price_max), currency: o.currency,
+    furnished: o.furnished, installments: o.installments ?? "", aidat: s(o.aidat), price: s(o.price), price_max: s(o.price_max), currency: o.currency,
     tags: o.tags, features: o.features, views: o.views, heating: o.heating,
     dist: {
       sea: { v: s(o.dist_sea), u: o.dist_sea_unit },
@@ -40,6 +42,7 @@ export default async function EditObject({ params, searchParams }: { params: Pro
       shopping: { v: s(o.dist_shopping), u: o.dist_shopping_unit },
     },
     map_url: o.map_url ?? "", description: o.description ?? "", title_en: o.title_en ?? "", description_en: o.description_en ?? "", photos: o.photos,
+    ex: { exclusive: o.exclusive, until: day(o.exclusive_until), why: o.exclusive_why ?? "", complex: o.complex ?? "", market: o.market, market_at: day(o.market_at) },
   };
   return (
     <>

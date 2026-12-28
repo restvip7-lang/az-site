@@ -15,12 +15,23 @@ export function routes(lang: Lang) {
     member: (slug: string) => `${p}/team/${slug}/`,
     reviews: `${p}/reviews/`,
     blog: `${p}/blog/`,
+    areas: `${p}/blog/area-guides/antalya/`,
+    area: (slug: string) => `${p}/blog/area-guides/${slug}/`,
     contacts: `${p}/contacts/`,
+    office: (id: string) => `${p}/contacts/${id}/`,
     favorites: `${p}/favorites/`,
+    alerts: `${p}/alerts/`,
     privacy: `${p}/privacy/`,
     search: `${p}/search/`,
     transfer: `${p}/transfer/`,
     faq: `${p}/faq/`,
+    guide: `${p}/guide/`,
+    guidePage: (slug: string) => (slug ? `${p}/guide/${slug}/` : `${p}/guide/`),
+    prices: `${p}/prices/`,
+    pricesCity: (slug: string) => (slug ? `${p}/prices/${slug}/` : `${p}/prices/`),
+    careers: `${p}/careers/`,
+    vacancy: (slug: string) => `${p}/careers/${slug}/`,
+    careersConsent: `${p}/careers/consent/`,
   };
 }
 

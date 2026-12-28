@@ -8,10 +8,10 @@ describe("old English blog", () => {
     expect(await oldUrlTarget("/en/blog/how-far-is-alanya-from-antalya-airport/")).toBe("/en/transfer/");
     expect(await oldUrlTarget("/en/blog/cullinan-belek-review-2025-an-in-depth-personal-experience/")).toBe("/en/turkey/antalya/");
     expect(await oldUrlTarget("/en/blog/shopping-in-alanya/")).toBe("/en/turkey/alanya/");
-    expect(await oldUrlTarget("/en/blog/can-foreigners-buy-property-in-turkey/")).toBe("/en/services/due-diligence/");
+    expect(await oldUrlTarget("/en/blog/can-foreigners-buy-property-in-turkey/")).toBe("/en/guide/");
     expect(await oldUrlTarget("/en/blog/cost-of-living-in-turkey-in-2025/")).toBe("/en/services/after-sales/");
     expect(await oldUrlTarget("/en/blog/do-you-pay-tourist-tax-in-turkey/")).toBe("/en/services/after-sales/");
-    expect(await oldUrlTarget("/en/blog/understanding-property-tax-in-turkey-in-2025/")).toBe("/en/services/due-diligence/");
+    expect(await oldUrlTarget("/en/blog/understanding-property-tax-in-turkey-in-2025/")).toBe("/en/guide/taxes/");
     expect(await oldUrlTarget("/en/en/blog/where-to-buy-property-in-turkey/")).toBe("/en/turkey/");
     expect(await oldUrlTarget("/en/blog/")).toBe("/en/");
     expect(await oldUrlTarget("/en/unknown-page/")).toBeNull();

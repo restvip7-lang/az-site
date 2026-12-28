@@ -78,6 +78,6 @@ export function convert(value: number, from: "EUR" | "USD", to: Cur, r: Rates | 
   if (EU_US(to) && r?.eurPerUsd) v = from === "USD" ? value * r.eurPerUsd : value / r.eurPerUsd;
   else if (r?.rub) v = to === "RUB" ? value * r.rub[from] : (value * r.rub[from]) / r.rub[to as keyof RubRates];
   else return null;
-  const step = v >= 1e6 ? 10_000 : v >= 1e5 ? 1_000 : 100;
+  const step = v >= 1e6 ? 10_000 : v >= 1e5 ? 1_000 : v >= 1e3 ? 100 : 1;
   return Math.round(v / step) * step;
 }

@@ -17,7 +17,6 @@ import LeadForm from "@/components/LeadForm";
 
 // One page per person; for now the head of the company only.
 export const revalidate = 600;
-export const dynamicParams = false;
 export const generateStaticParams = () => [{ slug: LEADER_SLUG }];
 
 type Props = { params: Promise<{ lang: string; slug: string }> };

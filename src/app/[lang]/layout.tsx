@@ -19,7 +19,9 @@ import RatesSeed from "@/components/RatesSeed";
 import { getEurPerUsd } from "@/lib/fx";
 import Consent from "@/components/Consent";
 import { R } from "@/lib/routes";
+import { guideMenu } from "@/lib/guide/menu";
 import { serviceHref, servicesHere } from "@/lib/services";
+import { openVacancies } from "@/lib/vacancies";
 import { baseFor } from "@/lib/domains";
 import { INDEXABLE, JsonLd, SITE_NAME, organizationLd } from "@/lib/site";
 
@@ -105,10 +107,15 @@ export default async function RootLayout({ children, params }: { children: React
       return { label, href: listingPath(q), count: select(all, q).length };
     })
     .filter((p) => p.count >= INDEX_MIN);
+  // The exclusives come first, from the first object on.
+  const exclusive: Omit<Query, "page"> = { deal: "sale", feature: "exclusive" };
+  const exclusives = select(all, exclusive).length;
+  if (exclusives) picks.unshift({ label: tr("Эксклюзив AZPO", "AZPO exclusives"), href: listingPath(exclusive), count: exclusives });
   const projects = all.filter((p) => p.isProject).length;
   const services: MenuService[] = servicesHere()
     .filter((s) => s.slug !== "citizenship")
     .map((s) => ({ slug: s.slug, href: serviceHref(s.slug, R), label: s.menu ?? s.name, hint: s.hint ?? "" }));
+  const vacancies = (await openVacancies(lang)).length;
   const eurPerUsd = await getEurPerUsd();
   return (
     <html lang={lang}>
@@ -117,7 +124,7 @@ export default async function RootLayout({ children, params }: { children: React
           {tr("Перейти к содержанию", "Skip to content")}
         </a>
         <RatesSeed eurPerUsd={eurPerUsd} />
-        <Header cities={menu} types={types} picks={picks} projects={projects} services={services} />
+        <Header cities={menu} types={types} picks={picks} projects={projects} services={services} guide={guideMenu().map(({ icon, ...g }) => ({ ...g, slug: icon }))} vacancies={vacancies} />
         <main id="main" className="flex-1">{children}</main>
         <Footer />
         <FloatingContact />

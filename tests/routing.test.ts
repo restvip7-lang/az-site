@@ -24,6 +24,7 @@ describe("middleware", () => {
     expect(res.status).toBe(301);
     expect(res.headers.get("location")).toBe("https://azpo.ru/ru/services/citizenship/");
     expect(location("/en/contact-us")).toBe("https://azpo.ru/en/contacts/");
+    expect(location("/exclusive")).toBe("https://azpo.ru/ru/turkey/sale/exclusive/");
     expect(location("/ru/kontakty")).toBe("https://azpo.ru/ru/contacts/");
     expect(location("/ru/contact/")).toBe("https://azpo.ru/ru/contacts/");
   });

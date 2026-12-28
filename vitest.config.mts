@@ -9,5 +9,6 @@ export default defineConfig({
       "server-only": fileURLToPath(new URL("./tests/server-only-stub.ts", import.meta.url)),
     },
   },
+  esbuild: { jsx: "automatic" },
   test: { include: ["tests/**/*.test.ts"], environment: "node" },
 });

@@ -115,7 +115,7 @@ function homeFaqEn(all: Property[]) {
     },
     {
       q: "What taxes and costs come with a purchase?",
-      a: "The main one-off cost is the title deed (TAPU) registration fee, about 4% of the appraised value. You also pay for the mandatory valuation, DASK earthquake insurance, a sworn translator and a notary. After the purchase there is an annual property tax and utility bills. An AZPO specialist will calculate the exact costs for a specific property.",
+      a: "The main one-off cost is the title deed (TAPU) registration fee, 4% of the price in the deed. By law the buyer and the seller pay half each, but in practice the buyer often pays it all. You also pay the land registry's service charge, DASK earthquake insurance, a sworn interpreter and a notary. After the purchase there is an annual property tax and utility bills. An AZPO specialist will calculate the exact costs for a specific property.",
     },
     {
       q: "Can I get a residence permit or citizenship with a purchase?",
@@ -147,7 +147,7 @@ function homeFaq(all: Property[]) {
     },
     {
       q: "Какие налоги и расходы есть при покупке?",
-      a: "Основной разовый расход — сбор за регистрацию права собственности (ТАПУ), около 4% от стоимости объекта по оценке. Также оплачиваются обязательная оценка объекта, страховка от землетрясений DASK, присяжный переводчик и нотариус. После покупки остаются ежегодный налог на имущество и коммунальные платежи. Точный расчёт специалист AZPO сделает под конкретный объект.",
+      a: "Основной разовый расход — сбор за регистрацию права собственности (ТАПУ), 4% от цены в договоре. По закону его платят пополам покупатель и продавец, но на практике часто всё платит покупатель. Также оплачиваются услуги кадастра, страховка от землетрясений DASK, присяжный переводчик и нотариус. После покупки остаются ежегодный налог на имущество и коммунальные платежи. Точный расчёт специалист AZPO сделает под конкретный объект.",
     },
     {
       q: "Можно ли получить ВНЖ или гражданство при покупке?",
@@ -174,13 +174,18 @@ export default async function Home({ params }: Props) {
 
   const cities = [...geo.cities.entries()].sort((a, b) => b[1].count - a[1].count);
 
+  // Exclusives join the search once there are any.
+  const searchFeatures = [
+    ...(all.some((p) => p.exclusive) ? [FEATURE_BY_SLUG.exclusive] : []),
+    ...TYPED_FEATURES.filter((f) => !f.slug.startsWith("price-") && !/bedroom/.test(f.slug)),
+  ];
   const options: HeroOptions = {
     cities: cities.filter(([k]) => CITIES[k]).map(([k]) => ({ value: k, label: cityName(k) })),
     districts: Object.fromEntries(cities.map(([k, c]) => [k, [...c.districts]
       .map(([slug, d]) => ({ value: slug, label: `${districtName(slug, d.name)} (${d.count})` }))
       .sort((a, b) => a.label.localeCompare(b.label, en ? "en" : "ru"))])),
     types: TYPES.filter((t) => all.some((p) => p.types.includes(t.api))).map((t) => ({ value: t.slug, label: t.name, residential: t.residential })),
-    features: TYPED_FEATURES.filter((f) => !f.slug.startsWith("price-") && !/bedroom/.test(f.slug)).map((f) => ({ value: f.slug, label: f.label })),
+    features: searchFeatures.map((f) => ({ value: f.slug, label: f.label })),
   };
 
   const quick = quickLinks().map(([label, q]) => ({ label, href: listingPath(q), n: count(q) })).filter((l) => l.n >= INDEX_MIN);
@@ -196,7 +201,7 @@ export default async function Home({ params }: Props) {
     cities: cities.filter(([k]) => CITIES[k]).map(([k]) => ({ slug: k, label: cityName(k), forms: [CITIES[k].ru, CITIES[k].in, CITIES[k].en] })),
     districts: cities.flatMap(([k, c]) => [...c.districts].map(([slug, d]) => ({ slug, city: k, label: districtName(slug, d.name), forms: districtForms(slug, d.name) }))),
     types: TYPES.filter((t) => all.some((p) => p.types.includes(t.api))).map((t) => ({ slug: t.slug, label: t.name, residential: t.residential })),
-    features: TYPED_FEATURES.filter((f) => !f.slug.startsWith("price-") && !/bedroom/.test(f.slug)).map((f) => ({ slug: f.slug, label: f.label })),
+    features: searchFeatures.map((f) => ({ slug: f.slug, label: f.label })),
   };
 
   // Each collection gets its own picture from the catalogue, chosen by what it is about: a photo is used once, and a

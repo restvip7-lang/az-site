@@ -86,7 +86,7 @@ export interface CrmLead {
 }
 
 export function directionOf(lead: Pick<CrmLead, "context" | "page">): Direction {
-  return lead.context === "Трансфер" || /\/transfer(?:\/|$)/.test(lead.page ?? "") ? "transfer" : "property";
+  return /^Трансфер(?::|$)/.test(lead.context ?? "") || /\/transfer(?:\/|$)/.test(lead.page ?? "") ? "transfer" : "property";
 }
 
 /** The ways the same number may be written in Bitrix24, where a phone is compared as it was typed. */

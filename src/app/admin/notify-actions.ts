@@ -15,6 +15,7 @@ import { adminT } from "@/lib/admin/i18n/server";
 
 const PAGE = "/admin/settings/notify/";
 const CONFIRM = "Подтвердите действие своим паролем: форма вверху страницы.";
+const TOKEN = /^\d{5,15}:[A-Za-z0-9_-]{30,60}$/;
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const events = (fd: FormData, name: string) => [...new Set(fd.getAll(name).map(String))].filter(isEvent) as NotifyEvent[];
 const who = (r: Pick<Recipient, "channel" | "address" | "label">) => `${r.channel === "telegram" ? "Telegram" : "E-mail"}: ${r.label ? `${r.label} (${r.address})` : r.address}`;
@@ -97,7 +98,7 @@ export async function saveBotTokenAction(_: FormState, fd: FormData): Promise<Fo
   const { me, confirmed } = await owner();
   if (!confirmed) return { error: t(CONFIRM) };
   const token = str(fd, "token");
-  if (!/^\d{5,15}:[A-Za-z0-9_-]{30,60}$/.test(token)) return { error: t("Токен бота выглядит так: 123456789:AAH… Скопируйте его из @BotFather целиком.") };
+  if (!TOKEN.test(token)) return { error: t("Токен бота выглядит так: 123456789:AAH… Скопируйте его из @BotFather целиком.") };
   if (!canSeal()) return { error: t("На хостинге нет секрета для шифрования. Добавьте переменную ADMIN_SECRET и пересоберите сайт.") };
   const bot = await telegramBot(token);
   if (!bot.ok) return { error: bot.error };
@@ -119,6 +120,38 @@ export async function deleteBotTokenAction(fd: FormData) {
   s.bot = "";
   await saveNotifySettings(s, me.id);
   await audit(me, "notify_token_delete", null);
+  revalidatePath(PAGE);
+}
+
+/** The bot that visitors subscribe to: another one than the managers' (each bot gives its messages to one reader). */
+export async function saveClientBotAction(_: FormState, fd: FormData): Promise<FormState> {
+  const t = await adminT();
+  const { me, confirmed } = await owner();
+  if (!confirmed) return { error: t(CONFIRM) };
+  const token = str(fd, "token");
+  if (!TOKEN.test(token)) return { error: t("Токен бота выглядит так: 123456789:AAH… Скопируйте его из @BotFather целиком.") };
+  if (!canSeal()) return { error: t("На хостинге нет секрета для шифрования. Добавьте переменную ADMIN_SECRET и пересоберите сайт.") };
+  const bot = await telegramBot(token);
+  if (!bot.ok) return { error: bot.error };
+  const s = await notifySettings();
+  if (token === (await getSecret("telegram_token")) || bot.username === s.bot) return { error: t("Это бот для заявок. Для клиентов нужен отдельный: создайте его в @BotFather.") };
+  await setSecret("client_bot", token, me.id);
+  s.clientBot = bot.username;
+  await saveNotifySettings(s, me.id);
+  await audit(me, "client_bot_set", `@${bot.username}`);
+  revalidatePath(PAGE);
+  return { ok: t("Бот @{0} подключён: в форме подписки на сайте появился выбор «Telegram».", [bot.username]) };
+}
+
+export async function deleteClientBotAction(fd: FormData) {
+  void fd;
+  const { me, confirmed } = await owner();
+  if (!confirmed) return;
+  await deleteSecret("client_bot");
+  const s = await notifySettings();
+  delete s.clientBot;
+  await saveNotifySettings(s, me.id);
+  await audit(me, "client_bot_delete", null);
   revalidatePath(PAGE);
 }
 

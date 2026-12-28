@@ -1,5 +1,6 @@
 // Company content shared by several pages: team, client reviews, list of services.
 // Team and reviews are taken from azpo.ru as they are (English versions translated here); they move to the admin in phase 2.
+import type { Office } from "./offices";
 
 export interface Member { name: string; role: string; photo: string; nameEn: string; roleEn: string; langs?: string[]; phone?: string }
 
@@ -16,14 +17,22 @@ export const langList = (m: Member, en: boolean) => {
 };
 export const waHref = (phone: string) => `https://wa.me/${phone.replace(/\D/g, "")}`;
 
-// Languages and work WhatsApp of the sales team (from Anuar, 22.12.2026), by photo slug.
+// Languages and work WhatsApp of the team (from Anuar, 22 and 28.12.2026), by photo slug.
 // The team below is the starting list of the admin's «Команда на сайте» (DB step 24) and the site's fallback without a database.
 const CONTACT: Record<string, Pick<Member, "langs" | "phone">> = {
   "nataliya-yudakova": { langs: ["ru"], phone: "+90 539 594 31 49" },
-  "elena-gecher": { langs: ["ru", "tr"], phone: "+90 532 391 16 58" },
-  "bahtiyar-akif": { langs: ["ru", "tr"], phone: "+90 538 011 62 85" },
+  "elena-miroshnik": { langs: ["ru", "tr"], phone: "+90 532 391 16 58" },
+  "bahtiyar-akif": { langs: ["ru", "tr", "en"], phone: "+90 538 011 62 85" },
   "hayri-yildirim": { langs: ["tr"], phone: "+90 538 011 63 26" },
-  muslim: { langs: ["ru", "tr", "ce"], phone: "+90 539 617 51 55" },
+  muslim: { langs: ["ru", "tr", "ce", "en"], phone: "+90 539 617 51 55" },
+  "magomed-ozdomirov": { langs: ["ru", "tr", "ce"] },
+  "abdullah-dursun": { langs: ["ru", "tr"] },
+};
+
+// Whose office page each person is on (from Anuar, 28.12.2026), by photo slug; edited later in the admin.
+const OFFICE_OF: Record<string, Office | "both"> = {
+  resul: "both", "nataliya-yudakova": "alanya", "elena-miroshnik": "alanya", "hayri-yildirim": "alanya", umut: "alanya", "cafer-duran": "alanya", sule: "alanya", "andrey-kasimov": "alanya",
+  "bahtiyar-akif": "antalya", muslim: "antalya", "abdullah-dursun": "antalya", "magomed-ozdomirov": "antalya", "grigory-lazarev": "antalya",
 };
 
 export const TEAM: Member[] = [
@@ -32,10 +41,10 @@ export const TEAM: Member[] = [
   ["Наталия Юдакова", "Эксперт по недвижимости", "nataliya-yudakova", "Nataliya Yudakova", "Property expert"],
   ["Хайри Йылдырым", "Директор Аланийского офиса", "hayri-yildirim", "Hayri Yıldırım", "Director of the Alanya office"],
   ["Умут Гюнал", "Координатор объектов", "umut", "Umut Günal", "Property coordinator"],
-  ["Елена Гечер", "Эксперт по недвижимости", "elena-gecher", "Elena Geçer", "Property expert"],
+  ["Елена Мирошник", "Эксперт по недвижимости", "elena-miroshnik", "Elena Miroshnik", "Property expert"],
   ["Джафер Дуран", "Специалист по послепродажному обслуживанию", "cafer-duran", "Cafer Duran", "After-sales specialist"],
   ["Андрей Касимов", "Видеооператор", "andrey-kasimov", "Andrey Kasimov", "Videographer"],
-  ["Абдулла Дурсун", "Водитель", "abdullah-dursun", "Abdullah Dursun", "Driver"],
+  ["Абдулла Дурсун", "Послепродажный сервис", "abdullah-dursun", "Abdullah Dursun", "After-sales service"],
   ["Бахтияр Акиф", "Руководитель отдела продаж в Анталии", "bahtiyar-akif", "Bahtiyar Akif", "Head of sales in Antalya"],
   ["Григорий Лазарев", "Эксперт по недвижимости", "grigory-lazarev", "Grigory Lazarev", "Property expert"],
   ["Муслим Шаруддин", "Директор офиса в Анталии", "muslim", "Muslim Sharuddin", "Director of the Antalya office"],
@@ -56,8 +65,8 @@ export const REVIEWS: Review[] = [
 ];
 
 /** Who the starting list shows on the home page, and the property experts of the consultation form (as on azpo.ru). */
-export const HOME_SLUGS = ["resul", "hayri-yildirim", "muslim", "bahtiyar-akif", "nataliya-yudakova", "elena-gecher", "grigory-lazarev"];
-export const FORM_SLUGS = ["nataliya-yudakova", "elena-gecher", "grigory-lazarev", "bahtiyar-akif"];
+export const HOME_SLUGS = ["resul", "hayri-yildirim", "muslim", "bahtiyar-akif", "nataliya-yudakova", "elena-miroshnik", "grigory-lazarev"];
+export const FORM_SLUGS = ["nataliya-yudakova", "elena-miroshnik", "grigory-lazarev", "bahtiyar-akif"];
 export const LEADER_PHOTO_SLUG = "resul";
 
 /** A row of the team table (without its id). */
@@ -65,6 +74,8 @@ export interface TeamSeed {
   name: string; name_en: string; role: string; role_en: string; photo: string; langs: string[]; phone: string | null;
   sort: number; on_site: boolean; on_home: boolean; in_form: boolean; leader: boolean;
 }
+/** The office of a person of the starting list, by their photo. */
+export const seedOffice = (photo: string): Office | "both" | "" => OFFICE_OF[slugOf(photo)] ?? "";
 const slugOf = (photo: string) => photo.split("/").pop()?.replace(/\.webp$/, "") ?? "";
 /** The starting list as table rows: the seed of DB step 24 and the site's fallback. */
 export const teamSeed = (): TeamSeed[] => TEAM.map((m, i) => ({

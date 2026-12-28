@@ -103,15 +103,18 @@ const EN_BLOG: [RegExp, (r: ReturnType<typeof routes>) => string][] = [
   [/alanya/, (r) => `${r.catalog}alanya/`],
   [/where-to-buy/, (r) => r.catalog],
   [/living|healthcare|tourist-tax/, (r) => r.service("after-sales")],
-  [/buy|tax-in-turkey|foreigners/, (r) => r.service("due-diligence")],
+  [/tax-in-turkey/, (r) => r.guidePage("taxes")],
+  [/buy|foreigners/, (r) => r.guide],
 ];
 
-/** Old posts whose subject has a post in the new blog (also under /news/ and /blog/). */
-const OLD_POST: [RegExp, string][] = [
+/** Old posts whose subject has a post in the new blog or a page of the buyer's guide (also under /news/ and /blog/). */
+const OLD_POST: [RegExp, string | ((r: ReturnType<typeof routes>) => string)][] = [
   [/^(car-in-turkey(-2)?|the-new-law-on-the-import-of-foreign-cars-in-turkey-2|kak-inostranczu-kupit-novoe-avto-v-turczii)$/, "pravila-vvoza-avtomobilya-v-turtsiyu"],
-  [/^(potrebitelskaya-korzina-v-turczii|kommunalnye-platezhi-v-turczii)$/, "stoimost-zhizni-v-turtsii"],
+  [/^potrebitelskaya-korzina-v-turczii$/, "stoimost-zhizni-v-turtsii"],
   [/^(insurance-in-turkey-2|strahovanie-zdorovya-dlya-inostrancze)$/, "strahovka-v-turtsii"],
-  [/^(oformlenie-nedvizhimosti-v-turczii|tapu-tapu-svidetelstvo-.*|vozmozhnye-riski-pri-pokupke-nedvizhimosti-v-turczii|pokupka-nedvizhimosti-v-turczii-chto-vazhno-znat|stoit-li-pokupat-nedvizhimost-v-turczii|pokupka-zhilya-v-turczii-komu-doveryat|chto-za-takoe-iskan-.*)$/, "protsedura-pokupki-nedvizhimosti-v-turtsii"],
+  [/^kommunalnye-platezhi-v-turczii$/, (r) => r.guidePage("aidat")],
+  [/^(tapu-tapu-svidetelstvo-.*|chto-za-takoe-iskan-.*)$/, (r) => r.guidePage("tapu")],
+  [/^(oformlenie-nedvizhimosti-v-turczii|protsedura-pokupki-nedvizhimosti-v-turtsii|vozmozhnye-riski-pri-pokupke-nedvizhimosti-v-turczii|pokupka-nedvizhimosti-v-turczii-chto-vazhno-znat|stoit-li-pokupat-nedvizhimost-v-turczii|pokupka-zhilya-v-turczii-komu-doveryat)$/, (r) => r.guide],
 ];
 
 /** Old one-word pages of the company and the services. */
@@ -142,6 +145,7 @@ const OLD_LANDING: Record<string, string[]> = {
 
 async function oldPost(slug: string, r: ReturnType<typeof routes>) {
   const to = OLD_POST.find(([re]) => re.test(slug))?.[1];
+  if (typeof to === "function") return to(r);
   return to ? ((await articleBySlug(to).catch(() => null)) ?? r.blog) : null;
 }
 
@@ -183,7 +187,7 @@ export async function oldUrlTarget(path: string): Promise<string | null> {
   if (/^vnzh-v-turc/.test(seg[0]) || (seg[0] === "uslugi" && /^vid-na-zhitelstvo|^vnzh/.test(seg[1] ?? ""))) return r.service("residence-permit");
   if (seg[0] === "uslugi" && /^grazhdanstvo/.test(seg[1] ?? "")) return r.service("citizenship");
   if (/^nalogi-na-nedvizhimost/.test(seg[0]) || (seg[0] === "uslugi" && /^oformlenie-nedvizhimosti/.test(seg[1] ?? ""))) {
-    return (await articleBySlug("protsedura-pokupki-nedvizhimosti-v-turtsii")) ?? r.service("legal-consultation");
+    return /^nalogi/.test(seg[0]) ? r.guidePage("taxes") : r.guide;
   }
   if (seg[0] === "uslugi") return r.services;
 

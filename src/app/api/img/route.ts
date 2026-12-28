@@ -1,5 +1,5 @@
 // Image resizer for next/image (see src/lib/image-loader.ts): fetches an allowed photo, resizes it with
-// sharp and answers WebP with a year-long cache, so the CDN (Vercel) or nginx (own server) keeps the result
+// sharp and answers WebP (JPEG with f=jpg, for letters: some mail programs do not show WebP) with a year-long cache, so the CDN (Vercel) or nginx (own server) keeps the result
 // and the photo is made once per size. Only listed hosts and our own image folders, only fixed sizes.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -27,6 +27,7 @@ export async function GET(req: NextRequest) {
   const src = sp.get("u") ?? "";
   const w = Number(sp.get("w"));
   const q = Number(sp.get("q") ?? 75);
+  const jpg = sp.get("f") === "jpg";
   if (!(IMG_WIDTHS as readonly number[]).includes(w) || !(IMG_QUALITIES as readonly number[]).includes(q)) return fail(400, "bad size");
 
   let input: Buffer | null = null;
@@ -74,9 +75,9 @@ export async function GET(req: NextRequest) {
     const out = await sharp(input, { limitInputPixels: 80_000_000, failOn: "none" })
       .rotate()
       .resize({ width: w, withoutEnlargement: true })
-      .webp({ quality: q })
+      [jpg ? "jpeg" : "webp"]({ quality: q })
       .toBuffer();
-    return new NextResponse(new Uint8Array(out), { headers: { "Content-Type": "image/webp", "Cache-Control": FOREVER, "X-Content-Type-Options": "nosniff" } });
+    return new NextResponse(new Uint8Array(out), { headers: { "Content-Type": jpg ? "image/jpeg" : "image/webp", "Cache-Control": FOREVER, "X-Content-Type-Options": "nosniff" } });
   } catch (err) {
     console.error("Image resize failed", url.href, err instanceof Error ? err.message : err);
     // Not an image sharp can read: hand over the original rather than a blank tile.

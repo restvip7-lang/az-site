@@ -105,10 +105,16 @@ interface NavItem { href: string; label: string; area?: Area; owner?: boolean; c
 /** The menu by groups: everything about objects under «Объекты», about search engines under «SEO», and so on. */
 const NAV: NavItem[] = [
   { href: "/admin/", label: "Обзор" },
-  { href: "/admin/leads/", label: "Заявки", area: "leads" },
+  {
+    href: "/admin/leads/", label: "Заявки", area: "leads", children: [
+      { href: "/admin/leads/", label: "Все заявки" },
+      { href: "/admin/leads/alerts/", label: "Подписки" },
+    ],
+  },
   {
     href: "/admin/objects/", label: "Объекты", area: "objects", children: [
       { href: "/admin/objects/", label: "Все объекты" },
+      { href: "/admin/objects/exclusive/", label: "Эксклюзивы" },
       { href: "/admin/objects/best/", label: "Лучшие на главной" },
     ],
   },
@@ -119,6 +125,12 @@ const NAV: NavItem[] = [
     ],
   },
   { href: "/admin/team/", label: "Команда на сайте", area: "team" },
+  {
+    href: "/admin/careers/", label: "Вакансии", area: "careers", children: [
+      { href: "/admin/careers/", label: "Все вакансии" },
+      { href: "/admin/careers/applications/", label: "Отклики" },
+    ],
+  },
   {
     href: "/admin/seo/", label: "SEO", area: "seo", children: [
       { href: "/admin/seo/", label: "Посадочные страницы" },

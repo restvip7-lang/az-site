@@ -60,6 +60,7 @@ const TYPE_RX: Record<string, RegExp> = {
 };
 
 const FEATURE_RX: Record<string, RegExp> = {
+  exclusive: /эксклюзив|exclusive/u,
   "sea-view": /вид\S* на море|морск\S* вид|sea ?view/u,
   "first-line": /перв\S* лини|(?:у|возле|рядом с) (?:мор|пляж)|first ?line|beachfront/u,
   citizenship: /гражданств|паспорт|citizenship/u,
@@ -183,9 +184,17 @@ const roomsSlug = (n: number) => (n === 1 ? "1-bedroom" : `${n}-bedrooms`);
  */
 export function requestHref(r: AiResult, v: AiVocab, lang = "ru") {
   const params = new URLSearchParams();
+  // Exclusives have a landing across all types; with a type or another feature they become one more condition.
+  const only = r.features.includes("exclusive");
+  if (only && !r.type && r.features.length === 1) {
+    if (r.rooms !== undefined) params.set("rooms", String(r.rooms));
+    if (r.priceFrom) params.set("price_from", String(r.priceFrom));
+    if (r.priceTo) params.set("price_to", String(r.priceTo));
+    return `/${lang}/turkey/${[r.city, r.city && r.district, "sale", "exclusive"].filter(Boolean).map((p) => `${p}/`).join("")}${params.size ? `?${params}` : ""}`;
+  }
   const type = r.type ?? (r.features.length || r.rooms !== undefined || r.priceTo ? "apartments" : undefined);
   const residential = v.types.find((t) => t.slug === type)?.residential ?? false;
-  const features = [...r.features];
+  const features = r.features.filter((f) => f !== "exclusive");
   let feat: string | undefined = type ? features.shift() : undefined;
   if (!feat && residential && r.rooms && r.rooms <= 4) feat = roomsSlug(r.rooms);
   else if (r.rooms !== undefined) params.set("rooms", String(r.rooms));
@@ -194,6 +203,7 @@ export function requestHref(r: AiResult, v: AiVocab, lang = "ru") {
     if (r.priceFrom) params.set("price_from", String(r.priceFrom));
     if (r.priceTo) params.set("price_to", String(r.priceTo));
   }
+  if (only) features.push("exclusive");
   if (features.length) params.set("tags", features.join(","));
   const parts = [r.city, r.city && r.district, (type || params.size) && "sale", type, type && feat].filter(Boolean);
   const path = `/${lang}/turkey/${parts.map((p) => `${p}/`).join("")}`;

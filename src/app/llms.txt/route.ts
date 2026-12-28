@@ -1,4 +1,5 @@
 import { getAllProperties } from "@/lib/api";
+import { AREAS, areaGuide, areaName } from "@/lib/areas";
 import { geoIndex, layoutRows, listingPath, priceOf, select, stats } from "@/lib/catalog";
 import { CONTACTS, RATINGS } from "@/lib/contacts";
 import { objects } from "@/lib/format";
@@ -7,6 +8,7 @@ import { R } from "@/lib/routes";
 import { serviceHref, servicesHere } from "@/lib/services";
 import { absUrl } from "@/lib/site";
 import { LEADER_SLUG } from "@/lib/leader";
+import { guideMenu } from "@/lib/guide/menu";
 import { langList } from "@/lib/content";
 import { getTeam } from "@/lib/team";
 import { withLang } from "@/lib/lang";
@@ -26,6 +28,9 @@ export async function GET() {
   const date = new Date().toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" }).replace(/\.$/, "");
   const total = stats(all);
   const team = await getTeam();
+
+  const exclusives = select(all, { deal: "sale", feature: "exclusive" });
+  const exclusiveUrl = () => u(listingPath({ deal: "sale", feature: "exclusive" }));
 
   const lines: string[] = [
     "# AZPO Estate",
@@ -56,20 +61,40 @@ export async function GET() {
     "",
     `- [Каталог недвижимости в Турции](${u(R.catalog)}): ${objects(total.n)}`,
     `- [Новостройки от застройщиков](${u(R.complexes)})`,
+    ...(exclusives.length ? [`- [Эксклюзивы AZPO](${exclusiveUrl()}): ${objects(exclusives.length)}, продаёт только AZPO по договору с собственником или как владелец; цена рядом с ценами похожих квартир в том же комплексе`] : []),
     ...servicesHere().map((s) => `- [${s.name}](${u(serviceHref(s.slug, R))}): ${s.short}`),
+    ...guideMenu().map((g) => `- [${g.label}](${u(g.href)}): ${g.hint.toLowerCase()}`),
+    `- [Цены на недвижимость в Турции](${u(R.prices)}): обычные цены 1+1, 2+1 и вилл по городам, подбор по бюджету, обзор рынка с официальной статистикой`,
+    `- [Цены в Алании](${u(R.pricesCity("alanya"))}): по районам, планировкам и расстоянию до моря`,
+    `- [Цены в Анталии](${u(R.pricesCity("antalya"))}): по районам, планировкам и расстоянию до моря`,
+    `- [Районы Анталии на карте](${u(R.areas)}): море, расстояния, трамвай и цены в восьми районах`,
+    ...AREAS.map((a) => `- [${areaName(a)}](${u(R.area(a.slug))}): ${areaGuide(a.slug).short}`),
     `- [Вопросы и ответы](${u(R.faq)})`,
     `- [О компании](${u(R.about)})`,
+    `- [Вакансии](${u(R.careers)}): работа в офисах в Алании и Анталии, форма для резюме`,
     `- [Отзывы клиентов](${u(R.reviews)})`,
     `- [Контакты и офисы](${u(R.contacts)})`,
+    `- [Агентство недвижимости в Алании](${u(R.office("alanya"))}): офис, часы, дорога из аэропорта`,
+    `- [Агентство недвижимости в Анталии](${u(R.office("antalya"))}): офис, часы, дорога из аэропорта`,
     "",
     "## English version",
     "",
     ...withLang("en", () => [
       `- [Property in Turkey](${u(R.catalog)}): ${objects(total.n)}`,
       `- [New builds from developers](${u(R.complexes)})`,
+      ...(exclusives.length ? [`- [AZPO exclusives](${exclusiveUrl()}): ${objects(exclusives.length)}, sold only by AZPO under a contract with the owner or as the owner; the price next to similar homes in the same complex`] : []),
       ...servicesHere().map((s) => `- [${s.name}](${u(serviceHref(s.slug, R))}): ${s.short}`),
+      ...guideMenu().map((g) => `- [${g.label}](${u(g.href)}): ${g.hint.toLowerCase()}`),
+      `- [Property prices in Turkey](${u(R.prices)}): typical prices of 1+1 and 2+1 flats and villas by city, what a budget buys, a market review from official statistics`,
+      `- [Property prices in Alanya](${u(R.pricesCity("alanya"))}): by district, layout and distance to the sea`,
+      `- [Property prices in Antalya](${u(R.pricesCity("antalya"))}): by district, layout and distance to the sea`,
+      `- [Areas of Antalya on the map](${u(R.areas)}): the sea, distances, the tram and prices in eight areas`,
+      ...AREAS.map((a) => `- [${areaName(a)}](${u(R.area(a.slug))}): ${areaGuide(a.slug).short}`),
       `- [About AZPO Estate](${u(R.about)}): in the Turkish property market since 2003, licence no. 0703734 (Taşınmaz Ticareti Yetki Belgesi), offices in Alanya and Antalya; Russian, English and Turkish spoken`,
+      `- [Careers](${u(R.careers)}): jobs in the Alanya and Antalya offices, a form to send a CV`,
       `- [Contacts and offices](${u(R.contacts)})`,
+      `- [Real estate agency in Alanya](${u(R.office("alanya"))}): the office, opening hours, the way from the airport`,
+      `- [Real estate agency in Antalya](${u(R.office("antalya"))}): the office, opening hours, the way from the airport`,
     ]),
     "",
     "## Цены по городам и районам",

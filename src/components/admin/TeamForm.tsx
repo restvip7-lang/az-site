@@ -8,7 +8,7 @@ import { useT } from "@/lib/admin/i18n/client";
 
 export interface TeamValues {
   id?: number; name: string; name_en: string; role: string; role_en: string; photo: string; langs: string[]; phone: string;
-  on_site: boolean; on_home: boolean; in_form: boolean;
+  on_site: boolean; on_home: boolean; in_form: boolean; office: string;
 }
 
 // Language names for the Turkish admin; Russian and English ones come with the list itself.
@@ -66,6 +66,16 @@ export default function TeamForm({ action, values, lang }: { action: (s: FormSta
           <div className="max-w-xs"><PhoneInput id="team-phone" name="phone" value={phone} onValue={setPhone} lang={lang} home="90" plain className="adm-input" /></div>
           <span className="adm-hint">{t("Номер с кодом страны. Пусто — номера на сайте не будет.")}</span>
         </div>
+        <label className="sm:col-span-2">
+          <span className="adm-label">{t("Офис")}</span>
+          <select name="office" defaultValue={values.office} className="adm-input max-w-xs">
+            <option value="">{t("Не указан")}</option>
+            <option value="alanya">{t("Алания")}</option>
+            <option value="antalya">{t("Анталия")}</option>
+            <option value="both">{t("Оба офиса")}</option>
+          </select>
+          <span className="adm-hint">{t("Человек появится на странице этого офиса.")}</span>
+        </label>
       </div>
       <div className="space-y-6">
         <div className="adm-card">

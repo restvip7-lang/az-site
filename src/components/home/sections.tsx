@@ -92,9 +92,10 @@ export function AreaPrices({ cities, areas, compareHref }: { cities: { href: str
           </li>
         ))}
       </ul>
-      {compareHref && (
-        <p className="mt-5 text-center text-sm"><Link href={compareHref} className="font-bold text-brand-500 underline decoration-brand-500/30 decoration-2 underline-offset-4 hover:decoration-brand-500">{tr("Сравнить районы Алании: море, инфраструктура, цены", "Compare the areas of Alanya: sea, facilities, prices")}</Link></p>
-      )}
+      <p className="mt-5 flex flex-wrap justify-center gap-x-8 gap-y-3 text-center text-sm font-bold text-brand-500 [&_a]:underline [&_a]:decoration-brand-500/30 [&_a]:decoration-2 [&_a]:underline-offset-4 [&_a:hover]:decoration-brand-500">
+        {compareHref && <Link href={compareHref}>{tr("Сравнить районы Алании", "Compare the areas of Alanya")}</Link>}
+        <Link href={R.areas}>{tr("Сравнить районы Анталии на карте", "Compare the areas of Antalya on the map")}</Link>
+      </p>
     </>
   );
 }

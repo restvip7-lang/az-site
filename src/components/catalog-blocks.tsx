@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { Crumb, LayoutRow, LinkItem, SeoBlock } from "@/lib/catalog";
 import { formatPrice, objects } from "@/lib/format";
 import { JsonLd, absUrl } from "@/lib/site";
 import { isEn, tr } from "@/lib/lang";
 import type { Source } from "@/lib/legal";
+import Collapsible from "./Collapsible";
 
 /** Breadcrumbs: visible <nav><ol> plus BreadcrumbList markup. The last item is the current page. */
 export function Breadcrumbs({ items, current }: { items: Crumb[]; current?: string }) {
@@ -95,13 +97,17 @@ export function GeoCards({ title, items, images }: { title?: string; items: Link
 
 export function SeoText({ blocks }: { blocks: SeoBlock[] }) {
   return (
-    <section aria-label={tr("О подборке", "About this selection")} className="mt-16 grid gap-8 rounded-[40px] bg-white p-6 sm:p-10 lg:grid-cols-2">
-      {blocks.map((b) => (
-        <div key={b.h}>
-          <h2 className="text-balance text-xl font-bold tracking-tight text-ink sm:text-2xl">{b.h}</h2>
-          {b.p.map((t, i) => <p key={i} className="mt-3 text-pretty leading-relaxed text-ink/80">{t}</p>)}
+    <section aria-label={tr("О подборке", "About this selection")} className="mt-16 rounded-[40px] bg-white p-6 sm:p-10">
+      <Collapsible folded height={300} more={tr("Читать полностью", "Read more")}>
+        <div className="grid gap-8 lg:grid-cols-2">
+          {blocks.map((b) => (
+            <div key={b.h}>
+              <h2 className="text-balance text-xl font-bold tracking-tight text-ink sm:text-2xl">{b.h}</h2>
+              {b.p.map((t, i) => <p key={i} className="mt-3 text-pretty leading-relaxed text-ink/80">{t}</p>)}
+            </div>
+          ))}
         </div>
-      ))}
+      </Collapsible>
     </section>
   );
 }
@@ -134,7 +140,7 @@ export const faqLd = (items: QA[]) => ({
 export function Faq({ items, title = tr("Частые вопросы", "Frequently asked questions") }: { items: QA[]; title?: string }) {
   if (!items.length) return null;
   return (
-    <section aria-labelledby="faq-h" className="mt-16">
+    <section id="faq" aria-labelledby="faq-h" className="mt-16 scroll-mt-28">
       <h2 id="faq-h" className="mb-6 text-balance text-2xl font-bold tracking-tight text-ink sm:text-4xl">{title}</h2>
       <FaqList items={items} />
       <JsonLd data={faqLd(items)} />
@@ -142,12 +148,57 @@ export function Faq({ items, title = tr("Частые вопросы", "Frequent
   );
 }
 
-/** When the legal rules on a page were checked and the official sources they come from (lib/legal). */
-export function RulesSources({ sources, checked, className = "mt-8" }: { sources: Source[]; checked: string; className?: string }) {
+/**
+ * A table in words. Without `head` it is a list of names and values; `sums` keeps the values on one line at the right edge.
+ * With three columns or more it turns into blocks with labelled lines on a phone.
+ */
+export function InfoTable({ id, title, head, rows, total, note, sums = false, className = "" }: { id?: string; title?: string; head?: string[]; rows: ReactNode[][]; total?: ReactNode[]; note?: ReactNode; sums?: boolean; className?: string }) {
+  const wide = !!head && head.length > 2;
+  const value = sums ? "whitespace-nowrap text-right font-bold text-ink" : "text-ink/80";
+  return (
+    <section id={id} aria-labelledby={title && `${id}-h`} className={`scroll-mt-28 ${className}`}>
+      {title && <h2 id={`${id}-h`} className="mb-4 text-balance text-xl font-bold tracking-tight text-ink sm:text-2xl">{title}</h2>}
+      <div className="overflow-hidden rounded-[20px] bg-white ring-1 ring-brand-500/8">
+        <table className={`w-full text-left text-[15px] leading-snug ${wide ? "max-sm:block" : ""}`}>
+          {head && (
+            <thead className={`bg-sand text-xs uppercase tracking-wider text-brand-700 ${wide ? "max-sm:sr-only" : ""}`}>
+              <tr>{head.map((h, i) => (h ? <th key={h} scope="col" className="px-4 py-3 sm:px-5">{h}</th> : <td key={i} />))}</tr>
+            </thead>
+          )}
+          <tbody className={`tabular-nums ${wide ? "max-sm:block" : ""}`}>
+            {rows.map(([name, ...cells], i) => (
+              <tr key={i} className={`border-t border-slate-100 first:border-t-0 ${wide ? "max-sm:block max-sm:py-3.5" : ""}`}>
+                <th scope="row" className={`px-4 py-3.5 align-top font-bold text-ink sm:px-5 ${sums ? "" : "w-[34%]"} ${wide ? "max-sm:block max-sm:w-auto max-sm:pb-1.5 max-sm:pt-0" : ""}`}>{name}</th>
+                {cells.map((c, k) => (
+                  <td key={k} className={`px-4 py-3.5 align-top sm:px-5 ${value} ${wide ? "max-sm:flex max-sm:gap-3 max-sm:py-1" : ""}`}>
+                    {wide && <span aria-hidden className="w-[42%] shrink-0 text-sm text-ink/60 sm:hidden">{head[k + 1]}</span>}
+                    <span>{c}</span>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+          {total && (
+            <tfoot className="bg-sand font-bold text-ink">
+              <tr>{total.map((c, i) => (i ? <td key={i} className={`px-4 py-4 tabular-nums sm:px-5 ${value}`}>{c}</td> : <th key={i} scope="row" className="px-4 py-4 sm:px-5">{c}</th>))}</tr>
+            </tfoot>
+          )}
+        </table>
+      </div>
+      {note && <p className="mt-2.5 text-pretty text-sm leading-relaxed text-slate-600">{note}</p>}
+    </section>
+  );
+}
+
+/** When the legal rules (or the market statistics) on a page were checked and the official sources they come from. */
+export function RulesSources({ sources, checked, kind = "rules", className = "mt-8" }: { sources: Source[]; checked: string; kind?: "rules" | "market"; className?: string }) {
+  const [title, text] = kind === "rules"
+    ? [tr(`Правила проверены: ${checked}`, `Rules checked: ${checked}`), tr("Правила меняются, поэтому перед вашей сделкой мы сверяем их ещё раз. Источники:", "Rules change, so we check them again before your purchase. Sources:")]
+    : [tr(`Статистика рынка проверена: ${checked}`, `Market statistics checked: ${checked}`), tr("Цены по городам и районам считаются по каталогу AZPO и меняются вместе с ним. Источники обзора рынка:", "Prices by city and district are counted from the AZPO catalogue and change with it. Sources of the market review:")];
   return (
     <aside className={`rounded-[20px] bg-white p-5 text-sm leading-relaxed text-ink/75 ring-1 ring-brand-500/8 sm:p-6 ${className}`}>
-      <p className="font-bold text-ink">{tr(`Правила проверены: ${checked}`, `Rules checked: ${checked}`)}</p>
-      <p className="mt-1">{tr("Правила меняются, поэтому юрист AZPO сверяет их ещё раз перед вашей сделкой. Источники:", "Rules change, so an AZPO lawyer checks them again before your purchase. Sources:")}</p>
+      <p className="font-bold text-ink">{title}</p>
+      <p className="mt-1">{text}</p>
       <ul className="mt-2 grid gap-1.5">
         {sources.map((s) => (
           <li key={s.name} className="flex gap-2">
@@ -165,7 +216,7 @@ export function LayoutPrices({ rows, title }: { rows: LayoutRow[]; title: string
   const loc = isEn() ? "en-GB" : "ru-RU";
   const eur = (n: number) => (isEn() ? `€${n.toLocaleString("en-GB")}` : `${n.toLocaleString("ru-RU")} €`);
   return (
-    <section aria-labelledby="layouts-h" className="mt-10">
+    <section id="layouts" aria-labelledby="layouts-h" className="mt-10 scroll-mt-28">
       <h2 id="layouts-h" className="mb-4 text-balance text-xl font-bold tracking-tight text-ink sm:text-2xl">{title}</h2>
       <div className="overflow-x-auto rounded-[20px] bg-white ring-1 ring-brand-500/8">
         <table className="w-full min-w-[520px] text-left text-sm">
@@ -220,7 +271,7 @@ export function PriceStats({ rows, title }: { rows: { label: string; n: number; 
                 <th scope="row" className="px-5 py-3 font-bold text-ink">{r.label}</th>
                 <td className="px-5 py-3">{r.n}</td>
                 <td className="px-5 py-3">{r.from}</td>
-                <td className="px-5 py-3">{r.avgM2 ? `≈ ${r.avgM2.toLocaleString(isEn() ? "en-GB" : "ru-RU")} €` : "—"}</td>
+                <td className="px-5 py-3">{r.avgM2 ? (isEn() ? `≈ €${r.avgM2.toLocaleString("en-GB")}` : `≈ ${r.avgM2.toLocaleString("ru-RU")} €`) : "—"}</td>
               </tr>
             ))}
           </tbody>

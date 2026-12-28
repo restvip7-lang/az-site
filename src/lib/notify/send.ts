@@ -7,6 +7,8 @@ import { db } from "@/lib/db";
 import { getSecret } from "@/lib/admin/secrets";
 import { notifySettings } from "@/lib/admin/settings";
 import type { Card } from "@/lib/lead-card";
+import { JOBS_EMAIL } from "@/lib/careers";
+import { CONTACTS } from "@/lib/contacts";
 import { sendCard, sendTelegram, type SentCard } from "./telegram";
 import { EVENTS, isEmail, type NotifyEvent, type NotifySettings, type Recipient } from "./types";
 
@@ -65,7 +67,10 @@ export async function checkMail(): Promise<Sent> {
   return t.ok ? { ok: true } : t;
 }
 
-async function sendEmail(mail: NotifySettings["mail"], to: string, subject: string, text: string): Promise<Sent> {
+/** html: the text is a page; unsubscribe: the address behind the mail program's own «Отписаться». */
+interface Extra { html?: boolean; replyTo?: string; unsubscribe?: string }
+
+async function sendEmail(mail: NotifySettings["mail"], to: string, subject: string, text: string, extra: Extra = {}): Promise<Sent> {
   const { tenant, clientId, from } = mailConfig(mail);
   const secret = await getSecret("m365_secret");
   if (!tenant || !clientId || !from || !secret) return { ok: false, error: "Почта не настроена: блок «Почта» на странице уведомлений." };
@@ -76,7 +81,14 @@ async function sendEmail(mail: NotifySettings["mail"], to: string, subject: stri
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${t.token}` },
       body: JSON.stringify({
-        message: { subject: subject.slice(0, 200), body: { contentType: "Text", content: text }, toRecipients: [{ emailAddress: { address: to } }] },
+        message: {
+          subject: subject.slice(0, 200),
+          body: { contentType: extra.html ? "HTML" : "Text", content: text },
+          toRecipients: [{ emailAddress: { address: to } }],
+          ...(extra.replyTo && { replyTo: [{ emailAddress: { address: extra.replyTo } }] }),
+          // The List-Unsubscribe header: Graph takes only x-… names as headers, this one goes as a property.
+          ...(extra.unsubscribe && { singleValueExtendedProperties: [{ id: "String 0x1045", value: `<${extra.unsubscribe}>` }] }),
+        },
         saveToSentItems: false,
       }),
       signal: AbortSignal.timeout(15_000),
@@ -89,6 +101,12 @@ async function sendEmail(mail: NotifySettings["mail"], to: string, subject: stri
   }
 }
 
+/** A letter to a visitor who asked for it (not to staff): answers go to the company's mailbox. */
+export async function sendMail(m: { to: string; subject: string; html: string; unsubscribe?: string }): Promise<Sent> {
+  const s = await notifySettings();
+  return sendEmail(s.mail, m.to, m.subject, m.html, { html: true, replyTo: CONTACTS.email, unsubscribe: m.unsubscribe });
+}
+
 async function log(event: string, r: Pick<Recipient, "channel" | "address">, sent: Sent) {
   try {
     const sql = await db();
@@ -99,18 +117,26 @@ async function log(event: string, r: Pick<Recipient, "channel" | "address">, sen
   }
 }
 
-async function deliver(s: NotifySettings, token: string | null, r: Pick<Recipient, "channel" | "address">, subject: string, text: string, card?: Card): Promise<Sent> {
+/** What Telegram gets instead of the text: a card, or a shorter text without personal data. */
+interface ForTelegram { card?: Card; short?: string }
+
+async function deliver(s: NotifySettings, token: string | null, r: Pick<Recipient, "channel" | "address">, subject: string, text: string, tg: ForTelegram = {}): Promise<Sent> {
   if (r.channel === "telegram") {
     if (!token) return { ok: false, error: "Нет токена Telegram-бота: блок «Telegram-бот» на странице уведомлений." };
-    if (card) return sendCard(token, r.address, card);
-    return sendTelegram(token, r.address, `${subject}\n\n${text}`);
+    if (tg.card) return sendCard(token, r.address, tg.card);
+    return sendTelegram(token, r.address, `${subject}\n\n${tg.short ?? text}`);
   }
   return sendEmail(s.mail, r.address, subject, text);
 }
 
-/** Who gets this event: the recipients ticked for it, or, while none are set up, the hosting's lead chat and mailboxes. */
+/**
+ * Who gets this event: the recipients ticked for it, or, while none are set up, the hosting's lead chat and mailboxes.
+ * Applications for a job with nobody ticked go to the company's mailbox for them, never to a chat by themselves.
+ */
 export function recipientsFor(s: NotifySettings, event: NotifyEvent): Pick<Recipient, "channel" | "address">[] {
-  if (s.recipients.length || event !== "lead") return s.recipients.filter((r) => r.on && r.events.includes(event));
+  const ticked = s.recipients.filter((r) => r.on && r.events.includes(event));
+  if (event === "job" && !ticked.length) return [{ channel: "email", address: JOBS_EMAIL }];
+  if (s.recipients.length || event !== "lead") return ticked;
   const chat = process.env.TELEGRAM_CHAT_ID?.trim();
   const mails = (process.env.LEAD_MAIL_TO ?? "").split(/[\s,;]+/).filter(isEmail);
   return [
@@ -119,8 +145,8 @@ export function recipientsFor(s: NotifySettings, event: NotifyEvent): Pick<Recip
   ];
 }
 
-/** Sends one event to everyone who gets it. card: how it looks in Telegram, when it is more than text. Returns how many got it. */
-export async function notify(event: NotifyEvent, subject: string, text: string, card?: Card): Promise<{ sent: number; failed: number; cards: SentCard[] }> {
+/** Sends one event to everyone who gets it. tg: what Telegram gets, when it is not the same text. Returns how many got it. */
+export async function notify(event: NotifyEvent, subject: string, text: string, tg?: ForTelegram): Promise<{ sent: number; failed: number; cards: SentCard[] }> {
   try {
     const s = await notifySettings();
     const to = recipientsFor(s, event);
@@ -128,7 +154,7 @@ export async function notify(event: NotifyEvent, subject: string, text: string, 
     const token = to.some((r) => r.channel === "telegram") ? await getSecret("telegram_token") : null;
     const results = await Promise.all(
       to.map(async (r) => {
-        const sent = await deliver(s, token, r, subject, text, card);
+        const sent = await deliver(s, token, r, subject, text, tg);
         await log(event, r, sent);
         return sent;
       }),

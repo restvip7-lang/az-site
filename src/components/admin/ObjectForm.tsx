@@ -7,6 +7,7 @@ import {
   withExtras, type DistanceKey, type FormState,
 } from "@/lib/admin/forms";
 import { ActionForm, PhotoField, Submit } from "./AdminUI";
+import ExclusiveCard, { type ExclusiveValues } from "./ExclusiveCard";
 import ObjectAi from "./ObjectAi";
 import { useT } from "@/lib/admin/i18n/client";
 
@@ -34,6 +35,7 @@ export interface ObjectValues {
   year: string;
   furnished: boolean;
   installments: string;
+  aidat: string;
   price: string;
   price_max: string;
   currency: "EUR" | "USD";
@@ -48,6 +50,7 @@ export interface ObjectValues {
   title_en: string;
   description_en: string;
   photos: string[];
+  ex: ExclusiveValues;
 }
 
 export interface ObjectOptions {
@@ -176,12 +179,15 @@ export default function ObjectForm({ action, values, options }: { action: (s: Fo
           <Chips legend={t("Планировки")} name="layouts" vocab={OBJECT_LAYOUTS} values={values.layouts} hint={t("Спальни + гостиные: 2+1 — две спальни и гостиная, 1+0 — студия. У новостройки отметьте все планировки комплекса.")} />
         </section>
 
+        <ExclusiveCard values={values.ex} project={isProject} />
+
         <section className="adm-card space-y-5">
           <h2 className="adm-h2">{t("Дом и условия")}</h2>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             {(!isProject || values.floor) && <Num name="floor" label={t("Этаж")} value={values.floor} />}
             <Num name="floors" label={t("Этажей в доме")} value={values.floors} />
             <Num name="year" label={t("Год постройки или сдачи")} value={values.year} placeholder="2026" />
+            <Num name="aidat" label={t("Айдат в месяц, ₺")} value={values.aidat} placeholder="3000" />
             <label className="col-span-2 sm:col-span-3">
               <span className="adm-label">{t("Рассрочка")}</span>
               <input name="installments" defaultValue={values.installments} placeholder={t("До 24 месяцев, первый взнос 50%")} className="adm-input" />
@@ -226,7 +232,7 @@ export default function ObjectForm({ action, values, options }: { action: (s: Fo
           <label className="block">
             <span className="adm-label">{t("Ссылка на карту")}</span>
             <input name="map_url" type="url" defaultValue={values.map_url} placeholder="https://maps.app.goo.gl/…" className="adm-input" />
-            <span className="adm-hint">{t("Google или Яндекс Карты: на странице объекта будет кнопка «Район на карте».")}</span>
+            <span className="adm-hint">{t("Google или Яндекс Карты. Карта с этой точкой появится на странице объекта в течение нескольких минут.")}</span>
           </label>
         </section>
 

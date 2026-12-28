@@ -7,24 +7,34 @@ import {
   listingPath, metaDescription, metaTitle, neighbourHubs, otherTypes, parseSegments, phrase, popular, priceOf, refine,
   sameElsewhere, select, seoText, stats, type GeoIndex, type Query,
 } from "@/lib/catalog";
+import { cityCtx, cityPage, countryKind, type CountryKind, type PriceTables } from "@/lib/city-pages";
 import { cityName, districtName } from "@/lib/geo";
 import { OG_LOCALE, alternates } from "@/lib/i18n";
 import { curLang, isEn, setLang, tr } from "@/lib/lang";
+import { landingOg, objectOg } from "@/lib/og-default";
 import { objectName } from "@/lib/paths";
 import { R } from "@/lib/routes";
 import { INDEXABLE, JsonLd, absUrl } from "@/lib/site";
 import { publishedArticles, type ArticleRow } from "@/lib/admin/articles";
 import { redirectFor, seoFor, withSeo, type SeoRow } from "@/lib/admin/seo";
+import ExclusiveHero from "@/components/ExclusiveHero";
+import ExclusiveSoon from "@/components/ExclusiveSoon";
 import ConsultCard, { type Expert } from "@/components/ConsultCard";
 import { formExperts } from "@/lib/team";
 import CatalogHeader, { DEST_IMG } from "@/components/CatalogHeader";
 import CatalogListing, { type Nav } from "@/components/CatalogListing";
 import LeadForm from "@/components/LeadForm";
-import { getRubRates } from "@/lib/fx";
+import { getRubRates, type RubRates } from "@/lib/fx";
+import { perEur } from "@/lib/guide";
 import ObjectPage, { objectH1 } from "@/components/ObjectPage";
+import { AreaTeaser } from "@/components/area-page";
+import { PriceTeaser } from "@/components/prices-page";
+import { isPriceCity } from "@/lib/prices/slugs";
 import { GuideTeaser } from "@/components/blog";
+import { areaFor } from "@/lib/areas";
 import { blogPath } from "@/lib/blog";
 import { landingOf, type Landing } from "@/lib/landings";
+import { AreaPrices, CityText, EntryPrices, HousePrices, PageJumps, RubPrices, type AreaKind } from "@/components/city-page";
 import { Breadcrumbs, Faq, GeoCards, LayoutPrices, LinkBlock, PriceStats, SeoText } from "@/components/catalog-blocks";
 
 // Landing pages and cards are regenerated in the background every 10 minutes (ISR);
@@ -86,7 +96,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       alternates: alternates(path, d.hasEn ? ["ru", "en"] : ["ru"]),
       robots: robots(!isEn() || d.hasEn),
       // A sold object has no price picture: the site's default image is used.
-      openGraph: { type: "website", siteName: "AZPO Estate", locale: OG_LOCALE[curLang()], title, description: desc, url: path, ...(d.sold ? {} : { images: [{ url: `/api/og/${p.id}.jpg`, width: 1200, height: 630, alt: base }] }) },
+      openGraph: { type: "website", siteName: "AZPO Estate", locale: OG_LOCALE[curLang()], title, description: desc, url: path, ...(d.sold ? {} : { images: [objectOg(p.id, curLang(), base)] }) },
     }, await seoFor(path));
   }
 
@@ -104,7 +114,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     robots: robots(indexableQuery(all, q)),
     openGraph: {
       type: "website", siteName: "AZPO Estate", locale: OG_LOCALE[curLang()], title, description, url: path,
-      images: [{ url: `/api/og/landing.jpg?p=${encodeURIComponent(listingPath({ ...q, page: 1 }))}`, width: 1200, height: 630, alt: h1(q, geo) }],
+      images: [landingOg(listingPath({ ...q, page: 1 }), h1(q, geo))],
     },
   }, await seoFor(path));
 }
@@ -131,7 +141,7 @@ export default async function Catalog({ params }: Props) {
       if (gone) permanentRedirect(placeOf(gone, geo));
       return missing(seg);
     }
-    const listed = all.find((x) => x.id === parsed.id);
+    const listed = all.find((x) => x.id === d.property.id);
     // Not in the catalogue and not sold: a draft or an object that is not there any more.
     if (!listed && !d.sold) return missing(seg);
     // Sold long ago (spec 3.3: 60–90 days): the page has done its job, the URL leads to the district.
@@ -141,7 +151,7 @@ export default async function Catalog({ params }: Props) {
     const canonical = cardPath(p);
     const asked = `${R.catalog}${(seg ?? []).join("/")}/`;
     if (decodeURIComponent(asked) !== canonical) permanentRedirect(canonical);
-    return <ObjectPage d={{ ...d, property: p }} all={all} geo={geo} rates={await getRubRates()} experts={await formExperts(isEn())} />;
+    return <ObjectPage d={{ ...d, property: p }} all={all} geo={geo} rates={await getRubRates()} tryPerEur={(await perEur()).rates.TRY} experts={await formExperts(isEn())} />;
   }
 
   const q = parsed.q;
@@ -149,11 +159,27 @@ export default async function Catalog({ params }: Props) {
   const guide = q.district && q.page === 1 && !isEn()
     ? (await publishedArticles()).find((a) => a.category === "area-guides" && a.geo === `${q.city}/${q.district}`) ?? null
     : null;
-  return <Listing q={q} all={all} geo={geo} seo={await seoFor(listingPath(q))} guide={guide} experts={await formExperts(isEn())} />;
+  // Roubles and tenge are shown on the Russian pages of the whole country only.
+  const rub = countryKind(q) && !isEn() ? await getRubRates() : null;
+  // The exclusives page opens with the most telling price comparison of its own list.
+  const best = q.feature === "exclusive" && q.page === 1 ? select(all, q).filter((p) => p.saving).sort((a, b) => b.saving! - a.saving!)[0] : undefined;
+  const info = best && (await getPropertyDetails(best.id));
+  return <Listing best={info && { p: best, complex: info.complex, market: info.market.map((m) => m.price) }} q={q} all={all} geo={geo} seo={await seoFor(listingPath(q))} guide={guide} experts={await formExperts(isEn())} rub={rub} />;
 }
 
-function Listing({ q, all, geo, seo, guide, experts }: { q: Query; all: Property[]; geo: GeoIndex; seo: SeoRow | null; guide: ArticleRow | null; experts: Expert[] }) {
+/** Headings of the price tables on the pages of the whole country. */
+const AREA_TITLES: Record<CountryKind, [ru: string, en: string]> = {
+  home: ["Цены на недвижимость", "Property prices"],
+  apartments: ["Цены на квартиры", "Apartment prices"],
+  houses: ["Цены на дома и виллы", "Villa and house prices"],
+  complexes: ["Цены в новостройках", "New development prices"],
+  new: ["Цены на новые квартиры", "New-build prices"],
+  developer: ["Цены от застройщиков", "Developer prices"],
+};
+
+function Listing({ best, q, all, geo, seo, guide, experts, rub }: { best?: { p: Property; complex: string | null; market: number[] } | null; q: Query; rub: RubRates | null; all: Property[]; geo: GeoIndex; seo: SeoRow | null; guide: ArticleRow | null; experts: Expert[] }) {
   const k = kindOf(q);
+  const area = q.page === 1 ? areaFor(q) : null;
   const items = select(all, q);
   const st = stats(items);
   const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
@@ -172,7 +198,7 @@ function Listing({ q, all, geo, seo, guide, experts }: { q: Query; all: Property
     types: TYPES.filter((t) => all.some((p) => p.types.includes(t.api))).map((t) => ({ value: t.slug, label: t.name, href: listingPath({ city: q.city, district: q.district, deal: "sale", type: t.slug, feature: t.residential && !(q.feature && FEATURE_BY_SLUG[q.feature].onlyTypeless) ? q.feature : undefined }) })),
     features: q.complexes ? [] : q.type
       ? TYPED_FEATURES.map((f) => ({ value: f.slug, label: f.label, href: listingPath({ city: q.city, district: q.district, deal: "sale", type: q.type, feature: f.slug }) }))
-      : TYPELESS_FEATURES.map((f) => ({ value: f.slug, label: f.label, href: listingPath({ city: q.city, district: q.district, deal: "sale", feature: f.slug }) })),
+      : TYPELESS_FEATURES.filter((f) => !f.onlyTypeless || f.slug === q.feature || all.some(f.test)).map((f) => ({ value: f.slug, label: f.label, href: listingPath({ city: q.city, district: q.district, deal: "sale", feature: f.slug }) })),
     current: { city: q.city, district: q.district, type: q.type, feature: q.feature },
     reset: listingPath({ city: q.city, district: q.district, deal: q.deal }),
   };
@@ -195,7 +221,19 @@ function Listing({ q, all, geo, seo, guide, experts }: { q: Query; all: Property
       }).filter((r) => r.n > 0)
     : [];
   // City and district pages: apartment prices by layout (table + the first lines of the page).
-  const layouts = isHub(k) && q.city ? layoutRows(items) : [];
+  // Alanya, Antalya, Mersin and the main pages of the whole country have texts, questions and price tables of their own.
+  const own = items.length ? cityPage(q) : null;
+  const ctx = own && cityCtx(all, items, q, geo, rub);
+  const has = (t: PriceTables) => !!own && (own.tables ?? (q.city ? ["layouts", "entry"] : [])).includes(t);
+  const layouts = (isHub(k) && q.city) || has("layouts") ? layoutRows(items) : [];
+  const entry = ctx && has("entry") && !layouts.length && ctx.entry.length > 1 ? ctx.entry : [];
+  const houses = ctx && has("houses") && ctx.houses.length > 1 ? ctx.houses : [];
+  const inRub = !rub || !has("rub") ? []
+    : houses.length ? houses.map((h) => ({ name: `Дом ${h.layout}${h.layout === "5+1" ? " и больше" : ""}`, eur: h.median }))
+    : layouts.slice(0, 4).map((l) => ({ name: `Квартира ${l.layout}`, eur: l.median }));
+  const country = countryKind(q);
+  const areaKind: AreaKind = isHub(k) ? "all" : country === "houses" ? "houses" : country === "complexes" || country === "developer" ? "projects" : "flats";
+  const what = AREA_TITLES[country ?? "apartments"];
 
   const itemListLd = {
     "@context": "https://schema.org",
@@ -207,16 +245,30 @@ function Listing({ q, all, geo, seo, guide, experts }: { q: Query; all: Property
 
   const parent = crumbs(q, geo).slice(-2)[0];
   const landing = landingOf(q);
+  // No exclusives yet: instead of an empty list, how they get here and the newest objects of the catalogue.
+  const soon = q.feature === "exclusive" && !items.length ? newest(all.filter((p) => !q.city || p.city === q.city)).map((p) => toCard(p, 1)) : null;
   const faqItems = landing
     ? [...landing.faq, ...faq(q, st, geo).filter((i) => !landing.skip?.test(i.q))].slice(0, 8)
-    : faq(q, st, geo);
+    : own && ctx ? own.faq(ctx) : faq(q, st, geo);
+  const jumps: [string, string][] = own && ctx && q.page === 1
+    ? [
+        ...(ctx.areas.length > 1 ? [["districts", q.city ? tr("Цены по районам", "Prices by district") : tr("Цены по городам", "Prices by city")] as [string, string]] : []),
+        ...(layouts.length || entry.length || houses.length ? [["layouts", houses.length ? tr("Цены по числу спален", "Prices by bedrooms") : tr("Цены по планировкам", "Prices by layout")] as [string, string]] : []),
+        ...(inRub.length ? [["rub", "Цены в рублях"] as [string, string]] : []),
+        ["about", own.about],
+        ["faq", tr("Вопросы и ответы", "Questions and answers")],
+      ]
+    : [];
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 pb-10 pt-5 sm:px-6">
       <Breadcrumbs items={crumbs(q, geo)} current={q.page > 1 ? tr(`Страница ${q.page}`, `Page ${q.page}`) : undefined} />
       <JsonLd data={itemListLd} />
-      <CatalogHeader title={seo?.h1 ?? h1(q, geo)} sub={seo?.intro ?? lead(q, st, geo, layouts)} img={img} eyebrow={q.page > 1 ? tr(`Страница ${q.page} из ${pages}`, `Page ${q.page} of ${pages}`) : tr("Каталог AZPO", "AZPO catalogue")} />
-      {landing && q.page === 1 && <LandingTerms l={landing} />}
+      <CatalogHeader title={seo?.h1 ?? h1(q, geo)} sub={seo?.intro ?? (own?.lead && ctx ? own.lead(ctx) : lead(q, st, geo, layouts))} img={img} eyebrow={q.page > 1 ? tr(`Страница ${q.page} из ${pages}`, `Page ${q.page} of ${pages}`) : tr("Каталог AZPO", "AZPO catalogue")} />
+      {landing && q.page === 1 && (q.feature === "exclusive"
+        ? <ExclusiveHero l={landing} best={best?.p} complex={best?.complex} market={best?.market} />
+        : <LandingTerms l={landing} />)}
+      {jumps.length > 0 && <PageJumps items={jumps} />}
       {children.length > 0 && <GeoCards title={q.city ? tr(`Районы: ${cityName(q.city)}`, `Districts of ${cityName(q.city)}`) : tr("Города", "Cities")} items={children} images={childImages} />}
       {k === "city" && q.city === "alanya" && q.page === 1 && !isEn() && (
         <p className="-mt-6 mb-10">
@@ -225,26 +277,40 @@ function Listing({ q, all, geo, seo, guide, experts }: { q: Query; all: Property
           </Link>
         </p>
       )}
+      {k === "city" && q.city === "antalya" && q.page === 1 && (
+        <p className="-mt-6 mb-10">
+          <Link href={R.areas} className="text-sm font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 transition-colors duration-150 hover:decoration-brand-500">
+            {tr("Районы Анталии на карте: море, расстояния и цены →", "Areas of Antalya on the map: the sea, distances and prices →")}
+          </Link>
+        </p>
+      )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
-        <CatalogListing key={basePath} initial={pageItems} total={items.length} page={q.page} pages={pages} basePath={basePath} nav={nav} complexes={!!q.complexes} />
+      {soon ? <ExclusiveSoon others={soon} /> : <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
+        <CatalogListing key={basePath} initial={pageItems} total={items.length} page={q.page} pages={pages} basePath={basePath} nav={nav} complexes={!!q.complexes} exclusives={items.some((p) => p.exclusive)} />
         <div className="hidden lg:block"><ConsultCard experts={experts} context={h1(q, geo)} /></div>
-      </div>
+      </div>}
 
-      {!items.length && parent && (
+      {!items.length && !soon && parent && (
         <p className="mt-6"><Link href={parent.href} className="btn btn-ghost">{tr("Смотреть", "See")}: {parent.name}</Link></p>
       )}
 
       {isHub(k) ? (
         <LinkBlock id="popular-h" title={tr(`Популярное ${g.in}`, `Popular ${g.in}`)} items={popular(all, q, geo)} />
       ) : (
-        <LinkBlock id="refine-h" title={tr("Уточнить запрос", "Refine your search")} items={refine(all, q)} />
+        <LinkBlock id="refine-h" title={q.feature === "exclusive" ? tr("Другие подборки", "Other selections") : tr("Уточнить запрос", "Refine your search")} items={refine(all, q)} />
       )}
 
       {guide && <GuideTeaser a={guide} />}
-      {q.page === 1 && <SeoText blocks={seoText(q, items, st, geo)} />}
+      {area && <AreaTeaser a={area} />}
+      {q.page === 1 && !own && <SeoText blocks={landing?.text ?? seoText(q, items, st, geo)} />}
+      {q.page === 1 && ctx && <AreaPrices cities={!q.city} kind={areaKind} title={q.city ? isHub(k) ? tr(`Цены по районам: ${cityName(q.city)}`, `Prices by district: ${cityName(q.city)}`) : tr(`Цены на квартиры ${g.in} по районам`, `Apartment prices ${g.in} by district`) : tr(`${what[0]} по городам Турции`, `${what[1]} by city in Turkey`)} rows={ctx.areas} />}
       {q.page === 1 && isHub(k) && <PriceStats title={tr(`Цены на недвижимость ${g.in}`, `Property prices ${g.in}`)} rows={typeRows} />}
-      {q.page === 1 && layouts.length > 0 && <LayoutPrices title={tr(`Цены на квартиры ${g.in} по планировкам`, `Apartment prices ${g.in} by layout`)} rows={layouts} />}
+      {q.page === 1 && layouts.length > 0 && <LayoutPrices title={country ? tr(`${what[0]} по планировкам`, `${what[1]} by layout`) : tr(`Цены на квартиры ${g.in} по планировкам`, `Apartment prices ${g.in} by layout`)} rows={layouts} />}
+      {q.page === 1 && entry.length > 0 && <EntryPrices title={country ? tr(`${what[0]} по планировкам`, `${what[1]} by layout`) : tr(`Цены на квартиры ${g.in} по планировкам`, `Apartment prices ${g.in} by layout`)} rows={entry} />}
+      {q.page === 1 && houses.length > 0 && <HousePrices title={tr(`${what[0]} по числу спален`, `${what[1]} by bedrooms`)} rows={houses} />}
+      {q.page === 1 && rub && inRub.length > 0 && <RubPrices title={`${what[0]} в рублях и тенге`} rows={inRub} rates={rub} />}
+      {q.page === 1 && ctx && (!q.city || isPriceCity(q.city)) && <PriceTeaser slug={q.city && isPriceCity(q.city) ? q.city : ""} />}
+      {q.page === 1 && own && ctx && <CityText title={own.about} parts={own.parts(ctx)} />}
       {q.page === 1 && <Faq items={faqItems} />}
 
       <LinkBlock id="neighbours-h" title={tr("Соседние районы", "Neighbouring districts")} items={neighbourHubs(all, q, geo)} />
@@ -281,6 +347,18 @@ function Listing({ q, all, geo, seo, guide, experts }: { q: Query; all: Property
       </section>
     </div>
   );
+}
+
+/** The three newest ready homes with enough photos, one per district. */
+function newest(all: Property[]) {
+  const seen = new Set<string>();
+  return [...all].sort((a, b) => b.id - a.id).filter((p) => {
+    const place = `${p.city}/${p.districtSlug}`;
+    // "Эксклюзивная вилла…" in a title would read as one of the exclusives.
+    if (p.isProject || !p.images[0] || p.photoCount < 4 || seen.has(place) || /эксклюзив|exclusive/i.test(p.title)) return false;
+    seen.add(place);
+    return true;
+  }).slice(0, 3);
 }
 
 /** Terms of a landing across all types (citizenship, residence permit, investment, hot offers): facts, service link, form. */

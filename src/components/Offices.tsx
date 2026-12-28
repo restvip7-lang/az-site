@@ -1,8 +1,11 @@
 "use client";
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import { CONTACTS } from "@/lib/contacts";
-import { useTr } from "@/lib/use-lang";
+import { routes } from "@/lib/routes";
+import { useLang, useTr } from "@/lib/use-lang";
+import CopyAddress from "./CopyAddress";
 import { MessengerIcon } from "./icons";
 
 type Office = (typeof CONTACTS.offices)[number];
@@ -33,7 +36,7 @@ export default function Offices() {
 
       <div id="office-panel" role="tabpanel" aria-labelledby={`office-tab-${o.id}`} className="mt-5 grid overflow-hidden rounded-[32px] bg-white lg:grid-cols-[440px_1fr] lg:rounded-[40px]">
         <Card key={o.id} o={o} />
-        <a href={o.map} target="_blank" rel="noopener" aria-label={t(`Офис в ${o.city === "Алания" ? "Алании" : "Анталии"} на карте`, `${o.cityEn} office on the map`)} className="group relative order-first block min-h-[280px] overflow-hidden bg-brand-100 lg:order-none lg:min-h-[560px]">
+        <a href={o.map} target="_blank" rel="noopener" aria-label={t(`Офис в ${o.cityIn} на карте`, `${o.cityEn} office on the map`)} className="group relative order-first block min-h-[280px] overflow-hidden bg-brand-100 lg:order-none lg:min-h-[560px]">
           <Image key={o.mapImg} src={o.mapImg} alt="" fill sizes="(max-width: 1024px) 100vw, 800px" className="animate-fade object-cover object-[60%_50%]" />
           <span className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-bold text-brand-500 shadow-[0_10px_30px_-12px_rgb(22_52_87/0.6)] transition-colors group-hover:bg-brand-500 group-hover:text-white">
             {t("Открыть в Google Maps", "Open in Google Maps")} <span aria-hidden>↗</span>
@@ -46,15 +49,8 @@ export default function Offices() {
 
 function Card({ o }: { o: Office }) {
   const t = useTr();
-  const [copied, setCopied] = useState(false);
+  const lang = useLang();
   const [shot, setShot] = useState(0);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(o.address);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {}
-  };
   const route = "inline-flex items-center gap-1.5 text-sm font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500";
   return (
     <div className="flex flex-col p-5 sm:p-8">
@@ -68,17 +64,14 @@ function Card({ o }: { o: Office }) {
           </button>
         ))}
       </div>
-      <h3 className="mt-5 text-2xl font-bold tracking-tight text-ink">{t(`Офис в ${o.city === "Алания" ? "Алании" : "Анталии"}`, `${o.cityEn} office`)}</h3>
+      <h3 className="mt-5 text-2xl font-bold tracking-tight text-ink"><Link href={routes(lang).office(o.id)} className="hover:text-brand-500">{t(`Офис в ${o.cityIn}`, `${o.cityEn} office`)}</Link></h3>
       <dl className="mt-4 space-y-4 text-[15px]">
         <div>
           <dt className="eyebrow text-brand-500/90">{t("Адрес", "Address")}</dt>
           <dd className="mt-1 font-bold leading-snug text-ink">{t(o.addressRu, o.address)}</dd>
           {t(o.address, "") && <dd className="mt-1 text-[13px] text-slate-600">{o.address}</dd>}
           <dd className="mt-2">
-            <button type="button" onClick={copy} className="inline-flex h-9 items-center gap-2 rounded-full bg-brand-50 px-3.5 text-[13px] font-bold text-brand-500 transition-colors hover:bg-brand-100">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg>
-              <span aria-live="polite">{copied ? t("Скопировано", "Copied") : t("Скопировать адрес для такси", "Copy the address for a taxi")}</span>
-            </button>
+            <CopyAddress address={o.address} />
           </dd>
         </div>
         <div>
@@ -105,6 +98,7 @@ function Card({ o }: { o: Office }) {
             <a href={o.yandex} target="_blank" rel="noopener" className={route}>{t("Яндекс Карты", "Yandex Maps")}</a>
           </dd>
           {o.note && <dd className="mt-2 text-[13px] text-slate-600">{t(o.note.ru, o.note.en)}</dd>}
+          <dd className="mt-3"><Link href={routes(lang).office(o.id)} className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-500 hover:text-sky">{t("Фото, сотрудники и дорога из аэропорта", "Photos, people and the way from the airport")} <span aria-hidden>→</span></Link></dd>
         </div>
       </dl>
       <div className="mt-6 flex gap-2 lg:mt-auto lg:pt-6">

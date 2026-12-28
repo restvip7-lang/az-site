@@ -35,6 +35,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ s
               <th className="w-[88px]"><span className="sr-only">{t("Порядок")}</span></th>
               <th>{t("Имя и должность")}</th>
               <th>{t("Языки")}</th>
+              <th>{t("Офис")}</th>
               <th>WhatsApp</th>
               <th>{t("Где показан")}</th>
             </tr>
@@ -72,6 +73,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ s
                     </Link>
                   </td>
                   <td className="text-slate-600">{langList(m, en) || "—"}</td>
+                  <td className="whitespace-nowrap text-slate-600">{r.office ? t({ alanya: "Алания", antalya: "Анталия", both: "Оба офиса" }[r.office]) : "—"}</td>
                   <td className="whitespace-nowrap tabular-nums">{r.phone ?? "—"}</td>
                   <td>
                     <span className="flex flex-wrap gap-1">

@@ -1,12 +1,18 @@
 // XML sitemaps (spec 11.2): an index plus one file per page group and language,
 // each <url> with its hreflang alternates. Only canonical, indexable 200 pages go in.
 import { getAllProperties } from "./api";
-import { allListings, geoIndex, isIndexable, kindOf, listingPath } from "./catalog";
+import { allListings, geoIndex, indexMin, isIndexable, kindOf, listingPath } from "./catalog";
+import { hasCityPage } from "./city-pages";
 import { LANGS, inLang, languageAlternates, stripLang, type Lang } from "./i18n";
 import { cardPath } from "./paths";
 import { R } from "./routes";
+import { vacancySlugs } from "./vacancies";
 import { SERVICES } from "./services";
+import { AREA_PAGES } from "./areas/slugs";
+import { GUIDE_SLUGS } from "./guide/menu";
+import { PRICE_SLUGS } from "./prices/slugs";
 import { LEADER_SLUG } from "./leader";
+import { OFFICES } from "./offices";
 import { absUrl, baseFor } from "./domains";
 import { publishedArticles } from "./admin/articles";
 import { englishObjectIds } from "./admin/objects";
@@ -42,9 +48,8 @@ export async function sitemapIndex(langs: readonly Lang[] = LANGS) {
   const paths = Object.fromEntries(await Promise.all(GROUPS.map(async (g) => [g, await groupPaths(g)] as const))) as Record<Group, Entry[]>;
   // Russian files always (a failed data source must not drop them for search engines). Another language only when
   // it has a page: no object has an English description yet, and Google counts an empty sitemap as an error.
-  // The blog is Russian only, so there is no English blog file.
   const files = langs.flatMap((l) =>
-    GROUPS.filter((g) => (l === "ru" ? true : g !== "blog" && hasLang(paths[g], l))).map((g) => `${baseFor(l)}/sitemap-${g}-${l}.xml`),
+    GROUPS.filter((g) => l === "ru" || hasLang(paths[g], l)).map((g) => `${baseFor(l)}/sitemap-${g}-${l}.xml`),
   );
   const rows = files.map((f) => `<sitemap><loc>${abs(f)}</loc></sitemap>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows}\n</sitemapindex>\n`;
@@ -58,19 +63,20 @@ export async function sitemapIndex(langs: readonly Lang[] = LANGS) {
 export async function groupPaths(group: Group): Promise<Entry[]> {
   if (group === "static") {
     const services: Entry[] = SERVICES.filter((s) => s.slug !== "transfer").map((s) => (s.ruOnly ? { path: R.service(s.slug), langs: ["ru"] } : R.service(s.slug)));
-    return [R.home, R.services, ...services, R.transfer, { path: R.faq, langs: ["ru"] }, R.about, R.team, R.member(LEADER_SLUG), R.reviews, R.contacts, R.privacy];
+    const vacancies: Entry[] = (await vacancySlugs()).map((v) => ({ path: R.vacancy(v.slug), langs: v.langs }));
+    return [R.home, R.services, ...services, R.transfer, ...GUIDE_SLUGS.map((s) => R.guidePage(s)), ...PRICE_SLUGS.map((s) => R.pricesCity(s)), { path: R.faq, langs: ["ru"] }, R.about, R.team, R.member(LEADER_SLUG), R.careers, ...vacancies, R.reviews, R.contacts, ...OFFICES.map((o) => R.office(o.id)), R.privacy];
   }
   if (group === "blog") {
-    // The blog is Russian only.
+    // The blog is Russian only, except the guides to the districts of Antalya.
     const ru: Lang[] = ["ru"];
     const articles = await publishedArticles();
     const sections = BLOG_CATEGORIES.filter((c) => articles.some((a) => a.category === c.slug)).map((c) => ({ path: blogPath(c.slug), langs: ru }));
-    return [{ path: blogPath(), langs: ru }, ...sections, ...articles.map((a) => ({ path: blogPath(a.category, a.slug), lastmod: new Date(a.updated_at), langs: ru }))];
+    return [{ path: blogPath(), langs: ru }, ...sections, ...AREA_PAGES.map((s) => R.area(s)), ...articles.map((a) => ({ path: blogPath(a.category, a.slug), lastmod: new Date(a.updated_at), langs: ru }))];
   }
   const all = await getAllProperties();
   if (group === "categories") {
     const geo = geoIndex(all);
-    return [...new Set(allListings(all, geo).filter((l) => l.count > 0 && isIndexable(kindOf(l.q), l.count, l.parentCount)).map((l) => listingPath(l.q)))];
+    return [...new Set(allListings(all, geo).filter((l) => l.count > 0 && isIndexable(kindOf(l.q), l.count, l.parentCount, hasCityPage(l.q), indexMin(l.q))).map((l) => listingPath(l.q)))];
   }
   // An object has an English page in the sitemap only when it has an English description.
   const en = await englishObjectIds();

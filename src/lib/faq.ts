@@ -30,7 +30,7 @@ export function faqTopics(): FaqTopic[] {
         ...svc("legal-consultation", /доверенности/, /переводчик/),
         ...svc("due-diligence", /ТАПУ/, /кат иртифакы/, /искан/),
       ],
-      more: ["Консультация юриста", R.service("legal-consultation")],
+      more: ["Покупка по шагам", R.guide],
     },
     {
       id: "taxes",
@@ -49,7 +49,7 @@ export function faqTopics(): FaqTopic[] {
         ...svc("after-sales", /счета/),
         ...svc("sell-property", /налог/),
       ],
-      more: ["Консультация юриста", R.service("legal-consultation")],
+      more: ["Калькулятор расходов на покупку", R.guidePage("costs")],
     },
     {
       id: "residence-permit",

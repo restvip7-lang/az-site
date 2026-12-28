@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { connection } from "next/server";
+import { exclusiveNow, savingOf } from "./exclusive";
 import { districtSlug } from "./geo";
 import { getEurPerUsd } from "./fx";
 import { curLang, isEn, tr, type Lang } from "./lang";
@@ -30,12 +31,25 @@ export interface Property {
   /** Largest layout of a project, m² (optional: lists cached before it existed lack it). */
   areaMax?: number | null;
   bathroomsMax?: number | null;
+  /** Year built, or the year a project is due. */
+  year?: number | null;
+  /** Metres to the sea. */
+  seaM?: number | null;
+  furnished?: boolean;
+  /** Part of a municipality with a guide of its own: "lara", "altintas". */
+  quarter?: string | null;
+  /** Facilities of a project, as codes of EXTRAS. */
+  extras?: string[];
   price: number | null;
   priceMax: number | null;
   currency: "USD" | "EUR";
   /** Price converted to euros, for "до 100 000 €" landings and statistics. */
   priceEur: number | null;
   isProject: boolean;
+  /** AZPO exclusive (set in the admin): by a contract with the owner, or AZPO's own property. */
+  exclusive?: "contract" | "own" | null;
+  /** How much it costs less than the cheapest similar listing (in its own currency), when the comparison is fresh. */
+  saving?: number | null;
   types: string[];
   tags: string[];
   images: string[];
@@ -92,6 +106,11 @@ async function loadAllProperties(): Promise<Property[]> {
     .sort((a, b) => b.id - a.id);
 }
 
+/** Facilities of complexes that the new-build pages count. */
+const EXTRAS: Record<string, string> = {
+  "Открытый бассейн": "pool", "Закрытый бассейн": "indoor", "Фитнес": "gym", "Сауна": "sauna", "Хамам": "hamam", "Детская площадка": "kids", "Аквапарк": "aqua",
+};
+
 /** An object from the admin database in the shape of a catalogue object. */
 export function fromAdmin(o: CatalogueRow | ObjectRow): Property {
   const price = o.price ? Number(o.price) : null;
@@ -108,11 +127,18 @@ export function fromAdmin(o: CatalogueRow | ObjectRow): Property {
     bathroomsMax: o.bathrooms_max,
     area: o.area,
     areaMax: o.area_max,
+    year: o.year,
+    seaM: Number(o.dist_sea) ? Number(o.dist_sea) * (o.dist_sea_unit === "km" ? 1000 : 1) : null,
+    furnished: !!o.furnished,
+    quarter: ("quarter" in o && o.quarter) || undefined,
+    extras: o.is_project ? (o.features ?? []).map((f) => EXTRAS[f]).filter(Boolean) : undefined,
     price,
     priceMax,
     currency: o.currency,
     priceEur: null,
     isProject: o.is_project,
+    exclusive: exclusiveNow(o),
+    saving: savingOf(o),
     types: o.types,
     tags: o.tags,
     images: o.photos,
@@ -120,8 +146,8 @@ export function fromAdmin(o: CatalogueRow | ObjectRow): Property {
   };
 }
 
-// The key stays "v4": the list cached under it is still valid (fields added since then are optional).
-const cachedAll = unstable_cache(loadShared, ["all-properties-v4"], { revalidate: REVALIDATE, tags: ["properties"] });
+// A new key when the pages count something the cached list does not have yet.
+const cachedAll = unstable_cache(loadShared, ["all-properties-v6"], { revalidate: REVALIDATE, tags: ["properties"] });
 
 /**
  * One build of the list per server instance at a time: after a change in the admin every catalogue page
@@ -170,7 +196,7 @@ export function toCard(p: Property, maxImages = 1): PropertyCard {
   const type = p.types[0];
   const badge = lang === "en" ? (type ? TYPES.find((t) => t.api === type)?.sg ?? null : p.isProject ? "Project" : null) : type ?? (p.isProject ? "Проект" : null);
   // Staff write titles in Russian; an English teaser shows the generated name instead.
-  return { ...p, title: lang === "en" ? name : p.title, images: p.images.slice(0, maxImages), href: cardPath(p), name, lang, badge };
+  return { ...p, extras: undefined, title: lang === "en" ? name : p.title, images: p.images.slice(0, maxImages), href: cardPath(p), name, lang, badge };
 }
 
 
@@ -184,6 +210,17 @@ const distText = (v: string | number | null, u: string) => {
   return isEn() ? `${n.toLocaleString("en-US")} ${u === "km" ? "km" : "m"}` : `${n.toLocaleString("ru-RU")} ${u === "km" ? "км" : "м"}`;
 };
 
+/** Texts of the old site carry codes of signs: "105 м&sup2;". */
+const SIGNS: Record<string, string> = { sup2: "²", euro: "€", nbsp: "\u00a0", amp: "&", quot: "\"", laquo: "«", raquo: "»", ndash: "–", mdash: "—", bull: "•", ldquo: "“", rdquo: "”" };
+const plain = (s: string | null) => s?.replace(/&([a-z0-9]+);/gi, (m, k: string) => SIGNS[k.toLowerCase()] ?? m).replace(/([^\s—])— /g, "$1\n— ").trim() || null;
+
+/** Places whose distance is known, nearest needs first. */
+const NEAR = ["sea", "shopping", "hospital", "airport"] as const;
+export const nearLabel = (k: Near["key"]) => ({
+  sea: tr("До моря", "To the sea"), shopping: tr("До магазинов", "To the shops"), hospital: tr("До больницы", "To the hospital"), airport: tr("До аэропорта", "To the airport"),
+})[k];
+export type Near = { key: (typeof NEAR)[number]; text: string; metres: number };
+
 function detailsFromRow(o: ObjectRow) {
   const thisYear = new Date().getFullYear();
   const en = isEn();
@@ -195,29 +232,36 @@ function detailsFromRow(o: ObjectRow) {
     [tr("Мебель", "Furniture"), o.furnished ? tr("С мебелью", "Furnished") : null],
     // Free text typed in Russian: shown on the Russian page only.
     [tr("Рассрочка", "Instalments"), en ? null : o.installments?.trim() || null],
-    [tr("До моря", "To the sea"), distText(o.dist_sea, o.dist_sea_unit)],
-    [tr("До аэропорта", "To the airport"), distText(o.dist_airport, o.dist_airport_unit)],
-    [tr("До больницы", "To the hospital"), distText(o.dist_hospital, o.dist_hospital_unit)],
-    [tr("До магазинов", "To the shops"), distText(o.dist_shopping, o.dist_shopping_unit)],
+    ...NEAR.map((k): [string, string | null] => [nearLabel(k), distText(o[`dist_${k}`], o[`dist_${k}_unit`])]),
   ];
-  const descriptionEn = o.description_en?.trim() || null;
+  const descriptionEn = plain(o.description_en);
   const pick = (v: string, dict: Record<string, string>) => (en ? dict[v] ?? null : v);
   return {
     property: fromAdmin(o),
     // The English page shows only an English description: never the Russian text under /en/ (spec 4.3).
-    description: en ? descriptionEn : o.description?.trim() || null,
+    description: en ? descriptionEn : plain(o.description),
     /** The object has an English description: its English page is indexed and linked by hreflang. */
     hasEn: Boolean(descriptionEn),
     titleEn: o.title_en?.trim() || null,
     facts,
     features: [
       ...(o.developer ? [`${tr("Застройщик", "Developer")}: ${o.developer}`] : []),
-      ...o.features.map((f) => pick(f, FEATURE_EN)),
+      ...o.features.map((f) => pick(f, FEATURE_EN)?.replace("24 7", "24/7") ?? null),
       ...o.views.map((v) => (en ? VIEW_EN[v] ?? null : VIEW[v] ?? v)),
       ...o.heating.map((h) => (en ? HEATING_EN[h] ?? null : HEATING[h] ?? h)),
     ].filter((x): x is string => !!x),
     map: o.map_url && /^https?:\/\//.test(o.map_url) ? o.map_url : null,
+    point: o.map_lat !== null && o.map_lng !== null ? { lat: o.map_lat, lng: o.map_lng } : null,
+    near: NEAR.flatMap((k) => {
+      const v = Number(o[`dist_${k}`]);
+      return v ? [{ key: k, text: distText(v, o[`dist_${k}_unit`])!, metres: o[`dist_${k}_unit`] === "km" ? v * 1000 : v }] : [];
+    }),
+    aidat: o.aidat,
     sold: o.sold_at,
+    exclusiveWhy: en ? null : o.exclusive_why?.trim() || null,
+    complex: o.complex?.trim() || null,
+    market: (o.market ?? []).map(({ area, floor, furnished, sea, price }) => ({ area, floor, furnished, sea, price })),
+    marketAt: o.market_at,
   };
 }
 

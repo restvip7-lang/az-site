@@ -163,6 +163,16 @@ html[data-motion] .reveal:not([data-in]) { opacity: 0; }
 html[data-motion] .reveal[data-in="a"] { animation: appear 520ms var(--ease-out) var(--d, 0ms) backwards; }
 @keyframes appear { from { opacity: 0; transform: translateY(16px); } }
 
+/* Bars and steps of the infographics grow from their start once their block appears. */
+.draw-x { transform-origin: 0 50%; }
+.draw-y { transform-origin: 50% 100%; }
+html[data-motion] .reveal:not([data-in]) .draw-x { transform: scaleX(0); }
+html[data-motion] .reveal:not([data-in]) .draw-y { transform: scaleY(0); }
+html[data-motion] .reveal[data-in="a"] .draw-x { animation: draw-x 900ms var(--ease-out) var(--g, 120ms) backwards; }
+html[data-motion] .reveal[data-in="a"] .draw-y { animation: draw-y 700ms var(--ease-out) var(--g, 120ms) backwards; }
+@keyframes draw-x { from { transform: scaleX(0); } }
+@keyframes draw-y { from { transform: scaleY(0); } }
+
 /* Positioning for the highlights sits in a layer, so a utility such as `fixed` still wins. */
 @layer components {
   [data-hl="ring"], [data-hl="signal"] .hl-dot { position: relative; }

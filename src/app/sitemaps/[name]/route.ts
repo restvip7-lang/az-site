@@ -3,7 +3,6 @@ import { LANGS, type Lang } from "@/lib/i18n";
 
 // Served as /sitemap-{group}-{lang}.xml through a rewrite in next.config.ts.
 export const revalidate = 600;
-export const dynamicParams = false;
 export function generateStaticParams() {
   return LANGS.flatMap((l) => GROUPS.map((g) => ({ name: `${g}-${l}` })));
 }

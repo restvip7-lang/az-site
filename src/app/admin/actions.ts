@@ -10,6 +10,7 @@ import { db } from "@/lib/db";
 import { headers } from "next/headers";
 import { NO_PASSWORD, VIEW_ONLY, acceptInvite, audit, canChange, checkRecoveryCode, checkSetupCode, confirmPassword, currentStaff, endSession, endSessions, hashPassword, isConfirmed, isRole, newInvite, passwordProblem, requireArea, recoverOwner, requireStaff, roleName, signIn, staffCount, startSession, verifyPassword, type Area, type Role } from "@/lib/admin/auth";
 import { getObject } from "@/lib/admin/objects";
+import { parseMarket } from "@/lib/exclusive";
 import { startPending } from "@/lib/admin/second-factor";
 import { refreshCatalogue } from "@/lib/admin/catalogue";
 import { getArticle } from "@/lib/admin/articles";
@@ -24,6 +25,7 @@ import { bitrixSettings } from "@/lib/admin/settings";
 import { flushLeads, pushMoves, queueLead } from "@/lib/bitrix/queue";
 import { OBJECT_DISTANCES, type DistanceKey, type FormState } from "@/lib/admin/forms";
 import { adminT } from "@/lib/admin/i18n/server";
+import { pointOfUrl } from "@/lib/map-point";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const opt = (fd: FormData, k: string) => str(fd, k) || null;
@@ -179,6 +181,10 @@ export async function endOneSessionAction(fd: FormData) {
 /** Checked values of a chip group: short strings, each once. */
 const list = (fd: FormData, k: string, max = 40) => [...new Set(fd.getAll(k).map((v) => String(v).trim()).filter((v) => v && v.length <= 60))].slice(0, max);
 const whole = (v: number | null) => (v === null ? null : Math.round(v));
+const placeOf = (mapUrl: string | null) => {
+  const p = mapUrl ? pointOfUrl(mapUrl) : null;
+  return { map_lat: p?.lat ?? null, map_lng: p?.lng ?? null, map_checked: null };
+};
 
 export async function saveObjectAction(_: FormState, fd: FormData): Promise<FormState> {
   const t = await adminT();
@@ -188,7 +194,7 @@ export async function saveObjectAction(_: FormState, fd: FormData): Promise<Form
   const title = str(fd, "title");
   const city = str(fd, "city");
   const currency = str(fd, "currency") === "USD" ? "USD" : "EUR";
-  const keys = ["bed_min", "bed_max", "bathrooms", "bathrooms_max", "area", "area_max", "floor", "floors", "year", "price", "price_max"] as const;
+  const keys = ["bed_min", "bed_max", "bathrooms", "bathrooms_max", "area", "area_max", "floor", "floors", "year", "price", "price_max", "aidat"] as const;
   const n = Object.fromEntries(keys.map((k) => [k, num(fd, k)])) as Record<(typeof keys)[number], number | null>;
   const dist = Object.fromEntries(OBJECT_DISTANCES.map(([k]) => [k, num(fd, `dist_${k}`)])) as Record<DistanceKey, number | null>;
   if (!title) return { error: t("Укажите название.") };
@@ -205,6 +211,17 @@ export async function saveObjectAction(_: FormState, fd: FormData): Promise<Form
   const published = status === "live" || status === "sold";
   if (published && !photos.length) return { error: t("Чтобы показать объект на сайте, добавьте хотя бы одно фото. Без фото его можно сохранить как черновик.") };
   const sold = status === "sold";
+  // The exclusive card: without the mark its other fields are not on the form, so they stay as they were.
+  const kind = str(fd, "exclusive");
+  const day = (k: string) => (/^\d{4}-\d{2}-\d{2}$/.test(str(fd, k)) ? str(fd, k) : null);
+  const market = fd.has("market") ? parseMarket(String(fd.get("market"))) : null;
+  const exclusive = kind !== "contract" && kind !== "own" ? { exclusive: "" } : {
+    exclusive: kind,
+    exclusive_until: kind === "contract" ? day("exclusive_until") : null,
+    exclusive_why: opt(fd, "exclusive_why"),
+    complex: opt(fd, "complex"),
+    ...(market ? { market_at: market.length ? day("market_at") ?? new Date().toISOString().slice(0, 10) : null } : {}),
+  };
   const bedMin = whole(n.bed_min);
   const range = (min: number | null, max: number | null) => (max !== null && min !== null && max > min ? whole(max) : null);
   const row = {
@@ -236,23 +253,29 @@ export async function saveObjectAction(_: FormState, fd: FormData): Promise<Form
     heating: list(fd, "heating"),
     ...Object.fromEntries(OBJECT_DISTANCES.flatMap(([k]) => [[`dist_${k}`, dist[k]], [`dist_${k}_unit`, str(fd, `dist_${k}_unit`) === "km" ? "km" : "m"]])),
     map_url: mapUrl,
+    aidat: whole(n.aidat) || null,
     description: opt(fd, "description")?.replace(/\r\n?/g, "\n") ?? null,
     title_en: opt(fd, "title_en"),
     description_en: opt(fd, "description_en")?.replace(/\r\n?/g, "\n") ?? null,
     photos,
+    ...exclusive,
   };
   let savedId = id;
   try {
     const sql = await db();
+    const listings = kind && market ? { market: sql.json(market as never) } : {};
     if (id) {
       const before = await getObject(id);
       if (!before) return { error: t("Объект не найден: возможно, его уже удалили.") };
       // The sale date stays the first one: the page's 90 days count from it.
       const soldAt = sold ? (before.sold_at ?? new Date()) : null;
-      await sql`update objects set ${sql({ ...row, sold_at: soldAt })}, updated_at = now() where id = ${id}`;
+      // Another map link: its place is read again (a short link by the cron, within a few minutes).
+      const place = mapUrl === before.map_url ? {} : placeOf(mapUrl);
+      await sql`update objects set ${sql({ ...row, ...listings, ...place, sold_at: soldAt })}, updated_at = now() where id = ${before.id}`;
+      savedId = before.id;
       await dropPhotos(before.photos.filter((u) => !photos.includes(u)));
     } else {
-      const [r] = await sql`insert into objects ${sql({ ...row, sold_at: sold ? new Date() : null })} returning id`;
+      const [r] = await sql`insert into objects ${sql({ ...row, ...listings, ...placeOf(mapUrl), sold_at: sold ? new Date() : null })} returning id`;
       savedId = r.id;
     }
   } catch (err) {
@@ -270,15 +293,15 @@ export async function deleteObjectAction(fd: FormData) {
   if (before) {
     const sql = await db();
     await sql.begin(async (tx) => {
-      await tx`delete from objects where id = ${id}`;
+      await tx`delete from objects where id = ${before.id}`;
       // Remember the object: the old URL of a published one leads to the listing of its district instead of a 404.
       if (before.source || before.published) {
-        await tx`insert into objects_removed (id, city, district, types) values (${id}, ${before.city}, ${before.district}, ${before.types})
+        await tx`insert into objects_removed (id, city, district, types) values (${before.id}, ${before.city}, ${before.district}, ${before.types})
           on conflict (id) do update set city = excluded.city, district = excluded.district, types = excluded.types`;
       }
     });
     await dropPhotos(before.photos);
-    await audit(me, "object_delete", `#${id} ${before.title}`);
+    await audit(me, "object_delete", `#${before.id} ${before.title}`);
     await refreshCatalogue();
   }
   redirect("/admin/objects/");

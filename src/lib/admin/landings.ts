@@ -1,11 +1,13 @@
 // The pages of the site an SEO specialist works with: sections, services and every catalogue landing that is indexed,
 // with the texts the site writes for them by itself (shown as hints in the editor).
 import { getAllProperties } from "@/lib/api";
-import { allListings, geoIndex, h1, isIndexable, kindOf, listingPath, metaDescription, metaTitle, select, stats, type Kind } from "@/lib/catalog";
+import { hasCityPage } from "@/lib/city-pages";
+import { allListings, geoIndex, h1, indexMin, isIndexable, kindOf, listingPath, metaDescription, metaTitle, select, stats, type Kind } from "@/lib/catalog";
 import { routes } from "@/lib/routes";
 import { SERVICES } from "@/lib/services";
 import { BLOG_CATEGORIES, blogPath } from "@/lib/blog";
 import { LEADER_SLUG } from "@/lib/leader";
+import { guideMenu } from "@/lib/guide/menu";
 
 export type LandingGroup = "pages" | "geo" | "types" | "picks" | "complexes";
 
@@ -38,12 +40,19 @@ function sitePages(): Landing[] {
     page(r.catalog, "Каталог: недвижимость в Турции"),
     page(r.services, "Услуги"),
     ...SERVICES.map((s) => page(s.slug === "transfer" ? r.transfer : r.service(s.slug), s.name)),
+    ...guideMenu().map((g) => page(r.guidePage(g.slug), `Справочник: ${g.label}`)),
+    page(r.prices, "Цены на недвижимость в Турции"),
+    page(r.pricesCity("alanya"), "Цены в Алании"),
+    page(r.pricesCity("antalya"), "Цены в Анталии"),
     page(r.faq, "Вопросы и ответы"),
     page(r.about, "О компании"),
     page(r.team, "Команда"),
     page(r.member(LEADER_SLUG), "Руководитель компании"),
+    page(r.careers, "Вакансии"),
     page(r.reviews, "Отзывы"),
     page(r.contacts, "Контакты"),
+    page(r.office("alanya"), "Офис в Алании"),
+    page(r.office("antalya"), "Офис в Анталии"),
     page(blogPath(), "Блог"),
     ...BLOG_CATEGORIES.map((c) => page(blogPath(c.slug), `Блог: ${c.name}`)),
   ];
@@ -57,7 +66,7 @@ export async function landings(): Promise<Landing[]> {
   const catalogue: Landing[] = [];
   for (const l of allListings(all, geo)) {
     const kind = kindOf(l.q);
-    if (!l.count || !isIndexable(kind, l.count, l.parentCount)) continue;
+    if (!l.count || !isIndexable(kind, l.count, l.parentCount, hasCityPage(l.q), indexMin(l.q))) continue;
     const path = listingPath(l.q, "ru");
     if (seen.has(path)) continue;
     seen.add(path);

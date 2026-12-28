@@ -2,6 +2,7 @@
 
 export const EVENTS = [
   { id: "lead", name: "Заявки с сайта", note: "Каждая новая заявка, кроме спама." },
+  { id: "job", name: "Отклики на вакансии", note: "Резюме с сайта. Пока никто не отмечен, письмо приходит на info@azpo.com. В Telegram отклики сами не идут." },
   { id: "news", name: "Новости", note: "ИИ опубликовал новость, или в очереди осталось мало новостей." },
   { id: "security", name: "Безопасность админки", note: "Восстановление входа, новые сотрудники, сброс второго шага, смена ключей ИИ." },
 ] as const;
@@ -24,6 +25,8 @@ export interface NotifySettings {
   mail: { tenant: string; clientId: string; from: string };
   /** The bot's @name, remembered when its token is saved. */
   bot: string;
+  /** The @name of the other bot, the one clients subscribe to. */
+  clientBot?: string;
 }
 
 export const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && v.length <= 200;
@@ -53,6 +56,7 @@ export function normaliseNotify(raw: unknown): NotifySettings {
     clientId: typeof m.clientId === "string" && isGuid(m.clientId) ? m.clientId : "",
     from: typeof m.from === "string" && isEmail(m.from) ? m.from : "",
   };
-  const bot = typeof r.bot === "string" && /^[A-Za-z0-9_]{3,40}$/.test(r.bot) ? r.bot : "";
-  return { recipients, mail, bot };
+  const botName = (v: unknown) => (typeof v === "string" && /^[A-Za-z0-9_]{3,40}$/.test(v) ? v : "");
+  const clientBot = botName(r.clientBot);
+  return { recipients, mail, bot: botName(r.bot), ...(clientBot && { clientBot }) };
 }
