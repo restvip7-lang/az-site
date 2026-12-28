@@ -538,12 +538,13 @@ export const MIGRATIONS: Migration[] = [
     where photo = '/img/about/team/elena-gecher.webp';
   update staff set name = replace(name, 'Гечер', 'Мирошник') where name like '%Гечер%';
   `,
-  // 30: jobs and languages of the Antalya office, and who is on its page (from Anuar, 28.12.2026).
+  // 30: jobs and languages of the Antalya office, and who is on the pages of the offices (from Anuar, 28.12.2026).
   `
   update team set langs = '{ru,tr,ce,en}' where photo = '/img/about/team/muslim.webp';
   update team set langs = '{ru,tr,en}' where photo = '/img/about/team/bahtiyar-akif.webp';
   update team set langs = '{ru,tr,ce}' where photo = '/img/about/team/magomed-ozdomirov.webp';
   update team set langs = '{ru,tr}', role = 'Послепродажный сервис', role_en = 'After-sales service' where photo = '/img/about/team/abdullah-dursun.webp';
+  update team set office = 'both' where photo = '/img/about/team/resul.webp';
   update team set office = 'antalya' where photo = '/img/about/team/grigory-lazarev.webp';
   update team set office = '' where photo in ('/img/about/team/ogu.webp', '/img/about/team/empty.webp', '/img/about/team/isa.webp');
   `,

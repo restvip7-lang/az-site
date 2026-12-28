@@ -30,8 +30,8 @@ const CONTACT: Record<string, Pick<Member, "langs" | "phone">> = {
 };
 
 // Whose office page each person is on (from Anuar, 28.12.2026), by photo slug; edited later in the admin.
-const OFFICE_OF: Record<string, Office> = {
-  "nataliya-yudakova": "alanya", "elena-miroshnik": "alanya", "hayri-yildirim": "alanya", umut: "alanya", "cafer-duran": "alanya", sule: "alanya", "andrey-kasimov": "alanya",
+const OFFICE_OF: Record<string, Office | "both"> = {
+  resul: "both", "nataliya-yudakova": "alanya", "elena-miroshnik": "alanya", "hayri-yildirim": "alanya", umut: "alanya", "cafer-duran": "alanya", sule: "alanya", "andrey-kasimov": "alanya",
   "bahtiyar-akif": "antalya", muslim: "antalya", "abdullah-dursun": "antalya", "magomed-ozdomirov": "antalya", "grigory-lazarev": "antalya",
 };
 
@@ -75,7 +75,7 @@ export interface TeamSeed {
   sort: number; on_site: boolean; on_home: boolean; in_form: boolean; leader: boolean;
 }
 /** The office of a person of the starting list, by their photo. */
-export const seedOffice = (photo: string): Office | "" => OFFICE_OF[slugOf(photo)] ?? "";
+export const seedOffice = (photo: string): Office | "both" | "" => OFFICE_OF[slugOf(photo)] ?? "";
 const slugOf = (photo: string) => photo.split("/").pop()?.replace(/\.webp$/, "") ?? "";
 /** The starting list as table rows: the seed of DB step 24 and the site's fallback. */
 export const teamSeed = (): TeamSeed[] => TEAM.map((m, i) => ({

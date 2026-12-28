@@ -40,10 +40,13 @@ export async function getTeam(): Promise<TeamMember[]> {
   return rows.map(toMember);
 }
 
-/** The people of an office: its director, the head of sales, the property experts, then everyone else. */
+// The order on an office page, by job (from Anuar, 28.12.2026); inside each group it is the admin's order.
+const JOB_ORDER = [/директор/i, /руковод/i, /бухгалтер/i, /эксперт|менеджер/i, /экономист/i, /./];
+export const jobRank = (m: { role: string; leader: boolean }) => (m.leader ? -1 : JOB_ORDER.findIndex((re) => re.test(m.role)));
+
+/** The people of an office: the owner, the director, heads of departments, the accountant, sales, then everyone else. */
 export async function officeTeam(office: Office): Promise<TeamMember[]> {
-  const rank = (m: TeamMember) => (m.leader || /директор/i.test(m.role) ? 0 : /руковод/i.test(m.role) ? 1 : /эксперт/i.test(m.role) ? 2 : 3);
-  return (await getTeam()).filter((m) => m.photo && (m.office === office || m.office === "both")).sort((a, b) => rank(a) - rank(b));
+  return (await getTeam()).filter((m) => m.photo && (m.office === office || m.office === "both")).sort((a, b) => jobRank(a) - jobRank(b));
 }
 
 /** Property experts of the consultation form (catalogue and property pages). */

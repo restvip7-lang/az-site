@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { seedOffice, teamSeed } from "@/lib/content";
 import { officeOfLead, officeOfText } from "@/lib/offices";
+import { jobRank } from "@/lib/team";
 
 describe("office named in a text", () => {
   it("reads it from a job title", () => {
@@ -16,8 +17,9 @@ describe("office named in a text", () => {
 });
 
 describe("offices of the starting team", () => {
-  it("puts people on the pages of their offices", () => {
-    expect(teamSeed().filter((m) => seedOffice(m.photo) === "alanya")).toHaveLength(7);
-    expect(teamSeed().filter((m) => seedOffice(m.photo) === "antalya").map((m) => m.name)).toEqual(["Абдулла Дурсун", "Бахтияр Акиф", "Григорий Лазарев", "Муслим Шаруддин", "Магомед Оздомиров"]);
+  const names = (office: string) => teamSeed().filter((m) => [office, "both"].includes(seedOffice(m.photo))).sort((a, b) => jobRank(a) - jobRank(b)).map((m) => m.name);
+  it("puts people on the pages of their offices by job", () => {
+    expect(names("alanya")).toEqual(["Расул Чечен", "Хайри Йылдырым", "Шуле Гюнал", "Наталия Юдакова", "Елена Мирошник", "Умут Гюнал", "Джафер Дуран", "Андрей Касимов"]);
+    expect(names("antalya")).toEqual(["Расул Чечен", "Муслим Шаруддин", "Бахтияр Акиф", "Григорий Лазарев", "Магомед Оздомиров", "Абдулла Дурсун"]);
   });
 });
