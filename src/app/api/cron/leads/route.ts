@@ -6,6 +6,7 @@ import { flushLeads, pullDeals, pushMoves } from "@/lib/bitrix/queue";
 import { redrawCards } from "@/lib/lead-flow";
 import { dropOldApplications } from "@/lib/applications";
 import { fillMapPoints } from "@/lib/admin/map-points";
+import { lookOnce } from "@/lib/alert-bot";
 import { sendAlerts } from "@/lib/alerts";
 
 export const runtime = "nodejs";
@@ -21,6 +22,7 @@ export async function GET(req: NextRequest) {
   const cards = await redrawCards();
   await dropOldApplications(); // résumés are kept for a year, as the applicants were told
   const maps = await fillMapPoints().catch(() => null);
+  await lookOnce().catch((err) => console.error("clients' bot", err));
   const alerts = await sendAlerts().catch((err) => { console.error("alerts", err); return null; });
   return NextResponse.json({ ...leads, moved, changed, cards, maps, alerts }, { headers: { "Cache-Control": "no-store" } });
 }

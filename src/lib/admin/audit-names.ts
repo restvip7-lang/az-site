@@ -55,6 +55,8 @@ export const ACTIONS: Record<string, string> = {
   notify_token_set: "Вставил токен Telegram-бота",
   notify_token_delete: "Удалил токен Telegram-бота",
   notify_mail_set: "Настроил почту для уведомлений",
+  client_bot_set: "Подключил Telegram-бота для клиентов",
+  client_bot_delete: "Отключил Telegram-бота для клиентов",
   bitrix_webhook_set: "Вставил вебхук Битрикс24",
   bitrix_webhook_delete: "Удалил вебхук Битрикс24",
   bitrix_settings: "Изменил отправку заявок в Битрикс24",
@@ -75,16 +77,16 @@ export const GROUPS: [string, string, string[]][] = [
   ["articles", "Статьи", ["article_create", "article_update", "article_delete", "blog_import", "news_source_add", "news_source_remove", "news_settings", "news_fill"]],
   ["seo", "SEO и редиректы", ["seo_save", "seo_delete", "redirect_save", "redirect_delete"]],
   ["leads", "Заявки", ["lead_status", "lead_crm", "alert_delete"]],
-  ["settings", "Настройки", ["ai_settings", "ai_key_set", "ai_key_delete", "notify_recipient_add", "notify_recipient_remove", "notify_settings", "notify_token_set", "notify_token_delete", "notify_mail_set", "bitrix_webhook_set", "bitrix_webhook_delete", "bitrix_settings"]],
+  ["settings", "Настройки", ["ai_settings", "ai_key_set", "ai_key_delete", "notify_recipient_add", "notify_recipient_remove", "notify_settings", "notify_token_set", "notify_token_delete", "notify_mail_set", "client_bot_set", "client_bot_delete", "bitrix_webhook_set", "bitrix_webhook_delete", "bitrix_settings"]],
 ];
 export const ALERT = new Set(["login_failed", "confirm_failed", "second_failed", "second_reset", "recover", "staff_add", "staff_delete", "staff_link", "sessions_end", "ai_key_set", "ai_key_delete",
-  "notify_recipient_add", "notify_recipient_remove", "notify_settings", "notify_token_set", "notify_token_delete", "notify_mail_set", "bitrix_webhook_set", "bitrix_webhook_delete", "bitrix_settings"]);
+  "notify_recipient_add", "notify_recipient_remove", "notify_settings", "notify_token_set", "notify_token_delete", "notify_mail_set", "client_bot_set", "client_bot_delete", "bitrix_webhook_set", "bitrix_webhook_delete", "bitrix_settings"]);
 
 /** Sent at once to everyone who gets «Безопасность»: rare actions that change who can get in or where data goes.
  * Wrong passwords are left out: one mistyped password would wake everybody up. */
 export const NOTIFY_SECURITY = new Set([
   "recover", "staff_add", "staff_delete", "staff_link", "second_reset", "setup",
   "ai_key_set", "ai_key_delete",
-  "notify_recipient_add", "notify_recipient_remove", "notify_settings", "notify_token_set", "notify_token_delete", "notify_mail_set",
+  "notify_recipient_add", "notify_recipient_remove", "notify_settings", "notify_token_set", "notify_token_delete", "notify_mail_set", "client_bot_set", "client_bot_delete",
   "bitrix_webhook_set", "bitrix_webhook_delete", "bitrix_settings",
 ]);

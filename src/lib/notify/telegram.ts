@@ -1,4 +1,4 @@
-// The company's bot in Telegram: messages and lead cards.
+// The company's bots in Telegram: messages and lead cards of the managers' one, and the calls of the clients' one.
 import "server-only";
 import type { Card } from "@/lib/lead-card";
 
@@ -20,13 +20,13 @@ function tgError(status: number, description = ""): string {
   return `Telegram ответил ошибкой ${status}${description ? `: ${description}` : ""}.`;
 }
 
-async function tgCall<T>(token: string, method: string, body: Record<string, unknown> = {}): Promise<{ ok: true; result: T } | Failed> {
+async function tgCall<T>(token: string, method: string, body: Record<string, unknown> = {}, wait = 10_000): Promise<{ ok: true; result: T } | Failed> {
   try {
     const res = await fetch(`${TG}/bot${token}/${method}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(wait),
       cache: "no-store",
     });
     const data = (await res.json().catch(() => ({}))) as { ok?: boolean; result?: T; description?: string };
@@ -65,6 +65,28 @@ export async function telegramChats(token: string): Promise<{ ok: true; chats: F
 
 export async function sendTelegram(token: string, chat: string, text: string): Promise<{ ok: true } | Failed> {
   const r = await tgCall(token, "sendMessage", { chat_id: chat, text: text.slice(0, 4000), disable_web_page_preview: true });
+  return r.ok ? { ok: true } : r;
+}
+
+export interface BotUpdate {
+  update_id: number;
+  message?: { chat: { id: number; type: string }; from?: { language_code?: string }; text?: string };
+  my_chat_member?: { chat: { id: number; type: string }; new_chat_member?: { status: string } };
+}
+
+/** What people wrote to a bot, from `offset` on (the earlier ones are forgotten). Waits up to `seconds` for something new. */
+export const botUpdates = (token: string, offset: number | undefined, seconds: number) =>
+  tgCall<BotUpdate[]>(token, "getUpdates", { ...(offset !== undefined && { offset }), timeout: seconds, limit: 100, allowed_updates: ["message", "my_chat_member"] }, (seconds + 10) * 1000);
+
+export interface BotMessage { html: string; buttons?: [text: string, url: string][]; /** The page whose picture stands above the text. */ preview?: string }
+
+/** A message of the clients' bot: formatted text and link buttons, one in a row. */
+export async function sendBotMessage(token: string, chat: string, m: BotMessage): Promise<{ ok: true } | Failed> {
+  const r = await tgCall(token, "sendMessage", {
+    chat_id: chat, text: m.html, parse_mode: "HTML",
+    link_preview_options: m.preview ? { url: m.preview, prefer_large_media: true, show_above_text: true } : { is_disabled: true },
+    ...(m.buttons?.length && { reply_markup: { inline_keyboard: m.buttons.map(([text, url]) => [{ text, url }]) } }),
+  });
   return r.ok ? { ok: true } : r;
 }
 

@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { confirmLetter, newsLetter } from "@/lib/alert-letters";
+import { readStart, startUrl } from "@/lib/alert-bot";
+import { confirmLetter, newsLetter, newsMessage, startedMessage } from "@/lib/alert-letters";
 import { findFor, readWhat, sayWhat, whatPath } from "@/lib/alert-query";
-import { alertToken, readAlertToken } from "@/lib/alerts";
+import { alertToken, readAlertToken, type AlertRow } from "@/lib/alerts";
 import type { Property } from "@/lib/api";
 import { geoIndex } from "@/lib/catalog";
 import { withLang } from "@/lib/lang";
@@ -45,6 +46,26 @@ describe("the link in a letter", () => {
   it("holds the subscription and its key", () => {
     expect(readAlertToken(alertToken({ id: 12, key }))).toEqual({ id: 12, key });
     for (const bad of [null, "", "12", `12.${key}x`, `x.${key}`, `12.${key.slice(1)}'`]) expect(readAlertToken(bad)).toBeNull();
+  });
+});
+
+describe("the bot", () => {
+  it("knows the subscription by the link that opened it", () => {
+    const key = "ab-_efghijklmnopqrstuv";
+    const url = new URL(startUrl("azpo_new_bot", { id: 7, key } as AlertRow));
+    expect(url.searchParams.get("start")).toMatch(/^[\w-]{1,64}$/); // what Telegram lets through
+    expect(readStart(`/start ${url.searchParams.get("start")}`)).toEqual({ id: 7, key });
+    expect(readStart("/start")).toBeNull();
+  });
+  it("sends the objects with link buttons, within Telegram's limit", () => {
+    withLang("ru", () => {
+      const m = newsMessage(Array.from({ length: 9 }, (_, i) => obj(i + 1)), "Квартиры <в> Алании", "https://azpo.ru/a", "https://azpo.ru/b");
+      expect(m.html).toMatch(/^<b>9 новых объектов<\/b>\nКвартиры &lt;в&gt; Алании/);
+      expect(m.html.length).toBeLessThan(4096);
+      expect(m.html).toContain("utm_medium=telegram");
+      expect(m.buttons).toEqual([["Ещё 3 и все подходящие", "https://azpo.ru/a"], ["Отписаться или изменить", "https://azpo.ru/b"]]);
+      expect(startedMessage("Виллы", 0, "https://azpo.ru/a", "https://azpo.ru/b").buttons).toHaveLength(1);
+    });
   });
 });
 

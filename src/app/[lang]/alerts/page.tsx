@@ -39,7 +39,7 @@ export default async function Alerts({ params, searchParams }: Props) {
     return (
       <div className="mx-auto max-w-4xl px-4 pb-16 pt-6 sm:px-6">
         <Breadcrumbs items={crumbs} />
-        <AlertManage list={list} address={hide(mine[0].address)} />
+        <AlertManage list={list} mail={mine[0].channel === "email" ? hide(mine[0].address) : null} />
       </div>
     );
   }

@@ -1,10 +1,11 @@
+import Link from "next/link";
 import { db } from "@/lib/db";
 import { isConfirmed, requireStaff } from "@/lib/admin/auth";
 import { canSeal, secretInfo, type SecretInfo } from "@/lib/admin/secrets";
 import { notifySettings } from "@/lib/admin/settings";
 import { EVENTS } from "@/lib/notify/types";
 import { recipientsFor } from "@/lib/notify/send";
-import { addRecipientAction, deleteBotTokenAction, saveBotTokenAction, saveMailAction, saveRecipientsAction } from "../../../notify-actions";
+import { addRecipientAction, deleteBotTokenAction, deleteClientBotAction, saveBotTokenAction, saveClientBotAction, saveMailAction, saveRecipientsAction } from "../../../notify-actions";
 import { ActionForm, ConfirmButton, Fold, Submit } from "@/components/admin/AdminUI";
 import PageHead from "@/components/admin/PageHead";
 import ConfirmCard from "@/components/admin/ConfirmCard";
@@ -71,6 +72,7 @@ export default async function NotifyPage() {
   const confirmed = await isConfirmed();
   const s = await notifySettings();
   const token = await secretInfo("telegram_token");
+  const clientToken = await secretInfo("client_bot");
   const mailSecret = await secretInfo("m365_secret");
   const hasToken = token.source === "admin" || token.source === "env";
   const mailReady = (mailSecret.source === "admin" || mailSecret.source === "env") && !!s.mail.from;
@@ -194,6 +196,37 @@ export default async function NotifyPage() {
           {confirmed && token.source === "admin" && (
             <form action={deleteBotTokenAction} className="mt-4">
               <ConfirmButton message={t("Удалить токен бота? Уведомления в Telegram перестанут приходить.")} className="adm-btn adm-btn-danger px-3 py-1.5 text-xs">{t("Удалить токен")}</ConfirmButton>
+            </form>
+          )}
+        </Fold>
+      </section>
+
+      <section id="client-bot" className="adm-card mb-6 max-w-4xl scroll-mt-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="adm-h2">{t("Telegram-бот для клиентов")}{s.clientBot && <span className="ml-2 font-bold text-slate-500">@{s.clientBot}</span>}</h2>
+          <SecretState info={clientToken} what={t("Токен")} />
+        </div>
+        <p className="mt-1 text-sm text-slate-600">{t("Присылает новые объекты тем, кто подписался на сайте. Заявки и группу менеджеров он не видит.")}{" "}<Link href="/admin/leads/alerts/" className="font-bold text-brand-500 hover:underline">{t("Подписки")}</Link></p>
+        <Fold className="mt-4" open={!clientToken.source} summary={clientToken.source ? t("Заменить или удалить токен") : t("Как подключить бота")}>
+          <Steps
+            items={[
+              <>{t("В Telegram откройте")}{" "}<a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer" className="font-bold text-brand-500 hover:underline">@BotFather ↗</a>{t(", отправьте /newbot и назовите бота так, как его увидят клиенты, например «AZPO: новые объекты».")}</>,
+              t("BotFather пришлёт токен: длинную строку с двоеточием. Вставьте её сюда."),
+              t("Там же командой /setuserpic поставьте боту логотип."),
+            ]}
+          />
+          {confirmed && (
+            <ActionForm action={saveClientBotAction} resetOnOk className="mt-4 flex flex-wrap items-end gap-3">
+              <label className="block min-w-72 flex-1">
+                <span className="adm-label">{clientToken.source ? t("Новый токен") : t("Токен бота")}</span>
+                <input name="token" type="password" required autoComplete="off" spellCheck={false} placeholder="123456789:AAH…" className="adm-input font-mono" />
+              </label>
+              <Submit busy={t("Проверяю…")}>{t("Сохранить и проверить")}</Submit>
+            </ActionForm>
+          )}
+          {confirmed && clientToken.source && (
+            <form action={deleteClientBotAction} className="mt-4">
+              <ConfirmButton message={t("Отключить бота для клиентов? Подписчики в Telegram перестанут получать новые объекты.")} className="adm-btn adm-btn-danger px-3 py-1.5 text-xs">{t("Удалить токен")}</ConfirmButton>
             </form>
           )}
         </Fold>

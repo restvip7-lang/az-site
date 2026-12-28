@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAllProperties, toCard } from "@/lib/api";
 import { FEATURE_BY_SLUG, PAGE_SIZE, geoIndex, parseSegments, select } from "@/lib/catalog";
+import { clientBot } from "@/lib/alert-bot";
 import { readWhat, sayWhat } from "@/lib/alert-query";
 import { applyFilters, parseFilters } from "@/lib/listing";
 import { withLang } from "@/lib/lang";
@@ -24,7 +25,8 @@ export async function GET(req: NextRequest) {
   // The subscription form names the search in words.
   if (sp.get("say")) {
     const what = readWhat(path, sp, geoIndex(all));
-    return NextResponse.json({ total: items.length, say: what && withLang(m[1], () => sayWhat(what)) }, { headers: cache });
+    const telegram = !!(await clientBot().catch(() => null));
+    return NextResponse.json({ total: items.length, telegram, say: what && withLang(m[1], () => sayWhat(what)) }, { headers: cache });
   }
   const page = Math.max(1, Number(sp.get("page")) || 1);
   // The teasers' names, links and chips follow the language of the page that asks.

@@ -8,7 +8,7 @@ import { useLang } from "@/lib/use-lang";
 export interface MyAlert { token: string; says: string; href: string; total: number; state: "new" | "on" | "off" }
 
 /** The page a letter leads to: opening it confirms the subscription, one press stops it. */
-export default function AlertManage({ list, address }: { list: MyAlert[]; address: string }) {
+export default function AlertManage({ list, mail }: { list: MyAlert[]; /** The mailbox, partly hidden; null for Telegram. */ mail: string | null }) {
   const lang = useLang();
   const t = (ru: string, en: string) => trIn(lang, ru, en);
   const [state, setState] = useState(() => Object.fromEntries(list.map((a) => [a.token, a.state])));
@@ -47,9 +47,9 @@ export default function AlertManage({ list, address }: { list: MyAlert[]; addres
     <>
       <h1 className="text-balance text-[1.75rem] font-bold leading-tight text-ink sm:text-4xl" aria-live="polite">{title}</h1>
       <p className="mt-3 max-w-2xl text-pretty text-slate-600">
-        {on ? t(`Когда появится подходящий объект, напишем на ${address}. Не чаще одного письма в день.`, `When a suitable property appears, we will write to ${address}. One letter a day at most.`)
+        {on ? t(`Когда появится подходящий объект, напишем ${mail ? `на ${mail}` : "в Telegram"}. Не чаще одного раза в день.`, `When a suitable property appears, we will write to ${mail ?? "you on Telegram"}. Once a day at most.`)
           : top === "new" ? t("Это займёт пару секунд.", "This takes a couple of seconds.")
-            : t(`На ${address} письма о новых объектах больше не придут.`, `Letters about new properties will no longer come to ${address}.`)}
+            : t(`Новые объекты больше не придут ${mail ? `на ${mail}` : "в Telegram"}.`, `New properties will no longer come to ${mail ?? "Telegram"}.`)}
       </p>
       {error && <p role="alert" className="mt-4 text-alert">{t("Не получилось. Проверьте связь и нажмите ещё раз.", "It didn't work. Check your connection and press again.")}</p>}
       <ul className="mt-8 space-y-3">
