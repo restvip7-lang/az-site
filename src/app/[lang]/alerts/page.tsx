@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   setLang((await params).lang);
   return {
     title: { absolute: tr("Подписка на новые объекты | AZPO Estate", "Subscription to new properties | AZPO Estate") },
-    description: tr("Напишем на почту, когда в каталоге появится объект по вашему запросу.", "We will write to you when a property for your search appears in the catalogue."),
+    description: tr("Напишем, когда в каталоге появится объект по вашему запросу.", "We will write to you when a property for your search appears in the catalogue."),
     robots: { index: false, follow: true },
     // The address of a subscriber's page holds its key: other sites must not get it.
     referrer: "no-referrer",
@@ -54,7 +54,7 @@ export default async function Alerts({ params, searchParams }: Props) {
       <h1 className="text-balance text-[1.75rem] font-bold leading-tight text-ink sm:text-4xl">{tr("Узнайте о новом объекте первым", "Be the first to hear about a new property")}</h1>
       <p className="mt-3 max-w-2xl text-pretty text-slate-600">
         {t ? tr("Ссылка устарела или подписка уже удалена. Подписаться заново можно здесь.", "The link is out of date or the subscription has been deleted. You can subscribe again here.")
-          : tr("Выберите, что ищете. Когда такой объект появится в каталоге, пришлём письмо с фото и ценой.", "Choose what you are looking for. When such a property appears in the catalogue, we will send a letter with photos and the price.")}
+          : tr("Выберите, что ищете. Когда такой объект появится в каталоге, напишем вам и пришлём фото и цену.", "Choose what you are looking for. When such a property appears in the catalogue, we will write to you with photos and the price.")}
       </p>
       <div className="mt-8 rounded-[30px] bg-white p-5 sm:p-8"><AlertSetup cities={cities} types={TYPES.map((x) => ({ value: x.slug, label: x.name }))} /></div>
     </div>
