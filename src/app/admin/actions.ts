@@ -12,6 +12,7 @@ import { NO_PASSWORD, VIEW_ONLY, acceptInvite, audit, canChange, checkRecoveryCo
 import { getObject } from "@/lib/admin/objects";
 import { parseMarket } from "@/lib/exclusive";
 import { startPending } from "@/lib/admin/second-factor";
+import { askReset, finishReset } from "@/lib/admin/reset";
 import { refreshCatalogue } from "@/lib/admin/catalogue";
 import { getArticle } from "@/lib/admin/articles";
 import { importBlog } from "@/lib/admin/importer";
@@ -24,7 +25,7 @@ import { isLeadStatus } from "@/lib/lead-status";
 import { bitrixSettings } from "@/lib/admin/settings";
 import { flushLeads, pushMoves, queueLead } from "@/lib/bitrix/queue";
 import { OBJECT_DISTANCES, type DistanceKey, type FormState } from "@/lib/admin/forms";
-import { adminT } from "@/lib/admin/i18n/server";
+import { adminLang, adminT } from "@/lib/admin/i18n/server";
 import { pointOfUrl } from "@/lib/map-point";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -131,6 +132,25 @@ export async function recoverAction(_: FormState, fd: FormData): Promise<FormSta
 export async function loginAction(_: FormState, fd: FormData): Promise<FormState> {
   const error = await signIn(str(fd, "email"), String(fd.get("password") ?? ""));
   if (error) return { error };
+  redirect("/admin/login/second/");
+}
+
+/** «Забыли пароль?»: the same answer for every e-mail, the letter goes only to staff. */
+export async function forgotAction(_: FormState, fd: FormData): Promise<FormState> {
+  const t = await adminT();
+  const email = str(fd, "email").toLowerCase();
+  if (!isEmail(email)) return { error: t("Укажите e-mail.") };
+  const refused = await askReset(email, await adminLang(), { ticket: str(fd, "ticket"), trap: str(fd, "website") });
+  if (refused) return { error: refused };
+  redirect("/admin/forgot/?sent=1");
+}
+
+export async function resetPasswordAction(_: FormState, fd: FormData): Promise<FormState> {
+  const t = await adminT();
+  const password = String(fd.get("password") ?? "");
+  if (password !== String(fd.get("password2") ?? "")) return { error: t("Пароли не совпадают.") };
+  const err = await finishReset(str(fd, "token"), password);
+  if (err) return { error: err };
   redirect("/admin/login/second/");
 }
 

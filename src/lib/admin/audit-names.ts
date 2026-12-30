@@ -7,6 +7,9 @@ export const ACTIONS: Record<string, string> = {
   setup: "Создал первого владельца",
   recover: "Восстановил вход владельца",
   invite_accept: "Задал пароль по ссылке",
+  reset_request: "Запрос нового пароля по почте",
+  reset_done: "Задал новый пароль по ссылке из письма",
+  reset_limited: "Слишком много запросов нового пароля",
   confirm: "Подтвердил паролем",
   confirm_failed: "Неверный пароль при подтверждении",
   password_change: "Сменил свой пароль",
@@ -70,7 +73,7 @@ export const ACTIONS: Record<string, string> = {
 export const GROUPS: [string, string, string[]][] = [
   ["security", "Безопасность (важное)", []],
   ["signin", "Входы и выходы", ["login", "login_failed", "logout", "second_failed", "confirm", "confirm_failed", "sessions_end"]],
-  ["staff", "Сотрудники и доступы", ["staff_add", "staff_update", "staff_link", "staff_delete", "second_add", "second_remove", "second_reset", "password_change", "invite_accept", "setup", "recover"]],
+  ["staff", "Сотрудники и доступы", ["staff_add", "staff_update", "staff_link", "staff_delete", "second_add", "second_remove", "second_reset", "password_change", "invite_accept", "reset_request", "reset_done", "reset_limited", "setup", "recover"]],
   ["objects", "Объекты", ["object_create", "object_update", "object_delete", "objects_import", "home_best", "object_exclusive"]],
   ["team", "Команда на сайте", ["team_create", "team_update", "team_delete", "team_order"]],
   ["careers", "Вакансии и отклики", ["vacancy_create", "vacancy_update", "vacancy_status", "vacancy_delete", "application_status", "application_file", "application_delete"]],
@@ -79,13 +82,13 @@ export const GROUPS: [string, string, string[]][] = [
   ["leads", "Заявки", ["lead_status", "lead_crm", "alert_delete"]],
   ["settings", "Настройки", ["ai_settings", "ai_key_set", "ai_key_delete", "notify_recipient_add", "notify_recipient_remove", "notify_settings", "notify_token_set", "notify_token_delete", "notify_mail_set", "client_bot_set", "client_bot_delete", "bitrix_webhook_set", "bitrix_webhook_delete", "bitrix_settings"]],
 ];
-export const ALERT = new Set(["login_failed", "confirm_failed", "second_failed", "second_reset", "recover", "staff_add", "staff_delete", "staff_link", "sessions_end", "ai_key_set", "ai_key_delete",
+export const ALERT = new Set(["login_failed", "confirm_failed", "second_failed", "second_reset", "reset_done", "reset_limited", "recover", "staff_add", "staff_delete", "staff_link", "sessions_end", "ai_key_set", "ai_key_delete",
   "notify_recipient_add", "notify_recipient_remove", "notify_settings", "notify_token_set", "notify_token_delete", "notify_mail_set", "client_bot_set", "client_bot_delete", "bitrix_webhook_set", "bitrix_webhook_delete", "bitrix_settings"]);
 
 /** Sent at once to everyone who gets «Безопасность»: rare actions that change who can get in or where data goes.
  * Wrong passwords are left out: one mistyped password would wake everybody up. */
 export const NOTIFY_SECURITY = new Set([
-  "recover", "staff_add", "staff_delete", "staff_link", "second_reset", "setup",
+  "recover", "reset_done", "staff_add", "staff_delete", "staff_link", "second_reset", "setup",
   "ai_key_set", "ai_key_delete",
   "notify_recipient_add", "notify_recipient_remove", "notify_settings", "notify_token_set", "notify_token_delete", "notify_mail_set", "client_bot_set", "client_bot_delete",
   "bitrix_webhook_set", "bitrix_webhook_delete", "bitrix_settings",

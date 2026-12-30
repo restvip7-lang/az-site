@@ -11,11 +11,11 @@ import type { BotMessage } from "./notify/telegram";
 
 export interface Letter { subject: string; html: string }
 
-const INK = "#163457", BLUE = "#2e5a90", GREY = "#5b6b80", SAND = "#edf4fc", LINE = "#dbe5f1";
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+export const INK = "#163457", BLUE = "#2e5a90", GREY = "#5b6b80", SAND = "#edf4fc", LINE = "#dbe5f1";
+export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 /** Letters are a source of their own in the leads and in the counters. */
 export const utm = (path: string, medium: "email" | "telegram" = "email") => `${absUrl(path)}${path.includes("?") ? "&" : "?"}utm_source=alerts&utm_medium=${medium}`;
-const button = (href: string, text: string) =>
+export const button = (href: string, text: string) =>
   `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td style="background:${BLUE};border-radius:999px"><a href="${esc(href)}" style="display:inline-block;padding:14px 28px;font-weight:bold;font-size:16px;color:#ffffff;text-decoration:none">${esc(text)}</a></td></tr></table>`;
 
 function page(preview: string, body: string, foot: string) {
@@ -29,8 +29,8 @@ function page(preview: string, body: string, foot: string) {
 </table></td></tr></table></body></html>`;
 }
 
-const h1 = (s: string) => `<h1 style="margin:0;font-size:24px;line-height:1.25;color:${INK}">${esc(s)}</h1>`;
-const p = (s: string) => `<p style="margin:14px 0 0">${s}</p>`;
+export const h1 = (s: string) => `<h1 style="margin:0;font-size:24px;line-height:1.25;color:${INK}">${esc(s)}</h1>`;
+export const p = (s: string) => `<p style="margin:14px 0 0">${s}</p>`;
 
 /** Asks the owner of the mailbox to confirm: without it nothing more is sent. */
 export function confirmLetter(what: string, manage: string, active: boolean): Letter {

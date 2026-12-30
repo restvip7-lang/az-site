@@ -9,6 +9,7 @@ import { after } from "next/server";
 import { db } from "@/lib/db";
 import { ACTIONS, NOTIFY_SECURITY } from "@/lib/admin/audit-names";
 import { notify } from "@/lib/notify/send";
+import { isEmail } from "@/lib/notify/types";
 import { resetFactors, startPending } from "@/lib/admin/second-factor";
 import { LANG_COOKIE, LANG_COOKIE_OPTIONS, isLang } from "@/lib/admin/i18n";
 
@@ -112,7 +113,7 @@ export const visibleAreas = (s: Pick<Staff, "role">) => SEES[s.role];
 export const VIEW_ONLY = "У вас нет прав менять этот раздел: это может сделать редактор или владелец.";
 
 /** Who is asking: the address (set by the host or the proxy in front of the site) and the browser. */
-async function client() {
+export async function client() {
   const h = await headers();
   const ip = (h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0] ?? "").trim().slice(0, 64);
   return { ip: ip || null, agent: (h.get("user-agent") ?? "").slice(0, 300) || null };
@@ -252,6 +253,7 @@ const IP_MAX_FAILURES = 30; // per address in 15 minutes, for any e-mails
 /** Checks e-mail and password; the second step comes next. Returns an error text or null. */
 export async function signIn(emailRaw: string, password: string): Promise<string | null> {
   const email = emailRaw.trim().toLowerCase();
+  if (!isEmail(email)) return "Неверный e-mail или пароль."; // login_failures also holds keys that are not e-mails: they are not for typing in
   const sql = await db();
   const { ip } = await client();
   const ipKey = `ip:${ip ?? "?"}`; // "ip:" rows count wrong passwords from one address for any e-mail

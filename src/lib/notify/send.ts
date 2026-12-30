@@ -101,10 +101,12 @@ async function sendEmail(mail: NotifySettings["mail"], to: string, subject: stri
   }
 }
 
-/** A letter to a visitor who asked for it (not to staff): answers go to the company's mailbox. */
-export async function sendMail(m: { to: string; subject: string; html: string; unsubscribe?: string }): Promise<Sent> {
+/** A letter to one person who asked for it: answers go to the company's mailbox. log: its name in «Последние отправки». */
+export async function sendMail(m: { to: string; subject: string; html: string; unsubscribe?: string; log?: string }): Promise<Sent> {
   const s = await notifySettings();
-  return sendEmail(s.mail, m.to, m.subject, m.html, { html: true, replyTo: CONTACTS.email, unsubscribe: m.unsubscribe });
+  const sent = await sendEmail(s.mail, m.to, m.subject, m.html, { html: true, replyTo: CONTACTS.email, unsubscribe: m.unsubscribe });
+  if (m.log) await log(m.log, { channel: "email", address: m.to }, sent);
+  return sent;
 }
 
 async function log(event: string, r: Pick<Recipient, "channel" | "address">, sent: Sent) {

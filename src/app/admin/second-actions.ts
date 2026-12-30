@@ -8,6 +8,7 @@ import { redirect } from "next/navigation";
 import type { AuthenticationResponseJSON, PublicKeyCredentialCreationOptionsJSON, PublicKeyCredentialRequestOptionsJSON, RegistrationResponseJSON } from "@simplewebauthn/server";
 import { audit, currentStaff, endSessions, isConfirmed, requireStaff, sessionHash, startSession } from "@/lib/admin/auth";
 import { device } from "@/lib/admin/device";
+import { release, take } from "@/lib/admin/limits";
 import type { FormState } from "@/lib/admin/forms";
 import {
   endPending, factors, failPending, holderOf, passkeyCheck, passkeyLoginOptions, passkeyRegister, passkeyRegisterOptions, pending, resetFactors, totpCheck, totpConfirm,
@@ -65,10 +66,14 @@ export async function totpLoginAction(_: FormState, fd: FormData): Promise<FormS
   const t = await adminT();
   const p = await pending();
   if (!p) redirect("/admin/login/");
+  // Counted per account, not per sign-in: a new password must not give new tries at the code.
+  const tries = `2fa:${p.staff_id}`;
+  if (!(await take([{ key: tries, max: 10, minutes: 60 }]))) return { error: t("Слишком много неверных кодов. Подождите час или войдите с ключом.") };
   if (!(await totpCheck(p.staff_id, String(fd.get("code") ?? "")))) {
     await audit({ id: p.staff_id, email: p.email }, "second_failed", "код из приложения");
     return { error: await failPending() };
   }
+  await release(tries);
   await finish(p.staff_id, p.email, t("код из приложения"));
   redirect("/admin/");
 }
