@@ -9,6 +9,8 @@ import type { Area } from "@/lib/admin/auth";
 import { useT } from "@/lib/admin/i18n/client";
 
 const Pending = createContext(false);
+/** Whether the form around is being sent. */
+export const usePending = () => useContext(Pending);
 
 /**
  * A form bound to a server action. React resets a form after its action runs; dispatching by hand
