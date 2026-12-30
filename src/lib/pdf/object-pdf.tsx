@@ -206,7 +206,7 @@ export async function objectPdf(o: PdfInput): Promise<Buffer> {
         )}
         {buy && p.priceEur && (
           <View wrap={false} style={{ marginBottom: 18 }}>
-            <T style={s.h2}>{tr("Сколько стоит купить и содержать", "What it costs to buy and to keep")}</T>
+            <T style={s.h2}>{tr("Расходы при покупке", "Costs of buying")}</T>
             <View style={{ flexDirection: "row", gap: 24 }}>
               <View style={{ width: 249.5 }}>
                 {buy.rows.map((r) => (
@@ -218,7 +218,7 @@ export async function objectPdf(o: PdfInput): Promise<Buffer> {
               </View>
               <View style={{ width: 249.5 }}>
                 <View style={{ backgroundColor: SAND, borderRadius: 10, padding: 12 }}>
-                  <T style={s.small}>{tr("Цена вместе с оформлением", "The price with the paperwork")}</T>
+                  <T style={s.small}>{tr("Цена вместе с дополнительными расходами", "The price with the additional costs")}</T>
                   <T style={{ fontSize: 16, fontWeight: 700, color: BLUE }}>{en ? "€" : ""}{[p.priceEur + buy.min, p.priceEur + buy.max].map((v) => (Math.round(v / 100) * 100).toLocaleString(loc)).join("–")}{en ? "" : " €"}</T>
                   <T style={[s.small, { marginTop: 8 }]}>{keep.known ? tr("Айдат этого дома, в месяц", "The fee of this building, a month") : tr("Айдат, в месяц: обычно в комплексах Алании", "Building fee, a month: usual in Alanya")}</T>
                   <T style={{ fontSize: 13, fontWeight: 700 }}>{euro(keep.aidat.min, keep.aidat.max)}</T>

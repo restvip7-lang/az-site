@@ -39,12 +39,12 @@ export default function ObjectCosts({ id, title, price, listed, area, isNew, fro
   const link = "font-bold text-brand-500 underline decoration-sky decoration-2 underline-offset-4";
   return (
     <section id="costs" aria-labelledby="costs-h" className={className}>
-      <h2 id="costs-h" className="text-xl font-bold text-ink">{tr("Сколько стоит купить и содержать", "What it costs to buy and to keep")}</h2>
-      <p className="mt-1 text-pretty text-[15px] text-slate-600">{from ? tr("Расчёт для самой доступной квартиры комплекса.", "Counted for the least expensive home of the complex.") : tr("Расчёт по цене и площади этого объекта.", "Counted for the price and the area of this property.")}</p>
+      <h2 id="costs-h" className="text-xl font-bold text-ink">{tr("Расходы при покупке", "Costs of buying")}</h2>
+      <p className="mt-1 text-pretty text-[15px] text-slate-600">{tr("Оплачиваются дополнительно к цене объекта: сбор за ТАПУ, кадастр, переводчик, страховка, подключение воды и света.", "Paid on top of the price of the property: the title deed fee, the land registry, an interpreter, insurance, water and electricity.")}{" "}{from ? tr("Расчёт для самой доступной квартиры комплекса.", "Counted for the least expensive home of the complex.") : tr("Расчёт по цене и площади этого объекта.", "Counted for the price and the area of this property.")}</p>
 
       <div className="mt-5 grid gap-3 grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div className="rounded-[24px] bg-brand-900 p-5 text-white sm:p-6">
-          <p className="text-sm text-white/75">{tr("Купить: цена и оформление", "To buy: the price and the paperwork")}</p>
+          <p className="text-sm text-white/75">{tr("Всего: цена и дополнительные расходы", "In total: the price and the additional costs")}</p>
           <p className="mt-1 text-[1.6rem] font-bold leading-tight tracking-tight tabular-nums sm:text-[1.9rem]"><Price value={total(price + buy.min)} to={total(whole)} currency="EUR" /></p>
           <div className="mt-4 flex h-3 gap-0.5 overflow-hidden rounded-full" aria-hidden>
             <span className="flex-1 bg-white/90" />
@@ -68,7 +68,7 @@ export default function ObjectCosts({ id, title, price, listed, area, isNew, fro
         </div>
 
         <div className="rounded-[24px] bg-sand p-5 sm:p-6">
-          <p className="text-sm text-slate-600">{keep.known ? tr("Содержать: айдат этого дома, в месяц", "To keep: the fee of this building, a month") : tr("Содержать: айдат, в месяц", "To keep: the building's fee (aidat), a month")}</p>
+          <p className="text-sm text-slate-600">{keep.known ? tr("После покупки: айдат этого дома, в месяц", "After buying: the fee of this building, a month") : tr("После покупки: айдат, в месяц", "After buying: the building's fee (aidat), a month")}</p>
           <p className="mt-1 text-[1.6rem] font-bold leading-tight tracking-tight tabular-nums text-brand-500 sm:text-[1.9rem]">{range(keep.aidat.min, keep.aidat.max)}</p>
           {!keep.known && <p className="mt-1 text-[13px] leading-snug text-slate-600">{alanya ? tr("Обычно в комплексах Алании. Точную сумму дома скажет эксперт.", "Usual in the complexes of Alanya. The expert will tell the exact fee of this building.") : tr("Ориентир по комплексам Алании. Точную сумму дома скажет эксперт.", "A guide from the complexes of Alanya. The expert will tell the exact fee of this building.")}</p>}
           <dl className="mt-3 grid gap-2 text-[15px]">
@@ -86,7 +86,7 @@ export default function ObjectCosts({ id, title, price, listed, area, isNew, fro
 
       <details className="group mt-4">
         <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-full bg-sand px-5 py-2 text-sm font-bold text-brand-500 ring-1 ring-brand-500/15 transition-colors hover:bg-brand-100 [&::-webkit-details-marker]:hidden">
-          {tr("Из чего складывается оформление", "What the paperwork consists of")}
+          {tr("Из чего складываются дополнительные расходы", "What the additional costs consist of")}
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden className="shrink-0 transition-transform group-open:rotate-180"><path d="m6 9 6 6 6-6" /></svg>
         </summary>
         <div className="mt-3">
@@ -108,11 +108,11 @@ export default function ObjectCosts({ id, title, price, listed, area, isNew, fro
       <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px]">
         <AskButton
           className="btn btn-primary max-sm:w-full"
-          title={tr("Точная смета по этому объекту", "Exact estimate for this property")}
-          text={tr("Оставьте телефон: эксперт уточнит айдат дома, налог и расходы на оформление и пришлёт расчёт.", "Leave your phone: the expert will check the building's fee, the tax and the paperwork costs and send you the estimate.")}
-          context={tr(`точная смета расходов, объект ID ${id} (${title})`, `exact estimate of costs, property ID ${id} (${title})`)}
+          title={tr("Пришлём точный расчёт расходов по этому объекту", "We will send you the exact costs for this property")}
+          text={tr("Оставьте телефон: эксперт уточнит сбор за ТАПУ, оформление, айдат дома и налог.", "Leave your phone: the expert will check the title deed fee, the paperwork, the building's fee and the tax.")}
+          context={tr(`расчёт расходов на покупку, объект ID ${id} (${title})`, `costs of buying, property ID ${id} (${title})`)}
         >
-          {tr("Получить точную смету", "Get an exact estimate")}
+          {tr("Рассчитать доп. расходы", "Calculate additional costs")}
         </AskButton>
         <Link href={R.guidePage("costs")} className={link}>{tr("Калькулятор расходов", "Cost calculator")}</Link>
         <Link href={R.guidePage("aidat")} className={link}>{tr("Что такое айдат", "What aidat is")}</Link>

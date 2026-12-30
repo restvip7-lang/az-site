@@ -156,7 +156,7 @@ export default function CostCalc({ perEur, rateNote }: { perEur: PerEur; rateNot
             <li>{t("Комиссия агентства, НДС и мебель сюда не входят.", "The agent's commission, VAT and furniture are not included.")}</li>
             <li>{rateNote}</li>
           </ul>
-          <a href="#lead" className="btn mt-5 w-full bg-white text-brand-700 hover:bg-brand-50">{t("Получить точную смету", "Get an exact estimate")}</a>
+          <a href="#lead" className="btn mt-5 w-full bg-white text-brand-700 hover:bg-brand-50">{t("Получить точный расчёт расходов", "Get the exact costs")}</a>
         </div>
       </div>
     </section>
