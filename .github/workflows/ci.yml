@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, dev, rasul]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -13,6 +13,18 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: azpo
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 15
+    env:
+      POSTGRES_URL: postgres://postgres@127.0.0.1:5432/azpo?sslmode=disable
+      ADMIN_SECRET: ci-only-secret-ci-only-secret
+      NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,13 +38,17 @@ jobs:
         run: npm run typecheck
       - name: Unit tests
         run: npm test
-      - name: Production build (with a mock catalogue API)
+      - name: Production build (with an empty database)
+        run: BUILD_STANDALONE=1 npm run build
+      - name: Main pages of the built site (as in the Docker image)
         run: |
-          node scripts/mock-api.mjs &
-          npm run build
-        env:
-          AZPO_API_BASE: http://localhost:4010/api
-          AZPO_BLOG_API: http://localhost:4010/wp/v2
-          NEXT_TELEMETRY_DISABLED: "1"
+          psql "$POSTGRES_URL" -qc "insert into objects (id, published, title, city, types, price, currency, bed_min, bed_max, area, photos)
+            values (1, true, 'Квартира 2+1 в Алании', 'alanya', '{apartment}', 100000, 'EUR', 2, 2, 90, '{}')"
+          mv .next/standalone "$RUNNER_TEMP/site"
+          mv .next/static "$RUNNER_TEMP/site/.next/static"
+          cp -r public "$RUNNER_TEMP/site/public"
+          (cd "$RUNNER_TEMP/site" && rm -rf .next/cache && node server.js) &
+          for i in $(seq 1 30); do curl -sfo /dev/null http://127.0.0.1:3000/robots.txt && break; sleep 1; done
+          OBJECT=/ru/turkey/alanya/sale/id1/ node scripts/smoke.mjs http://127.0.0.1:3000
       - name: Dependency audit (production, critical only)
         run: npm audit --omit=dev --audit-level=critical
