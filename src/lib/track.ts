@@ -1,6 +1,6 @@
 "use client";
-// Goals (see src/lib/goals.ts), sent with the same id to Yandex Metrika, Google Analytics 4 and the VK Ads pixel
-// (only after the visitor accepted cookies and the counter id is set) and to Vercel Web Analytics (cookieless).
+// Goals (see src/lib/goals.ts), sent with the same id to Yandex Metrika (from the first page on), to Google
+// Analytics 4 and the VK Ads pixel (after the visitor accepted cookies) and to Vercel Web Analytics (cookieless).
 import { track as vercelTrack } from "@vercel/analytics";
 import type { Goal, LeadFormKind } from "./goals";
 
@@ -19,37 +19,47 @@ declare global {
   }
 }
 
-// Goals reached before the counters are set up (a goal sent as the page opens, before the cookie choice is read)
-// wait here; countersReady() sends them once Metrika and GA are loaded, or drops them if they never will be.
-let pending: [Goal, Params | undefined][] | null = [];
+type Counter = "metrika" | "others";
+type Waiting = [Goal, Params | undefined][];
 
-function send(goal: Goal, params?: Params) {
-  try {
-    const id = Number(process.env.NEXT_PUBLIC_YM_ID);
-    if (id && typeof window.ym === "function") window.ym(id, "reachGoal", goal, params);
-  } catch {}
-  try {
-    if (process.env.NEXT_PUBLIC_GA_ID && typeof window.gtag === "function") window.gtag("event", goal, params ?? {});
-  } catch {}
-  try {
-    const vk = process.env.NEXT_PUBLIC_VK_ID;
-    if (vk && window._tmr && document.getElementById("tmr-code")) window._tmr.push({ id: vk, type: "reachGoal", goal });
-  } catch {}
-}
+// Goals reached before a counter is set up (sent as the page opens, or before the cookie choice) wait here;
+// countersReady() sends them once it is loaded, or drops them if it never will be.
+const pending: Record<Counter, Waiting | null> = { metrika: [], others: [] };
+
+const SEND: Record<Counter, (goal: Goal, params?: Params) => void> = {
+  metrika(goal, params) {
+    try {
+      const id = Number(process.env.NEXT_PUBLIC_YM_ID);
+      if (id && typeof window.ym === "function") window.ym(id, "reachGoal", goal, params);
+    } catch {}
+  },
+  others(goal, params) {
+    try {
+      if (process.env.NEXT_PUBLIC_GA_ID && typeof window.gtag === "function") window.gtag("event", goal, params ?? {});
+    } catch {}
+    try {
+      const vk = process.env.NEXT_PUBLIC_VK_ID;
+      if (vk && window._tmr && document.getElementById("tmr-code")) window._tmr.push({ id: vk, type: "reachGoal", goal });
+    } catch {}
+  },
+};
 
 export function track(goal: Goal, params?: Params) {
   try {
     vercelTrack(goal, params);
   } catch {}
-  if (pending) pending.push([goal, params]);
-  else send(goal, params);
+  for (const c of ["metrika", "others"] as const) {
+    const waiting = pending[c];
+    if (waiting) waiting.push([goal, params]);
+    else SEND[c](goal, params);
+  }
 }
 
-/** Called by the cookie banner once the counters are loaded, or once it is clear they will not be. */
-export function countersReady() {
-  const waiting = pending;
-  pending = null;
-  waiting?.forEach(([g, p]) => send(g, p));
+/** Called by the cookie banner once the counter is loaded, or once it is clear it will not be. */
+export function countersReady(c: Counter) {
+  const waiting = pending[c];
+  pending[c] = null;
+  waiting?.forEach(([g, p]) => SEND[c](g, p));
 }
 
 /** A lead saved on the server: the common goal and the goal of the place the form stands in. */

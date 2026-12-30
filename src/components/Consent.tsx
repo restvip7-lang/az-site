@@ -1,7 +1,8 @@
 "use client";
-// Cookie banner and the analytics it controls. Yandex Metrika (cookies, Webvisor), Google Analytics 4 and the
-// VK Ads pixel start only after "Принять"; with "Только необходимые" they never load. Vercel Web Analytics uses
-// no cookies and is always on (on Vercel). The Jivo chat is part of the site, not analytics: it loads a few
+// Cookie banner and the analytics it controls. Yandex Metrika starts for everybody at once, the banner only warns
+// about it. Its session recording (Webvisor), Google Analytics 4 and the VK Ads pixel start only after "Принять".
+// Metrika stays off for those who refused it: on the privacy page (MetrikaSwitch) or in the first version of the
+// banner. Vercel Web Analytics uses no cookies and is always on (on Vercel). The Jivo chat is part of the site, not analytics: it loads a few
 // seconds after the page. Also remembers where the visitor came from (src/lib/attribution.ts) and reports clicks
 // on WhatsApp / Telegram / phone / e-mail / map links as goals.
 import Link from "next/link";
@@ -9,21 +10,11 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { countersReady, linkGoals, track } from "@/lib/track";
 import { rememberSource } from "@/lib/attribution";
+import { readChoice, saveChoice, type Choice } from "@/lib/cookie-choice";
 import { trIn, type Lang } from "@/lib/lang";
 
-const KEY = "azpo_consent";
-type Choice = "all" | "necessary";
-
-function readChoice(): Choice | null {
-  try {
-    const v = localStorage.getItem(KEY);
-    return v === "all" || v === "necessary" ? v : null;
-  } catch {
-    return null;
-  }
-}
-
-function loadMetrika(id: number) {
+// Webvisor can only be set at the start: after "Принять" it records from the next opening of the site.
+function loadMetrika(id: number, webvisor: boolean) {
   if (typeof window.ym === "function" || document.getElementById("ym-tag")) return;
   const w = window as unknown as { ym: ((...a: unknown[]) => void) & { a?: unknown[][]; l?: number } };
   w.ym = Object.assign((...args: unknown[]) => { (w.ym.a = w.ym.a || []).push(args); }, { l: Date.now() });
@@ -32,7 +23,7 @@ function loadMetrika(id: number) {
   s.async = true;
   s.src = "https://mc.yandex.ru/metrika/tag.js";
   document.head.appendChild(s);
-  w.ym(id, "init", { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: true });
+  w.ym(id, "init", { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor });
 }
 
 function loadVk(id: string) {
@@ -117,17 +108,19 @@ export default function Consent({ privacyHref, lang }: { privacyHref: string; la
   }, [path]);
 
   useEffect(() => {
-    if (!choice) return; // not read yet, or the banner is still waiting for an answer
+    if (choice === undefined) return; // not read yet
     const ym = Number(process.env.NEXT_PUBLIC_YM_ID);
+    if (ym && choice !== "necessary") loadMetrika(ym, choice === "all");
+    countersReady("metrika");
+    if (!choice) return; // the banner is still waiting for an answer
     const ga = process.env.NEXT_PUBLIC_GA_ID;
     const vk = process.env.NEXT_PUBLIC_VK_ID;
-    if (choice === "all" && ym) loadMetrika(ym);
     if (choice === "all" && ga) loadGa(ga);
     if (choice === "all" && vk) loadVk(vk);
     // Google Tag Manager of the English pages (Google Ads for audiences abroad), only where it is set.
     const gtm = process.env.NEXT_PUBLIC_GTM_ID_EN;
     if (choice === "all" && gtm && lang === "en") loadGtm(gtm);
-    countersReady();
+    countersReady("others");
   }, [choice, lang]);
 
   useEffect(() => {
@@ -141,24 +134,26 @@ export default function Consent({ privacyHref, lang }: { privacyHref: string; la
   }, []);
 
   const decide = (c: Choice) => {
-    try {
-      localStorage.setItem(KEY, c);
-    } catch {}
+    saveChoice(c);
     setChoice(c);
   };
 
   if (choice !== null) return null;
+  const ga = Boolean(process.env.NEXT_PUBLIC_GA_ID);
+  const vk = Boolean(process.env.NEXT_PUBLIC_VK_ID);
   return (
     <div role="region" aria-label={t("Файлы cookie", "Cookies")} className="fixed inset-x-3 bottom-[calc(104px+env(safe-area-inset-bottom))] z-50 rounded-[18px] bg-white p-4 text-[13px] leading-snug text-ink shadow-[0_18px_50px_-20px_rgb(22_52_87/0.55)] ring-1 ring-brand-500/15 lg:bottom-5 md:left-5 md:right-auto md:w-[400px]">
       <p className="text-pretty">
-        {process.env.NEXT_PUBLIC_VK_ID
-          ? t("Используем cookie для аналитики и рекламы (Яндекс Метрика, VK Реклама).", "We use cookies for analytics and ads (Yandex Metrica, VK Ads).")
-          : t("Используем cookie для аналитики (Яндекс Метрика, Google Analytics).", "We use cookies for analytics (Yandex Metrica, Google Analytics).")}{" "}
+        {t("На сайте работает Яндекс Метрика: она считает посещения и использует cookie.", "This site uses Yandex Metrica: it counts visits and sets cookies.")}{" "}
+        {t(
+          `Запись действий на сайте${ga ? ", Google Analytics" : ""}${vk ? " и учёт рекламы VK" : ""} включим, только если вы согласны.`,
+          `We turn on session recording${ga ? ", Google Analytics" : ""}${vk ? " and VK Ads tracking" : ""} only if you agree.`,
+        )}{" "}
         <Link href={privacyHref} className="font-bold text-brand-500 underline underline-offset-2">{t("Подробнее", "Details")}</Link>
       </p>
       <div className="mt-3 flex gap-2">
         <button type="button" onClick={() => decide("all")} className="btn btn-primary min-h-10 flex-1 whitespace-nowrap px-4 py-2 text-[13px]">{t("Принять", "Accept")}</button>
-        <button type="button" onClick={() => decide("necessary")} className="min-h-10 flex-1 whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-bold text-brand-500 ring-1 ring-brand-500/30 transition-colors duration-150 hover:bg-sand">{t("Только необходимые", "Necessary only")}</button>
+        <button type="button" onClick={() => decide("metrika")} className="min-h-10 flex-1 whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-bold text-brand-500 ring-1 ring-brand-500/30 transition-colors duration-150 hover:bg-sand">{t("Только Метрика", "Metrica only")}</button>
       </div>
     </div>
   );

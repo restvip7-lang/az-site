@@ -1,6 +1,7 @@
 "use client";
 // Remembers where the visitor came from, so a lead says which advert, search or site brought the person,
 // even when they send the form days later. Kept in this browser only (localStorage), sent with the lead form.
+import { readChoice } from "./cookie-choice";
 import { TOUCH_KEYS, type LeadSource, type Touch } from "./lead-source";
 
 const KEY = "azpo_src";
@@ -55,7 +56,7 @@ export function readSource(): LeadSource {
   const s = load();
   try {
     const ym = cookie("_ym_uid");
-    if (/^\d+$/.test(ym)) s.ym_uid = ym;
+    if (/^\d+$/.test(ym) && readChoice() !== "necessary") s.ym_uid = ym;
     const ga = cookie("_ga").match(/^GA\d\.\d\.(\d+\.\d+)$/)?.[1];
     if (ga) s.ga_cid = ga;
   } catch {}

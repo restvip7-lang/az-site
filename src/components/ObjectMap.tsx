@@ -1,18 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { readChoice } from "@/lib/cookie-choice";
 import type { MapPoint } from "@/lib/map-point";
 import { trIn } from "@/lib/lang";
 import { track } from "@/lib/track";
 import { useLang } from "@/lib/use-lang";
-
-/** The visitor accepted cookies: the map (which sets its own) may open by itself. */
-function cookiesOk() {
-  try {
-    return localStorage.getItem("azpo_consent") === "all";
-  } catch {
-    return false;
-  }
-}
 
 /**
  * The map of Yandex with a pin, right on the page. It is not loaded with the page: it opens when the visitor scrolls
@@ -26,7 +18,7 @@ export default function ObjectMap({ point, title }: { point: MapPoint; title: st
     const el = box.current;
     if (!el || on) return;
     const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && cookiesOk()) setOn(true);
+      if (e.isIntersecting && readChoice() === "all") setOn(true);
     }, { rootMargin: "200px" });
     io.observe(el);
     return () => io.disconnect();
