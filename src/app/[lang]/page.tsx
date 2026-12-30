@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getAllProperties, objects, toCard, type Property } from "@/lib/api";
+import { getAllProperties, objects, plural, toCard, type Property } from "@/lib/api";
 import { publishedArticles } from "@/lib/admin/articles";
 import { TYPED_FEATURES, FEATURE_BY_SLUG, INDEX_MIN, TYPES, geoIndex, listingPath, priceOf, select, stats, type Query } from "@/lib/catalog";
 import { CITIES, cityName, districtForms, districtName } from "@/lib/geo";
@@ -285,13 +285,22 @@ export default async function Home({ params }: Props) {
             <h1 className="mt-3 max-w-3xl animate-rise text-balance text-[32px] font-bold leading-[1.08] text-white [animation-delay:80ms] sm:text-5xl lg:text-[56px]">
               {seo?.h1 ?? tr("Недвижимость в Турции с полным сопровождением", "Property in Turkey with full support")}
             </h1>
-            <ul className="mt-5 grid max-w-md animate-rise grid-cols-3 gap-x-4 text-white [animation-delay:160ms] sm:flex sm:max-w-none sm:gap-x-8">
+            {/* The figures lead to the pages behind them: quiet on the photo, a light plate under the cursor. */}
+            <ul className="mt-4 -ml-2 grid max-w-md animate-rise grid-cols-[repeat(3,auto)] text-white [animation-delay:160ms] sm:-ml-3 sm:flex sm:max-w-none sm:gap-x-2">
               {([
-                [tr("с 2003", "since 2003"), tr("года на рынке", "in the market")],
-                [String(total), tr("объектов в каталоге", "properties listed")],
-                [tr("2 офиса", "2 offices"), tr("Алания и Анталия", "Alanya and Antalya")],
-              ] as const).map(([a, b]) => (
-                <li key={b}><b className="block whitespace-nowrap text-xl leading-none tabular-nums sm:text-[28px]">{a}</b><span className="mt-1 block text-xs leading-snug text-white/80 sm:text-[13px]">{b}</span></li>
+                [tr("с 2003", "since 2003"), tr("года на рынке", "in the market"), `${R.about}#company`],
+                [String(total), tr(plural(total, ["объект", "объекта", "объектов"]) + " в каталоге", "properties listed"), R.sale],
+                [tr("2 офиса", "2 offices"), tr("Алания и Анталия", "Alanya and Antalya"), `${R.contacts}#offices`],
+              ] as const).map(([a, b, href]) => (
+                <li key={href}>
+                  <Link href={href} className="group block h-full rounded-[16px] px-2 py-2.5 ring-1 ring-transparent transition-[background-color,box-shadow,scale] duration-200 ease-out hover:bg-white/15 hover:ring-white/30 focus-visible:bg-white/15 focus-visible:outline-2 focus-visible:outline-white active:scale-[0.98] sm:px-3">
+                    <span className="flex items-center gap-1">
+                      <b className="whitespace-nowrap text-lg leading-none tabular-nums min-[360px]:text-xl sm:text-[28px]">{a}</b>
+                      <ArrowDot className="h-3.5 w-3.5 shrink-0 max-[359px]:hidden opacity-70 transition-[translate,opacity] duration-200 ease-out group-hover:translate-x-0.5 group-hover:opacity-100 sm:h-5 sm:w-5" />
+                    </span>{" "}
+                    <span className="mt-1 block text-xs leading-snug text-white/80 transition-colors duration-200 group-hover:text-white sm:text-[13px]">{b}</span>
+                  </Link>
+                </li>
               ))}
             </ul>
           </div>

@@ -57,7 +57,7 @@ export default async function Contacts({ params }: Props) {
         </div>
       </section>
 
-      <section aria-labelledby="offices-h" className="pt-14 sm:pt-20">
+      <section id="offices" aria-labelledby="offices-h" className="scroll-mt-10 pt-14 sm:pt-20">
         <h2 id="offices-h" className="mb-5 text-balance text-2xl font-bold tracking-tight text-ink sm:text-4xl">{tr("Наши офисы", "Our offices")}</h2>
         <Offices />
       </section>
