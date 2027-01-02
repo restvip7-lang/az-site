@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { CONTACTS, RATINGS } from "@/lib/contacts";
 import { CONSULATE } from "@/lib/kazakhstan";
+import { tr } from "@/lib/lang";
 import { R } from "@/lib/routes";
 import CopyAddress from "./CopyAddress";
 import { MessengerIcon } from "./icons";
@@ -26,24 +27,24 @@ const Line = ({ name, size = 20 }: { name: keyof typeof LINE; size?: number }) =
   <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={LINE[name]} /></svg>
 );
 
-const tel = (n: string) => `tel:${n.replace(/\s/g, "")}`;
+export const tel = (n: string) => `tel:${n.replace(/\s/g, "")}`;
 const google = (kind: "search" | "dir", [name, id]: readonly [string, string]) =>
   kind === "dir"
     ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(name)}&destination_place_id=${id}`
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}&query_place_id=${id}`;
-const out = { target: "_blank", rel: "noopener" } as const;
+export const out = { target: "_blank", rel: "noopener" } as const;
 const ext = (href: string) => (href.startsWith("http") ? out : {});
-const TONE = { call: "bg-brand-500 text-white", whatsapp: "bg-[#25d366] text-white", telegram: "bg-[#229ed9] text-white", sos: "bg-alert text-white", route: "bg-kz-gold text-ink" };
+export const TONE = { call: "bg-brand-500 text-white", whatsapp: "bg-[#25d366] text-white", telegram: "bg-[#229ed9] text-white", sos: "bg-alert text-white", route: "bg-kz-gold text-ink" };
 
-function Card({ title, href, map, picture, badge, rows, address, acts, socials, socialsTitle, ours = true }: {
+export function Card({ title, href, map, picture, badge, rows, address, acts, socials, socialsTitle, ours = true }: {
   title: string; href?: string; map: string; picture: ReactNode; badge?: ReactNode; rows: Row[]; address: string; acts: Act[]; socials: Social[]; socialsTitle: string; ours?: boolean;
 }) {
   return (
     <li data-no-goal={ours ? undefined : ""} className="reveal flex flex-col overflow-hidden md:max-lg:last:col-span-2 md:max-lg:last:flex-row rounded-[28px] bg-white ring-1 ring-brand-500/8">
       <div className={`relative ${ours ? "" : "md:max-lg:w-1/2"}`}>
-        <a href={map} {...out} aria-label={`${title} на Google Картах`} className={`group relative block aspect-[64/35] overflow-hidden bg-brand-100 ${ours ? "" : "md:max-lg:aspect-auto md:max-lg:h-full"}`}>
+        <a href={map} {...out} aria-label={`${title} ${tr("на Google Картах", "on Google Maps", { de: "auf Google Maps" })}`} className={`group relative block aspect-[64/35] overflow-hidden bg-brand-100 ${ours ? "" : "md:max-lg:aspect-auto md:max-lg:h-full"}`}>
           {picture}
-          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-[13px] font-bold leading-none text-brand-500 shadow-md transition-colors group-hover:bg-brand-500 group-hover:text-white"><Line name="pin" size={16} />На карте</span>
+          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-[13px] font-bold leading-none text-brand-500 shadow-md transition-colors group-hover:bg-brand-500 group-hover:text-white"><Line name="pin" size={16} />{tr("На карте", "On the map", { de: "Auf der Karte" })}</span>
         </a>
         {badge}
       </div>
@@ -87,7 +88,7 @@ function Card({ title, href, map, picture, badge, rows, address, acts, socials, 
 const WA = `${CONTACTS.whatsapp}?text=${encodeURIComponent("Здравствуйте! Пишу со страницы для граждан Казахстана.")}`;
 /** «Фенер, 650 метров от TerraCity» without the street, which is in the address above. */
 const near = (hint: string) => hint.slice(hint.indexOf(", ") + 2).replace(/^./, (c) => c.toUpperCase());
-const phone = (n: string) => <a href={tel(n)} className="whitespace-nowrap tabular-nums transition-colors hover:text-brand-500">{n}</a>;
+export const phone = (n: string) => <a href={tel(n)} className="whitespace-nowrap tabular-nums transition-colors hover:text-brand-500">{n}</a>;
 
 export default function KzHelp() {
   return (

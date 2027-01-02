@@ -24,6 +24,13 @@
   --color-kz-deep: #00728a;
   --color-kz-soft: #e0f4f7;
   --color-kz-gold: #f0bf45;
+  /* The page for Germany: the flag, road signs, a half-timbered house. */
+  --color-ger-red: #dd0000;
+  --color-ger-gold: #ffcc00;
+  --color-ger-road: #154f9e;
+  --color-ger-timber: #4b3327;
+  --color-ger-wall: #fbf5e7;
+  --color-ger-roof: #a5462f;
   --color-sand: #edf4fc;
   /* Red accent for the "Под гражданство" tag (asked for by AZPO; white text on it passes AA). */
   --color-alert: #d1293d;
@@ -201,7 +208,7 @@ html[data-motion] .reveal[data-in="a"] .fly-x { animation: fly-x 900ms var(--eas
 [data-away] .flow { animation-play-state: paused; }
 @keyframes flow { from { stroke-dashoffset: 7.1; } }
 
-/* A Kazakh ornament fades out at both ends instead of being cut. */
+/* An ornament fades out at both ends instead of being cut. */
 .kz-band { mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
 
 /* Positioning for the highlights sits in a layer, so a utility such as `fixed` still wins. */

@@ -23,6 +23,10 @@ const NO_EN = new RegExp(`^/(blog(?!/area-guides/(${AREA_PAGES.join("|")})/)|faq
 /** Sections that exist in Russian only. */
 const ONLY_RU = /^\/kazakhstan\//;
 
+/** Languages of the page for buyers from Germany. */
+export const GER_LANGS: Lang[] = ["de", "ru"];
+const GERMANY = /^\/germany\//;
+
 /** Guide pages that exist in Persian only. */
 const ONLY_FA = new RegExp(`^/guide/(${FA_SLUGS.join("|")})/$`);
 
@@ -30,7 +34,7 @@ const ONLY_FA = new RegExp(`^/guide/(${FA_SLUGS.join("|")})/$`);
 export function langHref(path: string, to: Lang) {
   const bare = path.replace(LANG_PREFIX, "") || "/";
   const rest = bare.endsWith("/") ? bare : `${bare}/`;
-  if ((to === "en" && NO_EN.test(rest)) || (to !== "ru" && ONLY_RU.test(rest))) return `/${to}/`;
+  if ((to === "en" && NO_EN.test(rest)) || (to !== "ru" && ONLY_RU.test(rest)) || (!GER_LANGS.includes(to) && GERMANY.test(rest))) return `/${to}/`;
   if (to !== "fa" && ONLY_FA.test(rest)) return `/${to}/guide/`;
   return `/${to}${rest}`;
 }

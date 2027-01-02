@@ -10,9 +10,9 @@ import KzOrnament from "./KzOrnament";
 import LiveSvg from "./LiveSvg";
 import { ArrowDot } from "./ui";
 
-const box = "rounded-[28px] bg-white p-5 ring-1 ring-brand-500/8 sm:rounded-[40px] sm:p-8 lg:p-10";
-const link = "font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500";
-const delay = (ms: number) => ({ "--g": `${ms}ms` }) as CSSProperties;
+export const box = "rounded-[28px] bg-white p-5 ring-1 ring-brand-500/8 sm:rounded-[40px] sm:p-8 lg:p-10";
+export const link = "font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500";
+export const delay = (ms: number) => ({ "--g": `${ms}ms` }) as CSSProperties;
 
 /* ───────────── Flights ───────────── */
 
@@ -28,7 +28,7 @@ const tr = (lon: number, lat: number): [number, number] => {
   const [x, y] = px(lon, lat);
   return [TX + (x - TX) * 1.3, TY + (y - TY) * 1.3];
 };
-const shape = (pts: number[], at = px) => {
+export const shape = (pts: number[], at = px) => {
   const out: string[] = [];
   for (let i = 0; i < pts.length; i += 2) out.push(at(pts[i], pts[i + 1]).map((v) => v.toFixed(1)).join(" "));
   return `M${out.join("L")}Z`;
@@ -65,7 +65,7 @@ const SIDE: Record<KzCity["at"], string> = {
 };
 
 /** A plane seen from above, nose to the right, its middle at 0 0. */
-const PLANE = "M11 0C11 .9 10 1.5 8.6 1.5H3.2L-2.6 9H-5L-1.9 1.5H-6.4L-8.4 4H-10L-8.8 0L-10-4H-8.4L-6.4-1.5H-1.9L-5-9H-2.6L3.2-1.5H8.6C10-1.5 11-.9 11 0Z";
+export const PLANE = "M11 0C11 .9 10 1.5 8.6 1.5H3.2L-2.6 9H-5L-1.9 1.5H-6.4L-8.4 4H-10L-8.8 0L-10-4H-8.4L-6.4-1.5H-1.9L-5-9H-2.6L3.2-1.5H8.6C10-1.5 11-.9 11 0Z";
 /** The flights of winter take off one after another: seconds of the whole round and of one flight. */
 const ROUND = 12.5;
 const FLIGHT = 6.25;
@@ -114,14 +114,14 @@ function Flights() {
 // The coast around Alanya on its own, larger map.
 const [CW, CN] = [30.35, 37.06];
 const C = 170;
-const COAST_W = 2.75 * 0.803 * C;
-const COAST_H = 0.94 * C;
-const cx = (lon: number, lat: number): [number, number] => [(lon - CW) * 0.803 * C, (CN - lat) * C];
-const LAND = shape([
+export const COAST_W = 2.75 * 0.803 * C;
+export const COAST_H = 0.94 * C;
+export const cx = (lon: number, lat: number): [number, number] => [(lon - CW) * 0.803 * C, (CN - lat) * C];
+export const LAND = shape([
   30.2, 37.2, 33.2, 37.2, 33.2, 36.08, 32.85, 36.03, 32.55, 36.1, 32.4, 36.19, 32.27, 36.27, 32.19, 36.4, 32.08, 36.5, 32.01, 36.53, 31.99, 36.5, 31.97, 36.54, 31.8, 36.59, 31.6, 36.68, 31.39, 36.76, 31.1, 36.84, 30.85, 36.85, 30.7, 36.87, 30.62, 36.85, 30.57, 36.78, 30.58, 36.6,
   30.5, 36.5, 30.47, 36.3, 30.42, 36.1, 30.2, 36.1,
 ], cx);
-const ROADS = [
+export const ROADS = [
   [[32.3, 36.31], [32.25, 36.4], [32.13, 36.5], [32.01, 36.56]],
   [[30.8, 36.91], [31.1, 36.89], [31.42, 36.83], [31.7, 36.69], [32.01, 36.56]],
 ].map((pts) => {
@@ -464,7 +464,7 @@ export function OnePassport({ children }: { children: ReactNode }) {
 }
 
 /** Passport covers as issued today, from Wikimedia Commons (public domain). */
-function Cover({ of, className = "" }: { of: "turkey" | "kazakhstan"; className?: string }) {
+export function Cover({ of, className = "" }: { of: "turkey" | "kazakhstan"; className?: string }) {
   return <img src={`/img/passports/${of}.webp`} alt="" width={270} height={384} loading="lazy" decoding="async" className={`h-full w-auto rounded-r-[9px] shadow-md ${className}`} />;
 }
 

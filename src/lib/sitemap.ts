@@ -3,7 +3,7 @@
 import { getAllProperties } from "./api";
 import { allListings, geoIndex, indexMin, isIndexable, kindOf, listingPath } from "./catalog";
 import { hasCityPage } from "./city-pages";
-import { LANGS, NOT_EN, inLang, languageAlternates, stripLang, type Lang } from "./i18n";
+import { GER_LANGS, LANGS, NOT_EN, inLang, languageAlternates, stripLang, type Lang } from "./i18n";
 import { cardPath } from "./paths";
 import { R } from "./routes";
 import { vacancySlugs } from "./vacancies";
@@ -65,7 +65,7 @@ export async function groupPaths(group: Group): Promise<Entry[]> {
   if (group === "static") {
     const services: Entry[] = SERVICES.filter((s) => s.slug !== "transfer").map((s) => (s.ruOnly ? { path: R.service(s.slug), langs: NOT_EN } : R.service(s.slug)));
     const vacancies: Entry[] = (await vacancySlugs()).map((v) => ({ path: R.vacancy(v.slug), langs: v.langs }));
-    return [R.home, R.services, ...services, R.transfer, ...GUIDE_SLUGS.map((s) => R.guidePage(s)), ...FA_SLUGS.map((s): Entry => ({ path: R.guidePage(s), langs: ["fa"] })), ...PRICE_SLUGS.map((s) => R.pricesCity(s)), { path: R.faq, langs: NOT_EN }, { path: R.kazakhstan, langs: ["ru"] }, R.about, R.team, R.member(LEADER_SLUG), R.careers, ...vacancies, R.reviews, R.contacts, ...OFFICES.map((o) => R.office(o.id)), R.privacy];
+    return [R.home, R.services, ...services, R.transfer, ...GUIDE_SLUGS.map((s) => R.guidePage(s)), ...FA_SLUGS.map((s): Entry => ({ path: R.guidePage(s), langs: ["fa"] })), ...PRICE_SLUGS.map((s) => R.pricesCity(s)), { path: R.faq, langs: NOT_EN }, { path: R.kazakhstan, langs: ["ru"] }, { path: R.germany, langs: GER_LANGS }, R.about, R.team, R.member(LEADER_SLUG), R.careers, ...vacancies, R.reviews, R.contacts, ...OFFICES.map((o) => R.office(o.id)), R.privacy];
   }
   if (group === "blog") {
     // An article is listed in the languages it is written in; the guides to the districts of Antalya are in all of them.

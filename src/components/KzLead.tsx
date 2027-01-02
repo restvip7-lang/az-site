@@ -5,8 +5,8 @@ import KzOrnament from "./KzOrnament";
 import LeadForm from "./LeadForm";
 import { MessengerIcon } from "./icons";
 
-const ASK = "kz-ask";
-type Ask = { topic?: KzTopic; via?: KzVia };
+export const ASK = "kz-ask";
+export type Ask = { topic?: string; via?: string };
 
 /** A button that leads to the form at the end of the page and ticks there what the visitor was reading about. */
 export function AskLink({ topic, via, className, children }: Ask & { className: string; children: ReactNode }) {
@@ -14,7 +14,7 @@ export function AskLink({ topic, via, className, children }: Ask & { className: 
 }
 
 /** An offer to ask, at the end of a section. */
-export function AskStrip({ topic, title, text, action }: { topic?: KzTopic; title: string; text: string; action: string }) {
+export function AskStrip({ topic, title, text, action }: { topic?: string; title: string; text: string; action: string }) {
   return (
     <div className="mt-6 flex flex-col gap-4 rounded-[24px] bg-white p-5 ring-1 ring-brand-500/10 sm:mt-8 sm:flex-row sm:items-center sm:gap-5 sm:rounded-[32px] sm:p-6">
       <div className="flex flex-1 items-center gap-4">
@@ -29,7 +29,7 @@ export function AskStrip({ topic, title, text, action }: { topic?: KzTopic; titl
   );
 }
 
-function Chips<T extends string>({ legend, items, on, pick }: { legend: string; items: readonly T[]; on: (v: T) => boolean; pick: (v: T) => void }) {
+export function Chips<T extends string>({ legend, items, on, pick }: { legend: string; items: readonly T[]; on: (v: T) => boolean; pick: (v: T) => void }) {
   return (
     <fieldset>
       <legend className="mb-2 text-[13px] font-bold text-white/85">{legend}</legend>
@@ -55,8 +55,9 @@ export default function KzLead() {
   useEffect(() => {
     const onAsk = (e: Event) => {
       const { topic, via: how } = (e as CustomEvent<Ask>).detail;
-      if (topic) setTopics((t) => (t.includes(topic) ? t : [...t, topic]));
-      if (how) setVia(how);
+      const [asked, by] = [KZ_TOPICS.find((t) => t === topic), KZ_VIA.find((v) => v === how)];
+      if (asked) setTopics((t) => (t.includes(asked) ? t : [...t, asked]));
+      if (by) setVia(by);
     };
     window.addEventListener(ASK, onAsk);
     return () => window.removeEventListener(ASK, onAsk);
