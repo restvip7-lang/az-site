@@ -59,7 +59,7 @@ const page = (path, host) =>
     if (BROKEN.test(r.text.replace(/<script[\s\S]*?<\/script>/g, ""))) return "error text on the page";
   });
 
-const ruPages = ["", "turkey/", ...(MIN_OBJECTS || OBJECT ? ["turkey/alanya/"] : []), "services/", "services/citizenship/", "about/", "team/", "reviews/", "careers/", "blog/", "faq/", "kazakhstan/", "contacts/", "privacy/"];
+const ruPages = ["", "turkey/", ...(MIN_OBJECTS || OBJECT ? ["turkey/alanya/"] : []), "services/", "services/citizenship/", "about/", "team/", "reviews/", "careers/", "blog/", "faq/", "kazakhstan/", "germany/", "contacts/", "privacy/"];
 const enPages = ["", "turkey/", "services/", "about/", "contacts/"];
 
 await Promise.all([

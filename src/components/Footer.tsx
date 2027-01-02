@@ -6,6 +6,7 @@ import { CONTACTS, lineOf } from "@/lib/contacts";
 import { cityName, districtName } from "@/lib/geo";
 import { faFeatured } from "@/lib/fa/guide-menu";
 import { guideMenu } from "@/lib/guide/menu";
+import { GER_LANGS } from "@/lib/i18n";
 import { R } from "@/lib/routes";
 import { comma, isEn, tr, curLang } from "@/lib/lang";
 import FooterBandText from "./FooterBandText";
@@ -19,6 +20,7 @@ const guide = (): [string, string][] => [
   [R.areas, tr("Районы Анталии", "Areas of Antalya")],
   [R.alerts, tr("Подписка на новые объекты", "New property alerts")],
   ...(curLang() === "ru" ? ([[R.kazakhstan, "Гражданам Казахстана"]] as [string, string][]) : []),
+  ...(GER_LANGS.includes(curLang()) ? ([[R.germany, tr("Покупателям из Германии", "Buyers from Germany", { de: "Käufer aus Deutschland" })]] as [string, string][]) : []),
   ...(isEn() ? [] : ([[R.faq, tr("Вопросы и ответы", "Questions and answers")]] as [string, string][])),
 ];
 const services = (): [string, string][] => [

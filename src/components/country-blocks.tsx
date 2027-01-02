@@ -99,14 +99,14 @@ export const PLANE = "M11 0C11 .9 10 1.5 8.6 1.5H3.2L-2.6 9H-5L-1.9 1.5H-6.4L-8.
 // The coast around Alanya on its own, larger map.
 const [CW, CN] = [30.35, 37.06];
 const C = 170;
-const COAST_W = 2.75 * 0.803 * C;
-const COAST_H = 0.94 * C;
-const cx = (lon: number, lat: number): [number, number] => [(lon - CW) * 0.803 * C, (CN - lat) * C];
-const LAND = shape([
+export const COAST_W = 2.75 * 0.803 * C;
+export const COAST_H = 0.94 * C;
+export const cx = (lon: number, lat: number): [number, number] => [(lon - CW) * 0.803 * C, (CN - lat) * C];
+export const LAND = shape([
   30.2, 37.2, 33.2, 37.2, 33.2, 36.08, 32.85, 36.03, 32.55, 36.1, 32.4, 36.19, 32.27, 36.27, 32.19, 36.4, 32.08, 36.5, 32.01, 36.53, 31.99, 36.5, 31.97, 36.54, 31.8, 36.59, 31.6, 36.68, 31.39, 36.76, 31.1, 36.84, 30.85, 36.85, 30.7, 36.87, 30.62, 36.85, 30.57, 36.78, 30.58, 36.6,
   30.5, 36.5, 30.47, 36.3, 30.42, 36.1, 30.2, 36.1,
 ], cx);
-const ROADS = [
+export const ROADS = [
   [[32.3, 36.31], [32.25, 36.4], [32.13, 36.5], [32.01, 36.56]],
   [[30.8, 36.91], [31.1, 36.89], [31.42, 36.83], [31.7, 36.69], [32.01, 36.56]],
 ].map((pts) => {

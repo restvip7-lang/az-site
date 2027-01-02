@@ -27,6 +27,13 @@
   --color-ir: #12a594;
   --color-ir-deep: #0b6b62;
   --color-ir-soft: #e2f4f1;
+  /* The page for Germany: the flag, road signs, a half-timbered house. */
+  --color-ger-red: #dd0000;
+  --color-ger-gold: #ffcc00;
+  --color-ger-road: #154f9e;
+  --color-ger-timber: #4b3327;
+  --color-ger-wall: #fbf5e7;
+  --color-ger-roof: #a5462f;
   --color-sand: #edf4fc;
   /* Red accent for the "Под гражданство" tag (asked for by AZPO; white text on it passes AA). */
   --color-alert: #d1293d;

@@ -19,9 +19,10 @@ type State = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind:
  */
 /**
  * form: where the form stands; each place is its own goal in Metrika and Google Analytics (src/lib/goals.ts).
+ * said: the same as the context in the words of the visitor, for the message in WhatsApp.
  * messengers: whose WhatsApp / Telegram the buttons open (the line of the page's language, or the owner's on his page).
  */
-export default function LeadForm({ form, context, dark = false, messengers }: { form: LeadFormKind; context?: string; dark?: boolean; messengers?: { whatsapp: string; telegram: string } }) {
+export default function LeadForm({ form, context, said = context, dark = false, messengers }: { form: LeadFormKind; context?: string; said?: string; dark?: boolean; messengers?: { whatsapp: string; telegram: string } }) {
   const uid = useId();
   const lang = useLang();
   const { whatsapp, telegram } = messengers ?? { whatsapp: lineOf(lang).whatsapp, telegram: CONTACTS.telegram };
@@ -44,7 +45,7 @@ export default function LeadForm({ form, context, dark = false, messengers }: { 
     t("Здравствуйте!", "Hello!"),
     name.trim() && t(`Меня зовут ${name.trim()}.`, `My name is ${name.trim()}.`, { fa: `نام من ${name.trim()} است.`, de: `Mein Name ist ${name.trim()}.` }),
     phone.trim() && t(`Мой телефон ${phone.trim()}.`, `My phone is ${phone.trim()}.`, { fa: `تلفن من: ${phone.trim()}.`, de: `Meine Telefonnummer: ${phone.trim()}.` }),
-    context && t(`Интересует: ${context}.`, `I'm interested in: ${context}.`, { fa: `موضوع: ${context}.`, de: `Es geht um: ${context}.` }),
+    said && t(`Интересует: ${said}.`, `I'm interested in: ${said}.`, { fa: `موضوع: ${said}.`, de: `Es geht um: ${said}.` }),
   ].filter(Boolean).join(" ");
   // The server answers in Russian; English pages show their own text instead.
   const failed = t("Не удалось отправить заявку.", "Couldn't send your request.");

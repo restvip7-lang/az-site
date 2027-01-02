@@ -4,8 +4,8 @@ import type { LeadFormKind } from "@/lib/track";
 import LeadForm from "./LeadForm";
 import { MessengerIcon } from "./icons";
 
-const ASK = "country-ask";
-type Ask<T = string, V = string> = { topic?: T; via?: V };
+export const ASK = "country-ask";
+export type Ask<T = string, V = string> = { topic?: T; via?: V };
 
 /** A button that leads to the form at the end of the page and ticks there what the visitor was reading about. */
 export function AskLink<T extends string, V extends string>({ topic, via, className, children }: Ask<T, V> & { className: string; children: ReactNode }) {
@@ -28,7 +28,7 @@ export function AskStrip<T extends string>({ topic, title, text, action }: { top
   );
 }
 
-function Chips<T extends string>({ legend, items, on, pick }: { legend: string; items: readonly T[]; on: (v: T) => boolean; pick: (v: T) => void }) {
+export function Chips<T extends string>({ legend, items, on, pick }: { legend: string; items: readonly T[]; on: (v: T) => boolean; pick: (v: T) => void }) {
   return (
     <fieldset>
       <legend className="mb-2 text-[13px] font-bold text-white/85">{legend}</legend>
