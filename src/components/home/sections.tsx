@@ -107,7 +107,7 @@ const steps = () => [
   [tr("Показ", "Viewing"), tr("Вживую или по видеосвязи, если вы ещё не в Турции", "In person or by video call if you are not in Turkey yet")],
   [tr("Проверка объекта", "Property check"), tr("Юрист проверяет ТАПУ, искан, долги и застройщика", "A lawyer checks the title deed, iskan, debts and the developer")],
   [tr("Договор и задаток", "Contract and deposit"), tr("Фиксируем цену и график платежей, переводим договор", "We fix the price and payment schedule and translate the contract")],
-  [tr("Оформление ТАПУ", "Title deed"), tr("Налоговый номер, счёт, оценка, регистрация в кадастре", "Tax number, bank account, valuation, land registry")],
+  [tr("Оформление ТАПУ", "Title deed"), tr("Налоговый номер, счёт, обмен валюты через банк, регистрация в кадастре", "Tax number, bank account, currency exchange at a bank, land registry")],
   [tr("Ключи и сервис", "Keys and service"), tr("ВНЖ, подключение счётчиков, мебель, сдача в аренду", "Residence permit, utilities, furniture, renting out")],
 ];
 

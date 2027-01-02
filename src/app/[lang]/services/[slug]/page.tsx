@@ -55,7 +55,7 @@ const PICTURES: Record<string, { checks: ArtName[]; steps: ArtName[]; docs: ArtN
   "residence-permit": {
     checks: ["check", "bank", "certificate", "form", "visit", "renew"],
     steps: ["talk", "check", "key", "family", "visit", "post"],
-    docs: ["form", "abroad", "deed", "photo", "insurance", "receipt", "family"],
+    docs: ["form", "abroad", "deed", "flat", "photo", "insurance", "bank", "post", "receipt", "family"],
   },
 };
 
