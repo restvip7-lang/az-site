@@ -87,7 +87,7 @@ function IranMap({ t, cars }: { t: Texts["map"]; cars: (number | null)[] }) {
           <b style={at(ALANYA_AT)} className={`absolute -translate-x-1/2 -translate-y-full whitespace-nowrap pb-2.5 text-[15px] leading-none text-white sm:text-lg ${glow}`}>{t.coast.alanya}</b>
           <b style={at(LABEL)} title={t.lineHint} className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-white px-2.5 py-1.5 text-xs leading-none text-ink sm:text-[13px]">{t.line}</b>
         </div>
-        <CoastMap words={t.coast} action={t.order} className="mt-[calc(58%+.75rem)] self-end justify-self-end [grid-area:1/1] max-sm:w-full sm:mt-[42%] sm:w-[58%]">{boldWhite(t.cars(cars[0], cars[1]))}</CoastMap>
+        <CoastMap words={t.coast} action={t.order} className="mt-[calc(58%+.75rem)] self-end justify-self-end [grid-area:1/1] max-sm:w-full sm:mt-[42%] sm:w-[58%] lg:max-xl:mt-[54%] lg:max-xl:w-[74%]">{boldWhite(t.cars(cars[0], cars[1]))}</CoastMap>
       </div>
       <figcaption className="sr-only">{t.label}</figcaption>
     </figure>

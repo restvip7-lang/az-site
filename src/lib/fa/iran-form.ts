@@ -15,7 +15,7 @@ export const clock = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padS
 export function irAsk(topics: readonly IrTopic[], via: IrVia, hours?: [number, number]): string {
   return [
     "مشاوره برای ایرانیان",
-    topics.length > 0 && `موضوع: ${IR_TOPICS.filter((t) => topics.includes(t)).join("، ")}`,
+    topics.length > 0 && `دربارهٔ ${IR_TOPICS.filter((t) => topics.includes(t)).join("، ")}`,
     via === IR_VIA[0] ? `تماس${hours ? ` از ${clock(hours[0])} تا ${clock(hours[1])} به وقت ایران (در ترکیه ${clock(hours[0] - IR_AHEAD)} تا ${clock(hours[1] - IR_AHEAD)})` : " تلفنی"}` : `پاسخ در ${via}`,
   ].filter(Boolean).join("؛ ");
 }
