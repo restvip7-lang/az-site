@@ -1,5 +1,5 @@
-// English texts of the buyer's guide. Rules and amounts were checked on 28.12.2026, the sources are listed on every page.
-import { FOREIGN_FEE, OFFICE_FEE, PAPERS, PROXY, TRANSLATOR, VALUATION } from "./costs";
+// English texts of the buyer's guide. Rules and amounts were checked on 28.12.2026, the tariffs of 2027 on 02.01.2027, the sources are listed on every page.
+import { FOREIGN_FEE, OFFICE_FEE, PAPERS, PROXY, TRANSLATOR, UTILITIES_NEW, UTILITIES_RESALE, VALUATION } from "./costs";
 import { SOURCES_EN as S } from "./sources";
 import { routes } from "../routes";
 import type { GuideTexts } from "./index";
@@ -100,17 +100,17 @@ The document lists what your representative may do: buy a particular property, s
 
 | Cost | How much | Set by |
 | Title deed fee (tapu harcı) | 4% of the price in the deed: by law the buyer and the seller pay 2% each | Fees Law No. 492 |
-| Land registry service (döner sermaye) | ${c.lira(OFFICE_FEE + FOREIGN_FEE)} | Land registry tariff for 2026 |
+| Land registry service (döner sermaye) | ${c.lira(OFFICE_FEE + FOREIGN_FEE)} | Land registry tariff for 2027 |
 | Currency exchange certificate (DAB) | €150–600 | The bank |
 | Sworn interpreter at the signing | ${c.lira(...TRANSLATOR)} | The market |
 | Passport translation and certification | ${c.lira(...PAPERS)} | Notary and translator |
-| DASK insurance, per year | ${c.lira(900, 3500)} for 100 m² | DASK tariff |
-| Water and electricity in your name | ${c.lira(2000, 16700)} | The suppliers |
+| DASK insurance, per year | ${c.lira(900, 3600)} for 100 m² | DASK tariff |
+| Water and electricity in your name | ${c.lira(UTILITIES_RESALE[0], UTILITIES_NEW[1])} | The suppliers |
 | Occupancy permit (iskan) in a new build | up to ${c.lira(40000)} if it is not in the price | Contract with the developer |
 | Power of attorney, if you do not travel | ${c.lira(...PROXY)} | Notary |
 | Valuation report, for citizenship only | from ${c.lira(VALUATION[0])} | Minimum SPK tariff |
 
-Where a tariff or a law is named, the amount is exact for December 2026. The rest are market guide prices and depend on the bank, the notary and the building.
+Where a tariff or a law is named, the amount is exact for January 2027. The rest are market guide prices and depend on the bank, the notary and the building.
 
 ## Title deed fee: who pays the 4%
 
@@ -120,12 +120,12 @@ It is counted from the price you declare at the registry. That price cannot be l
 
 ## Land registry service
 
-Besides the fee, the registry charges for its work. In Alanya and Antalya in 2026 it has two parts:
+Besides the fee, the registry charges for its work. In Alanya and Antalya in 2027 it has two parts:
 
-- ${c.lira(OFFICE_FEE)} for registering one property. In other districts it starts from TRY 2,227.
+- ${c.lira(OFFICE_FEE)} for registering one property. In other districts it starts from TRY 2,847.
 - ${c.lira(FOREIGN_FEE)} extra when one of the parties is a foreigner. It is the same all over Turkey.
 
-VAT is included. The tariff goes up every January, so these amounts will be higher in 2027.
+VAT is included. The tariff goes up every January: in 2027 it rose by 27.83%.
 
 ## VAT on property
 
@@ -156,11 +156,11 @@ Turkish rules limit the commission to 4% of the price plus VAT for both sides to
       { q: "How much does the TAPU cost for a €100,000 flat?", a: `If you pay the whole 4%, the fee is €4,000. The land registry takes another ${c.eur(OFFICE_FEE + FOREIGN_FEE)} for registering a foreign buyer. The calculator on this page adds the other costs.` },
       { q: "Is there a property purchase tax in Turkey?", a: "There is no separate tax. The title deed fee, 4% of the sale price, plays its role. In a new build the price may also include VAT." },
       { q: "How much is the interpreter?", a: `Usually ${c.lira(...TRANSLATOR)}. A sworn interpreter is compulsory if the buyer does not speak Turkish.` },
-      { q: "How much is a valuation report?", a: `By the 2026 tariff at least ${c.lira(VALUATION[0])} for a flat of up to 250 m². Since December 2024 an ordinary purchase does not need it, only citizenship and a mortgage do.` },
-      { q: "Will the costs change in 2027?", a: "The title deed fee stays at 4%, no change has been announced. The land registry and notary tariffs go up every January, so the lira amounts will grow after the New Year." },
+      { q: "How much is a valuation report?", a: `By the 2027 tariff at least ${c.lira(VALUATION[0])} for a flat under 150 m², and from ${c.lira(27491)} for 150–250 m². Since December 2024 an ordinary purchase does not need it, only citizenship and a mortgage do.` },
+      { q: "How did the costs change in 2027?", a: `The title deed fee is still 4%. The land registry service for a deal with a foreigner went up from TRY 27,549 to ${c.lira(OFFICE_FEE + FOREIGN_FEE)}. On 1 January the notaries raised their tariff by 32%, and the minimum price of a valuation report grew too.` },
       { q: "Can I save on the costs?", a: "The honest ways: agree with the seller to split the deed fee, buy from a developer without VAT and compare the exchange terms of two or three banks. Understating the price in the TAPU is dangerous." },
     ],
-    sources: [S.deedFee, S.tariff, S.coefficients, S.guide2026, S.valuation, S.vat, S.commission, S.dask, S.utilities, S.market],
+    sources: [S.deedFee, S.tariff, S.coefficients, S.guide2026, S.valuation, S.valuationFee, S.vat, S.commission, S.notary, S.dask, S.utilities, S.market],
     links: [["How to buy, step by step", R.guide], ["Taxes after the purchase", G("taxes")], ["Property check", R.service("due-diligence")], ["Prices by city and district", R.prices]],
   }),
 
@@ -169,7 +169,7 @@ Turkish rules limit the commission to 4% of the price plus VAT for both sides to
     description: "Property tax in Turkey in plain words: 0.1–0.2% a year, tax on rental income and on resale, luxury home tax, VAT and income tax. Rates, dates and examples.",
     h1: "Property taxes in Turkey",
     lead: "Every year the owner of a flat pays property tax, 0.1% or 0.2% of its official value. If you rent the flat out or sell it within five years, income tax is added. Below are the rates, the dates and examples.",
-    facts: [["0.2%", "property tax in Antalya, Alanya and Mersin"], ["TRY 58,000", "of rent for 2026 is free of tax"], ["5 years", "after them a sale is free of income tax"]],
+    facts: [["0.2%", "property tax in Antalya, Alanya and Mersin"], ["TRY 74,000", "of rent for 2027 is free of tax"], ["5 years", "after them a sale is free of income tax"]],
     body: `
 ## Which taxes the owner pays
 
@@ -178,7 +178,7 @@ Turkish rules limit the commission to 4% of the price plus VAT for both sides to
 | On rent | 15–40% of what exceeds the allowance | declared in March |
 | On resale | 15–40% of the gain | only if you owned the flat for less than 5 years |
 | On expensive homes (değerli konut) | 0.3–1% of what exceeds the threshold | February and August |
-| Waste collection | TRY 4 per m³ of water | inside the water bill |
+| Waste collection | TRY 5 per m³ of water | inside the water bill |
 
 The 4% title deed fee is paid once, at the purchase. See [costs](${G("costs")}).
 
@@ -190,7 +190,7 @@ Example: the official value of a flat is TRY 3,000,000. The tax is TRY 6,000, wi
 
 You pay in two parts: the first from March to May, the second in November. Late payment is charged with interest.
 
-In 2027 the official values go up by 27.83%, the revaluation rate for the year. The tax grows by the same amount.
+In 2027 the official values went up by 27.83%, the revaluation rate for the year. The tax grew by the same amount.
 
 ## How and where to pay
 
@@ -202,9 +202,9 @@ A new owner first declares the property to the municipality and starts paying fr
 
 ## Tax on rental income
 
-Rent from a home for 2026 is free of tax up to TRY 58,000. From the rest you can deduct 15% as expenses without receipts, or your real expenses with documents. What is left is taxed from 15%.
+Rent from a home for 2027 is free of tax up to TRY 74,000. For 2026 the allowance is smaller, TRY 58,000: it is used in the return filed in March 2027. From the rest you can deduct 15% as expenses without receipts, or your real expenses with documents. What is left is taxed from 15%.
 
-Example: the flat is let for TRY 20,000 a month, TRY 240,000 a year. Minus the allowance of TRY 58,000 and minus 15% for expenses, TRY 154,700 is left. The tax is 15%, that is ${c.lira(23205)}.
+Example for 2027: the flat is let for TRY 20,000 a month, TRY 240,000 a year. Minus the allowance of TRY 74,000 and minus 15% for expenses, TRY 141,100 is left. The tax is 15%, that is ${c.lira(21165)}.
 
 The return is filed in March of the next year and the tax is paid in two parts, in March and July. The rule is the same for residents and non-residents.
 
@@ -214,17 +214,17 @@ Lets of up to 100 days also need a permit from the Ministry of Culture and Touri
 
 If you owned the flat for more than five years, the sale is free of income tax. If less, the tax is taken from the gain, not from the whole price.
 
-The gain is the sale price minus the purchase price, raised by the growth of producer prices, and minus the costs of the deal. Then an allowance is deducted, TRY 150,000 for 2026. This is why the real price should stand in the TAPU when you buy.
+The gain is the sale price minus the purchase price, raised by the growth of producer prices, and minus the costs of the deal. Then an allowance is deducted: TRY 190,000 for a sale in 2027, TRY 150,000 for a sale in 2026. This is why the real price should stand in the TAPU when you buy.
 
 A person who does not live in Turkey files the return within 15 days after the sale.
 
 ## Tax on expensive homes
 
-It applies to homes with an official value for 2026 above ${c.lira(17711000)}. The rate is 0.3–1% and only on what exceeds the threshold. The owner of a single home is exempt.
+It applies to homes with an official value in 2027 above ${c.lira(20175000)}. The rate is 0.3–1% and only on what exceeds the threshold. The owner of a single home is exempt.
 
 ## Other taxes in Turkey
 
-- **Income tax.** Brackets for 2026: 15% up to TRY 190,000 a year, 20% up to 400,000, 27% up to 1,000,000, 35% up to 5,300,000 and 40% above.
+- **Income tax.** Brackets for 2027: 15% up to TRY 240,000 a year, 20% up to 500,000, 27% up to 1,270,000, 35% up to 6,700,000 and 40% above.
 - **VAT (KDV).** The main rate is 20%, some goods and services are taxed at 10% and 1%.
 - **Corporate tax.** 25%, for banks and insurers 30%.
 - **Accommodation tax.** 2% of the hotel price.
@@ -239,7 +239,7 @@ You become a tax resident if you live in Turkey for more than six months a year.
       { q: "What happens if I do not pay?", a: "The municipality adds interest for every month. A debt also blocks a sale: a no-debt certificate is requested before the deal." },
       { q: "Do I also pay tax in my own country?", a: "It depends on where you are a tax resident. Many countries take into account the tax you have already paid in Turkey. Check the rules with a tax adviser in your country." },
     ],
-    sources: [S.propertyTax, S.rentGuide, S.saleTax, S.incomeTax, S.corporateTax, S.revaluation],
+    sources: [S.propertyTax, S.homeValue, S.rentGuide, S.saleTax, S.incomeTax, S.corporateTax, S.waste],
     links: [["Costs of buying", G("costs")], ["Aidat and utilities", G("aidat")], ["After-sales service", R.service("after-sales")], ["Apartments for investment", "/en/turkey/sale/apartments/investment/"]],
   }),
 
@@ -355,20 +355,20 @@ No, even if you do not live in the flat or use the pool. Every month of delay ad
 | Gas, if the building has it | by the supplier's tariff | depends on the heating |
 | Internet | by the operator's tariff | the contract is usually for a year or two |
 
-In summer and winter the electricity bill grows: flats are cooled and heated with air conditioning.
+In summer and winter the electricity bill grows: flats are cooled and heated with air conditioning. From 2027 a flat that uses more than 3,000 kWh a year moves to the price without the state subsidy, which is higher.
 
 ## Putting water and electricity in your name
 
-- **Electricity.** You need a passport or a residence card, the meter number and a DASK policy. The deposit is from ${c.lira(1315)}.
+- **Electricity.** You need a passport or a residence card, the meter number and a DASK policy. The deposit is from ${c.lira(1710)}.
 - **Water.** You need the TAPU, the iskan, a DASK policy and an ID. In Alanya it costs noticeably more without a residence permit: about ${c.lira(11085, 13533)} against ${c.lira(705, 3153)} with one.
-- **Gas.** Connecting a new address costs ${c.lira(8066)} plus VAT, and ${c.lira(4097)} is the deposit for a boiler.
+- **Gas.** Connecting a new address costs ${c.lira(10492)} plus VAT, and ${c.lira(5329)} is the deposit for a boiler.
 
 The previous owner's debts are closed before the deal. AZPO's [after-sales service](${R.service("after-sales")}) helps with the contracts.
 
 ## What it comes to in a year
 
 - Aidat: ${c.lira(18000, 60000)}.
-- DASK insurance for a 100 m² flat: ${c.lira(900, 3500)}.
+- DASK insurance for a 100 m² flat: ${c.lira(900, 3600)}.
 - Property tax: 0.2% of the official value. An example is on the [taxes](${G("taxes")}) page.
 - Water and electricity: by the meters. An empty flat uses almost nothing.
 `,
@@ -380,7 +380,7 @@ The previous owner's debts are closed before the deal. AZPO's [after-sales servi
       { q: "How much does an empty flat cost?", a: "You pay the aidat, DASK insurance and property tax. Water and electricity are hardly used, though small fixed charges may remain." },
       { q: "How do I find out the aidat before buying?", a: "Ask the seller or the manager for the latest receipt, the minutes of the owners' meeting and a no-debt certificate. We request these papers during the property check." },
     ],
-    sources: [S.condominium, S.aidatPress, S.electricity, S.water, S.utilities, S.dask, S.revaluation],
+    sources: [S.condominium, S.aidatPress, S.electricity, S.electricityLimit, S.water, S.utilities, S.dask, S.revaluation],
     links: [["Taxes for owners", G("taxes")], ["After-sales service", R.service("after-sales")], ["Apartments in Alanya", "/en/turkey/alanya/sale/apartments/"], ["Costs of buying", G("costs")]],
   }),
 

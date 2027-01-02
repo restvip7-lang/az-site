@@ -269,8 +269,8 @@ export default async function Citizenship({ params }: Props) {
         </Folded>
         <p className="mt-4 text-pretty text-sm leading-relaxed text-slate-600">
           {tr(
-            `Пример для готовой квартиры 100 м² и семьи из трёх человек. Тарифы 2026 года, лиры пересчитаны в доллары по курсу ${live ? "на сегодня" : `на ${date(COSTS_CHECKED)}`}. Сюда не входят пошлина за ВНЖ (она зависит от гражданства), перевод семейных документов и услуги агентства и юриста: эти суммы назовём до задатка. `,
-            `An example for a finished 100 m² apartment and a family of three. Tariffs of 2026, lira converted to dollars at ${live ? "today's rate" : `the rate of ${date(COSTS_CHECKED)}`}. It does not include the residence permit fee (it depends on your citizenship), translations of family documents and the services of the agency and a lawyer: we name these amounts before the deposit. `,
+            `Пример для готовой квартиры 100 м² и семьи из трёх человек. Тарифы на январь 2027 года, лиры пересчитаны в доллары по курсу ${live ? "на сегодня" : `на ${date(COSTS_CHECKED)}`}. Сюда не входят пошлина за ВНЖ (она зависит от гражданства), перевод семейных документов и услуги агентства и юриста: эти суммы назовём до задатка. `,
+            `An example for a finished 100 m² apartment and a family of three. Tariffs as of January 2027, lira converted to dollars at ${live ? "today's rate" : `the rate of ${date(COSTS_CHECKED)}`}. It does not include the residence permit fee (it depends on your citizenship), translations of family documents and the services of the agency and a lawyer: we name these amounts before the deposit. `,
           )}
           <Link href={R.guidePage("costs")} className="font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500">{tr("Посчитать расходы для своей цены", "Work out the costs for your price")}</Link>
         </p>

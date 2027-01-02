@@ -55,7 +55,7 @@ export default async function GuideView({ slug }: { slug: GuideSlug }) {
           inLanguage: isEn() ? "en" : "ru",
           mainEntityOfPage: absUrl(url),
           image: absUrl("/img/dest/alanya.webp"),
-          datePublished: COSTS_CHECKED,
+          datePublished: "2026-12-28",
           dateModified: COSTS_CHECKED,
           author: { "@id": `${SITE_URL}/#organization` },
           publisher: { "@id": `${SITE_URL}/#organization` },

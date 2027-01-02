@@ -4,7 +4,7 @@ import type { CostKey } from "./costs";
 type Pair = [ru: string, en: string];
 export const COST_NAMES: Record<CostKey, { name: Pair; note: Pair }> = {
   deed: { name: ["Сбор за ТАПУ", "Title deed fee"], note: ["от цены в договоре", "of the price in the deed"] },
-  office: { name: ["Услуги кадастра", "Land registry service"], note: ["тариф 2026 года для сделки с иностранцем", "2026 tariff for a deal with a foreigner"] },
+  office: { name: ["Услуги кадастра", "Land registry service"], note: ["тариф 2027 года для сделки с иностранцем", "2027 tariff for a deal with a foreigner"] },
   certificate: { name: ["Справка об обмене валюты", "Currency exchange certificate"], note: ["зависит от банка", "depends on the bank"] },
   translator: { name: ["Переводчик на сделке", "Interpreter at the signing"], note: ["присяжный, если вы не говорите по-турецки", "sworn, if you do not speak Turkish"] },
   papers: { name: ["Перевод паспорта", "Passport translation"], note: ["с заверением у нотариуса", "certified by a notary"] },
