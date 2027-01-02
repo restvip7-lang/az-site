@@ -28,11 +28,11 @@ export const PRIVACY_DE: [string, string[]][] = [
     "Aus dem Formular auf der Seite „Karriere“: Name, Telefon, E-Mail, ein paar Worte über Sie und die Datei mit dem Lebenslauf.",
     "Aus dem Suchauftrag für neue Immobilien: E-Mail-Adresse oder Nummer Ihres Telegram-Chats, Sprache und Suchbedingungen sowie als Nachweis Ihrer Einwilligung das Datum und ein anonymisierter Hash der IP-Adresse.",
     "Technische Daten: Adresse der Seite, von der die Anfrage kam, und ein anonymisierter Hash der IP-Adresse zum Schutz vor Spam (die IP-Adresse selbst wird nicht gespeichert).",
-    "Woher Sie auf die Website gekommen sind: Werbekennungen (UTM), Nummer des Klicks auf eine Anzeige, Adresse der Website, die auf uns verwiesen hat. Diese Angaben speichern wir zusammen mit der Anfrage, um zu wissen, welche Werbung funktioniert.",
-    "Yandex Metrica startet bei allen Besuchern sofort, darauf weist das Cookie-Fenster hin. Der Dienst verwendet Cookies und erhält: welche Seiten Sie geöffnet haben, woher Sie gekommen sind, Klicks und abgesendete Formulare, IP-Adresse, Angaben zu Gerät und Browser und Ihre Besuchernummer im Zähler (sie wird auch mit der Anfrage gespeichert).",
+    "Woher Sie auf die Website gekommen sind: Werbekennungen (UTM), Nummer des Klicks auf eine Anzeige, Adresse der Website, die auf uns verwiesen hat. Diese Angaben speichern wir zusammen mit der Anfrage, um zu wissen, welche Werbung funktioniert. In Ihrem Browser bleiben sie nur mit Ihrer Einwilligung gespeichert, bis zu 90 Tage.",
+    "Yandex Metrica startet erst, wenn Sie im Cookie-Fenster auf „Akzeptieren“ oder „Nur Besuche zählen“ geklickt haben. Der Dienst verwendet Cookies und erhält: welche Seiten Sie geöffnet haben, woher Sie gekommen sind, Klicks und abgesendete Formulare, IP-Adresse, Angaben zu Gerät und Browser und Ihre Besuchernummer im Zähler (sie wird auch mit der Anfrage gespeichert).",
     `Nur wenn Sie im Cookie-Fenster auf „Akzeptieren“ geklickt haben: Sitzungsaufzeichnung in Yandex Metrica (Webvisor)${GA ? ", Google Analytics" : ""} und das Pixel der VK-Werbung.`,
     ...(GA ? ["Google Analytics verwendet Cookies und erhält: welche Seiten Sie geöffnet haben, woher Sie gekommen sind, Klicks und abgesendete Formulare, IP-Adresse, Angaben zu Gerät und Browser und Ihre Besuchernummer (sie wird auch mit der Anfrage gespeichert). Wir nutzen den Dienst, um Besuche zu zählen und unsere Werbung bei Google zu messen und zu personalisieren. Wie Google diese Daten verwendet: business.safety.google/privacy."] : []),
-    "Die Merkliste wird in Ihrem Browser gespeichert und nicht an uns übermittelt. Online-Chat Jivo: Wenn Sie dort schreiben, wird der Chatverlauf bei Jivo gespeichert.",
+    "Die Merkliste wird in Ihrem Browser gespeichert und nicht an uns übermittelt. Der Online-Chat Jivo wird erst geladen, wenn Sie ihn öffnen oder im Cookie-Fenster auf „Akzeptieren“ geklickt haben. Wenn Sie dort schreiben, wird der Chatverlauf bei Jivo gespeichert.",
   ]],
   ["3. Wofür", [
     "Um Sie zu Ihrer Anfrage zu kontaktieren, Immobilien für Sie zu suchen und den Kauf zu begleiten.",
@@ -42,12 +42,12 @@ export const PRIVACY_DE: [string, string[]][] = [
     "Wir verkaufen keine Daten und verwenden sie ohne gesonderte Einwilligung nicht für Massenmails.",
   ]],
   ["4. Rechtsgrundlage", [
-    "Ihre Einwilligung, die Sie erteilen, indem Sie ein Formular mit gesetztem Häkchen absenden oder im Cookie-Fenster auf „Akzeptieren“ klicken, sowie die Vorbereitung und Erfüllung eines Vertrags auf Ihre Anfrage.",
-    "Für Yandex Metrica ohne Sitzungsaufzeichnung: unser berechtigtes Interesse, Besuche zu zählen und die Website zu verbessern. Sie können jederzeit widersprechen; wie das geht, steht in Abschnitt 7.",
+    "Ihre Einwilligung, die Sie erteilen, indem Sie ein Formular mit gesetztem Häkchen absenden oder im Cookie-Fenster auf „Akzeptieren“ oder „Nur Besuche zählen“ klicken (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG), sowie die Vorbereitung und Erfüllung eines Vertrags auf Ihre Anfrage (Art. 6 Abs. 1 lit. b DSGVO).",
+    "Ohne Ihre Einwilligung läuft kein Zähler. Yandex verarbeitet Daten auch in Russland, wo ein anderes Datenschutzniveau gilt als in der EU; Ihre Einwilligung umfasst diese Übermittlung (Art. 49 Abs. 1 lit. a DSGVO). Sie ist freiwillig und lässt sich jederzeit widerrufen; wie das geht, steht in Abschnitt 7.",
   ]],
   ["5. An wen wir Daten weitergeben", [
     "An die Mitarbeiter von AZPO Estate, die Ihre Anfrage bearbeiten.",
-    `An Dienstleister, die die Website technisch betreiben: Hosting und Datenbank, der E-Mail-Dienst Microsoft 365, Telegram, wenn Sie es für den Suchauftrag gewählt haben, der Messenger für Benachrichtigungen an Mitarbeiter, das CRM-System Bitrix24, in dem Ihre Anfrage bearbeitet wird, der Online-Chat Jivo sowie Yandex (Metrica), VK (Werbung)${GA ? " und Google (Analytics und Werbung)" : ""}: alles außer Metrica nur mit Einwilligung. Die Karte auf der Seite einer Immobilie stammt von Yandex Maps: Sie wird geladen, wenn Sie im Cookie-Fenster auf „Akzeptieren“ oder auf „Auf der Karte zeigen“ geklickt haben, und Yandex erhält dann Ihre IP-Adresse und Angaben zum Browser. Die Daten können auf Servern außerhalb Ihres Wohnsitzlandes gespeichert werden.`,
+    `An Dienstleister, die die Website technisch betreiben: Hosting und Datenbank, der E-Mail-Dienst Microsoft 365, Telegram, wenn Sie es für den Suchauftrag gewählt haben, der Messenger für Benachrichtigungen an Mitarbeiter, das CRM-System Bitrix24, in dem Ihre Anfrage bearbeitet wird, der Online-Chat Jivo sowie Yandex (Metrica), VK (Werbung)${GA ? " und Google (Analytics und Werbung)" : ""}: die Zähler und die Werbung nur mit Ihrer Einwilligung. Die Karte auf der Seite einer Immobilie stammt von Yandex Maps: Sie wird geladen, wenn Sie im Cookie-Fenster auf „Akzeptieren“ oder auf „Karte anzeigen“ geklickt haben, und Yandex erhält dann Ihre IP-Adresse und Angaben zum Browser. Die Daten können auf Servern außerhalb Ihres Wohnsitzlandes gespeichert werden.`,
     "An Behörden nur, wenn das Gesetz es verlangt.",
   ]],
   ["6. Wie lange wir Daten speichern", [
@@ -59,8 +59,8 @@ export const PRIVACY_DE: [string, string[]][] = [
   ["7. Ihre Rechte", [
     "Sie können erfahren, welche Daten über Sie gespeichert sind, sie berichtigen oder löschen lassen und Ihre Einwilligung widerrufen. Schreiben Sie an die oben genannte E-Mail-Adresse, wir antworten innerhalb von 10 Werktagen.",
     "Einen Suchauftrag bestellen Sie mit dem Link am Ende jeder E-Mail oder mit der Schaltfläche unter der Nachricht in Telegram ab, das wirkt sofort.",
-    `Die Einwilligung in die Sitzungsaufzeichnung${GA ? ", Google Analytics" : ""} und die VK-Werbung widerrufen Sie, indem Sie die Websitedaten im Browser löschen: Das Cookie-Fenster erscheint dann erneut.`,
-    "Yandex Metrica und die anderen Zähler schalten Sie mit der Schaltfläche unten aus. Sie wirkt in dem Browser, in dem Sie darauf geklickt haben.",
+    `Die Einwilligung in die Zählung der Besuche, die Sitzungsaufzeichnung${GA ? ", Google Analytics" : ""} und die VK-Werbung widerrufen Sie mit der Schaltfläche unten: Sie öffnet das Cookie-Fenster, dort klicken Sie auf „Ablehnen“.`,
+    "Danach stoppen alle Zähler, und ihre Cookies werden gelöscht. Die Auswahl gilt für den Browser, in dem Sie sie getroffen haben.",
   ]],
   ["8. Sicherheit", [
     "Die Website ist nur über HTTPS erreichbar, und Zugriff auf Anfragen haben nur Mitarbeiter mit persönlichem Konto.",

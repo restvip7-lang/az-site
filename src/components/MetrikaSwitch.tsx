@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
-import { readChoice, saveChoice } from "@/lib/cookie-choice";
+import { asksFirst, readChoice, saveChoice } from "@/lib/cookie-choice";
 import { gaId } from "@/lib/ga";
 import { trIn } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 
-/** On the privacy page: turns Yandex Metrika (and every other counter) off in this browser, and back on. */
+/** On the privacy page: on German pages opens the cookie window again; elsewhere turns Yandex Metrika (and every other counter) off in this browser, and back on. */
 export default function MetrikaSwitch() {
   const lang = useLang();
   const [off, setOff] = useState(false);
@@ -19,6 +19,9 @@ export default function MetrikaSwitch() {
     if (ga) w[`ga-disable-${ga}`] = true;
     setOff(next);
   };
+  if (asksFirst(lang)) {
+    return <button id="cookies" type="button" onClick={() => window.dispatchEvent(new Event("consent:open"))} className="btn btn-primary mt-4 scroll-mt-40">Cookie-Auswahl ändern</button>;
+  }
   return (
     <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
       <button type="button" onClick={() => set(!off)} className="min-h-11 rounded-full px-5 py-2 text-sm font-bold text-brand-500 ring-1 ring-brand-500/30 transition-colors duration-150 hover:bg-sand">

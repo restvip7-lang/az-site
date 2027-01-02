@@ -9,7 +9,11 @@ const KEY = "azpo_src";
 const MAX_AGE_DAYS = 90;
 const PARAMS = TOUCH_KEYS.filter((k) => k !== "ref" && k !== "landing" && k !== "at");
 
+/** The source of this visit while the visitor has not agreed to keep it: lives until the page is closed. */
+let visit: LeadSource | null = null;
+
 function load(): LeadSource {
+  if (visit) return visit;
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? "{}") as LeadSource;
     const old = (t?: Touch) => !t?.at || Date.now() - Date.parse(t.at) > MAX_AGE_DAYS * 864e5;
@@ -24,8 +28,9 @@ function load(): LeadSource {
 /**
  * Call once per page load. A visit with campaign tags, an ad click id or a link from another site becomes the
  * latest touch (and the first, if there is none yet); a direct visit or a move inside the site changes nothing.
+ * Without `keep` nothing is written to the browser: the source goes only with a form sent in this visit.
  */
-export function rememberSource() {
+export function rememberSource(keep = true) {
   try {
     const q = new URLSearchParams(location.search);
     const touch: Touch = {};
@@ -42,10 +47,24 @@ export function rememberSource() {
     if (ref) touch.ref = ref;
     touch.landing = location.pathname.slice(0, 300);
     touch.at = new Date().toISOString();
+    if (!keep) {
+      visit = { first: touch, last: touch };
+      return;
+    }
     const s = load();
     s.last = touch;
     if (!s.first) s.first = touch;
     localStorage.setItem(KEY, JSON.stringify({ first: s.first, last: s.last }));
+  } catch {}
+}
+
+/** The visitor agreed: the source of this visit is kept as usual. */
+export function keepSource() {
+  if (!visit) return;
+  const { last } = visit;
+  visit = null;
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ first: load().first ?? last, last }));
   } catch {}
 }
 
