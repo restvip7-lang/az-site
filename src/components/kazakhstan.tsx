@@ -222,7 +222,6 @@ function Carriers({ by }: { by: Airline[] }) {
     <span className="mt-2 flex flex-wrap gap-2">
       {by.map((k) => {
         const { name, logo, w, h } = AIRLINES[k];
-        // eslint-disable-next-line @next/next/no-img-element -- small files of our own, nothing to resize
         return <span key={k} className="flex h-9 items-center rounded-xl bg-white px-2 ring-1 ring-brand-500/12"><img src={logo} alt={name} width={w} height={h} loading="lazy" decoding="async" style={{ width: w, height: h }} /></span>;
       })}
     </span>
@@ -436,18 +435,18 @@ export function StayCards({ items }: { items: { art: ArtName; v: string; h: stri
 
 /** A Turkish passport ends the citizenship of Kazakhstan; a residence permit does not. */
 export function OnePassport({ children }: { children: ReactNode }) {
-  const pair = (left: ArtName, ok: boolean, title: string, text: string) => (
+  const pair = (left: ReactNode, name: string, ok: boolean, title: string, text: string) => (
     <div className={`rounded-[24px] p-5 sm:p-7 ${ok ? "bg-sand" : "bg-alert/6"}`}>
-      <div className="flex items-center justify-center gap-4 sm:gap-6">
-        <span className="text-center text-sm text-ink/70"><Art name={left} className="mx-auto h-16 w-16 sm:h-20 sm:w-20" />{ok ? "ВНЖ Турции" : "паспорт Турции"}</span>
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-3 gap-y-2.5 text-center text-sm text-ink/70 sm:mx-auto sm:max-w-[360px]">
+        <span className="flex h-32 items-center justify-center sm:h-36">{left}</span>
         <ArrowDot size={24} className="shrink-0 text-brand-500" />
-        <span className="text-center text-sm text-ink/70">
-          <span className="relative mx-auto block h-16 w-16 sm:h-20 sm:w-20">
-            <KzPassport className={`h-full w-full ${ok ? "" : "opacity-40 grayscale"}`} />
-            {!ok && <svg viewBox="0 0 48 48" aria-hidden className="absolute inset-0 text-alert"><path d="M10 10l28 28M38 10 10 38" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /></svg>}
-          </span>
-          паспорт Казахстана
+        <span className="relative mx-auto h-32 sm:h-36">
+          <Cover of="kazakhstan" className={ok ? "" : "opacity-40 grayscale"} />
+          {!ok && <svg viewBox="0 0 34 48" aria-hidden className="absolute inset-0 h-full w-full text-alert"><path d="M6 11l22 26M28 11 6 37" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" /></svg>}
         </span>
+        <span className="self-start">{name}</span>
+        <span aria-hidden />
+        <span className="self-start">паспорт Казахстана</span>
       </div>
       <h3 className={`mt-4 text-lg font-bold leading-snug sm:text-xl ${ok ? "text-permit" : "text-alert"}`}>{title}</h3>
       <p className="mt-1.5 text-pretty text-[15px] leading-relaxed text-ink/80">{text}</p>
@@ -456,23 +455,17 @@ export function OnePassport({ children }: { children: ReactNode }) {
   return (
     <div className={`reveal ${box}`}>
       <div className="grid gap-3 sm:gap-4 lg:grid-cols-2">
-        {pair("card", true, "С ВНЖ вы остаётесь гражданином Казахстана", "ВНЖ разрешает жить в Турции и не меняет гражданство. Казахстанский паспорт остаётся у вас.")}
-        {pair("passport", false, "С паспортом Турции гражданство Казахстана прекращается", "Конституция Казахстана не допускает второго гражданства. Паспорт и удостоверение личности нужно сдать.")}
+        {pair(<Art name="card" className="h-20 w-20 sm:h-24 sm:w-24" />, "ВНЖ Турции", true, "С ВНЖ вы остаётесь гражданином Казахстана", "ВНЖ разрешает жить в Турции и не меняет гражданство. Казахстанский паспорт остаётся у вас.")}
+        {pair(<Cover of="turkey" />, "паспорт Турции", false, "С паспортом Турции гражданство Казахстана прекращается", "Конституция Казахстана не допускает второго гражданства. Паспорт и удостоверение личности нужно сдать.")}
       </div>
       <div className="mt-5 text-pretty text-[15px] leading-relaxed text-ink/80 sm:mt-7 sm:text-base">{children}</div>
     </div>
   );
 }
 
-function KzPassport({ className }: { className: string }) {
-  return (
-    <svg viewBox="0 0 48 48" aria-hidden className={className}>
-      <rect x="10" y="4" width="28" height="40" rx="3.5" fill="#1f7ea8" />
-      <circle cx="24" cy="20" r="5" fill="#ffd34d" />
-      {Array.from({ length: 12 }, (_, i) => <path key={i} d="M24 11.5v2.2" stroke="#ffd34d" strokeWidth="1.5" strokeLinecap="round" transform={`rotate(${i * 30} 24 20)`} />)}
-      <path d="M16.5 34h15M19.5 38h9" stroke="#ffd34d" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
+/** Passport covers as issued today, from Wikimedia Commons (public domain). */
+function Cover({ of, className = "" }: { of: "turkey" | "kazakhstan"; className?: string }) {
+  return <img src={`/img/passports/${of}.webp`} alt="" width={270} height={384} loading="lazy" decoding="async" className={`h-full w-auto rounded-r-[9px] shadow-md ${className}`} />;
 }
 
 /* ───────────── Taxes ───────────── */
