@@ -99,10 +99,10 @@ const DISTRICT_ABOUT: Record<string, string> = {
   "antalya/kemer": "کمر منطقه‌ای تفریحی در جنوب غربی آنتالیا، میان کوه و دریاست.",
 };
 
-/** "در محمودلار آلانیا": a district is named together with its city, as people search for it. */
+/** "در محمودلار، آلانیا": a district is named together with its city, as people search for it. */
 function place(q: Query, geo?: GeoIndex) {
   const g = geoOf(q, geo);
-  return q.district && q.city && q.district !== "center" ? `${g.in} ${cityName(q.city)}` : g.in;
+  return q.district && q.city && q.district !== "center" ? `${g.in}، ${cityName(q.city)}` : g.in;
 }
 
 function phrase(q: Query, geo?: GeoIndex) {

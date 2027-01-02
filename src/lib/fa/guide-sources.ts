@@ -35,7 +35,7 @@ export const SRC = {
   taxNumber: s("سازمان مالیات ترکیه: درخواست شمارهٔ مالیاتی برای خارجی‌ها", "https://dijital.gib.gov.tr/foreigners/kimlikNoBasvuru"),
   hague: s("کنفرانس لاهه: کشورهای عضو کنوانسیون آپوستیل", "https://www.hcch.net/en/instruments/conventions/status-table/?cid=41"),
   offPlan: s("پیش‌خرید خانه و حقوق خریدار: بررسی وکیل، 01.11.2026", "https://kulacoglu.av.tr/on-odemeli-konut-satis-sozlesmesi-ve-alicinin-haklari/"),
-  kepez: s("خبرگزاری DHA، 12.12.2026: پروندهٔ پیش‌فروش در کپز آنتالیا", "https://www.dha.com.tr/gundem/antalyada-konut-dolandiriciligi-iddiasi-ayni-daire-2-kisiye-satilmis-2999378"),
+  kepez: s("خبرگزاری DHA، 12.12.2026: پروندهٔ پیش‌فروش در کپز، آنتالیا", "https://www.dha.com.tr/gundem/antalyada-konut-dolandiriciligi-iddiasi-ayni-daire-2-kisiye-satilmis-2999378"),
   aksu: s("NTV، 27.04.2026: وکالت‌نامهٔ جعلی در ادارهٔ ثبت آکسو", "https://www.ntv.com.tr/galeri/gundem/antalyada-sahte-vekaletle-770-milyon-liralik-vurguna-sucustu-1721889"),
   farmland: s("دفتر حقوقی FFK: خرید زمین کشاورزی توسط خارجی‌ها، 2026", "https://www.ffkpartnerhukuk.com.tr/tarim-arazisi-satin-almak-isteyen-yabancilar-2026-turkiyede-tarla-ve-tarim-arazisi-edinme-rehberi/"),
   farmlandRule: s("دستور وزارت کشاورزی ترکیه دربارهٔ زمین کشاورزی خارجی‌ها", "https://www.lexpera.com.tr/mevzuat/talimatlar/yabanci-uyruklu-gercek-kisilerin-tarim-arazisi-niteligindeki-tasinmazlari-edinim-izni-ve-2"),
