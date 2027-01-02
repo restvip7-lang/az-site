@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MARKET_DAYS, contractDays, exclusiveNow, gainOf, parseMarket, savingOf, type MarketRow } from "@/lib/exclusive";
+import { MARKET_DAYS, contractDays, exclusiveNow, gainOf, parseMarket, savingOf, topExclusives, type MarketRow } from "@/lib/exclusive";
 
 const DAY = 86_400_000;
 const now = Date.parse("2026-12-28T12:00:00Z");
@@ -45,5 +45,10 @@ describe("exclusive objects", () => {
       { price: 120000, area: 60, floor: null, furnished: true, sea: false },
       { price: 99000, area: 55, floor: 3, furnished: false, sea: false, url: "https://example.com/1" },
     ]);
+  });
+  it("the first to show: a saving, then the lower price, without a price last", () => {
+    const p = (id: number, priceEur: number | null, saving?: number) => ({ id, priceEur, saving });
+    expect(topExclusives([p(1, null), p(2, 550_000), p(3, 160_000), p(4, 285_000, 9_000), p(5, 135_000, 28_000)]).map((x) => x.id)).toEqual([5, 4, 3]);
+    expect(topExclusives([p(1, null), p(2, 10)]).map((x) => x.id)).toEqual([2, 1]);
   });
 });

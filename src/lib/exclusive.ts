@@ -64,6 +64,10 @@ export function savingOf(
   return gainOf(Number(o.price), o.market ?? []) || null;
 }
 
+/** The exclusives to show first: a proven saving, then the lower price. */
+export const topExclusives = <T extends { saving?: number | null; priceEur: number | null }>(items: T[], n = 3): T[] =>
+  [...items].sort((a, b) => (b.saving ?? 0) - (a.saving ?? 0) || (a.priceEur ?? Infinity) - (b.priceEur ?? Infinity)).slice(0, n);
+
 /** The rows sent by the object form: only complete ones, with plausible numbers. */
 export function parseMarket(json: string): MarketRow[] {
   let list: unknown;
