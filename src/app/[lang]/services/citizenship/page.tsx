@@ -15,6 +15,7 @@ import { Art, type ArtName } from "@/components/art";
 import { CitizenPath, CostPicture, FamilyDeed, FitTiles, Folded, Papers, ProofSum, Route, WaitBars, type Tile } from "@/components/infographic";
 import { PageJumps } from "@/components/city-page";
 import { CITIZEN_TERM_EN, CITIZEN_TERM_RU, RULES_CHECKED, citizenshipSources } from "@/lib/legal";
+import { CITIZEN_TERM_DE } from "@/lib/de/legal";
 import { CITIZEN_TERM_FA } from "@/lib/fa/legal";
 import { CITIZENSHIP, EXAMPLE, citizenshipExample, usdRange } from "@/lib/citizenship";
 import { COSTS_CHECKED } from "@/lib/guide/costs";
@@ -80,7 +81,7 @@ const faqLd = (faq: string[][]) => ({
 
 export default async function Citizenship({ params }: Props) {
   setLang((await params).lang);
-  const en = isEn();
+  const turkishFirst = isEn() || curLang() === "de"; // "Turkish citizenship": the country comes first
   const { EXPERT_POINTS, GIVES, WAYS, INVEST, FIT, STEPS, DOCS, COSTS, COST_GROUPS, FAQ } = glueAll(CITIZENSHIP[curLang()]);
   const EXPERTS = EXPERTS_RU.map((ru, i) => ({ ...ru, n: tr(ru.n, EXPERTS_EN[i].n), r: tr(ru.r, EXPERTS_EN[i].r), q: tr(ru.q, EXPERTS_EN[i].q) }));
   const { rates, live } = await perEur();
@@ -104,16 +105,16 @@ export default async function Citizenship({ params }: Props) {
       <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-10 pt-4 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:pt-8">
         <div className="order-2 lg:order-1">
           <h1 className="text-5xl font-bold leading-[0.95] tracking-[-0.045em] text-brand-500 sm:text-7xl lg:text-[5.6rem]">
-            <span className={en ? "slant" : "font-light"}>{tr("Гражданство", "Turkish", { fa: "شهروندی" })}</span>{" "}
+            <span className={turkishFirst ? "slant" : "font-light"}>{tr("Гражданство", "Turkish", { fa: "شهروندی", de: "Türkische" })}</span>{" "}
             <br />
-            <span className={en ? "font-light" : "slant"}>{tr("Турции", "citizenship", { fa: "ترکیه" })}</span>{" "}
+            <span className={turkishFirst ? "font-light" : "slant"}>{tr("Турции", "citizenship", { fa: "ترکیه", de: "Staatsbürgerschaft" })}</span>{" "}
             <span className="mt-4 block text-2xl font-bold tracking-[-0.02em] sm:text-3xl">{tr("за инвестиции в недвижимость", "by investment in property")}</span>
           </h1>
           <p className="mt-8 max-w-xl text-xl font-bold leading-snug text-brand-500 sm:text-2xl">
             {tr("Обезопасьте свои инвестиции в недвижимость, получив гражданство Турции.", "Secure your property investment by getting Turkish citizenship.")}
           </p>
           <p className="mt-4 max-w-xl text-lg text-ink/75">
-            {tr(`Гражданство Турции дают за покупку недвижимости от $400 000 с запретом продажи на 3 года. На время оформления инвестор получает вид на жительство. ${CITIZEN_TERM_RU}`, `Turkey grants citizenship for buying property worth $400,000 or more with a 3-year ban on selling it. The investor gets a residence permit while the application is processed. ${CITIZEN_TERM_EN}`, { fa: `با خرید ملک به ارزش حداقل 400,000 دلار و تعهد به نفروختن آن تا سه سال، می‌توان شهروندی ترکیه را دریافت کرد. سرمایه‌گذار در مدت بررسی پرونده اقامت می‌گیرد. ${CITIZEN_TERM_FA}` })}
+            {tr(`Гражданство Турции дают за покупку недвижимости от $400 000 с запретом продажи на 3 года. На время оформления инвестор получает вид на жительство. ${CITIZEN_TERM_RU}`, `Turkey grants citizenship for buying property worth $400,000 or more with a 3-year ban on selling it. The investor gets a residence permit while the application is processed. ${CITIZEN_TERM_EN}`, { fa: `با خرید ملک به ارزش حداقل 400,000 دلار و تعهد به نفروختن آن تا سه سال، می‌توان شهروندی ترکیه را دریافت کرد. سرمایه‌گذار در مدت بررسی پرونده اقامت می‌گیرد. ${CITIZEN_TERM_FA}`, de: `Die Türkei verleiht die Staatsbürgerschaft beim Kauf von Immobilien ab 400.000\u00a0$, wenn Sie sie 3 Jahre lang nicht verkaufen. Während der Antrag bearbeitet wird, erhält der Investor eine Aufenthaltserlaubnis. ${CITIZEN_TERM_DE}` })}
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link href={FOR_CITIZENSHIP} className="btn btn-primary">{tr("Объекты недвижимости", "Properties")} <Arrow /></Link>
@@ -247,7 +248,7 @@ export default async function Citizenship({ params }: Props) {
 
       {/* ───────────── Steps and papers ───────────── */}
       <section id="steps" className="mx-auto max-w-7xl scroll-mt-28 px-4 pt-24 sm:px-6 lg:pt-32">
-        <SectionHead title={tr("Как получить гражданство Турции за недвижимость", "How to get Turkish citizenship by buying property")} sub={tr(CITIZEN_TERM_RU, CITIZEN_TERM_EN, { fa: CITIZEN_TERM_FA })} />
+        <SectionHead title={tr("Как получить гражданство Турции за недвижимость", "How to get Turkish citizenship by buying property")} sub={tr(CITIZEN_TERM_RU, CITIZEN_TERM_EN, { fa: CITIZEN_TERM_FA, de: CITIZEN_TERM_DE })} />
         <Route four steps={STEPS} art={STEPS_ART} finish={{ art: "passport", t: tr("Паспорт Турции", "Turkish passport"), d: tr("вам, супругу и детям до 18 лет", "for you, your spouse and children under 18") }} />
         <div id="documents" className="scroll-mt-28 pt-16 sm:pt-20">
           <SectionHead title={tr("Документы для гражданства", "Documents for citizenship")} />
@@ -258,12 +259,12 @@ export default async function Citizenship({ params }: Props) {
       {/* ───────────── Example of the costs ───────────── */}
       <section id="cost" className="mx-auto max-w-4xl scroll-mt-28 px-4 pt-24 sm:px-6 lg:pt-32">
         <SectionHead title={glue(tr("Сколько стоит гражданство Турции: пример на $400 000", "How much Turkish citizenship costs: an example for $400,000"))} />
-        <CostPicture price={EXAMPLE.price} priceText={(curLang() === "fa" ? money(EXAMPLE.price, "USD") : `$${EXAMPLE.price.toLocaleString(locale())}`)} extra={example.max} extraText={usd(example)} rows={groups} />
+        <CostPicture price={EXAMPLE.price} priceText={(curLang() === "fa" || curLang() === "de" ? money(EXAMPLE.price, "USD") : `$${EXAMPLE.price.toLocaleString(locale())}`)} extra={example.max} extraText={usd(example)} rows={groups} />
         <Folded open={tr("Все расходы таблицей", "All the costs in a table")}>
           <InfoTable
             sums
             rows={[
-              [<Cost key="p" t={tr("Квартира, цена в ТАПУ", "Apartment, the deed price")} d={tr("остаётся вашей собственностью", "it stays your property")} />, (curLang() === "fa" ? money(EXAMPLE.price, "USD") : `$${EXAMPLE.price.toLocaleString(locale())}`)],
+              [<Cost key="p" t={tr("Квартира, цена в ТАПУ", "Apartment, the deed price")} d={tr("остаётся вашей собственностью", "it stays your property")} />, (curLang() === "fa" || curLang() === "de" ? money(EXAMPLE.price, "USD") : `$${EXAMPLE.price.toLocaleString(locale())}`)],
               ...example.rows.map((r) => [<Cost key={r.key} t={COSTS[r.key][0]} d={COSTS[r.key][1]} />, usd(r)]),
             ]}
             total={[tr("Итого сверх цены", "Total on top of the price"), usd(example)]}
@@ -272,7 +273,7 @@ export default async function Citizenship({ params }: Props) {
         <p className="mt-4 text-pretty text-sm leading-relaxed text-slate-600">
           {tr(
             `Пример для готовой квартиры 100 м² и семьи из трёх человек. Тарифы 2026 года, лиры пересчитаны в доллары по курсу ${live ? "на сегодня" : `на ${date(COSTS_CHECKED)}`}. Сюда не входят пошлина за ВНЖ (она зависит от гражданства), перевод семейных документов и услуги агентства и юриста: эти суммы назовём до задатка. `,
-            `An example for a finished 100 m² apartment and a family of three. Tariffs of 2026, lira converted to dollars at ${live ? "today's rate" : `the rate of ${date(COSTS_CHECKED)}`}. It does not include the residence permit fee (it depends on your citizenship), translations of family documents and the services of the agency and a lawyer: we name these amounts before the deposit. `, { fa: `نمونه برای آپارتمان آمادهٔ 100 متری و خانوادهٔ سه‌نفره. تعرفه‌های سال 2026؛ مبالغ لیری با ${live ? "نرخ امروز" : `نرخ ${date(COSTS_CHECKED)}`} به دلار تبدیل شده است. عوارض اقامت (به تابعیت شما بستگی دارد)، ترجمهٔ مدارک خانوادگی و دستمزد آژانس و وکیل در این محاسبه نیست: این مبالغ را پیش از پرداخت بیعانه اعلام می‌کنیم. ` },
+            `An example for a finished 100 m² apartment and a family of three. Tariffs of 2026, lira converted to dollars at ${live ? "today's rate" : `the rate of ${date(COSTS_CHECKED)}`}. It does not include the residence permit fee (it depends on your citizenship), translations of family documents and the services of the agency and a lawyer: we name these amounts before the deposit. `, { fa: `نمونه برای آپارتمان آمادهٔ 100 متری و خانوادهٔ سه‌نفره. تعرفه‌های سال 2026؛ مبالغ لیری با ${live ? "نرخ امروز" : `نرخ ${date(COSTS_CHECKED)}`} به دلار تبدیل شده است. عوارض اقامت (به تابعیت شما بستگی دارد)، ترجمهٔ مدارک خانوادگی و دستمزد آژانس و وکیل در این محاسبه نیست: این مبالغ را پیش از پرداخت بیعانه اعلام می‌کنیم. `, de: `Beispiel für eine fertige Wohnung mit 100\u00a0m² und eine dreiköpfige Familie. Tarife von 2026, Lira zum ${live ? "heutigen Kurs" : `Kurs vom ${date(COSTS_CHECKED)}`} in Dollar umgerechnet. Nicht enthalten sind die Gebühr für die Aufenthaltserlaubnis (sie hängt von Ihrer Staatsangehörigkeit ab), die Übersetzung der Familienurkunden sowie die Leistungen von Agentur und Anwalt: Diese Beträge nennen wir vor der Anzahlung. ` },
           )}
           <Link href={R.guidePage("costs")} className="font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500">{tr("Посчитать расходы для своей цены", "Work out the costs for your price")}</Link>
         </p>

@@ -44,7 +44,7 @@ export default function CareersForm({ vacancy, vacancies = [] }: { vacancy?: num
     const wrong = !resumeExt(chosen.name)
       ? t("Нужен файл PDF, DOC, DOCX, RTF, JPG или PNG.", "The file must be PDF, DOC, DOCX, RTF, JPG or PNG.")
       : chosen.size > RESUME_MAX
-        ? t(`Файл ${fileSize(chosen.size, lang)}, а можно до 10 МБ.`, `The file is ${fileSize(chosen.size, lang)}; the limit is 10 MB.`, { fa: `حجم فایل ${fileSize(chosen.size, lang)} است؛ حداکثر 10 مگابایت مجاز است.` })
+        ? t(`Файл ${fileSize(chosen.size, lang)}, а можно до 10 МБ.`, `The file is ${fileSize(chosen.size, lang)}; the limit is 10 MB.`, { fa: `حجم فایل ${fileSize(chosen.size, lang)} است؛ حداکثر 10 مگابایت مجاز است.`, de: `Die Datei ist ${fileSize(chosen.size, lang)} groß, erlaubt sind höchstens 10 MB.` })
         : null;
     setFileError(wrong);
     setFile(wrong ? null : chosen);
@@ -89,8 +89,8 @@ export default function CareersForm({ vacancy, vacancies = [] }: { vacancy?: num
   if (state.kind === "sent") {
     return (
       <div role="status" className="rounded-[24px] bg-sand p-6">
-        <p className="text-xl font-bold text-ink">{t(`Спасибо, ${f.name}! Отклик отправлен.`, `Thank you, ${f.name}! Your application has been sent.`, { fa: `${f.name}، متشکریم! درخواست شما ارسال شد.` })}</p>
-        <p className="mt-2 text-pretty text-slate-600">{t(`Если опыт подойдёт, мы свяжемся с вами по номеру ${f.phone}${f.email ? " или по почте" : ""}.`, `If your experience fits, we will contact you at ${f.phone}${f.email ? " or by e-mail" : ""}.`, { fa: `اگر تجربهٔ شما مناسب باشد، با شمارهٔ \u200e${f.phone}${f.email ? " یا ایمیل" : ""} تماس می‌گیریم.` })}</p>
+        <p className="text-xl font-bold text-ink">{t(`Спасибо, ${f.name}! Отклик отправлен.`, `Thank you, ${f.name}! Your application has been sent.`, { fa: `${f.name}، متشکریم! درخواست شما ارسال شد.`, de: `Vielen Dank, ${f.name}! Ihre Bewerbung ist angekommen.` })}</p>
+        <p className="mt-2 text-pretty text-slate-600">{t(`Если опыт подойдёт, мы свяжемся с вами по номеру ${f.phone}${f.email ? " или по почте" : ""}.`, `If your experience fits, we will contact you at ${f.phone}${f.email ? " or by e-mail" : ""}.`, { fa: `اگر تجربهٔ شما مناسب باشد، با شمارهٔ \u200e${f.phone}${f.email ? " یا ایمیل" : ""} تماس می‌گیریم.`, de: `Wenn Ihre Erfahrung zu uns passt, melden wir uns unter ${f.phone}${f.email ? " oder per E-Mail" : ""}.` })}</p>
       </div>
     );
   }

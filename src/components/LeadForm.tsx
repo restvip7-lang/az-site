@@ -42,9 +42,9 @@ export default function LeadForm({ form, context, said = context, dark = false, 
   // The messenger can be chosen before the form is filled in: then only what is known is said.
   const waText = [
     t("Здравствуйте!", "Hello!"),
-    name.trim() && t(`Меня зовут ${name.trim()}.`, `My name is ${name.trim()}.`, { fa: `نام من ${name.trim()} است.` }),
-    phone.trim() && t(`Мой телефон ${phone.trim()}.`, `My phone is ${phone.trim()}.`, { fa: `تلفن من: ${phone.trim()}.` }),
-    said && t(`Интересует: ${said}.`, `I'm interested in: ${said}.`, { fa: `موضوع: ${said}.`, de: `Mein Thema: ${said}.` }),
+    name.trim() && t(`Меня зовут ${name.trim()}.`, `My name is ${name.trim()}.`, { fa: `نام من ${name.trim()} است.`, de: `Mein Name ist ${name.trim()}.` }),
+    phone.trim() && t(`Мой телефон ${phone.trim()}.`, `My phone is ${phone.trim()}.`, { fa: `تلفن من: ${phone.trim()}.`, de: `Meine Telefonnummer: ${phone.trim()}.` }),
+    said && t(`Интересует: ${said}.`, `I'm interested in: ${said}.`, { fa: `موضوع: ${said}.`, de: `Es geht um: ${said}.` }),
   ].filter(Boolean).join(" ");
   // The server answers in Russian; English pages show their own text instead.
   const failed = t("Не удалось отправить заявку.", "Couldn't send your request.");
@@ -72,8 +72,8 @@ export default function LeadForm({ form, context, said = context, dark = false, 
   if (state.kind === "sent") {
     return (
       <div role="status" className="space-y-3">
-        <p className={`text-xl font-bold ${dark ? "text-white" : "text-ink"}`}>{t(`Спасибо, ${name}! Заявка отправлена.`, `Thank you, ${name}! Your request has been sent.`, { fa: `${name}، متشکریم! درخواست شما ارسال شد.` })}</p>
-        <p className={`text-sm ${muted}`}>{t(`Менеджер AZPO свяжется с вами по номеру ${phone} в рабочее время. Если удобнее, напишите нам сразу:`, `An AZPO manager will call you at ${phone} during office hours. Or message us right away:`, { fa: `کارشناس AZPO در ساعت کاری با شمارهٔ ‎${phone} تماس می‌گیرد. یا همین حالا به ما پیام دهید:` })}</p>
+        <p className={`text-xl font-bold ${dark ? "text-white" : "text-ink"}`}>{t(`Спасибо, ${name}! Заявка отправлена.`, `Thank you, ${name}! Your request has been sent.`, { fa: `${name}، متشکریم! درخواست شما ارسال شد.`, de: `Vielen Dank, ${name}! Ihre Anfrage ist angekommen.` })}</p>
+        <p className={`text-sm ${muted}`}>{t(`Менеджер AZPO свяжется с вами по номеру ${phone} в рабочее время. Если удобнее, напишите нам сразу:`, `An AZPO manager will call you at ${phone} during office hours. Or message us right away:`, { fa: `کارشناس AZPO در ساعت کاری با شمارهٔ ‎${phone} تماس می‌گیرد. یا همین حالا به ما پیام دهید:`, de: `Ein AZPO-Experte ruft Sie während der Bürozeiten unter ${phone} an. Oder schreiben Sie uns gleich:` })}</p>
         <a href={waHref} target="_blank" rel="noopener" className={`btn w-full ${dark ? "btn-sky" : "btn-primary"}`}>{t("Написать в WhatsApp", "Message on WhatsApp")}</a>
       </div>
     );

@@ -193,7 +193,7 @@ export default async function ArticlePage({ params }: Props) {
                     </div>
                   )}
                 </dl>
-                <Link href={`${blogPath("area-guides")}#compare`} className="mt-5 inline-flex text-sm font-bold text-brand-500 hover:underline">{tr(`Сравнить с ${ALANYA_SCORES.length - 1} другими районами →`, `Compare with ${ALANYA_SCORES.length - 1} other areas →`, { fa: `مقایسه با ${ALANYA_SCORES.length - 1} محلهٔ دیگر ←` })}</Link>
+                <Link href={`${blogPath("area-guides")}#compare`} className="mt-5 inline-flex text-sm font-bold text-brand-500 hover:underline">{tr(`Сравнить с ${ALANYA_SCORES.length - 1} другими районами →`, `Compare with ${ALANYA_SCORES.length - 1} other areas →`, { fa: `مقایسه با ${ALANYA_SCORES.length - 1} محلهٔ دیگر ←`, de: `Mit ${ALANYA_SCORES.length - 1} anderen Stadtteilen vergleichen →` })}</Link>
               </div>
             )}
             <div className="hatch-light rounded-[20px] bg-brand-500 p-6 text-white">
@@ -209,7 +209,7 @@ export default async function ArticlePage({ params }: Props) {
         <section aria-labelledby="here-h" className="mt-16">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <h2 id="here-h" className="flex items-center gap-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-              {tr(`Недвижимость ${where}`, `Property ${where}`, { fa: `املاک ${where}` })}
+              {tr(`Недвижимость ${where}`, `Property ${where}`, { fa: `املاک ${where}`, de: `Immobilien ${where}` })}
             </h2>
             <Link href={listingPath(place)} className="btn btn-ghost">{tr("Все объекты", "All properties")}: {here.length} <Arrow /></Link>
           </div>

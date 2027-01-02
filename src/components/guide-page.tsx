@@ -135,8 +135,8 @@ export default async function GuideView({ slug }: { slug: AnyGuideSlug }) {
             <CostCalc
               perEur={rates}
               rateNote={live
-                ? tr(`Курс Банка России: 1 € = ${rates.TRY.toFixed(1).replace(".", ",")} ₺.`, `Bank of Russia rates: €1 = TRY ${rates.TRY.toFixed(1)}.`, { fa: `نرخ بانک مرکزی روسیه: 1 یورو = ${rates.TRY.toFixed(1)} لیر.` })
-                : tr(`Курс на ${guideChecked()}: 1 € = ${rates.TRY} ₺.`, `Rates of ${guideChecked()}: €1 = TRY ${rates.TRY}.`, { fa: `نرخ ${guideChecked()}: 1 یورو = ${rates.TRY} لیر.` })}
+                ? tr(`Курс Банка России: 1 € = ${rates.TRY.toFixed(1).replace(".", ",")} ₺.`, `Bank of Russia rates: €1 = TRY ${rates.TRY.toFixed(1)}.`, { fa: `نرخ بانک مرکزی روسیه: 1 یورو = ${rates.TRY.toFixed(1)} لیر.`, de: `Kurse der russischen Zentralbank: 1\u00a0€ = ${rates.TRY.toFixed(1).replace(".", ",")} TRY.` })
+                : tr(`Курс на ${guideChecked()}: 1 € = ${rates.TRY} ₺.`, `Rates of ${guideChecked()}: €1 = TRY ${rates.TRY}.`, { fa: `نرخ ${guideChecked()}: 1 یورو = ${rates.TRY} لیر.`, de: `Kurse vom ${guideChecked()}: 1\u00a0€ = ${String(rates.TRY).replace(".", ",")} TRY.` })}
             />
           </div>
         )}

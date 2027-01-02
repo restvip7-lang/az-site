@@ -112,14 +112,14 @@ export default function AreaCompare({ rows, note }: { rows: AreaRow[]; note: str
           </select>
         </label>
       </div>
-      <p aria-live="polite" className="mt-3 min-h-5 text-sm font-bold text-muted-ink">{on.length > 0 && t(`Подходят ${list.length} из ${rows.length}`, `${list.length} of ${rows.length} match`, { fa: `${list.length} از ${rows.length} محله مناسب است` })}</p>
+      <p aria-live="polite" className="mt-3 min-h-5 text-sm font-bold text-muted-ink">{on.length > 0 && t(`Подходят ${list.length} из ${rows.length}`, `${list.length} of ${rows.length} match`, { fa: `${list.length} از ${rows.length} محله مناسب است`, de: `${list.length} von ${rows.length} passen` })}</p>
 
       <div className="mt-2 lg:overflow-hidden lg:rounded-[28px] lg:bg-white lg:ring-1 lg:ring-brand-500/8">
         <table className="block w-full text-start text-[15px] lg:table">
           <caption className="sr-only">{t("Районы Анталии: море, расстояния, трамвай и цены", "Areas of Antalya: the sea, distances, the tram and prices")}</caption>
           <thead className="hidden bg-brand-500 text-white lg:table-header-group">
             <tr>
-              <th scope="col" className="px-5 py-3.5 font-bold">{t("Район", "Area", { fa: "محله" })}</th>
+              <th scope="col" className="px-5 py-3.5 font-bold">{t("Район", "Area", { fa: "محله", de: "Stadtteil" })}</th>
               {COLS.map((c) => {
                 const active = sort?.key === c.key;
                 return [
@@ -149,7 +149,7 @@ export default function AreaCompare({ rows, note }: { rows: AreaRow[]; note: str
           </tbody>
         </table>
         {folded && (
-          <button type="button" onClick={() => setAll(true)} className="btn btn-ghost mt-4 w-full bg-white lg:hidden">{t(`Показать все районы: ${list.length}`, `Show all ${list.length} areas`, { fa: `نمایش هر ${list.length} محله` })}</button>
+          <button type="button" onClick={() => setAll(true)} className="btn btn-ghost mt-4 w-full bg-white lg:hidden">{t(`Показать все районы: ${list.length}`, `Show all ${list.length} areas`, { fa: `نمایش هر ${list.length} محله`, de: `Alle ${list.length} Stadtteile anzeigen` })}</button>
         )}
         {!list.length && <p className="rounded-[24px] bg-white p-6 text-center text-ink/70 lg:rounded-none">{t("Таких районов нет. Снимите один из фильтров.", "No area matches. Remove one of the filters.")}</p>}
       </div>

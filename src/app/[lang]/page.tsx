@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = tr("Недвижимость в Турции: квартиры и виллы у моря | AZPO Estate", "Property in Turkey: apartments and villas by the sea | AZPO Estate");
   const description = tr(
     `Купить недвижимость в Турции с AZPO Estate: ${n ? `${n} объектов` : "сотни объектов"} в Алании, Анталии и Стамбуле, юридическая проверка, гражданство и ВНЖ, сопровождение до ключей.`,
-    `Buy property in Turkey with AZPO Estate: ${n ? `${n} properties` : "hundreds of properties"} in Alanya, Antalya and Istanbul, legal checks, citizenship and residence permits, support until you get the keys.`, { fa: `خرید ملک در ترکیه با AZPO Estate: ${n ? `${n} ملک` : "صدها ملک"} در آلانیا، آنتالیا و استانبول، بررسی حقوقی، شهروندی و اقامت، همراهی تا تحویل کلید.` },
+    `Buy property in Turkey with AZPO Estate: ${n ? `${n} properties` : "hundreds of properties"} in Alanya, Antalya and Istanbul, legal checks, citizenship and residence permits, support until you get the keys.`, { fa: `خرید ملک در ترکیه با AZPO Estate: ${n ? `${n} ملک` : "صدها ملک"} در آلانیا، آنتالیا و استانبول، بررسی حقوقی، شهروندی و اقامت، همراهی تا تحویل کلید.`, de: `Immobilien in der Türkei kaufen mit AZPO Estate: ${n ? `${n} Immobilien` : "Hunderte Immobilien"} in Alanya, Antalya und Istanbul, rechtliche Prüfung, Staatsbürgerschaft und Aufenthaltserlaubnis, Begleitung bis zur Schlüsselübergabe.` },
   );
   return withSeo({
     title: { absolute: title },
@@ -164,9 +164,41 @@ function homeFaqFa(all: Property[]) {
   ];
 }
 
+function homeFaqDe(all: Property[]) {
+  const st = stats(all);
+  const ala = stats(select(all, { city: "alanya" }));
+  return [
+    {
+      q: "Können Ausländer in der Türkei Immobilien kaufen?",
+      a: "Ja. Bürger der meisten Länder, auch aus Deutschland, Österreich und der Schweiz, kaufen in der Türkei zu denselben Bedingungen wie Einheimische. Das Eigentum wird im Grundbuchamt eingetragen und durch die Eigentumsurkunde Tapu bestätigt. Einschränkungen gibt es nur in einzelnen Militär- und Grenzgebieten: Die AZPO-Juristen prüfen das für jede Immobilie.",
+    },
+    {
+      q: "Was kosten Immobilien in der Türkei?",
+      a: `Im AZPO-Katalog stehen ${objects(st.n)} in verschiedenen Städten, die Preise beginnen bei ${priceOf(st.min)}.${st.avgM2 ? ` Der durchschnittliche Quadratmeterpreis fertiger Immobilien liegt bei etwa ${eur(st.avgM2)}.` : ""}${ala.min ? ` In Alanya beginnen die Preise bei ${priceOf(ala.min)}.` : ""} Der Preis hängt von der Entfernung zum Meer, der Aussicht, der Ausstattung der Wohnanlage und dem Baufortschritt ab.`,
+    },
+    {
+      q: "Welche Steuern und Kosten fallen beim Kauf an?",
+      a: "Der größte einmalige Posten ist die Gebühr für die Eintragung des Eigentums (Tapu): 4\u00a0% des Preises im Kaufvertrag, vergleichbar mit der deutschen Grunderwerbsteuer. Nach dem Gesetz zahlen Käufer und Verkäufer je die Hälfte, in der Praxis zahlt oft der Käufer alles. Hinzu kommen die Gebühren des Grundbuchamts, die DASK-Erdbebenversicherung, ein vereidigter Dolmetscher und der Notar. Nach dem Kauf bleiben die jährliche Grundsteuer und die Nebenkosten. Die genauen Kosten für Ihre Immobilie berechnet ein AZPO-Experte.",
+    },
+    {
+      q: "Bekommt man mit dem Kauf eine Aufenthaltserlaubnis oder die Staatsbürgerschaft?",
+      a: "Ja, wenn die Bedingungen erfüllt sind. Eine Wohnimmobilie mit einem Preis in der Tapu ab 200.000\u00a0$ ist die Grundlage für eine Aufenthaltserlaubnis, sofern das Viertel nicht für neue Anträge von Ausländern gesperrt ist. Deshalb wird die Immobilie vor dem Kauf geprüft. Die türkische Staatsbürgerschaft ist beim Kauf ab 400.000\u00a0$ möglich, wenn Sie sich verpflichten, die Immobilie drei Jahre lang nicht zu verkaufen. AZPO begleitet beide Verfahren.",
+    },
+    {
+      q: "Kann man aus der Ferne kaufen?",
+      a: "Ja. Sie wählen die Immobilie per Video und Online-Besichtigung aus, und der Kauf läuft über eine notarielle Vollmacht. Steuernummer, Bankkonto, Prüfung der Unterlagen und Eintragung der Tapu übernimmt AZPO; für den Kauf müssen Sie nicht in die Türkei reisen.",
+    },
+    {
+      q: "Wo kauft man in der Türkei am besten?",
+      a: "Alanya ist ein Badeort mit warmem Meer, erschwinglichen Preisen und vielen Neubauten. Antalya ist eine Großstadt mit Flughafen, Kliniken und Schulen und eignet sich für das ganze Jahr. Istanbul wählen Käufer für Geschäfte und für die Staatsbürgerschaft. Die AZPO-Experten finden die Stadt und den Stadtteil, die zu Ihrem Ziel passen.",
+    },
+  ];
+}
+
 function homeFaq(all: Property[]) {
   if (isEn()) return homeFaqEn(all);
   if (curLang() === "fa") return homeFaqFa(all);
+  if (curLang() === "de") return homeFaqDe(all);
   const st = stats(all);
   const ala = stats(select(all, { city: "alanya" }));
   return [
@@ -419,7 +451,7 @@ export default async function Home({ params }: Props) {
                 <Link key={c.t} href={c.href} className="reveal group relative isolate flex min-h-[300px] flex-col justify-end overflow-hidden rounded-[40px] p-6">
                   <Image src={c.img} alt="" fill sizes="(max-width: 640px) 100vw, 360px" className="-z-20 object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
                   <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-                  <span className="mb-auto w-fit rounded-full bg-white px-3 py-1 text-xs font-bold tabular-nums text-brand-500">{c.n ? tr(`${objects(c.n)} под гражданство`, `${objects(c.n)} for citizenship`, { fa: `${objects(c.n)} برای شهروندی` }) : tr("Подбор под гражданство", "Selection for citizenship")}</span>
+                  <span className="mb-auto w-fit rounded-full bg-white px-3 py-1 text-xs font-bold tabular-nums text-brand-500">{c.n ? tr(`${objects(c.n)} под гражданство`, `${objects(c.n)} for citizenship`, { fa: `${objects(c.n)} برای شهروندی`, de: `${objects(c.n)} für die Staatsbürgerschaft` }) : tr("Подбор под гражданство", "Selection for citizenship")}</span>
                   <h3 className="text-2xl font-bold leading-tight">{c.t}</h3>
                   <p className="mt-2 text-pretty text-sm text-white/85">{c.d}</p>
                 </Link>
@@ -522,6 +554,23 @@ export default async function Home({ params }: Props) {
             </p>
             <p>
               Before paying a deposit, it is important to check the title deed (TAPU), the occupancy permit (iskan), the absence of debts and encumbrances, and for new builds the developer and the contract. This is done by AZPO&rsquo;s own <Link href={R.service("due-diligence")} className={L}>legal department</Link>. A purchase of $400,000 or more gives the right to <Link href={R.service("citizenship")} className={L}>Turkish citizenship</Link>, and owning an apartment is a basis for a <Link href={R.service("residence-permit")} className={L}>residence permit</Link>. After the deal we help with renovation, furniture, rentals and utility bills.
+            </p>
+          </div>
+          ) : curLang() === "de" ? (
+          <div className="space-y-4 text-pretty leading-relaxed text-ink/80">
+            <p>
+              Für ausländische Käufer gehört die Türkei zu den übersichtlichsten Märkten: Das Eigentum wird im staatlichen Grundbuchamt eingetragen, und kaufen kann man sowohl im Bau als auch am Zweitmarkt. Im AZPO-Katalog stehen {objects(st.n)}{st.min ? `, Preise ab ${priceOf(st.min)}` : ""}. Die meisten Angebote liegen an der Mittelmeerküste: <Link href={listingPath({ city: "alanya" })} className={L}>Immobilien in Alanya</Link>, <Link href={listingPath({ city: "antalya" })} className={L}>Antalya</Link> und Belek, außerdem in <Link href={listingPath({ city: "istanbul" })} className={L}>Istanbul</Link>.
+            </p>
+            <p>
+              Alanya ist ein Badeort mit langer Küste und vielen Neubauten. {alaStats.min ? `Hier beginnen die Preise bei ${priceOf(alaStats.min)}. ` : ""}Beliebte Stadtteile sind {topDistricts.map((d, i) => (
+                <span key={d.href}>{i > 0 && (i === topDistricts.length - 1 ? " und " : ", ")}<Link href={d.href} className={L}>{districtName(d.slug, d.label)}</Link></span>
+              ))}: Jeder hat seine eigene Infrastruktur, Entfernung zum Meer und Preislage. Für Urlaub und Vermietung nehmen Käufer meist <Link href={listingPath({ city: "alanya", deal: "sale", type: "apartments", feature: "1-bedroom" })} className={L}>Wohnungen 1+1 (2 Zimmer)</Link>, für das Leben mit der Familie 2+1 und <Link href={listingPath({ city: "alanya", deal: "sale", type: "villas" })} className={L}>Villen</Link>.
+            </p>
+            <p>
+              Neubauten verkaufen Bauträger meist mit Ratenzahlung bis zur Fertigstellung, und zu Baubeginn ist der Preis niedriger als in einer fertigen Wohnanlage. Eine Bestandsimmobilie können Sie vor Ort ansehen und sofort beziehen oder vermieten. Sehen Sie sich <Link href={R.complexes} className={L}>Neubauten vom Bauträger</Link> und <Link href={listingPath({ deal: "sale", type: "apartments", feature: "sea-view" })} className={L}>Wohnungen mit Meerblick</Link> an: Danach suchen unsere Kunden am häufigsten.
+            </p>
+            <p>
+              Vor der Anzahlung müssen die Tapu, die Nutzungsgenehmigung (İskan) und mögliche Schulden und Belastungen geprüft werden, bei Neubauten auch der Bauträger und der Vertrag. Das übernimmt die eigene <Link href={R.service("due-diligence")} className={L}>Rechtsabteilung von AZPO</Link>. Ein Kauf ab 400.000&nbsp;$ berechtigt zum Antrag auf die <Link href={R.service("citizenship")} className={L}>türkische Staatsbürgerschaft</Link>, und eine eigene Wohnung kann die Grundlage für eine <Link href={R.service("residence-permit")} className={L}>Aufenthaltserlaubnis</Link> sein. Nach dem Kauf helfen wir bei Renovierung, Möbeln, Vermietung und Nebenkosten.
             </p>
           </div>
           ) : curLang() === "fa" ? (

@@ -113,7 +113,7 @@ export default function TransferForm() {
     const [route, ...rest] = tripLines(b, lang);
     const steps: [string, "done" | "now" | "next"][] = [
       [t("Бронь у менеджера", "The manager has your booking"), "done"],
-      [b.via === "Звонок" ? t("Менеджер звонит и подтверждает", "The manager calls to confirm") : t(`Менеджер подтверждает в ${b.via}`, `The manager confirms on ${b.via}`, { fa: `کارشناس رزرو را در ${b.via} تأیید می‌کند` }), "now"],
+      [b.via === "Звонок" ? t("Менеджер звонит и подтверждает", "The manager calls to confirm") : t(`Менеджер подтверждает в ${b.via}`, `The manager confirms on ${b.via}`, { fa: `کارشناس رزرو را در ${b.via} تأیید می‌کند`, de: `Die Bestätigung kommt per ${b.via}` }), "now"],
       [t("Водитель встречает вас", "The driver meets you"), "next"],
     ];
     return (
@@ -266,7 +266,7 @@ export default function TransferForm() {
           {price ? (
             <>
               <span className="block text-[32px] font-bold leading-none tracking-tight tabular-nums"><Price value={price} currency="EUR" /></span>
-              <span className="mt-1.5 block text-[13px] leading-snug text-white/80">{f.back ? t("туда и обратно, за машину", "there and back, for the car") : t(`за машину, до ${MAX_PAX} человек`, `for the car, up to ${MAX_PAX} people`, { fa: `برای کل خودرو، تا ${MAX_PAX} نفر` })}</span>
+              <span className="mt-1.5 block text-[13px] leading-snug text-white/80">{f.back ? t("туда и обратно, за машину", "there and back, for the car") : t(`за машину, до ${MAX_PAX} человек`, `for the car, up to ${MAX_PAX} people`, { fa: `برای کل خودرو، تا ${MAX_PAX} نفر`, de: `für das ganze Fahrzeug, bis zu ${MAX_PAX} Personen` })}</span>
             </>
           ) : (
             <span className="block text-balance text-lg font-bold leading-tight">{t("Цену назовёт менеджер до поездки", "The manager will name the price before the trip")}</span>

@@ -198,7 +198,7 @@ export default function CatalogListing({
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {exclusiveSwitch && <div className="sm:col-span-2 lg:hidden">{exclusiveSwitch}</div>}
       {select(t("Город", "City"), nav.cities, nav.current.city, t("Вся Турция", "All of Turkey"))}
-      {select(t("Район", "Area", { fa: "محله" }), nav.districts, nav.current.district, nav.current.city ? t("Все районы", "All areas") : t("Сначала город", "Choose a city first"), !nav.current.city)}
+      {select(t("Район", "Area", { fa: "محله", de: "Stadtteil" }), nav.districts, nav.current.district, nav.current.city ? t("Все районы", "All areas") : t("Сначала город", "Choose a city first"), !nav.current.city)}
       {select(t("Тип", "Type"), nav.types, nav.current.type, t("Любой тип", "Any type"))}
       {select(t("Особенность", "Feature"), nav.features, nav.current.feature, nav.features.length ? t("Любая", "Any") : t("Сначала тип", "Choose a type first"), !nav.features.length)}
       <label className="block">
@@ -249,7 +249,7 @@ export default function CatalogListing({
           <ul className="mt-3 flex flex-wrap gap-2 lg:order-last" aria-label={t("Дополнительные условия", "Extra conditions")}>
             {tags.filter((x) => x !== "exclusive").map((tag) => (
               <li key={tag}>
-                <button type="button" onClick={() => setParam("tags", tags.filter((x) => x !== tag).join(","))} aria-label={t(`Убрать: ${tagLabel(tag)}`, `Remove: ${tagLabel(tag)}`, { fa: `حذف: ${tagLabel(tag)}` })} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand-50 px-3 text-[13px] font-bold text-brand-500 ring-1 ring-brand-500/20 hover:ring-brand-500">
+                <button type="button" onClick={() => setParam("tags", tags.filter((x) => x !== tag).join(","))} aria-label={t(`Убрать: ${tagLabel(tag)}`, `Remove: ${tagLabel(tag)}`, { fa: `حذف: ${tagLabel(tag)}`, de: `Entfernen: ${tagLabel(tag)}` })} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand-50 px-3 text-[13px] font-bold text-brand-500 ring-1 ring-brand-500/20 hover:ring-brand-500">
                   {tagLabel(tag)}<span aria-hidden className="text-muted-ink">×</span>
                 </button>
               </li>
@@ -269,7 +269,7 @@ export default function CatalogListing({
               </div>
               {panel}
               <button type="button" onClick={() => setOpen(false)} className="btn btn-primary mt-5 w-full">
-                {loading ? t("Загружаем…", "Loading…") : <span key={count} className={tick}>{t(`Показать ${objects(count, "ru")}`, `Show ${objects(count, "en")}`, { fa: `نمایش ${objects(count, "fa")}` })}</span>}
+                {loading ? t("Загружаем…", "Loading…") : <span key={count} className={tick}>{t(`Показать ${objects(count, "ru")}`, `Show ${objects(count, "en")}`, { fa: `نمایش ${objects(count, "fa")}`, de: `${objects(count, "de")} anzeigen` })}</span>}
               </button>
             </div>
           </>,
@@ -306,7 +306,7 @@ export default function CatalogListing({
         </ul>
       ) : (
         <div className="rounded-[20px] bg-white p-8 text-center text-slate-600">
-          <p className="text-pretty">{loading ? t("Загружаем…", "Loading…") : t(`По этим условиям объектов нет${total ? `, а без фильтров здесь ${objects(total, "ru")}` : ""}. Измените фильтры или оставьте заявку ниже, и мы подберём варианты.`, `No properties match these filters${total ? `; without them there are ${objects(total, "en")} here` : ""}. Change the filters or leave a request below and we will find options for you.`, { fa: `با این فیلترها ملکی پیدا نشد${total ? `؛ بدون فیلتر اینجا ${objects(total, "fa")} موجود است` : ""}. فیلترها را تغییر دهید یا درخواست خود را در فرم پایین ثبت کنید تا گزینه‌های مناسب را پیدا کنیم.` })}</p>
+          <p className="text-pretty">{loading ? t("Загружаем…", "Loading…") : t(`По этим условиям объектов нет${total ? `, а без фильтров здесь ${objects(total, "ru")}` : ""}. Измените фильтры или оставьте заявку ниже, и мы подберём варианты.`, `No properties match these filters${total ? `; without them there are ${objects(total, "en")} here` : ""}. Change the filters or leave a request below and we will find options for you.`, { fa: `با این فیلترها ملکی پیدا نشد${total ? `؛ بدون فیلتر اینجا ${objects(total, "fa")} موجود است` : ""}. فیلترها را تغییر دهید یا درخواست خود را در فرم پایین ثبت کنید تا گزینه‌های مناسب را پیدا کنیم.`, de: `Zu diesen Filtern gibt es keine Immobilien${total ? `; ohne Filter sind es hier ${objects(total, "de")}` : ""}. Ändern Sie die Filter oder hinterlassen Sie unten eine Anfrage, dann suchen wir für Sie.` })}</p>
           {!loading && (
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               <AlertButton path={basePath} filters={search} place="empty" className="btn btn-primary !py-2.5 text-sm">{t("Сообщить, когда появятся", "Tell me when they appear")}</AlertButton>

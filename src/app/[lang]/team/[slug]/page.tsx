@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   setLang(lang);
   if (slug !== LEADER_SLUG) return {};
   const l = leader();
-  const title = tr(`${l.name} — владелец AZPO Estate`, `${l.name}, owner of AZPO Estate`, { fa: `${l.name}، مالک AZPO Estate` });
+  const title = tr(`${l.name} — владелец AZPO Estate`, `${l.name}, owner of AZPO Estate`, { fa: `${l.name}، مالک AZPO Estate`, de: `${l.name}, Inhaber von AZPO Estate` });
   return {
     title: { absolute: title },
     description: l.lead,
@@ -168,7 +168,7 @@ export default async function Member({ params }: Props) {
             </div>
             <div>
               <h2 id="write-h" className="text-balance text-2xl font-bold tracking-tight sm:text-4xl">{tr("Написать руководителю", "Write to the owner")}</h2>
-              <p className="mt-3 max-w-lg text-pretty text-white/80">{tr(`Вопрос, предложение или замечание по работе компании? Пишите ${l.name.split(" ")[0]}у напрямую или оставьте сообщение в форме.`, `A question, a proposal or a comment about the company's work? Write to ${l.name.split(" ")[0]} directly or leave a message in the form.`, { fa: `پرسش، پیشنهاد یا نظری دربارهٔ کار شرکت دارید؟ مستقیماً به ${l.name.split(" ")[0]} پیام دهید یا پیام خود را در فرم بنویسید.` })}</p>
+              <p className="mt-3 max-w-lg text-pretty text-white/80">{tr(`Вопрос, предложение или замечание по работе компании? Пишите ${l.name.split(" ")[0]}у напрямую или оставьте сообщение в форме.`, `A question, a proposal or a comment about the company's work? Write to ${l.name.split(" ")[0]} directly or leave a message in the form.`, { fa: `پرسش، پیشنهاد یا نظری دربارهٔ کار شرکت دارید؟ مستقیماً به ${l.name.split(" ")[0]} پیام دهید یا پیام خود را در فرم بنویسید.`, de: `Haben Sie eine Frage, einen Vorschlag oder eine Anmerkung zur Arbeit des Unternehmens? Schreiben Sie ${l.name.split(" ")[0]} direkt oder hinterlassen Sie eine Nachricht im Formular.` })}</p>
               <ul className="mt-6 flex flex-wrap gap-3">
                 {direct.map((c) => (
                   <li key={c.icon}>

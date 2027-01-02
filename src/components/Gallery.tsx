@@ -105,7 +105,7 @@ function Viewer({ images, title, start, onClose }: { images: string[]; title: st
           <Image
             key={src + k}
             src={src}
-            alt={k === i ? t(`${title} — фото ${k + 1}`, `${title}, photo ${k + 1}`, { fa: `${title}، عکس ${k + 1}` }) : ""}
+            alt={k === i ? t(`${title} — фото ${k + 1}`, `${title}, photo ${k + 1}`, { fa: `${title}، عکس ${k + 1}`, de: `${title}, Foto ${k + 1}` }) : ""}
             fill
             sizes="100vw"
             quality={85}
@@ -123,7 +123,7 @@ function Viewer({ images, title, start, onClose }: { images: string[]; title: st
       {n > 1 && (
         <div ref={strip} className="no-scrollbar flex h-24 shrink-0 items-center gap-2 overflow-x-auto px-4 sm:justify-center-safe sm:px-6">
           {images.map((src, k) => (
-            <button key={src + k} data-k={k} type="button" onClick={() => setI(k)} aria-label={t(`Фото ${k + 1}`, `Photo ${k + 1}`, { fa: `عکس ${k + 1}` })} aria-current={k === i}
+            <button key={src + k} data-k={k} type="button" onClick={() => setI(k)} aria-label={t(`Фото ${k + 1}`, `Photo ${k + 1}`, { fa: `عکس ${k + 1}`, de: `Foto ${k + 1}` })} aria-current={k === i}
               className={`h-14 w-20 shrink-0 overflow-hidden rounded-lg ring-2 transition-[opacity,box-shadow] duration-150 ${k === i ? "ring-white" : "opacity-50 ring-transparent hover:opacity-90"}`}>
               <Image src={src} alt="" width={80} height={56} sizes="80px" className="h-full w-full object-cover" />
             </button>
@@ -154,7 +154,7 @@ export default function Gallery({ images, title }: { images: string[]; title: st
 
   const mosaic = n >= 5;
   const arrow = "absolute top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-brand-700 shadow-[0_4px_14px_-6px_rgb(22_52_87/0.6)] backdrop-blur transition-[background-color,scale] duration-150 ease-out hover:bg-white active:scale-95";
-  const alt = (k: number) => t(`${title} — фото ${k + 1}`, `${title}, photo ${k + 1}`, { fa: `${title}، عکس ${k + 1}` });
+  const alt = (k: number) => t(`${title} — фото ${k + 1}`, `${title}, photo ${k + 1}`, { fa: `${title}، عکس ${k + 1}`, de: `${title}, Foto ${k + 1}` });
   return (
     <div className="relative">
       <div className={`grid h-[300px] gap-2 overflow-hidden rounded-[30px] sm:h-[460px] ${mosaic ? "sm:grid-cols-4 sm:grid-rows-2" : ""}`}>
@@ -174,14 +174,14 @@ export default function Gallery({ images, title }: { images: string[]; title: st
           )}
         </div>
         {mosaic && images.slice(1, 5).map((src, k) => (
-          <button key={src + k} type="button" onClick={() => show(k + 1)} aria-label={t(`Открыть фото ${k + 2}`, `Open photo ${k + 2}`, { fa: `باز کردن عکس ${k + 2}` })} className="group relative hidden cursor-zoom-in overflow-hidden bg-brand-100 sm:block">
+          <button key={src + k} type="button" onClick={() => show(k + 1)} aria-label={t(`Открыть фото ${k + 2}`, `Open photo ${k + 2}`, { fa: `باز کردن عکس ${k + 2}`, de: `Foto ${k + 2} öffnen` })} className="group relative hidden cursor-zoom-in overflow-hidden bg-brand-100 sm:block">
             <Image src={src} alt="" fill sizes="320px" className="object-cover transition-transform duration-500 ease-out group-hover:scale-105" />
           </button>
         ))}
       </div>
       {n > 1 && (
         <button type="button" onClick={() => show(0)} className="absolute bottom-4 start-4 flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-ink shadow-[0_6px_18px_-8px_rgb(0_0_0/0.5)] transition-colors hover:bg-sand">
-          <GridIcon />{t(`Все ${n} фото`, `All ${n} photos`, { fa: `همهٔ ${n} عکس` })}
+          <GridIcon />{t(`Все ${n} фото`, `All ${n} photos`, { fa: `همهٔ ${n} عکس`, de: `Alle ${n} Fotos` })}
         </button>
       )}
       {open !== null && <Viewer images={images} title={title} start={open} onClose={() => setOpen(null)} />}

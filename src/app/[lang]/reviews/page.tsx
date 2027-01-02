@@ -40,8 +40,8 @@ export default async function Reviews({ params }: Props) {
                 <span className="text-3xl font-bold tabular-nums text-ink">{r.value.toLocaleString(locale(), { minimumFractionDigits: 1 })}</span>
                 <span className="min-w-0">
                   <span className="block text-sm tracking-widest text-[#f5b301]" aria-hidden>★★★★★</span>
-                  <span className="block text-sm font-bold text-ink">{tr(`${r.src} Карты, ${r.city}`, `${r.srcEn} Maps, ${r.cityEn}`, { fa: `${tr("", `${r.srcEn} Maps`, { fa: `نقشهٔ ${r.srcEn}` })}، ${tr(r.city, r.cityEn)}` })}</span>
-                  <span className="block text-xs text-muted-ink">{r.reviews ? tr(`${r.count} ${plural(r.count, ["отзыв", "отзыва", "отзывов"])}`, `${r.count} reviews`, { fa: `${r.count} نظر` }) : tr(`${r.count} ${plural(r.count, ["оценка", "оценки", "оценок"])}`, `${r.count} ratings`, { fa: `${r.count} امتیاز` })}</span>
+                  <span className="block text-sm font-bold text-ink">{tr(`${r.src} Карты, ${r.city}`, `${r.srcEn} Maps, ${r.cityEn}`, { fa: `${tr("", `${r.srcEn} Maps`, { fa: `نقشهٔ ${r.srcEn}`, de: `${r.srcEn} Maps` })}، ${tr(r.city, r.cityEn)}`, de: `${r.srcEn} Maps, ${r.cityEn}` })}</span>
+                  <span className="block text-xs text-muted-ink">{r.reviews ? tr(`${r.count} ${plural(r.count, ["отзыв", "отзыва", "отзывов"])}`, `${r.count} reviews`, { fa: `${r.count} نظر`, de: `${r.count} Rezensionen` }) : tr(`${r.count} ${plural(r.count, ["оценка", "оценки", "оценок"])}`, `${r.count} ratings`, { fa: `${r.count} امتیاز`, de: `${r.count} Bewertungen` })}</span>
                 </span>
                 <span aria-hidden className="ms-auto text-brand-500 transition-transform rtl:-scale-x-100 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">→</span>
               </a>
@@ -56,7 +56,7 @@ export default async function Reviews({ params }: Props) {
           <li key={r.name} className="reveal">
             <figure className={`relative h-full overflow-hidden bg-white p-7 sm:p-9 ${i % 2 ? "rounded-[40px]" : "rounded-[40px]"}`}>
               <span aria-hidden className="absolute -end-2 -top-10 select-none text-[11rem] font-bold leading-none text-sky/25">”</span>
-              <div className="text-lg tracking-widest text-[#f5b301]" role="img" aria-label={tr(`Оценка ${r.rating} из 5`, `Rated ${r.rating} out of 5`, { fa: `امتیاز ${r.rating} از 5` })}>{"★".repeat(r.rating)}</div>
+              <div className="text-lg tracking-widest text-[#f5b301]" role="img" aria-label={tr(`Оценка ${r.rating} из 5`, `Rated ${r.rating} out of 5`, { fa: `امتیاز ${r.rating} از 5`, de: `Bewertung: ${r.rating} von 5` })}>{"★".repeat(r.rating)}</div>
               <blockquote className="relative mt-4 text-pretty text-lg leading-relaxed text-ink/85">{tr(r.text, r.textEn)}</blockquote>
               <figcaption className="mt-6 flex items-center gap-3 font-bold text-ink">
                 {tr(r.name, r.nameEn)}
@@ -72,7 +72,7 @@ export default async function Reviews({ params }: Props) {
         <ul className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-4">
           {VIDEO_REVIEWS.map((id, i) => (
             <li key={id} className="w-[78%] shrink-0 snap-start sm:w-auto">
-              <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener" aria-label={tr(`Видеоотзыв ${i + 1} на YouTube`, `Video review ${i + 1} on YouTube`, { fa: `نظر ویدیویی ${i + 1} در یوتیوب` })} className="group relative block aspect-video overflow-hidden rounded-[22px] bg-brand-900">
+              <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener" aria-label={tr(`Видеоотзыв ${i + 1} на YouTube`, `Video review ${i + 1} on YouTube`, { fa: `نظر ویدیویی ${i + 1} در یوتیوب`, de: `Kundenstimme im Video ${i + 1} auf YouTube` })} className="group relative block aspect-video overflow-hidden rounded-[22px] bg-brand-900">
                 {/* eslint-disable-next-line @next/next/no-img-element -- YouTube preview, not worth the image optimiser */}
                 <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover opacity-90 transition-[transform,opacity] duration-500 group-hover:scale-105 group-hover:opacity-100" />
                 <span aria-hidden className="absolute inset-0 flex items-center justify-center">

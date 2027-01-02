@@ -72,7 +72,7 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
   const inCur = (v: number) => money(roundEstimate(v * perEur[cur]));
   const typical = (v: number) => (perEur[cur] > 10 ? short(roundEstimate(v * perEur[cur])) : inCur(v));
   const short = (v: number) => {
-    const text = v >= 1e6 ? `${num(v / 1e6, lang)}${trIn(lang, "\u00a0млн", "M", { fa: "\u00a0میلیون" })}` : `${num(v / 1e3, lang)}${trIn(lang, "\u00a0тыс.", "k", { fa: "\u00a0هزار" })}`;
+    const text = v >= 1e6 ? `${num(v / 1e6, lang)}${trIn(lang, "\u00a0млн", "M", { fa: "\u00a0میلیون", de: "\u00a0Mio." })}` : `${num(v / 1e3, lang)}${trIn(lang, "\u00a0тыс.", "k", { fa: "\u00a0هزار", de: "\u00a0Tsd." })}`;
     return withCur(text, cur, lang);
   };
   function changeCur(c: BudgetCur) {
@@ -147,7 +147,7 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
           <div aria-live="polite">
             <p className="text-sm text-white/75">{t("В каталоге AZPO сейчас", "In the AZPO catalogue now")}</p>
             <p className="mt-1 text-[1.9rem] font-bold leading-tight tracking-tight tabular-nums sm:text-[2.6rem]">{found.length ? objects(found.length, lang) : t("Пока ничего", "Nothing yet")}</p>
-            <p className="mt-1 text-[15px] text-white/80">{sum ? t(`до ${money(sum)}`, `up to ${money(sum)}`, { fa: `تا ${money(sum)}` }) : t("Введите сумму.", "Enter a sum.")}{cur !== "EUR" && sum > 0 && ` (≈ ${money(eur, "EUR")})`}</p>
+            <p className="mt-1 text-[15px] text-white/80">{sum ? t(`до ${money(sum)}`, `up to ${money(sum)}`, { fa: `تا ${money(sum)}`, de: `bis ${money(sum)}` }) : t("Введите сумму.", "Enter a sum.")}{cur !== "EUR" && sum > 0 && ` (≈ ${money(eur, "EUR")})`}</p>
           </div>
 
           {kind !== "house" && ladders.map((l) => {
@@ -155,7 +155,7 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
             const here = l.place === null ? items : items.filter((i) => i[1] === l.place);
             return (
               <div key={l.key} className="mt-6">
-                <p className="text-[15px] font-bold">{t(`На что хватит ${l.in}`, `What it is enough for ${l.in}`, { fa: `با این مبلغ ${l.in} چه ملکی می‌توان خرید؟` })}</p>
+                <p className="text-[15px] font-bold">{t(`На что хватит ${l.in}`, `What it is enough for ${l.in}`, { fa: `با این مبلغ ${l.in} چه ملکی می‌توان خرید؟`, de: `Was Sie dafür ${l.in} bekommen` })}</p>
                 <ul className={`mt-2 grid grid-cols-2 gap-2 ${steps.length > 3 ? "sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4" : "sm:grid-cols-3"}`}>
                   {steps.map((s) => {
                     // Only flats whose price is for this layout: a project's price belongs to its smallest flat.
@@ -179,7 +179,7 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
           })}
 
           <div className="mt-auto pt-6">
-            {found.length > 0 && <Link href={budgetHref({ href: whole }, eur, kind, beds)} prefetch={false} rel="nofollow" className="btn mb-2 w-full bg-white text-brand-700 hover:bg-brand-50">{t(`Посмотреть ${objects(found.length, lang)}`, `See ${objects(found.length, lang)}`, { fa: `مشاهدهٔ ${objects(found.length, lang)}` })}</Link>}
+            {found.length > 0 && <Link href={budgetHref({ href: whole }, eur, kind, beds)} prefetch={false} rel="nofollow" className="btn mb-2 w-full bg-white text-brand-700 hover:bg-brand-50">{t(`Посмотреть ${objects(found.length, lang)}`, `See ${objects(found.length, lang)}`, { fa: `مشاهدهٔ ${objects(found.length, lang)}`, de: `${objects(found.length, lang)} ansehen` })}</Link>}
             <a href="#lead" className="btn btn-ghost-light w-full">{t("Получить подборку под мой бюджет", "Get a selection for my budget")}</a>
             <p className="mt-3 text-[13px] leading-snug text-white/65">{t("У строящихся комплексов учтена цена самой маленькой квартиры.", "Complexes under construction count with the price of their smallest flat.")}</p>
           </div>
@@ -199,7 +199,7 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
                   </li>
                 ))}
               </ul>
-              {rows.length > ROWS && <button type="button" onClick={() => setAll(!all)} className="mt-1 min-h-11 text-sm font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500">{all ? t("Свернуть", "Show less") : t(`Показать ещё ${rows.length - ROWS}`, `Show ${rows.length - ROWS} more`, { fa: `نمایش ${rows.length - ROWS} مورد دیگر` })}</button>}
+              {rows.length > ROWS && <button type="button" onClick={() => setAll(!all)} className="mt-1 min-h-11 text-sm font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500">{all ? t("Свернуть", "Show less") : t(`Показать ещё ${rows.length - ROWS}`, `Show ${rows.length - ROWS} more`, { fa: `نمایش ${rows.length - ROWS} مورد دیگر`, de: `${rows.length - ROWS} weitere anzeigen` })}</button>}
           </div>
         )}
       </div>

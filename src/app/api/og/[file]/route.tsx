@@ -29,7 +29,7 @@ async function landing(seg: string[]) {
   const st = stats(items);
   // The same photo as the page header: the city photo, or the first good listing photo of the place.
   const img = (q.city && !q.district && DEST_IMG[q.city]) || items.find((p) => p.images[0] && p.photoCount > 5)?.images[0] || DEST_IMG[q.city ?? ""] || "/img/dest/istanbul.webp";
-  const badge = [st.n ? objects(st.n) : "", st.min ? tr(`от ${priceOf(st.min)}`, `from ${priceOf(st.min)}`, { fa: `از ${priceOf(st.min)}` }) : ""].filter(Boolean).join(" · ");
+  const badge = [st.n ? objects(st.n) : "", st.min ? tr(`от ${priceOf(st.min)}`, `from ${priceOf(st.min)}`, { fa: `از ${priceOf(st.min)}`, de: `ab ${priceOf(st.min)}` }) : ""].filter(Boolean).join(" · ");
   const jpeg = await ogCard({ photo: await photoOf(img), kicker: tr("Каталог AZPO", "AZPO catalogue"), title: h1(q, geo), badge });
   return new Response(jpeg, { headers: HEADERS });
 }

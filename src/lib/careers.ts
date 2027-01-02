@@ -100,5 +100,5 @@ export function resumeExt(name: string): string | null {
 export function fileSize(bytes: number, lang: Lang) {
   const mb = bytes / 1024 / 1024;
   if (mb < 0.95) return `${Math.max(1, Math.round(bytes / 1024))} ${trIn(lang, "КБ", "KB")}`;
-  return trIn(lang, `${mb.toFixed(1).replace(".", ",")} МБ`, `${mb.toFixed(1)} MB`, { fa: `${mb.toFixed(1)} مگابایت` });
+  return trIn(lang, `${mb.toFixed(1).replace(".", ",")} МБ`, `${mb.toFixed(1)} MB`, { fa: `${mb.toFixed(1)} مگابایت`, de: `${mb.toFixed(1).replace(".", ",")} MB` });
 }

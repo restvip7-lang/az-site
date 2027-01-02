@@ -20,7 +20,7 @@ export const articleDate = (d: Date | null) =>
 
 export const readingTime = (body: string) => {
   const n = readingMinutes(body);
-  return tr(`${n} мин чтения`, `${n} min read`, { fa: `${n} دقیقه مطالعه` });
+  return tr(`${n} мин чтения`, `${n} min read`, { fa: `${n} دقیقه مطالعه`, de: `${n} Min. Lesezeit` });
 };
 
 export function CategoryNav({ current }: { current?: string }) {

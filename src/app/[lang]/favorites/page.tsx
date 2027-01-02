@@ -46,7 +46,7 @@ function metres(v: string | null) {
 const rows = (): { label: string; best?: "min" | "max" }[] => [
   { label: tr("Цена", "Price"), best: "min" },
   { label: tr("Цена за м²", "Price per m²"), best: "min" },
-  { label: tr("Район", "Area", { fa: "محله" }) },
+  { label: tr("Район", "Area", { fa: "محله", de: "Stadtteil" }) },
   { label: tr("Тип", "Type") },
   { label: tr("Планировка", "Layout") },
   { label: tr("Площадь", "Size"), best: "max" },
@@ -159,7 +159,7 @@ export default async function Favorites({ params, searchParams }: Props) {
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <FavActions items={list.map((p) => ({ id: p.id, name: objectName(p), href: cardPath(p) }))} shared={shared} />
-        {gone > 0 && <p className="text-sm text-slate-500">{gone === 1 ? tr("Один объект уже снят с продажи.", "One property is no longer for sale.") : tr(`Объектов снято с продажи: ${gone}.`, `Properties no longer for sale: ${gone}.`, { fa: `املاکی که دیگر برای فروش عرضه نمی‌شوند: ${gone}.` })}</p>}
+        {gone > 0 && <p className="text-sm text-slate-500">{gone === 1 ? tr("Один объект уже снят с продажи.", "One property is no longer for sale.") : tr(`Объектов снято с продажи: ${gone}.`, `Properties no longer for sale: ${gone}.`, { fa: `املاکی که دیگر برای فروش عرضه نمی‌شوند: ${gone}.`, de: `Nicht mehr im Verkauf: ${gone}.` })}</p>}
       </div>
 
       {items.length >= 2 && (

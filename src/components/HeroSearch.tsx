@@ -130,11 +130,11 @@ export default function HeroSearch({ options, vocab }: { options: HeroOptions; v
   const money = (v: string) => (v ? digits(v).toLocaleString(locale(lang)) : "");
   // On a phone the button is half the width: the number alone, without "объектов".
   const [go, goShort] = id
-    ? [t(`Открыть ID ${id}`, `Open ID ${id}`, { fa: `مشاهدهٔ ملک ID ${id}` }), t(`Открыть ID ${id}`, `Open ID ${id}`, { fa: `مشاهدهٔ ID ${id}` })]
+    ? [t(`Открыть ID ${id}`, `Open ID ${id}`, { fa: `مشاهدهٔ ملک ID ${id}`, de: `ID ${id} öffnen` }), t(`Открыть ID ${id}`, `Open ID ${id}`, { fa: `مشاهدهٔ ID ${id}`, de: `ID ${id} öffnen` })]
     : mode === "ai" && !href ? [t("Найти", "Search"), t("Найти", "Search")]
     : n === null ? [t("Показать объекты", "Show properties"), t("Показать", "Show")]
     : n === 0 ? [t("Нет объектов", "No properties"), t("Нет объектов", "None found")]
-    : [t(`Показать ${objects(n, lang)}`, `Show ${objects(n, lang)}`, { fa: `نمایش ${objects(n, lang)}` }), t(`Показать ${n}`, `Show ${n}`, { fa: `نمایش ${n}` })];
+    : [t(`Показать ${objects(n, lang)}`, `Show ${objects(n, lang)}`, { fa: `نمایش ${objects(n, lang)}`, de: `${objects(n, lang)} anzeigen` }), t(`Показать ${n}`, `Show ${n}`, { fa: `نمایش ${n}`, de: `${n} anzeigen` })];
 
   const tick = useTick(go);
 
@@ -189,7 +189,7 @@ export default function HeroSearch({ options, vocab }: { options: HeroOptions; v
                   </select>
                 </label>
                 <label className="block min-w-0">
-                  <span className={label}>{t("Район", "Area", { fa: "محله" })}</span>
+                  <span className={label}>{t("Район", "Area", { fa: "محله", de: "Stadtteil" })}</span>
                   <select value={s.district} onChange={(e) => set({ district: e.target.value })} disabled={!districts.length} className={sel}>
                     <option value="">{t("Все районы", "All areas")}</option>
                     {districts.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}

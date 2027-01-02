@@ -190,11 +190,11 @@ export default async function About({ params }: Props) {
                   </dl>
                   <a href={b.map} target="_blank" rel="noopener" className="btn btn-primary mt-6">{tr("Открыть на карте", "Open the map")}</a>
                 </div>
-                <a href={b.map} target="_blank" rel="noopener" aria-label={tr(`${b.title} на карте`, `${b.title} on the map`, { fa: `${b.title} روی نقشه` })} className="relative block min-h-[240px] bg-brand-100">
+                <a href={b.map} target="_blank" rel="noopener" aria-label={tr(`${b.title} на карте`, `${b.title} on the map`, { fa: `${b.title} روی نقشه`, de: `${b.title} auf der Karte` })} className="relative block min-h-[240px] bg-brand-100">
                   <Image src={b.mapImg} alt="" fill sizes="(max-width: 1024px) 100vw, 640px" className="object-cover" />
                 </a>
               </div>
-              <ul className="no-scrollbar flex snap-x gap-2 overflow-x-auto p-2" aria-label={tr(`Фото: ${b.title}`, `Photos: ${b.title}`, { fa: `عکس‌ها: ${b.title}` })}>
+              <ul className="no-scrollbar flex snap-x gap-2 overflow-x-auto p-2" aria-label={tr(`Фото: ${b.title}`, `Photos: ${b.title}`, { fa: `عکس‌ها: ${b.title}`, de: `Fotos: ${b.title}` })}>
                 {b.photos.map((src) => (
                   <li key={src} className="relative aspect-[4/3] w-60 shrink-0 snap-start overflow-hidden rounded-[20px] sm:w-72">
                     <Image src={src} alt={b.title} fill sizes="288px" className="object-cover" />

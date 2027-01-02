@@ -31,11 +31,11 @@ export default function AlertSetup({ cities, types }: { cities: (Choice & { dist
     <div className="grid gap-6 md:grid-cols-2 md:gap-10">
       <div className="grid content-start gap-4 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
         {field("city", t("Город", "City"), t("Вся Турция", "All of Turkey"), cities)}
-        {field("district", t("Район", "Area", { fa: "محله" }), f.city ? t("Все районы", "All areas") : t("Сначала город", "Choose a city first"), districts, !districts.length)}
+        {field("district", t("Район", "Area", { fa: "محله", de: "Stadtteil" }), f.city ? t("Все районы", "All areas") : t("Сначала город", "Choose a city first"), districts, !districts.length)}
         {field("type", t("Тип", "Type"), t("Любой тип", "Any type"), types)}
         {field("rooms", t("Спальни", "Bedrooms"), t("Любое число", "Any number"), [{ value: "0", label: t("0+1 (студия)", "0+1 (studio)") }, ...[1, 2, 3, 4].map((n) => ({ value: String(n), label: `${n}+1` })), { value: "5", label: t("5+1 и больше", "5+1 or more") }])}
         <div className="sm:col-span-2 md:col-span-1 lg:col-span-2">
-          {field("budget", t("Бюджет", "Budget"), t("Без ограничений", "No limit"), BUDGETS.map((b) => ({ value: String(b), label: t(`до ${b.toLocaleString("ru-RU")} €`, `up to €${b.toLocaleString("en-US")}`, { fa: `تا ${money(b, "EUR", lang)}` }) })))}
+          {field("budget", t("Бюджет", "Budget"), t("Без ограничений", "No limit"), BUDGETS.map((b) => ({ value: String(b), label: t(`до ${b.toLocaleString("ru-RU")} €`, `up to €${b.toLocaleString("en-US")}`, { fa: `تا ${money(b, "EUR", lang)}`, de: `bis ${money(b, "EUR", lang)}` }) })))}
         </div>
       </div>
       <AlertForm path={path} filters={filters} place="page" />

@@ -123,9 +123,9 @@ export default function DistrictCompare({ rows }: { rows: CompareRow[] }) {
       </div>
 
       <p aria-live="polite" className="mt-3 min-h-5 text-sm font-bold text-slate-500">
-        {on.length > 0 && t(`Подходят ${list.length} из ${rows.length}`, `${list.length} of ${rows.length} match`, { fa: `${list.length} از ${rows.length} محله مناسب است` })}
+        {on.length > 0 && t(`Подходят ${list.length} из ${rows.length}`, `${list.length} of ${rows.length} match`, { fa: `${list.length} از ${rows.length} محله مناسب است`, de: `${list.length} von ${rows.length} passen` })}
         {on.length > 0 && sortedCol && " · "}
-        {sortedCol && t(`по столбцу «${colName(sortedCol)}»`, `by “${colName(sortedCol)}”`, { fa: `بر اساس «${colName(sortedCol)}»` })}
+        {sortedCol && t(`по столбцу «${colName(sortedCol)}»`, `by “${colName(sortedCol)}”`, { fa: `بر اساس «${colName(sortedCol)}»`, de: `nach „${colName(sortedCol)}“` })}
       </p>
 
       <div className="mt-3 overflow-x-auto rounded-[20px] bg-white shadow-[0_1px_2px_rgb(22_52_87/0.06),0_18px_40px_-30px_rgb(22_52_87/0.6)]">
@@ -133,7 +133,7 @@ export default function DistrictCompare({ rows }: { rows: CompareRow[] }) {
           <caption className="sr-only">{t("Сравнение районов Алании: расстояния, цены, число объектов и оценки", "Areas of Alanya compared: distances, prices, number of properties and ratings")}</caption>
           <thead>
             <tr className="bg-brand-500 text-white">
-              <th scope="col" className="sticky start-0 z-10 bg-brand-500 px-4 py-3 font-bold">{t("Район", "Area", { fa: "محله" })}</th>
+              <th scope="col" className="sticky start-0 z-10 bg-brand-500 px-4 py-3 font-bold">{t("Район", "Area", { fa: "محله", de: "Stadtteil" })}</th>
               {COLS.map((c) => {
                 const active = sort?.key === c.key;
                 return (

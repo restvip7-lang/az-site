@@ -135,7 +135,7 @@ export function BookingSteps() {
       <Step n={2} h={tr("Менеджер подтверждает", "The manager confirms")} d={tr("Отвечает в WhatsApp, Telegram или по телефону: цена, имя водителя и номер машины.", "They answer on WhatsApp, Telegram or by phone with the price, the driver's name and the car number.")}>
         <div className="w-full max-w-[262px]">
           <div className="rounded-[20px] rounded-es-[4px] bg-[#d9fdd3] p-4 text-[15px] leading-snug text-ink shadow-[0_18px_36px_-22px_rgb(22_52_87/0.6)]">
-            <p className="font-bold">{tr(`${client}, бронь подтверждена`, `${client}, your booking is confirmed`, { fa: `${client}، رزرو شما تأیید شد` })}</p>
+            <p className="font-bold">{tr(`${client}, бронь подтверждена`, `${client}, your booking is confirmed`, { fa: `${client}، رزرو شما تأیید شد`, de: `${client}, Ihre Buchung ist bestätigt` })}</p>
             <ul className="mt-2 grid gap-1.5">
               {[tr("Цена поездки", "Price of the trip"), tr("Имя и телефон водителя", "Driver's name and phone"), tr("Номер машины", "Car number")].map((x) => (
                 <li key={x} className="flex items-center gap-2"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-permit text-white"><Check className="h-3 w-3" /></span>{x}</li>

@@ -28,14 +28,14 @@ export default function ForeignSales({ start }: { start: MarketPlace }) {
               <span className="absolute left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap text-[11px] font-bold tabular-nums text-ink transition-[bottom] duration-500 ease-out sm:text-sm" style={{ bottom: `${(y.n / max) * 100}%` }}>{num(y.n, lang)}</span>
               <span aria-hidden className={`absolute inset-x-0 bottom-0 rounded-t-[4px] transition-[height] duration-500 ease-out ${y.part ? "bg-[repeating-linear-gradient(135deg,var(--color-brand-500)_0_5px,var(--color-brand-200)_5px_9px)]" : "bg-brand-500"}`} style={{ height: `${(y.n / max) * 100}%` }} />
             </span>
-            <span className="w-full border-t border-line pt-1.5 text-center text-xs tabular-nums text-ink/75 sm:text-sm">{y.year}{y.part && <span className="block text-[10px] leading-tight sm:text-xs">{t(`${FOREIGN_PART.months} мес.`, `${FOREIGN_PART.months} months`, { fa: `${FOREIGN_PART.months} ماه` })}</span>}</span>
+            <span className="w-full border-t border-line pt-1.5 text-center text-xs tabular-nums text-ink/75 sm:text-sm">{y.year}{y.part && <span className="block text-[10px] leading-tight sm:text-xs">{t(`${FOREIGN_PART.months} мес.`, `${FOREIGN_PART.months} months`, { fa: `${FOREIGN_PART.months} ماه`, de: `${FOREIGN_PART.months} Monate` })}</span>}</span>
           </li>
         ))}
       </ol>
       <p className="mt-4 text-pretty text-sm leading-relaxed text-ink/70">
         {t(
           `Жильё, проданное иностранцам, по годам. За ${FOREIGN_PART.months} месяцев ${FOREIGN_PART.year} года ${num(FOREIGN_PART.now[place], lang)}: ${pct} к тем же месяцам ${FOREIGN_PART.year - 1} года (${num(FOREIGN_PART.before[place], lang)}). Данные TÜİK.`,
-          `Homes sold to foreigners, by year. In the first ${FOREIGN_PART.months} months of ${FOREIGN_PART.year}: ${num(FOREIGN_PART.now[place], lang)}, ${pct} against the same months of ${FOREIGN_PART.year - 1} (${num(FOREIGN_PART.before[place], lang)}). TÜİK data.`, { fa: `خانه‌های فروخته‌شده به خارجی‌ها به تفکیک سال. در ${FOREIGN_PART.months} ماه نخست ${FOREIGN_PART.year}: ${num(FOREIGN_PART.now[place], lang)}، یعنی ${pct} نسبت به دورهٔ مشابه سال ${FOREIGN_PART.year - 1} (${num(FOREIGN_PART.before[place], lang)}). داده‌های TÜİK (مرکز آمار ترکیه).` },
+          `Homes sold to foreigners, by year. In the first ${FOREIGN_PART.months} months of ${FOREIGN_PART.year}: ${num(FOREIGN_PART.now[place], lang)}, ${pct} against the same months of ${FOREIGN_PART.year - 1} (${num(FOREIGN_PART.before[place], lang)}). TÜİK data.`, { fa: `خانه‌های فروخته‌شده به خارجی‌ها به تفکیک سال. در ${FOREIGN_PART.months} ماه نخست ${FOREIGN_PART.year}: ${num(FOREIGN_PART.now[place], lang)}، یعنی ${pct} نسبت به دورهٔ مشابه سال ${FOREIGN_PART.year - 1} (${num(FOREIGN_PART.before[place], lang)}). داده‌های TÜİK (مرکز آمار ترکیه).`, de: `An Ausländer verkaufte Immobilien nach Jahren. In den ersten ${FOREIGN_PART.months} Monaten ${FOREIGN_PART.year}: ${num(FOREIGN_PART.now[place], lang)}, das sind ${pct} gegenüber denselben Monaten ${FOREIGN_PART.year - 1} (${num(FOREIGN_PART.before[place], lang)}). Daten von TÜİK.` },
         )}
       </p>
     </figure>

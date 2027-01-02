@@ -36,7 +36,7 @@ export default function Offices() {
 
       <div id="office-panel" role="tabpanel" aria-labelledby={`office-tab-${o.id}`} className="mt-5 grid overflow-hidden rounded-[32px] bg-white lg:grid-cols-[440px_1fr] lg:rounded-[40px]">
         <Card key={o.id} o={o} />
-        <a href={o.map} target="_blank" rel="noopener" aria-label={t(`Офис в ${o.cityIn} на карте`, `${o.cityEn} office on the map`, { fa: `دفتر ${t(o.city, o.cityEn)} روی نقشه` })} className="group relative order-first block min-h-[280px] overflow-hidden bg-brand-100 lg:order-none lg:min-h-[560px]">
+        <a href={o.map} target="_blank" rel="noopener" aria-label={t(`Офис в ${o.cityIn} на карте`, `${o.cityEn} office on the map`, { fa: `دفتر ${t(o.city, o.cityEn)} روی نقشه`, de: `Büro ${o.cityEn} auf der Karte` })} className="group relative order-first block min-h-[280px] overflow-hidden bg-brand-100 lg:order-none lg:min-h-[560px]">
           <Image key={o.mapImg} src={o.mapImg} alt="" fill sizes="(max-width: 1024px) 100vw, 800px" className="animate-fade object-cover object-[60%_50%]" />
           <span className="absolute bottom-4 end-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-bold text-brand-500 shadow-[0_10px_30px_-12px_rgb(22_52_87/0.6)] transition-colors group-hover:bg-brand-500 group-hover:text-white">
             {t("Открыть в Google Maps", "Open in Google Maps")} <span aria-hidden>↗</span>
@@ -55,16 +55,16 @@ function Card({ o }: { o: Office }) {
   return (
     <div className="flex flex-col p-5 sm:p-8">
       <div className="relative aspect-[16/9] overflow-hidden rounded-[20px] bg-brand-100">
-        <Image key={o.photos[shot]} src={o.photos[shot]} alt={t(`Офис AZPO, ${o.city}`, `AZPO office, ${o.cityEn}`, { fa: `دفتر AZPO، ${t(o.city, o.cityEn)}` })} fill sizes="(max-width: 1024px) 100vw, 380px" className="animate-fade object-cover" />
+        <Image key={o.photos[shot]} src={o.photos[shot]} alt={t(`Офис AZPO, ${o.city}`, `AZPO office, ${o.cityEn}`, { fa: `دفتر AZPO، ${t(o.city, o.cityEn)}`, de: `AZPO-Büro, ${o.cityEn}` })} fill sizes="(max-width: 1024px) 100vw, 380px" className="animate-fade object-cover" />
       </div>
       <div className="mt-2 grid grid-cols-4 gap-2">
         {o.photos.map((src, i) => (
-          <button key={src} type="button" onClick={() => setShot(i)} aria-pressed={i === shot} aria-label={t(`Фото офиса ${i + 1} из ${o.photos.length}`, `Office photo ${i + 1} of ${o.photos.length}`, { fa: `عکس دفتر، ${i + 1} از ${o.photos.length}` })} className="relative aspect-[4/3] overflow-hidden rounded-[10px] bg-brand-100 ring-2 ring-transparent transition-[box-shadow,opacity] aria-[pressed=false]:opacity-70 aria-[pressed=false]:hover:opacity-100 aria-[pressed=true]:ring-brand-500">
+          <button key={src} type="button" onClick={() => setShot(i)} aria-pressed={i === shot} aria-label={t(`Фото офиса ${i + 1} из ${o.photos.length}`, `Office photo ${i + 1} of ${o.photos.length}`, { fa: `عکس دفتر، ${i + 1} از ${o.photos.length}`, de: `Bürofoto ${i + 1} von ${o.photos.length}` })} className="relative aspect-[4/3] overflow-hidden rounded-[10px] bg-brand-100 ring-2 ring-transparent transition-[box-shadow,opacity] aria-[pressed=false]:opacity-70 aria-[pressed=false]:hover:opacity-100 aria-[pressed=true]:ring-brand-500">
             <Image src={src} alt="" fill sizes="90px" className="object-cover" />
           </button>
         ))}
       </div>
-      <h3 className="mt-5 text-2xl font-bold tracking-tight text-ink"><Link href={routes(lang).office(o.id)} className="hover:text-brand-500">{t(`Офис в ${o.cityIn}`, `${o.cityEn} office`, { fa: `دفتر ${t(o.city, o.cityEn)}` })}</Link></h3>
+      <h3 className="mt-5 text-2xl font-bold tracking-tight text-ink"><Link href={routes(lang).office(o.id)} className="hover:text-brand-500">{t(`Офис в ${o.cityIn}`, `${o.cityEn} office`, { fa: `دفتر ${t(o.city, o.cityEn)}`, de: `Büro ${o.cityEn}` })}</Link></h3>
       <dl className="mt-4 space-y-4 text-[15px]">
         <div>
           <dt className="eyebrow text-brand-500/90">{t("Адрес", "Address")}</dt>

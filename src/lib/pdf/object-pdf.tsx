@@ -107,8 +107,8 @@ export async function objectPdf(o: PdfInput): Promise<Buffer> {
   const other = p.priceEur
     ? curLang() === "fa"
       ? `حدود ${formatPrice(Math.round((p.priceEur * (p.currency === "EUR" ? o.perEur.USD : 1)) / 1000) * 1000, p.currency === "EUR" ? "USD" : "EUR")}`
-      : en
-      ? `about ${formatPrice(Math.round((p.priceEur * (p.currency === "EUR" ? o.perEur.USD : 1)) / 1000) * 1000, p.currency === "EUR" ? "USD" : "EUR")}`
+      : notRu()
+      ? `${en ? "about" : "etwa"} ${formatPrice(Math.round((p.priceEur * (p.currency === "EUR" ? o.perEur.USD : 1)) / 1000) * 1000, p.currency === "EUR" ? "USD" : "EUR")}`
       : `около ${mln(p.priceEur * o.perEur.RUB)} млн руб.`
     : null;
   const euro = (a: number, b = a) => {
@@ -158,7 +158,7 @@ export async function objectPdf(o: PdfInput): Promise<Buffer> {
             {tiles.map(([k, v]) => (
               <View key={k} style={s.tile}>
                 <T style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.2 }}>{v}</T>
-                <T style={[s.small, { marginTop: 2 }]}>{k.toLowerCase()}</T>
+                <T style={[s.small, { marginTop: 2 }]}>{curLang() === "de" ? k : k.toLowerCase()}</T>
               </View>
             ))}
           </View>
@@ -172,7 +172,7 @@ export async function objectPdf(o: PdfInput): Promise<Buffer> {
           <View style={{ flexGrow: 1, flexBasis: 0 }}>
             <T style={{ fontSize: 13, fontWeight: 700 }}>{tr("Все фото и свежая цена на сайте", "All photos and today's price on the site")}</T>
             <Link src={o.url} style={{ color: "#fff", fontSize: 10, marginTop: 3, ...(rtl() && { textAlign: "right" as const }) }}>{o.url.replace(/^https?:\/\//, "")}</Link>
-            <T style={{ marginTop: 5 }}><Link src={`${lineOf(curLang()).whatsapp}?text=${encodeURIComponent(tr(`Здравствуйте! Интересует объект ID ${p.id}`, `Hello! I am interested in property ID ${p.id}`, { fa: `سلام! ملک با کد ID ${p.id} برایم جالب است` }))}`} style={{ color: "#fff" }}>{tr("Телефон и WhatsApp", "Phone and WhatsApp")}: {rtl() ? "\u200e" : ""}{lineOf(curLang()).phone}</Link></T>
+            <T style={{ marginTop: 5 }}><Link src={`${lineOf(curLang()).whatsapp}?text=${encodeURIComponent(tr(`Здравствуйте! Интересует объект ID ${p.id}`, `Hello! I am interested in property ID ${p.id}`, { fa: `سلام! ملک با کد ID ${p.id} برایم جالب است`, de: `Guten Tag! Ich interessiere mich für die Immobilie ID ${p.id}` }))}`} style={{ color: "#fff" }}>{tr("Телефон и WhatsApp", "Phone and WhatsApp")}: {rtl() ? "\u200e" : ""}{lineOf(curLang()).phone}</Link></T>
           </View>
         </View>
         <Foot />
@@ -241,7 +241,7 @@ export async function objectPdf(o: PdfInput): Promise<Buffer> {
           </View>
         )}
         <View wrap={false} style={{ backgroundColor: SAND, borderRadius: 12, padding: 14 }}>
-          <T style={{ fontSize: 12, fontWeight: 700 }}>{tr(`Посмотреть вживую: офис AZPO в ${office.cityIn}`, `See it in person: the AZPO office in ${office.cityEn}`, { fa: `از نزدیک ببینید: دفتر AZPO در ${tr(office.city, office.cityEn)}` })}</T>
+          <T style={{ fontSize: 12, fontWeight: 700 }}>{tr(`Посмотреть вживую: офис AZPO в ${office.cityIn}`, `See it in person: the AZPO office in ${office.cityEn}`, { fa: `از نزدیک ببینید: دفتر AZPO در ${tr(office.city, office.cityEn)}`, de: `Persönlich ansehen: das AZPO-Büro in ${office.cityEn}` })}</T>
           <T style={{ marginTop: 3, color: GREY }}>{notRu() ? office.address : office.addressRu}</T>
           <T style={{ color: GREY }}>{office.hours.map((h) => `${tr(h.ru, h.en)} ${h.opens}–${h.closes}`).join(comma(curLang()))}</T>
         </View>

@@ -441,7 +441,7 @@ export function h1(q: Query, geo?: GeoIndex) {
 
 export function metaTitle(q: Query, st: Stats, geo?: GeoIndex) {
   const own = st.n ? cityPage(q) : null;
-  if (own) return `${own.title(st)}${q.page > 1 ? tr(` — страница ${q.page}`, `, page ${q.page}`, { fa: `، صفحهٔ ${q.page}` }) : ""}`;
+  if (own) return `${own.title(st)}${q.page > 1 ? tr(` — страница ${q.page}`, `, page ${q.page}`, { fa: `، صفحهٔ ${q.page}`, de: `, Seite ${q.page}` }) : ""}`;
   const other = textsHere();
   if (other) return other.metaTitle(q, st, geo);
   const k = kindOf(q);
@@ -482,7 +482,7 @@ export function metaDescription(q: Query, st: Stats, geo?: GeoIndex) {
   if (own) return clip(own.description(st));
   const l = landingOf(q);
   if (!st.n && l?.empty) return l.empty;
-  if (l?.description) return clip(l.description(objects(st.n), st.min ? tr(` от ${priceOf(st.min)}`, ` from ${priceOf(st.min)}`, { fa: ` از ${priceOf(st.min)}` }) : ""));
+  if (l?.description) return clip(l.description(objects(st.n), st.min ? tr(` от ${priceOf(st.min)}`, ` from ${priceOf(st.min)}`, { fa: ` از ${priceOf(st.min)}`, de: ` ab ${priceOf(st.min)}` }) : ""));
   const other = textsHere();
   if (other) return clip(other.metaDescription(q, st, geo));
   const k = kindOf(q);
@@ -504,7 +504,7 @@ export function metaDescription(q: Query, st: Stats, geo?: GeoIndex) {
 export function lead(q: Query, st: Stats, geo?: GeoIndex, layouts: LayoutRow[] = []) {
   const own = landingOf(q);
   if (!st.n && own?.empty) return own.empty;
-  if (own?.lead) return own.lead(objects(st.n), st.min ? tr(` от ${priceOf(st.min)}`, ` from ${priceOf(st.min)}`, { fa: ` از ${priceOf(st.min)}` }) : "");
+  if (own?.lead) return own.lead(objects(st.n), st.min ? tr(` от ${priceOf(st.min)}`, ` from ${priceOf(st.min)}`, { fa: ` از ${priceOf(st.min)}`, de: ` ab ${priceOf(st.min)}` }) : "");
   const other = textsHere();
   if (other) return other.lead(q, st, geo, layouts);
   const k = kindOf(q);
@@ -731,7 +731,7 @@ export function refine(all: Property[], q: Query): LinkItem[] {
   const f = !q.type && q.feature ? FEATURE_BY_SLUG[q.feature] : null;
   if (f && !f.onlyTypeless)
     return TYPES.filter((t) => t.residential)
-      .map((t) => withCount(all, { ...base, deal: "sale", type: t.slug, feature: f.slug }, phrase({ ...base, deal: "sale", type: t.slug, feature: f.slug, page: 1 }).replace(/ (в|на|in|در) .*$/, "")))
+      .map((t) => withCount(all, { ...base, deal: "sale", type: t.slug, feature: f.slug }, phrase({ ...base, deal: "sale", type: t.slug, feature: f.slug, page: 1 }).replace(/ (в|на|in|im|در) .*$/, "")))
       .filter(indexable);
   if (f)
     return TYPELESS_FEATURES.filter((x) => x.slug !== f.slug)
@@ -793,7 +793,7 @@ export function crumbs(q: Query, geo?: GeoIndex): Crumb[] {
   if (q.complexes) out.push({ name: tr("Новостройки", "New builds"), href: listingPath({ ...base, complexes: true }) });
   if (q.type) out.push({ name: TYPE_BY_SLUG[q.type].name, href: listingPath({ ...base, type: q.type }) });
   if (!q.type && q.feature) out.push({ name: FEATURE_BY_SLUG[q.feature].label, href: listingPath({ ...base, feature: q.feature }) });
-  if (q.type && q.feature) out.push({ name: phrase({ ...base, type: q.type, feature: q.feature, page: 1 }, geo).replace(/ (в|на|in) (?!Turkey).*$| in Turkey$| в Турции$/, ""), href: listingPath({ ...base, type: q.type, feature: q.feature }) });
+  if (q.type && q.feature) out.push({ name: phrase({ ...base, type: q.type, feature: q.feature, page: 1 }, geo).replace(/ (в|на|in|im) (?!Turkey).*$| in Turkey$| в Турции$/, ""), href: listingPath({ ...base, type: q.type, feature: q.feature }) });
   return out;
 }
 
