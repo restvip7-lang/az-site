@@ -64,7 +64,7 @@ export async function groupPaths(group: Group): Promise<Entry[]> {
   if (group === "static") {
     const services: Entry[] = SERVICES.filter((s) => s.slug !== "transfer").map((s) => (s.ruOnly ? { path: R.service(s.slug), langs: ["ru"] } : R.service(s.slug)));
     const vacancies: Entry[] = (await vacancySlugs()).map((v) => ({ path: R.vacancy(v.slug), langs: v.langs }));
-    return [R.home, R.services, ...services, R.transfer, ...GUIDE_SLUGS.map((s) => R.guidePage(s)), ...PRICE_SLUGS.map((s) => R.pricesCity(s)), { path: R.faq, langs: ["ru"] }, R.about, R.team, R.member(LEADER_SLUG), R.careers, ...vacancies, R.reviews, R.contacts, ...OFFICES.map((o) => R.office(o.id)), R.privacy];
+    return [R.home, R.services, ...services, R.transfer, ...GUIDE_SLUGS.map((s) => R.guidePage(s)), ...PRICE_SLUGS.map((s) => R.pricesCity(s)), { path: R.faq, langs: ["ru"] }, { path: R.kazakhstan, langs: ["ru"] }, R.about, R.team, R.member(LEADER_SLUG), R.careers, ...vacancies, R.reviews, R.contacts, ...OFFICES.map((o) => R.office(o.id)), R.privacy];
   }
   if (group === "blog") {
     // The blog is Russian only, except the guides to the districts of Antalya.
