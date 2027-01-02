@@ -90,7 +90,7 @@ export default async function GuideView({ slug }: { slug: AnyGuideSlug }) {
           inLanguage: curLang(),
           mainEntityOfPage: absUrl(url),
           image: absUrl(picture?.src ?? "/img/dest/alanya.webp"),
-          datePublished: checkedOn,
+          datePublished: isFaSlug(slug) ? checkedOn : "2026-12-28",
           dateModified: checkedOn,
           author: { "@id": `${SITE_URL}/#organization` },
           publisher: { "@id": `${SITE_URL}/#organization` },

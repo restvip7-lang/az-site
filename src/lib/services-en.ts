@@ -86,7 +86,7 @@ export const SERVICES_EN: Record<string, Partial<ServiceDef>> = {
     ],
     terms: [
       ["Timing", "By law the migration service decides within 90 days. In practice it depends on how busy the office in your city is."],
-      ["Card and fee", "The residence card costs TRY 964 in 2026 for citizens of any country. The fee depends on your citizenship and the period; the e-İkamet system calculates it. The appointment is free."],
+      ["Card and fee", "The residence card costs TRY 1,232 in 2027 for citizens of any country. The fee depends on your citizenship and the period; the e-İkamet system calculates it. The appointment is free."],
       ["Insurance and translations", "The price of insurance depends on age and period; translations and the notary are paid separately."],
       ["AZPO services", "On request: depends on the number of family members and the service package. We name the amount before we start."],
     ],
@@ -97,7 +97,7 @@ export const SERVICES_EN: Record<string, Partial<ServiceDef>> = {
       { q: "How do I get a Turkish residence permit for a child?", a: "The easiest way is to add the child to the deed as a co-owner: the child then gets a permit on the same property, and insurance is not needed under 18. Without a share, a family residence permit is possible, but the homeowner must first have lived in Turkey on a residence permit for at least a year." },
       { q: "How long is a residence permit valid?", a: RESIDENCE_TERM_EN },
       { q: "Can I get a residence permit for 3 or 5 years at once?", a: RESIDENCE_INVESTOR_EN },
-      { q: "How much does a Turkish residence permit cost?", a: "The residence card costs TRY 964 per person in 2026; the price changes every January. On top come the fee, which depends on your citizenship and the period, health insurance, translations and the notary. The appointment and the application are free." },
+      { q: "How much does a Turkish residence permit cost?", a: "The residence card costs TRY 1,232 per person in 2027; the price changes every January. On top come the fee, which depends on your citizenship and the period, health insurance, translations and the notary. The appointment and the application are free." },
       { q: "Do I need a property valuation for a residence permit?", a: "Not for the purchase itself: the land registry asks for a valuation certificate only when the property is bought for citizenship. For a residence permit the price written in the deed matters, so it must not be understated." },
       { q: "When and how do I renew a residence permit as a property owner?", a: "Apply in e-İkamet during the last 60 days of the card and always before it expires. The conditions are the same: you still own the home and have valid insurance and a passport." },
       { q: "Can I leave Turkey while my application is being considered?", a: "Yes, for up to 15 days per trip. Take the application document and the payment receipts with you; then there is no fine and no new visa at the border." },
