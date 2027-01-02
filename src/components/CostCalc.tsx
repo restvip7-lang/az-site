@@ -8,6 +8,7 @@ import { routes } from "@/lib/routes";
 import { track } from "@/lib/track";
 import { useLang } from "@/lib/use-lang";
 import { withCur } from "@/lib/format";
+import { onlyDigits } from "@/lib/digits";
 
 const CURS: [CalcCur, string][] = [["EUR", "€"], ["USD", "$"], ["RUB", "₽"], ["TRY", "₺"]];
 const MIN_EUR = 30_000;
@@ -92,7 +93,7 @@ export default function CostCalc({ perEur, rateNote }: { perEur: PerEur; rateNot
               inputMode="numeric"
               autoComplete="off"
               value={price ? num(price) : ""}
-              onChange={(e) => { touch(); setPrice(Number(e.target.value.replace(/\D/g, "").slice(0, 10))); }}
+              onChange={(e) => { touch(); setPrice(Number(onlyDigits(e.target.value).slice(0, 10))); }}
               className="mt-2 h-14 w-full rounded-[16px] bg-sand px-4 text-2xl font-bold tabular-nums text-ink outline-none focus:ring-2 focus:ring-brand-500"
             />
             <input

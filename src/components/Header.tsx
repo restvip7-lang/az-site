@@ -12,6 +12,7 @@ import LangSwitch from "./LangSwitch";
 import CurrencySwitch from "./CurrencySwitch";
 import { MessengerIcon } from "./icons";
 import { comma, trIn, type More } from "@/lib/lang";
+import { onlyDigits } from "@/lib/digits";
 
 export interface MenuCity { href: string; label: string; count: number; districts: { href: string; label: string }[] }
 export interface MenuType { href: string; label: string; count: number }
@@ -62,7 +63,7 @@ function IdSearch({ onDone }: { onDone?: () => void }) {
       role="search"
       onSubmit={(e) => {
         e.preventDefault();
-        const id = v.replace(/\D/g, "");
+        const id = onlyDigits(v);
         if (!id) return;
         setV("");
         onDone?.();

@@ -10,6 +10,7 @@ import { trIn, type More } from "@/lib/lang";
 import { routes } from "@/lib/routes";
 import { track } from "@/lib/track";
 import { useLang } from "@/lib/use-lang";
+import { onlyDigits } from "@/lib/digits";
 
 export type BudgetCur = "EUR" | "USD" | "RUB" | "KZT" | "TRY";
 const SIGN: Record<BudgetCur, string> = { EUR: "€", USD: "$", RUB: "₽", KZT: "₸", TRY: "₺" };
@@ -102,7 +103,7 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
             inputMode="numeric"
             autoComplete="off"
             value={sum ? num(sum, lang) : ""}
-            onChange={(e) => { touch(); setSum(Number(e.target.value.replace(/\D/g, "").slice(0, 10))); }}
+            onChange={(e) => { touch(); setSum(Number(onlyDigits(e.target.value).slice(0, 10))); }}
             className="mt-2 h-14 w-full rounded-[16px] bg-sand px-4 text-2xl font-bold tabular-nums text-ink outline-none focus:ring-2 focus:ring-brand-500"
           />
           <input

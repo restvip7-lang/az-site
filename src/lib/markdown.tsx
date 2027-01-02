@@ -111,11 +111,11 @@ export function Markdown({ blocks, stack = false }: { blocks: Block[]; stack?: b
           case "quote":
             return <blockquote key={k} className="my-7 rounded-[20px] bg-sand px-6 py-5 font-bold text-ink">{withBreaks(b.text, k)}</blockquote>;
           case "ul":
-            return <ul key={k} className="my-5 space-y-2 pl-1">{b.items.map((it, j) => (
-              <li key={j} className="relative pl-6 before:absolute before:left-0 before:top-[0.7em] before:h-2 before:w-3 before:-skew-x-[20deg] before:bg-sky">{inline(it, `${k}-${j}`)}</li>
+            return <ul key={k} className="my-5 space-y-2 ps-1">{b.items.map((it, j) => (
+              <li key={j} className="relative ps-6 before:absolute before:start-0 before:top-[0.7em] before:h-2 before:w-3 before:-skew-x-[20deg] before:bg-sky">{inline(it, `${k}-${j}`)}</li>
             ))}</ul>;
           case "ol":
-            return <ol key={k} className="my-5 list-decimal space-y-2 pl-6 marker:font-bold marker:text-brand-500">{b.items.map((it, j) => <li key={j} className="pl-1">{inline(it, `${k}-${j}`)}</li>)}</ol>;
+            return <ol key={k} className="my-5 list-decimal space-y-2 ps-6 marker:font-bold marker:text-brand-500">{b.items.map((it, j) => <li key={j} className="ps-1">{inline(it, `${k}-${j}`)}</li>)}</ol>;
           case "img":
             return safeHref(b.src) ? (
               <figure key={k} className="my-8">

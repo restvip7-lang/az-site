@@ -3,7 +3,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { db, hasDb } from "@/lib/db";
-import { LANGS, curLang, type Lang } from "@/lib/lang";
+import { LANGS, curLang, keepPlus, type Lang } from "@/lib/lang";
 
 export interface ArticleRow {
   id: number;
@@ -23,7 +23,7 @@ export interface ArticleRow {
   geo: string | null;
   updated_at: Date;
   /** The article in the other languages; without a title there it is not shown in that language. */
-  texts: Partial<Record<Lang, Partial<Pick<ArticleRow, "title" | "excerpt" | "body" | "seo_title" | "seo_description">>>>;
+  texts: Partial<Record<Lang, Partial<Pick<ArticleRow, "title" | "excerpt" | "body" | "seo_title" | "seo_description" | "cover">>>>;
 }
 
 export async function listArticles() {
@@ -68,9 +68,12 @@ const hasText = (a: ArticleRow, lang: Lang) => lang === "ru" || !!(a.texts?.[lan
 /** Languages an article can be read in. */
 export const articleLangs = (a: ArticleRow) => LANGS.filter((l) => hasText(a, l));
 
+/** "2+1" keeps its order in a right-to-left text. */
+const signed = (t: ArticleRow["texts"][Lang]) => Object.fromEntries(Object.entries(t ?? {}).map(([k, v]) => [k, v ? keepPlus(v) : v]));
+
 /** Published articles of the page's language, with its texts. */
 export async function articlesHere(lang: Lang = curLang()) {
   const all = await publishedArticles();
   if (lang === "ru") return all;
-  return all.filter((a) => hasText(a, lang)).map((a) => ({ ...a, excerpt: null, seo_title: null, seo_description: null, ...a.texts[lang] }) as ArticleRow);
+  return all.filter((a) => hasText(a, lang)).map((a) => ({ ...a, excerpt: null, seo_title: null, seo_description: null, ...signed(a.texts[lang]) }) as ArticleRow);
 }

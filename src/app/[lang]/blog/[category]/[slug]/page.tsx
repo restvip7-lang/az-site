@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { notFound, permanentRedirect } from "next/navigation";
-import { articleLangs, articlesHere, type ArticleRow } from "@/lib/admin/articles";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
+import { articleLangs, articlesHere, publishedArticles, type ArticleRow } from "@/lib/admin/articles";
 import { getAllProperties, toCard } from "@/lib/api";
 import { listingPath } from "@/lib/catalog";
 import { alanyaFlatPrices, eur, priceNote } from "@/lib/district-prices";
@@ -94,6 +94,8 @@ export default async function ArticlePage({ params }: Props) {
   if (!a) {
     const to = await redirectFor(blogPath(category, slug));
     if (to) permanentRedirect(to);
+    // Not translated yet: the section in this language instead of an error.
+    if ((await publishedArticles()).some((x) => x.category === category && x.slug === slug)) redirect(blogPath(category));
     notFound();
   }
   const c = CATEGORY_BY_SLUG[a.category];

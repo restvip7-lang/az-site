@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { exclusiveNow, savingOf } from "./exclusive";
 import { districtSlug } from "./geo";
 import { getEurPerUsd } from "./fx";
-import { curLang, isEn, tr, type Lang, locale, notRu, LANGS } from "./lang";
+import { curLang, isEn, keepPlus, tr, type Lang, locale, notRu, LANGS } from "./lang";
 import { TYPES } from "./catalog";
 import { FEATURE_EN, HEATING_EN, VIEW_EN } from "./vocab-en";
 import { catalogueObjects, siteObject, type CatalogueRow, type ObjectRow } from "./admin/objects";
@@ -225,7 +225,7 @@ export type Near = { key: (typeof NEAR)[number]; text: string; metres: number };
 const objectTexts = (o: ObjectRow): Partial<Record<Lang, { title: string | null; description: string | null }>> => ({
   ru: { title: o.title, description: plain(o.description) },
   en: { title: o.title_en?.trim() || null, description: plain(o.description_en) },
-  ...Object.fromEntries(Object.entries(o.texts ?? {}).map(([l, t]) => [l, { title: t.title?.trim() || null, description: plain(t.description ?? null) }])),
+  ...Object.fromEntries(Object.entries(o.texts ?? {}).map(([l, t]) => [l, { title: keepPlus(t.title?.trim() ?? "") || null, description: plain(keepPlus(t.description ?? "")) }])),
 });
 
 function detailsFromRow(o: ObjectRow) {

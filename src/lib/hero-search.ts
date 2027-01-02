@@ -1,5 +1,6 @@
 // Hero search on the home page: the classic form's catalogue address and its link with the AI search.
 import type { AiResult } from "./ai-search";
+import { onlyDigits } from "./digits";
 import type { Lang } from "./lang";
 
 /** complexes: "1" for the "Новостройки" tab (developers' projects), "" otherwise. */
@@ -8,7 +9,7 @@ export const EMPTY: Classic = { city: "", district: "", type: "", feature: "", r
 const LANDING_BUDGETS = [100_000, 150_000, 200_000];
 /** Features with a landing across all property types (catalog TYPELESS_FEATURES). */
 const TYPELESS = ["citizenship", "residence-permit", "investment", "exclusive"];
-export const digits = (v: string) => Number(v.replace(/\D/g, "")) || 0;
+export const digits = (v: string) => Number(onlyDigits(v)) || 0;
 
 /**
  * Catalogue address of the classic form: the clean landing URL where one exists

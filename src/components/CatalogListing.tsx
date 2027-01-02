@@ -12,6 +12,7 @@ import { FILTER_KEYS, SORTS, SORTS_EN, pageList, type Sort } from "@/lib/listing
 import AlertButton from "./AlertButton";
 import PropertyCard from "./PropertyCard";
 import ComplexCard from "./ComplexCard";
+import { onlyDigits } from "@/lib/digits";
 
 /** Tiles or a list: the visitor's choice, remembered in this browser. */
 type View = "grid" | "list";
@@ -203,12 +204,12 @@ export default function CatalogListing({
       <label className="block">
         <span className={label}>{t("Цена от, €", "Price from, €")}</span>
         <input inputMode="numeric" className={`${ctl} !pe-4`} placeholder="0" defaultValue={params.price_from}
-          onBlur={(e) => e.target.value !== (params.price_from ?? "") && setParam("price_from", e.target.value.replace(/\D/g, ""))} />
+          onBlur={(e) => e.target.value !== (params.price_from ?? "") && setParam("price_from", onlyDigits(e.target.value))} />
       </label>
       <label className="block">
         <span className={label}>{t("Цена до, €", "Price up to, €")}</span>
         <input inputMode="numeric" className={`${ctl} !pe-4`} placeholder={t("Без ограничений", "No limit")} defaultValue={params.price_to}
-          onBlur={(e) => e.target.value !== (params.price_to ?? "") && setParam("price_to", e.target.value.replace(/\D/g, ""))} />
+          onBlur={(e) => e.target.value !== (params.price_to ?? "") && setParam("price_to", onlyDigits(e.target.value))} />
       </label>
       <label className="block">
         <span className={label}>{t("Спальни", "Bedrooms")}</span>

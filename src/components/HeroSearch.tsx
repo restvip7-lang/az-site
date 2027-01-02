@@ -10,6 +10,7 @@ import { trIn, type More, locale } from "@/lib/lang";
 import { track } from "@/lib/track";
 import { useLang } from "@/lib/use-lang";
 import { useTick } from "@/lib/use-tick";
+import { onlyDigits } from "@/lib/digits";
 
 export interface HeroOptions {
   cities: { value: string; label: string }[];
@@ -85,7 +86,7 @@ export default function HeroSearch({ options, vocab }: { options: HeroOptions; v
   const parsed = useMemo(() => parseRequest(text, vocab, lang), [text, vocab, lang]);
   const result = useMemo(() => withoutChips(parsed, off), [parsed, off]);
 
-  const id = s.id.replace(/\D/g, "");
+  const id = onlyDigits(s.id);
   const href = mode === "classic" ? (id ? null : classicHref(s, options.types, lang)) : result.chips.length ? requestHref(result, vocab, lang) : null;
   const n = useCount(href);
   const districts = s.city ? options.districts[s.city] ?? [] : [];
