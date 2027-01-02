@@ -42,6 +42,7 @@ const SERVICE_ICON: Record<string, string> = {
   mortgage: "M3.5 9.5 12 4l8.5 5.5zM5.5 9.5V18M10 9.5V18M14 9.5V18M18.5 9.5V18M3.5 20.5h17",
   areas: "M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6zM9 4v14M15 6v14",
   prices: "M4 20.5h16.5M6 17v-5M11 17V8M16 17v-7M4.5 7.5l5-4 5 3.5 5-4",
+  kazakhstan: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4",
   contacts: "M5 4h4l1.5 4.5L8 10a12 12 0 0 0 6 6l1.5-2.5L20 15v4a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4z",
 };
 
@@ -271,6 +272,7 @@ export default function Header({ cities, types, picks, projects, services, guide
                       <Link href={R.prices}>{t("Цены по городам и районам →", "Prices by city and district →")}</Link>
                       <Link href={R.areas}>{t("Районы Анталии →", "Areas of Antalya →")}</Link>
                       {!en && <Link href={`${R.blog}area-guides/#compare`}>{t("Районы Алании →", "Areas of Alanya →")}</Link>}
+                      {lang === "ru" && <Link href={R.kazakhstan}>Гражданам Казахстана →</Link>}
                       {!en && <Link href={R.faq}>{t("Вопросы и ответы →", "Questions and answers →")}</Link>}
                     </div>
                   </div>
@@ -351,7 +353,7 @@ export default function Header({ cities, types, picks, projects, services, guide
             </ul>
             <p className={`${colTitle} mt-5`}>{t("Справочник покупателя", "Buyer's guide")}</p>
             <ul className="grid grid-cols-2 gap-2">
-              {[...guide, { href: R.prices, slug: "prices", label: t("Цены по городам", "Prices by city") }, { href: R.areas, slug: "areas", label: t("Районы Анталии", "Areas of Antalya") }].map((sv) => (
+              {[...guide, { href: R.prices, slug: "prices", label: t("Цены по городам", "Prices by city") }, { href: R.areas, slug: "areas", label: t("Районы Анталии", "Areas of Antalya") }, ...(lang !== "ru" ? [] : [{ href: R.kazakhstan, slug: "kazakhstan", label: "Гражданам Казахстана" }])].map((sv) => (
                 <li key={sv.href}>
                   <Link href={sv.href} className="flex h-full items-center gap-2.5 rounded-[16px] bg-sand px-3 py-2.5 text-sm font-bold leading-snug text-ink">
                     <ServiceIcon slug={sv.slug} className="h-[18px] w-[18px] shrink-0 text-brand-500" />{sv.label}

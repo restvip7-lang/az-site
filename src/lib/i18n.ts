@@ -20,6 +20,9 @@ export const inLang = (path: string, lang: Lang) => `/${lang}${stripLang(path)}`
 /** Sections that do not exist in English (the blog without the guides to the districts of Antalya, FAQ and the services marked ruOnly in lib/services). */
 const NO_EN = new RegExp(`^/(blog(?!/area-guides/(${AREA_PAGES.join("|")})/)|faq|services/(viewing-tour|online-viewing|legal-consultation|sell-property))/`);
 
+/** Sections that exist in Russian only. */
+const ONLY_RU = /^\/kazakhstan\//;
+
 /** Guide pages that exist in Persian only. */
 const ONLY_FA = new RegExp(`^/guide/(${FA_SLUGS.join("|")})/$`);
 
@@ -27,7 +30,7 @@ const ONLY_FA = new RegExp(`^/guide/(${FA_SLUGS.join("|")})/$`);
 export function langHref(path: string, to: Lang) {
   const bare = path.replace(LANG_PREFIX, "") || "/";
   const rest = bare.endsWith("/") ? bare : `${bare}/`;
-  if (to === "en" && NO_EN.test(rest)) return `/${to}/`;
+  if ((to === "en" && NO_EN.test(rest)) || (to !== "ru" && ONLY_RU.test(rest))) return `/${to}/`;
   if (to !== "fa" && ONLY_FA.test(rest)) return `/${to}/guide/`;
   return `/${to}${rest}`;
 }

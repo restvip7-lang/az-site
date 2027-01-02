@@ -1,6 +1,6 @@
 "use client";
 // Cookie banner and the analytics it controls. Yandex Metrika starts for everybody at once, the banner only warns
-// about it. Its session recording (Webvisor), Google Analytics 4 and the VK Ads pixel start only after "Принять".
+// about it. Its session recording (Webvisor), Google Analytics 4 (azpo.com only) and the VK Ads pixel start only after "Принять".
 // Metrika stays off for those who refused it: on the privacy page (MetrikaSwitch) or in the first version of the
 // banner. Vercel Web Analytics uses no cookies and is always on (on Vercel). The Jivo chat is part of the site, not analytics: it loads a few
 // seconds after the page. Also remembers where the visitor came from (src/lib/attribution.ts) and reports clicks
@@ -10,7 +10,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { countersReady, linkGoals, track } from "@/lib/track";
 import { rememberSource } from "@/lib/attribution";
-import { readChoice, saveChoice, type Choice } from "@/lib/cookie-choice";
+import { agreedToGoogle, readChoice, saveChoice, type Choice } from "@/lib/cookie-choice";
+import { gaHost, gaId } from "@/lib/ga";
 import { trIn, type Lang, type More } from "@/lib/lang";
 
 // Webvisor can only be set at the start: after "Принять" it records from the next opening of the site.
@@ -86,7 +87,9 @@ export default function Consent({ privacyHref, lang }: { privacyHref: string; la
 
   useEffect(() => {
     rememberSource();
-    setChoice(readChoice());
+    // "Принять" from before the banner named Google does not cover it: ask again.
+    const saved = readChoice();
+    setChoice(saved === "all" && gaId(lang) && !agreedToGoogle() ? null : saved);
     // Russian, English and Persian pages have their own Jivo widgets (lines of the same account).
     const en = process.env.NEXT_PUBLIC_JIVO_ID_EN || process.env.NEXT_PUBLIC_JIVO_ID;
     const jivo = lang === "fa" ? process.env.NEXT_PUBLIC_JIVO_ID_FA || en : lang === "en" ? en : process.env.NEXT_PUBLIC_JIVO_ID;
@@ -114,9 +117,9 @@ export default function Consent({ privacyHref, lang }: { privacyHref: string; la
     if (ym && choice !== "necessary") loadMetrika(ym, choice === "all");
     countersReady("metrika");
     if (!choice) return; // the banner is still waiting for an answer
-    const ga = process.env.NEXT_PUBLIC_GA_ID;
+    const ga = gaId(lang);
     const vk = process.env.NEXT_PUBLIC_VK_ID;
-    if (choice === "all" && ga) loadGa(ga);
+    if (choice === "all" && ga && gaHost(location.hostname)) loadGa(ga);
     if (choice === "all" && vk) loadVk(vk);
     // Google Tag Manager of the English pages (Google Ads for audiences abroad), only where it is set.
     const gtm = process.env.NEXT_PUBLIC_GTM_ID_EN;
@@ -135,20 +138,25 @@ export default function Consent({ privacyHref, lang }: { privacyHref: string; la
   }, []);
 
   const decide = (c: Choice) => {
-    saveChoice(c);
+    saveChoice(c, Boolean(gaId(lang)));
     setChoice(c);
   };
 
   if (choice !== null) return null;
-  const ga = Boolean(process.env.NEXT_PUBLIC_GA_ID);
+  const ga = gaId(lang);
   const vk = Boolean(process.env.NEXT_PUBLIC_VK_ID);
   return (
     <div role="region" aria-label={t("Файлы cookie", "Cookies")} className="fixed inset-x-3 bottom-[calc(104px+env(safe-area-inset-bottom))] z-50 rounded-[18px] bg-white p-4 text-[13px] leading-snug text-ink shadow-[0_18px_50px_-20px_rgb(22_52_87/0.55)] ring-1 ring-brand-500/15 lg:bottom-5 md:start-5 md:end-auto md:w-[400px]">
       <p className="text-pretty">
         {t("На сайте работает Яндекс Метрика: она считает посещения и использует cookie.", "This site uses Yandex Metrica: it counts visits and sets cookies.")}{" "}
         {t(
-          `Запись действий на сайте${ga ? ", Google Analytics" : ""}${vk ? " и учёт рекламы VK" : ""} включим, только если вы согласны.`,
-          `We turn on session recording${ga ? ", Google Analytics" : ""}${vk ? " and VK Ads tracking" : ""} only if you agree.`, { fa: `ضبط رفتار در وب‌سایت${ga ? "، Google Analytics" : ""}${vk ? " و آمار تبلیغات VK" : ""} را فقط با رضایت شما روشن می‌کنیم.` },
+          `Запись действий на сайте${vk ? " и учёт рекламы VK" : ""} включим, только если вы согласны.`,
+          ga
+            ? `We turn on session recording, Google Analytics and ad personalisation (${vk ? "Google, VK" : "Google"}) only if you agree.`
+            : `We turn on session recording${vk ? " and VK Ads tracking" : ""} only if you agree.`,
+          { fa: ga
+            ? `ضبط بازدید، Google Analytics و شخصی‌سازی تبلیغات (${vk ? "Google، VK" : "Google"}) را فقط با رضایت شما فعال می‌کنیم.`
+            : `ضبط بازدید${vk ? " و آمار تبلیغات VK" : ""} را فقط با رضایت شما فعال می‌کنیم.` },
         )}{" "}
         <Link href={privacyHref} className="font-bold text-brand-500 underline underline-offset-2">{t("Подробнее", "Details")}</Link>
       </p>

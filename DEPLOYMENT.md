@@ -20,7 +20,7 @@
 | `NEXT_PUBLIC_SITE_URL` / `SITE_URL` | абсолютные URL в canonical, sitemap, OG |
 | `NEXT_PUBLIC_INDEXABLE=1` | открыть индексацию (только на боевом домене) |
 | `NEXT_PUBLIC_YM_ID` | Яндекс Метрика (сейчас не задан); грузится только после согласия на cookies |
-| `NEXT_PUBLIC_GA_ID` | Google Analytics 4, `G-…` (сейчас не задан); так же только после согласия. Цели: `src/lib/goals.ts` |
+| `NEXT_PUBLIC_GA_ID` | Google Analytics 4, `G-…` (по умолчанию в `Dockerfile`); только azpo.com и только после согласия. Цели: `src/lib/goals.ts` |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | уведомления о новых заявках в чат менеджеров; без них заявки только сохраняются |
 | `DIAG_TOKEN` | (необязательно, 16+ символов) доступ к `/admin/api/diag/?token=…` без входа |
 | `NEXT_PUBLIC_GOOGLE_VERIFICATION`, `NEXT_PUBLIC_YANDEX_VERIFICATION` | подтверждение в консолях |

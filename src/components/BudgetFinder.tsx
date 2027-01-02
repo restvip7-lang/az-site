@@ -31,7 +31,7 @@ const pill = "rounded-full px-3.5 py-2.5 text-sm font-bold ring-1 transition-[co
 const off = "bg-white text-ink ring-brand-500/15 hover:text-brand-500 hover:ring-brand-500/40";
 const on = "bg-brand-500 text-white ring-brand-500";
 
-export default function BudgetFinder({ title, items, places, ladders, whole, perEur, placeWord }: {
+export default function BudgetFinder({ title, items, places, ladders, whole, perEur, placeWord, start = { cur: "EUR", sum: START_EUR } }: {
   title: string;
   items: BudgetItem[];
   places: BudgetPlace[];
@@ -41,13 +41,15 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
   perEur: Record<BudgetCur, number>;
   /** What the rows are: cities or districts. */
   placeWord: "city" | "district";
+  /** The sum shown first. */
+  start?: { cur: BudgetCur; sum: number };
 }) {
   const lang = useLang();
   const t = (ru: string, enText: string, more?: More) => trIn(lang, ru, enText, more);
   const R = routes(lang);
   const uid = useId();
-  const [cur, setCur] = useState<BudgetCur>("EUR");
-  const [sum, setSum] = useState(START_EUR); // in `cur`
+  const [cur, setCur] = useState<BudgetCur>(start.cur);
+  const [sum, setSum] = useState(start.sum); // in `cur`
   const [kind, setKind] = useState<Kind>("all");
   const [beds, setBeds] = useState<number | null>(null);
   const [all, setAll] = useState(false);

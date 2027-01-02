@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { readChoice, saveChoice } from "@/lib/cookie-choice";
+import { gaId } from "@/lib/ga";
 import { trIn } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 
@@ -11,8 +12,11 @@ export default function MetrikaSwitch() {
   useEffect(() => setOff(readChoice() === "necessary"), []);
   const set = (next: boolean) => {
     saveChoice(next ? "necessary" : "metrika");
-    // The documented switch of Metrika: stops the counter that is already running on this page.
-    (window as unknown as Record<string, unknown>)[`disableYaCounter${process.env.NEXT_PUBLIC_YM_ID}`] = next;
+    // The documented switches of Metrika and Google: stop the counters that are already running on this page.
+    const w = window as unknown as Record<string, unknown>;
+    w[`disableYaCounter${process.env.NEXT_PUBLIC_YM_ID}`] = next;
+    const ga = gaId(lang);
+    if (ga) w[`ga-disable-${ga}`] = true;
     setOff(next);
   };
   return (

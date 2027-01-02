@@ -187,6 +187,14 @@ html[data-motion] .reveal[data-in="a"] .draw-x { animation: draw-x 900ms var(--e
 html[data-motion] .reveal[data-in="a"] .draw-y { animation: draw-y 700ms var(--ease-out) var(--g, 120ms) backwards; }
 @keyframes draw-x { from { transform: scaleX(0); } }
 @keyframes draw-y { from { transform: scaleY(0); } }
+/* A plane at the end of a growing line. */
+html[data-motion] .reveal:not([data-in]) .fly-x { transform: translateX(-100%); }
+html[data-motion] .reveal[data-in="a"] .fly-x { animation: fly-x 900ms var(--ease-out) var(--g, 120ms) backwards; }
+@keyframes fly-x { from { transform: translateX(-100%); } }
+/* Dots that run along a flight line, while it is on screen (LiveSvg). */
+.flow { animation: flow 1.1s linear infinite; }
+[data-away] .flow { animation-play-state: paused; }
+@keyframes flow { from { stroke-dashoffset: 7.1; } }
 
 /* Positioning for the highlights sits in a layer, so a utility such as `fixed` still wins. */
 @layer components {
