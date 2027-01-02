@@ -264,7 +264,7 @@ export default async function AreaGuidePage({ slug }: { slug: AreaSlug }) {
             </nav>
             <div className="relative isolate overflow-hidden rounded-[28px] bg-brand-700 p-6 text-white">
               <div aria-hidden className="absolute -end-20 -top-20 -z-10 h-56 w-56 rounded-full bg-sky/25 blur-3xl" />
-              <p className="text-lg font-bold leading-snug">{tr(`Покажем квартиры ${areaIn(a)}`, `We will show you homes ${areaIn(a)}`, { fa: `خانه‌های ${areaIn(a)} را به شما نشان می‌دهیم` })}</p>
+              <p className="text-lg font-bold leading-snug">{tr(`Покажем квартиры ${areaIn(a)}`, `We will show you homes ${areaIn(a)}`, { fa: `آپارتمان‌های ${areaIn(a)} را به شما نشان می‌دهیم` })}</p>
               <p className="mt-2 text-pretty text-[15px] leading-relaxed text-white/80">{tr("Напишите бюджет и что для вас важно. Специалист AZPO пришлёт подборку и ответит на вопросы о районе.", "Tell us your budget and what matters to you. An AZPO specialist will send a selection and answer questions about the area.")}</p>
               <div className="mt-4 grid gap-2">
                 <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="btn justify-start bg-[#25d366] text-white hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />WhatsApp</a>
@@ -279,15 +279,15 @@ export default async function AreaGuidePage({ slug }: { slug: AreaSlug }) {
         {picks.length > 0 && (
           <section aria-labelledby="here-h" className="mt-14">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-              <h2 id="here-h" className={h2}>{tr(`Что продаётся ${areaIn(a)}`, `For sale ${areaIn(a)}`, { fa: `ملک برای فروش ${areaIn(a)}` })}</h2>
+              <h2 id="here-h" className={h2}>{tr(`Что продаётся ${areaIn(a)}`, `For sale ${areaIn(a)}`, { fa: `املاک برای فروش ${areaIn(a)}` })}</h2>
               <Link href={live.href} className="btn btn-ghost">{catalogLabel(a, live)} <Arrow /></Link>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{picks.map((p) => <PropertyCard key={p.id} p={p} />)}</div>
           </section>
         )}
 
-        <Faq items={[...g.faq, ...(price ? [price] : [])]} title={tr(`Вопросы о районе ${name}`, `Questions about ${name}`, { fa: `پرسش‌ها دربارهٔ ${name}` })} />
-        <AskForm title={tr(`Подберём жильё ${areaIn(a)}`, `We will find you a home ${areaIn(a)}`, { fa: `${areaIn(a)} برایتان خانه پیدا می‌کنیم` })} context={`${tr("Гид по району", "Area guide")}: ${name}`} />
+        <Faq items={[...g.faq, ...(price ? [price] : [])]} title={tr(`Вопросы о районе ${name}`, `Questions about ${name}`, { fa: `سؤالات دربارهٔ ${name}` })} />
+        <AskForm title={tr(`Подберём жильё ${areaIn(a)}`, `We will find you a home ${areaIn(a)}`, { fa: `${areaIn(a)} خانهٔ مناسب شما را پیدا می‌کنیم` })} context={`${tr("Гид по району", "Area guide")}: ${name}`} />
         <Checked sources={g.sources} />
       </div>
     </div>

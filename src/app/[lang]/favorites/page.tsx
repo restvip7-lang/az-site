@@ -159,7 +159,7 @@ export default async function Favorites({ params, searchParams }: Props) {
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <FavActions items={list.map((p) => ({ id: p.id, name: objectName(p), href: cardPath(p) }))} shared={shared} />
-        {gone > 0 && <p className="text-sm text-slate-500">{gone === 1 ? tr("Один объект уже снят с продажи.", "One property is no longer for sale.") : tr(`Объектов снято с продажи: ${gone}.`, `Properties no longer for sale: ${gone}.`, { fa: `ملک‌هایی که دیگر برای فروش نیستند: ${gone}.` })}</p>}
+        {gone > 0 && <p className="text-sm text-slate-500">{gone === 1 ? tr("Один объект уже снят с продажи.", "One property is no longer for sale.") : tr(`Объектов снято с продажи: ${gone}.`, `Properties no longer for sale: ${gone}.`, { fa: `املاکی که دیگر برای فروش عرضه نمی‌شوند: ${gone}.` })}</p>}
       </div>
 
       {items.length >= 2 && (

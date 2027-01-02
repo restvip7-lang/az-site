@@ -148,7 +148,7 @@ export default function Consent({ privacyHref, lang }: { privacyHref: string; la
         {t("На сайте работает Яндекс Метрика: она считает посещения и использует cookie.", "This site uses Yandex Metrica: it counts visits and sets cookies.")}{" "}
         {t(
           `Запись действий на сайте${ga ? ", Google Analytics" : ""}${vk ? " и учёт рекламы VK" : ""} включим, только если вы согласны.`,
-          `We turn on session recording${ga ? ", Google Analytics" : ""}${vk ? " and VK Ads tracking" : ""} only if you agree.`, { fa: `ضبط رفتار در سایت${ga ? "، Google Analytics" : ""}${vk ? " و آمار تبلیغات VK" : ""} را فقط با رضایت شما روشن می‌کنیم.` },
+          `We turn on session recording${ga ? ", Google Analytics" : ""}${vk ? " and VK Ads tracking" : ""} only if you agree.`, { fa: `ضبط رفتار در وب‌سایت${ga ? "، Google Analytics" : ""}${vk ? " و آمار تبلیغات VK" : ""} را فقط با رضایت شما روشن می‌کنیم.` },
         )}{" "}
         <Link href={privacyHref} className="font-bold text-brand-500 underline underline-offset-2">{t("Подробнее", "Details")}</Link>
       </p>

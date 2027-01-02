@@ -130,7 +130,7 @@ export default function HeroSearch({ options, vocab }: { options: HeroOptions; v
   const money = (v: string) => (v ? digits(v).toLocaleString(locale(lang)) : "");
   // On a phone the button is half the width: the number alone, without "объектов".
   const [go, goShort] = id
-    ? [t(`Открыть ID ${id}`, `Open ID ${id}`, { fa: `باز کردن ID ${id}` }), t(`Открыть ID ${id}`, `Open ID ${id}`, { fa: `باز کردن ID ${id}` })]
+    ? [t(`Открыть ID ${id}`, `Open ID ${id}`, { fa: `مشاهدهٔ ملک ID ${id}` }), t(`Открыть ID ${id}`, `Open ID ${id}`, { fa: `مشاهدهٔ ID ${id}` })]
     : mode === "ai" && !href ? [t("Найти", "Search"), t("Найти", "Search")]
     : n === null ? [t("Показать объекты", "Show properties"), t("Показать", "Show")]
     : n === 0 ? [t("Нет объектов", "No properties"), t("Нет объектов", "None found")]

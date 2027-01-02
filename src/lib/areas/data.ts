@@ -44,7 +44,7 @@ export const AREAS: AreaData[] = [
     sea: 0, beach: "pebble", centre: { km: 10, min: 20 }, airport: { km: 22, min: 25 }, tram: "no", people: 196_079,
   },
   {
-    slug: "muratpasa", name: ["Муратпаша", "Муратпаше", "Muratpaşa", "مورات‌پاشا"], place: { city: "antalya", district: "muratpasa" }, without: "lara",
+    slug: "muratpasa", name: ["Муратпаша", "Муратпаше", "Muratpaşa", "مرادپاشا"], place: { city: "antalya", district: "muratpasa" }, without: "lara",
     shapes: ["muratpasa"], view: [290, 180, 330], label: [392, 462], line: [420, 322],
     sea: 0, beach: "rocks", centre: { km: 0, min: 0 }, airport: { km: 15, min: 25 }, tram: "yes", people: 509_444,
   },

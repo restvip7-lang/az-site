@@ -62,7 +62,7 @@ function PriceTable({ id, title, head, rows, note, fit = false, more }: { id: st
 }
 
 const from = (p: Property | null) => (p ? formatPrice(p.price, p.currency) : "—");
-const updated = () => tr(`Обновлено ${new Date().toLocaleDateString("ru-RU")} по каталогу AZPO.`, `Updated ${new Date().toLocaleDateString("en-GB")} from the AZPO catalogue.`, { fa: `به‌روزشده در ${new Date().toLocaleDateString(dayLocale())} از کاتالوگ AZPO.` });
+const updated = () => tr(`Обновлено ${new Date().toLocaleDateString("ru-RU")} по каталогу AZPO.`, `Updated ${new Date().toLocaleDateString("en-GB")} from the AZPO catalogue.`, { fa: `به‌روزشده در ${new Date().toLocaleDateString(dayLocale())} بر اساس کاتالوگ AZPO.` });
 
 /** What the table compares: everything on sale, apartments, houses, or the first prices of complexes. */
 export type AreaKind = "all" | "flats" | "houses" | "projects";

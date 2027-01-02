@@ -148,8 +148,8 @@ function SeaSteps({ rows, title, max }: { rows: SeaRow[]; title: string; max: nu
   const times = (near / far).toLocaleString(locale(), { maximumFractionDigits: 1 });
   const share = Math.round((near / far - 1) * 100);
   const gap = share < 10 ? null : near / far >= 1.9
-    ? tr(`У моря метр в ${times} раза дороже, чем вдали`, `By the sea a metre costs ${times} times as much as far from it`, { fa: `کنار دریا هر متر ${times} برابر جای دور از دریاست` })
-    : tr(`У моря метр на ${share}% дороже, чем вдали`, `By the sea a metre costs ${share}% more than far from it`, { fa: `کنار دریا هر متر ${share} درصد گران‌تر از جای دور از دریاست` });
+    ? tr(`У моря метр в ${times} раза дороже, чем вдали`, `By the sea a metre costs ${times} times as much as far from it`, { fa: `قیمت هر متر مربع در کنار دریا ${times} برابر مناطق دور از دریاست` })
+    : tr(`У моря метр на ${share}% дороже, чем вдали`, `By the sea a metre costs ${share}% more than far from it`, { fa: `قیمت هر متر مربع در کنار دریا ${share} درصد بیشتر از مناطق دور از دریاست` });
   return (
     <figure className={`reveal flex flex-col overflow-hidden ${card}`}>
       <figcaption className="px-5 pt-5 text-lg font-bold text-ink sm:px-7 sm:pt-7 sm:text-xl">{title}{gap && <span className="mt-1 block text-[15px] font-normal leading-snug text-ink/75">{gap}</span>}</figcaption>
@@ -177,7 +177,7 @@ function Market({ slug }: { slug: PriceSlug }) {
   const share = Math.round((FOREIGN_PART.now.alanya / FOREIGN_PART.now.turkey) * 100);
   const facts: [string, string, string][] = [
     [pct(INDEX_YEAR.turkey), tr("в лирах", "in lira"), tr("На столько за год подорожало жильё по индексу Центрального банка.", "How much homes grew in price over the year by the Central Bank's index.")],
-    [`≈ ${pct(INDEX_YEAR_EUR)}`, tr("в евро", "in euros"), tr(`Евро за тот же год вырос к лире на ${pct(EURO_YEAR).slice(1)}, поэтому для покупателя с евро рост небольшой.`, `The euro grew ${pct(EURO_YEAR).slice(1)} against the lira in the same year, so for a buyer with euros the growth is small.`, { fa: `یورو در همان سال ${pct(EURO_YEAR).slice(1)} نسبت به لیر بالا رفت، پس برای خریداری که یورو دارد رشد قیمت کم است.` })],
+    [`≈ ${pct(INDEX_YEAR_EUR)}`, tr("в евро", "in euros"), tr(`Евро за тот же год вырос к лире на ${pct(EURO_YEAR).slice(1)}, поэтому для покупателя с евро рост небольшой.`, `The euro grew ${pct(EURO_YEAR).slice(1)} against the lira in the same year, so for a buyer with euros the growth is small.`, { fa: `یورو در همان سال ${pct(EURO_YEAR).slice(1)} نسبت به لیر گران شد؛ به همین دلیل رشد قیمت برای خریداری که یورو دارد اندک است.` })],
     [pct(INDEX_YEAR.real), tr("с учётом инфляции", "after inflation"), tr("Остальные цены в стране росли быстрее жилья. Отсюда новости о том, что недвижимость дешевеет.", "Other prices in the country grew faster than homes. That is where the news about falling property comes from.")],
   ];
   return (
@@ -201,7 +201,7 @@ function Market({ slug }: { slug: PriceSlug }) {
         <ForeignSales start={slug || "turkey"} />
         <p className="mt-4 rounded-[18px] bg-sand p-4 text-pretty text-[15px] leading-relaxed text-ink/85">{tr(
           `Пик покупок пришёлся на 2022 год, с тех пор иностранцы покупают в три раза меньше. На Аланию приходится ${share}% всего жилья, которое иностранцы купили в Турции в ${FOREIGN_PART.year} году.`,
-          `Purchases peaked in 2022, and since then foreigners have been buying three times less. Alanya accounts for ${share}% of all homes foreigners bought in Turkey in ${FOREIGN_PART.year}.`, { fa: `اوج خرید سال 2022 بود و از آن زمان خارجی‌ها سه برابر کمتر می‌خرند. سهم آلانیا از همهٔ خانه‌هایی که خارجی‌ها در سال ${FOREIGN_PART.year} در ترکیه خریدند ${share} درصد است.` },
+          `Purchases peaked in 2022, and since then foreigners have been buying three times less. Alanya accounts for ${share}% of all homes foreigners bought in Turkey in ${FOREIGN_PART.year}.`, { fa: `اوج خریدها در سال 2022 بود و از آن زمان خرید خارجی‌ها به یک‌سوم رسیده است. سهم آلانیا از کل خانه‌هایی که خارجی‌ها در سال ${FOREIGN_PART.year} در ترکیه خریدند، ${share} درصد است.` },
         )}</p>
       </div>
     </div>
@@ -254,7 +254,7 @@ function Exclusives({ items, href }: { items: Property[]; href: string }) {
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-[15px] font-bold"><Link href={href} className={link}>{items.length > top.length ? tr(`Все эксклюзивы (${items.length})`, `All exclusives (${items.length})`, { fa: `همهٔ ملک‌های انحصاری (${items.length})` }) : tr("Подробнее об эксклюзивах", "More about exclusives")}</Link></p>
+        <p className="mt-3 text-[15px] font-bold"><Link href={href} className={link}>{items.length > top.length ? tr(`Все эксклюзивы (${items.length})`, `All exclusives (${items.length})`, { fa: `همهٔ املاک انحصاری (${items.length})` }) : tr("Подробнее об эксклюзивах", "More about exclusives")}</Link></p>
       </div>
     </section>
   );
@@ -316,7 +316,7 @@ export default async function PricesPage({ slug }: { slug: PriceSlug }) {
   ];
   const links: [string, string][] = [
     [tr("Посчитать расходы на покупку", "Count the cost of buying"), `${R.guidePage("costs")}#calc`],
-    [slug ? tr(`Все объекты ${inCity}`, `All property ${inCity}`, { fa: `همهٔ ملک‌ها ${inCity}` }) : tr("Весь каталог", "The whole catalogue"), listingPath({ city: slug || undefined })],
+    [slug ? tr(`Все объекты ${inCity}`, `All property ${inCity}`, { fa: `همهٔ املاک ${inCity}` }) : tr("Весь каталог", "The whole catalogue"), listingPath({ city: slug || undefined })],
     [tr("Районы Анталии на карте", "Areas of Antalya on the map"), R.areas],
     [tr("Как купить: по шагам", "How to buy, step by step"), R.guide],
   ];
@@ -367,7 +367,7 @@ export default async function PricesPage({ slug }: { slug: PriceSlug }) {
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
         <PriceNav slug={slug} />
         <div className="mt-6">
-          <BudgetFinder title={tr(`Что можно купить ${inCity} на ваш бюджет`, `What your budget buys ${inCity}`, { fa: `با بودجهٔ شما ${inCity} چه می‌توان خرید` })} {...budget} perEur={money} placeWord={slug ? "district" : "city"} />
+          <BudgetFinder title={tr(`Что можно купить ${inCity} на ваш бюджет`, `What your budget buys ${inCity}`, { fa: `با بودجهٔ شما ${inCity} چه ملکی می‌توان خرید؟` })} {...budget} perEur={money} placeWord={slug ? "district" : "city"} />
         </div>
         <div className="mt-8"><PageJumps items={jumps} /></div>
 
@@ -394,7 +394,7 @@ export default async function PricesPage({ slug }: { slug: PriceSlug }) {
 
         {exclusives.length > 0 && <Exclusives items={exclusives} href={listingPath(exclusive)} />}
 
-        <Section id="market" title={tr("Обзор рынка недвижимости Турции", "The Turkish property market in brief")} lead={tr(`Последние официальные цифры: ноябрь 2026 года. Проверено ${day(MARKET_CHECKED)}, обновляем раз в квартал.`, `The latest official figures: November 2026. Checked on ${day(MARKET_CHECKED)}, updated every quarter.`, { fa: `آخرین آمار رسمی: نوامبر 2026. بررسی‌شده در ${day(MARKET_CHECKED)}، هر سه ماه به‌روز می‌شود.` })}>
+        <Section id="market" title={tr("Обзор рынка недвижимости Турции", "The Turkish property market in brief")} lead={tr(`Последние официальные цифры: ноябрь 2026 года. Проверено ${day(MARKET_CHECKED)}, обновляем раз в квартал.`, `The latest official figures: November 2026. Checked on ${day(MARKET_CHECKED)}, updated every quarter.`, { fa: `آخرین آمار رسمی: نوامبر 2026. تاریخ بررسی: ${day(MARKET_CHECKED)}؛ هر سه ماه یک بار به‌روز می‌شود.` })}>
           <Market slug={slug} />
         </Section>
 
@@ -409,7 +409,7 @@ export default async function PricesPage({ slug }: { slug: PriceSlug }) {
           ))}</div>)}
         </div>
 
-        <Faq items={p.faq} title={tr(`Вопросы о ценах ${inCity}`, `Questions about prices ${inCity}`, { fa: `پرسش‌ها دربارهٔ قیمت ${inCity}` })} />
+        <Faq items={p.faq} title={tr(`Вопросы о ценах ${inCity}`, `Questions about prices ${inCity}`, { fa: `سؤالات دربارهٔ قیمت ${inCity}` })} />
 
         <section className="pt-12">
           <h2 className="mb-4 text-xl font-bold tracking-tight text-ink sm:text-2xl">{tr("Полезные разделы", "Useful pages")}</h2>
@@ -426,7 +426,7 @@ export default async function PricesPage({ slug }: { slug: PriceSlug }) {
 
         <section id="lead" className="scroll-mt-28 pt-12 sm:pt-16">
           <div className="mx-auto max-w-3xl rounded-[32px] bg-white p-5 sm:rounded-[40px] sm:p-9">
-            <h2 className="text-balance text-2xl font-bold tracking-tight text-ink sm:text-3xl">{tr(`Подберём жильё ${inCity} под ваш бюджет`, `We will find you a home ${inCity} within your budget`, { fa: `${inCity} خانه‌ای در حد بودجهٔ شما پیدا می‌کنیم` })}</h2>
+            <h2 className="text-balance text-2xl font-bold tracking-tight text-ink sm:text-3xl">{tr(`Подберём жильё ${inCity} под ваш бюджет`, `We will find you a home ${inCity} within your budget`, { fa: `${inCity} خانه‌ای متناسب با بودجهٔ شما پیدا می‌کنیم` })}</h2>
             <p className="mb-6 mt-2 text-pretty text-ink/65">{tr("Оставьте телефон: специалист AZPO ответит в WhatsApp или Telegram и пришлёт варианты с ценами.", "Leave your phone number: an AZPO specialist will reply on WhatsApp or Telegram and send options with prices.")}</p>
             <LeadForm form="catalog" context={`${tr("Цены на недвижимость", "Property prices")}${slug ? `: ${cityName(slug)}` : ""}`} />
           </div>

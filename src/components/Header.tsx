@@ -161,7 +161,7 @@ export default function Header({ cities, types, picks, projects, services, guide
     { slug: "about", href: R.about, label: t("О компании", "About us"), hint: t("Кто мы и как работаем", "Who we are and how we work") },
     { slug: "team", href: R.team, label: t("Команда", "Team"), hint: t("Специалисты и их контакты", "Our people and their contacts") },
     { slug: "reviews", href: R.reviews, label: t("Отзывы", "Reviews"), hint: t("Истории клиентов и оценки на картах", "Client stories and map ratings") },
-    { slug: "careers", href: R.careers, label: t("Вакансии", "Careers"), hint: vacancies ? t(`Открыто: ${vacancies}`, `Open now: ${vacancies}`, { fa: `موقعیت‌های باز: ${vacancies}` }) : t("Можно прислать резюме", "Send us your CV") },
+    { slug: "careers", href: R.careers, label: t("Вакансии", "Careers"), hint: vacancies ? t(`Открыто: ${vacancies}`, `Open now: ${vacancies}`, { fa: `موقعیت‌های شغلی: ${vacancies}` }) : t("Можно прислать резюме", "Send us your CV") },
   ];
   const OFFICES = CONTACTS.offices.map((o) => ({ slug: "office", href: R.office(o.id), label: t(`Офис в ${o.cityIn}`, `${o.cityEn} office`, { fa: `دفتر ${trIn(lang, o.city, o.cityEn)}` }), hint: t(o.hint.ru, o.hint.en) }));
   const NAV_END = en ? [] : [{ href: R.blog, label: t("Блог", "Blog") }];

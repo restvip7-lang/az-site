@@ -209,7 +209,7 @@ export default async function ArticlePage({ params }: Props) {
         <section aria-labelledby="here-h" className="mt-16">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <h2 id="here-h" className="flex items-center gap-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-              {tr(`Недвижимость ${where}`, `Property ${where}`, { fa: `ملک ${where}` })}
+              {tr(`Недвижимость ${where}`, `Property ${where}`, { fa: `املاک ${where}` })}
             </h2>
             <Link href={listingPath(place)} className="btn btn-ghost">{tr("Все объекты", "All properties")}: {here.length} <Arrow /></Link>
           </div>

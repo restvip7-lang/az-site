@@ -153,7 +153,7 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
             const here = l.place === null ? items : items.filter((i) => i[1] === l.place);
             return (
               <div key={l.key} className="mt-6">
-                <p className="text-[15px] font-bold">{t(`На что хватит ${l.in}`, `What it is enough for ${l.in}`, { fa: `با این مبلغ ${l.in} چه می‌توان خرید` })}</p>
+                <p className="text-[15px] font-bold">{t(`На что хватит ${l.in}`, `What it is enough for ${l.in}`, { fa: `با این مبلغ ${l.in} چه ملکی می‌توان خرید؟` })}</p>
                 <ul className={`mt-2 grid grid-cols-2 gap-2 ${steps.length > 3 ? "sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4" : "sm:grid-cols-3"}`}>
                   {steps.map((s) => {
                     // Only flats whose price is for this layout: a project's price belongs to its smallest flat.
@@ -177,7 +177,7 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
           })}
 
           <div className="mt-auto pt-6">
-            {found.length > 0 && <Link href={budgetHref({ href: whole }, eur, kind, beds)} prefetch={false} rel="nofollow" className="btn mb-2 w-full bg-white text-brand-700 hover:bg-brand-50">{t(`Посмотреть ${objects(found.length, lang)}`, `See ${objects(found.length, lang)}`, { fa: `دیدن ${objects(found.length, lang)}` })}</Link>}
+            {found.length > 0 && <Link href={budgetHref({ href: whole }, eur, kind, beds)} prefetch={false} rel="nofollow" className="btn mb-2 w-full bg-white text-brand-700 hover:bg-brand-50">{t(`Посмотреть ${objects(found.length, lang)}`, `See ${objects(found.length, lang)}`, { fa: `مشاهدهٔ ${objects(found.length, lang)}` })}</Link>}
             <a href="#lead" className="btn btn-ghost-light w-full">{t("Получить подборку под мой бюджет", "Get a selection for my budget")}</a>
             <p className="mt-3 text-[13px] leading-snug text-white/65">{t("У строящихся комплексов учтена цена самой маленькой квартиры.", "Complexes under construction count with the price of their smallest flat.")}</p>
           </div>

@@ -306,7 +306,7 @@ export default function CatalogListing({
         </ul>
       ) : (
         <div className="rounded-[20px] bg-white p-8 text-center text-slate-600">
-          <p className="text-pretty">{loading ? t("Загружаем…", "Loading…") : t(`По этим условиям объектов нет${total ? `, а без фильтров здесь ${objects(total, "ru")}` : ""}. Измените фильтры или оставьте заявку ниже, и мы подберём варианты.`, `No properties match these filters${total ? `; without them there are ${objects(total, "en")} here` : ""}. Change the filters or leave a request below and we will find options for you.`, { fa: `هیچ ملکی با این فیلترها نیست${total ? `؛ بدون فیلتر اینجا ${objects(total, "fa")} هست` : ""}. فیلترها را تغییر دهید یا پایین‌تر درخواست بگذارید تا گزینه‌ای برایتان پیدا کنیم.` })}</p>
+          <p className="text-pretty">{loading ? t("Загружаем…", "Loading…") : t(`По этим условиям объектов нет${total ? `, а без фильтров здесь ${objects(total, "ru")}` : ""}. Измените фильтры или оставьте заявку ниже, и мы подберём варианты.`, `No properties match these filters${total ? `; without them there are ${objects(total, "en")} here` : ""}. Change the filters or leave a request below and we will find options for you.`, { fa: `با این فیلترها ملکی پیدا نشد${total ? `؛ بدون فیلتر اینجا ${objects(total, "fa")} هست` : ""}. فیلترها را تغییر دهید یا درخواست خود را در فرم پایین ثبت کنید تا گزینه‌های مناسب را پیدا کنیم.` })}</p>
           {!loading && (
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               <AlertButton path={basePath} filters={search} place="empty" className="btn btn-primary !py-2.5 text-sm">{t("Сообщить, когда появятся", "Tell me when they appear")}</AlertButton>

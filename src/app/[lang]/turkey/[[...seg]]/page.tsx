@@ -81,12 +81,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const price = priceOf(p);
     const base = objectName(p);
     const sold = tr("продано", "sold");
-    let title = d.sold ? `${base} — ${sold} (ID ${p.id})` : tr(`${base} — купить за ${price} (ID ${p.id})`, `${base} for sale, ${price} (ID ${p.id})`, { fa: `${base} برای فروش، ${price} (ID ${p.id})` });
+    let title = d.sold ? `${base} — ${sold} (ID ${p.id})` : tr(`${base} — купить за ${price} (ID ${p.id})`, `${base} for sale, ${price} (ID ${p.id})`, { fa: `فروش ${base}، ${price} (ID ${p.id})` });
     if (title.length > 70) title = `${base} — ${d.sold ? sold : price} (ID ${p.id})`;
     const text = d.description;
     const desc = text
       ? text.replace(/\s+/g, " ").slice(0, 155).replace(/\s\S*$/, "") + "…"
-      : tr(`${objectH1(p)}. Цена ${price}. Фото, планировка и характеристики, проверка документов AZPO.`, `${objectH1(p)}. Price ${price}. Photos, layout and features, document checks by AZPO.`, { fa: `${objectH1(p)}. قیمت ${price}. عکس، نقشه و ویژگی‌ها، بررسی مدارک توسط AZPO.` });
+      : tr(`${objectH1(p)}. Цена ${price}. Фото, планировка и характеристики, проверка документов AZPO.`, `${objectH1(p)}. Price ${price}. Photos, layout and features, document checks by AZPO.`, { fa: `${objectH1(p)}. قیمت ${price}. عکس، پلان و مشخصات، بررسی مدارک توسط AZPO.` });
     const path = cardPath(p);
     return withSeo({
       title: { absolute: title },
@@ -295,7 +295,7 @@ function Listing({ best, q, all, geo, seo, guide, experts, rub }: { best?: { p: 
       )}
 
       {isHub(k) ? (
-        <LinkBlock id="popular-h" title={tr(`Популярное ${g.in}`, `Popular ${g.in}`, { fa: `پرطرفدارها ${g.in}` })} items={popular(all, q, geo)} />
+        <LinkBlock id="popular-h" title={tr(`Популярное ${g.in}`, `Popular ${g.in}`, { fa: `جست‌وجوهای پرطرفدار ${g.in}` })} items={popular(all, q, geo)} />
       ) : (
         <LinkBlock id="refine-h" title={q.feature === "exclusive" ? tr("Другие подборки", "Other selections") : tr("Уточнить запрос", "Refine your search")} items={refine(all, q)} />
       )}
@@ -305,21 +305,21 @@ function Listing({ best, q, all, geo, seo, guide, experts, rub }: { best?: { p: 
       {q.page === 1 && !own && <SeoText blocks={landing?.text ?? seoText(q, items, st, geo)} />}
       {q.page === 1 && ctx && <AreaPrices cities={!q.city} kind={areaKind} title={q.city ? isHub(k) ? tr(`Цены по районам: ${cityName(q.city)}`, `Prices by district: ${cityName(q.city)}`, { fa: `قیمت محله‌های ${cityName(q.city)}` }) : tr(`Цены на квартиры ${g.in} по районам`, `Apartment prices ${g.in} by district`, { fa: `قیمت آپارتمان ${g.in} به تفکیک محله` }) : tr(`${what[0]} по городам Турции`, `${what[1]} by city in Turkey`, { fa: `${what[2]} در شهرهای ترکیه` })} rows={ctx.areas} />}
       {q.page === 1 && isHub(k) && <PriceStats title={tr(`Цены на недвижимость ${g.in}`, `Property prices ${g.in}`, { fa: `قیمت ملک ${g.in}` })} rows={typeRows} />}
-      {q.page === 1 && layouts.length > 0 && <LayoutPrices title={country ? tr(`${what[0]} по планировкам`, `${what[1]} by layout`, { fa: `${what[2]} بر اساس نقشه` }) : tr(`Цены на квартиры ${g.in} по планировкам`, `Apartment prices ${g.in} by layout`, { fa: `قیمت آپارتمان ${g.in} بر اساس نقشه` })} rows={layouts} />}
-      {q.page === 1 && entry.length > 0 && <EntryPrices title={country ? tr(`${what[0]} по планировкам`, `${what[1]} by layout`, { fa: `${what[2]} بر اساس نقشه` }) : tr(`Цены на квартиры ${g.in} по планировкам`, `Apartment prices ${g.in} by layout`, { fa: `قیمت آپارتمان ${g.in} بر اساس نقشه` })} rows={entry} />}
-      {q.page === 1 && houses.length > 0 && <HousePrices title={tr(`${what[0]} по числу спален`, `${what[1]} by bedrooms`, { fa: `${what[2]} بر اساس تعداد خواب` })} rows={houses} />}
+      {q.page === 1 && layouts.length > 0 && <LayoutPrices title={country ? tr(`${what[0]} по планировкам`, `${what[1]} by layout`, { fa: `${what[2]} به تفکیک تعداد اتاق` }) : tr(`Цены на квартиры ${g.in} по планировкам`, `Apartment prices ${g.in} by layout`, { fa: `قیمت آپارتمان ${g.in} به تفکیک تعداد اتاق` })} rows={layouts} />}
+      {q.page === 1 && entry.length > 0 && <EntryPrices title={country ? tr(`${what[0]} по планировкам`, `${what[1]} by layout`, { fa: `${what[2]} به تفکیک تعداد اتاق` }) : tr(`Цены на квартиры ${g.in} по планировкам`, `Apartment prices ${g.in} by layout`, { fa: `قیمت آپارتمان ${g.in} به تفکیک تعداد اتاق` })} rows={entry} />}
+      {q.page === 1 && houses.length > 0 && <HousePrices title={tr(`${what[0]} по числу спален`, `${what[1]} by bedrooms`, { fa: `${what[2]} به تفکیک تعداد اتاق خواب` })} rows={houses} />}
       {q.page === 1 && rub && inRub.length > 0 && <RubPrices title={`${what[0]} в рублях и тенге`} rows={inRub} rates={rub} />}
       {q.page === 1 && ctx && (!q.city || isPriceCity(q.city)) && <PriceTeaser slug={q.city && isPriceCity(q.city) ? q.city : ""} />}
       {q.page === 1 && own && ctx && <CityText title={own.about} parts={own.parts(ctx)} />}
       {q.page === 1 && <Faq items={faqItems} />}
 
       <LinkBlock id="neighbours-h" title={tr("Соседние районы", "Neighbouring districts")} items={neighbourHubs(all, q, geo)} />
-      <LinkBlock id="types-h" title={tr(`Другие типы ${g.in}`, `Other property types ${g.in}`, { fa: `انواع دیگر ملک ${g.in}` })} items={otherTypes(all, q)} />
+      <LinkBlock id="types-h" title={tr(`Другие типы ${g.in}`, `Other property types ${g.in}`, { fa: `انواع دیگر املاک ${g.in}` })} items={otherTypes(all, q)} />
       <LinkBlock
         id="elsewhere-h"
         title={(() => {
           const what = phrase({ ...q, district: undefined, city: undefined, page: 1 }, geo).replace(/ (в|in|در) (Турции|Turkey|ترکیه)$/, "");
-          return q.district ? tr(`${what} в соседних районах`, `${what} in neighbouring districts`, { fa: `${what} در محله‌های نزدیک` }) : tr(`${what} в других городах`, `${what} in other cities`, { fa: `${what} در شهرهای دیگر` });
+          return q.district ? tr(`${what} в соседних районах`, `${what} in neighbouring districts`, { fa: `${what} در محله‌های مجاور` }) : tr(`${what} в других городах`, `${what} in other cities`, { fa: `${what} در شهرهای دیگر` });
         })()}
         items={sameElsewhere(all, q, geo)}
       />

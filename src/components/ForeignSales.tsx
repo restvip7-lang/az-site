@@ -35,7 +35,7 @@ export default function ForeignSales({ start }: { start: MarketPlace }) {
       <p className="mt-4 text-pretty text-sm leading-relaxed text-ink/70">
         {t(
           `Жильё, проданное иностранцам, по годам. За ${FOREIGN_PART.months} месяцев ${FOREIGN_PART.year} года ${num(FOREIGN_PART.now[place], lang)}: ${pct} к тем же месяцам ${FOREIGN_PART.year - 1} года (${num(FOREIGN_PART.before[place], lang)}). Данные TÜİK.`,
-          `Homes sold to foreigners, by year. In the first ${FOREIGN_PART.months} months of ${FOREIGN_PART.year}: ${num(FOREIGN_PART.now[place], lang)}, ${pct} against the same months of ${FOREIGN_PART.year - 1} (${num(FOREIGN_PART.before[place], lang)}). TÜİK data.`, { fa: `خانه‌های فروخته‌شده به خارجی‌ها، به تفکیک سال. در ${FOREIGN_PART.months} ماه اول ${FOREIGN_PART.year}: ${num(FOREIGN_PART.now[place], lang)}، یعنی ${pct} نسبت به همان ماه‌های ${FOREIGN_PART.year - 1} (${num(FOREIGN_PART.before[place], lang)}). داده‌های TÜİK (مرکز آمار ترکیه).` },
+          `Homes sold to foreigners, by year. In the first ${FOREIGN_PART.months} months of ${FOREIGN_PART.year}: ${num(FOREIGN_PART.now[place], lang)}, ${pct} against the same months of ${FOREIGN_PART.year - 1} (${num(FOREIGN_PART.before[place], lang)}). TÜİK data.`, { fa: `خانه‌های فروخته‌شده به خارجی‌ها به تفکیک سال. در ${FOREIGN_PART.months} ماه نخست ${FOREIGN_PART.year}: ${num(FOREIGN_PART.now[place], lang)}، یعنی ${pct} نسبت به دورهٔ مشابه سال ${FOREIGN_PART.year - 1} (${num(FOREIGN_PART.before[place], lang)}). داده‌های TÜİK (مرکز آمار ترکیه).` },
         )}
       </p>
     </figure>

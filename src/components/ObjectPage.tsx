@@ -88,7 +88,7 @@ function factIcon(label: string): FactIconName {
   const l = label.toLowerCase();
   if (l === "id") return "id";
   if (/город|район|city|district|локац|شهر|محله/.test(l)) return "pin";
-  if (/планиров|спальн|layout|bedroom|پلان|خواب/.test(l)) return "bed";
+  if (/планиров|спальн|layout|bedroom|پلان|اتاق/.test(l)) return "bed";
   if (/площад|area|m²|м²|متراژ/.test(l)) return "area";
   if (/сануз|ванн|bath|سرویس/.test(l)) return "bath";
   if (/этаж|floor|طبقه/.test(l)) return "floor";
@@ -193,7 +193,7 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
   // An exclusive is sold by its owner or by AZPO: no developer's instalment plan, even in a new building.
   const instalments = !sold && !!p.price && !p.exclusive && (p.isProject || TYPED_FEATURES.some((f) => (f.slug === "from-developer" || f.slug === "new") && f.test(p)));
   const layouts = p.isProject ? (d.facts.find(([k]) => k === tr("Планировки", "Layouts"))?.[1]?.split(", ").filter(Boolean) ?? []) : [];
-  const waText = tr(`Здравствуйте! Интересует объект ID ${p.id}`, `Hello! I am interested in property ID ${p.id}`, { fa: `سلام! ملک با کد ID ${p.id} برایم جالب است` });
+  const waText = tr(`Здравствуйте! Интересует объект ID ${p.id}`, `Hello! I am interested in property ID ${p.id}`, { fa: `سلام! دربارهٔ ملک ID ${p.id} اطلاعات بیشتری می‌خواهم` });
   /** What the manager sees in a request from this page. */
   const askAbout = sold ? `похожий на проданный объект ID ${p.id} — ${p.title}` : `просмотр объекта ID ${p.id} — ${p.title}`;
   const h2 = "mb-4 text-xl font-bold text-ink";
@@ -248,7 +248,7 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
 
   const similarBlock = sim.length > 0 && (
     <section id="similar" className={`scroll-mt-36 ${sold ? "mb-12" : "mt-20"}`} aria-label={tr("Похожие объекты", "Similar properties")}>
-      <SectionHead title={mark(tr("Похожие *объекты*", "Similar *properties*"))} action={t && q.city ? <Link href={listingPath({ city: p.city, deal: "sale", type: t.slug })} className="btn btn-ghost">{tr(`Все ${t.lower} в ${cityIn(p.city)}`, `All ${t.lower} in ${cityIn(p.city)}`, { fa: `همهٔ ملک‌ها از نوع ${t.lower} در ${cityIn(p.city)}` })}</Link> : undefined} />
+      <SectionHead title={mark(tr("Похожие *объекты*", "Similar *properties*"))} action={t && q.city ? <Link href={listingPath({ city: p.city, deal: "sale", type: t.slug })} className="btn btn-ghost">{tr(`Все ${t.lower} в ${cityIn(p.city)}`, `All ${t.lower} in ${cityIn(p.city)}`, { fa: `همهٔ املاک از نوع ${t.lower} در ${cityIn(p.city)}` })}</Link> : undefined} />
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{sim.map((s) => <li key={s.id}><PropertyCard p={s} /></li>)}</ul>
     </section>
   );
@@ -312,7 +312,7 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
             instalments={instalments}
             saving={compare ? p.saving : null}
             experts={experts}
-            waText={sold ? tr(`Здравствуйте! Ищу объект, похожий на проданный ID ${p.id}`, `Hello! I am looking for a property similar to the sold ID ${p.id}`, { fa: `سلام! دنبال ملکی شبیه ملک فروخته‌شدهٔ ID ${p.id} هستم` }) : waText}
+            waText={sold ? tr(`Здравствуйте! Ищу объект, похожий на проданный ID ${p.id}`, `Hello! I am looking for a property similar to the sold ID ${p.id}`, { fa: `سلام! به دنبال ملکی مشابه ملک فروخته‌شدهٔ ID ${p.id} هستم` }) : waText}
             context={askAbout}
           />
         </div>
@@ -375,7 +375,7 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
                         className="group flex h-full flex-col rounded-[20px] border border-line p-4 transition-colors hover:border-brand-500"
                       >
                         <span className="text-2xl font-bold tabular-nums text-brand-500">{l}</span>
-                        <span className="mt-1 text-[13px] text-slate-600">{/^0\+1|студ/i.test(l) ? tr("студия", "studio") : tr(`${l.split("+")[0]} спальн. и гостиная`, `${l.split("+")[0]} bed + living room`, { fa: `${l.split("+")[0]} خواب + پذیرایی` })}</span>
+                        <span className="mt-1 text-[13px] text-slate-600">{/^0\+1|студ/i.test(l) ? tr("студия", "studio") : tr(`${l.split("+")[0]} спальн. и гостиная`, `${l.split("+")[0]} bed + living room`, { fa: `${l.split("+")[0]} اتاق خواب + پذیرایی` })}</span>
                         <span className="mt-3 text-[13px] font-bold text-[#0f7f43] group-hover:underline">{tr("Планировка и цена в WhatsApp", "Layout and price on WhatsApp")}</span>
                       </a>
                     </li>

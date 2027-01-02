@@ -223,7 +223,7 @@ export async function objectPdf(o: PdfInput): Promise<Buffer> {
               <View style={{ width: 249.5 }}>
                 {buy.rows.map((r) => (
                   <View key={r.key} style={[s.row, { flexDirection: row() }]}>
-                    <T style={{ color: GREY }}>{tr(COST_NAMES[r.key].name[0], COST_NAMES[r.key].name[1])}{r.key === "deed" ? (rtl() ? "، 4%" : ", 4%") : ""}</T>
+                    <T style={{ color: GREY }}>{tr(COST_NAMES[r.key].name[0], COST_NAMES[r.key].name[1])}{r.key === "deed" ? (rtl() ? "، 4٪" : ", 4%") : ""}</T>
                     <T style={{ fontWeight: 700 }}>{euro(r.min, r.max)}</T>
                   </View>
                 ))}

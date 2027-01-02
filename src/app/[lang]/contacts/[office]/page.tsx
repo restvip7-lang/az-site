@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = tr(`Агентство недвижимости ${p.where}: офис AZPO Estate`, `Real estate agency ${p.where}: the AZPO Estate office`, { fa: `مشاور املاک فارسی‌زبان ${p.where} | دفتر AZPO Estate` });
   const description = tr(
     `Агентство недвижимости AZPO Estate ${p.where}: адрес офиса, часы работы, фото, сотрудники, дорога из аэропорта и объекты рядом. Компания работает с 2003 года.`,
-    `AZPO Estate, a real estate agency ${p.where}: office address, opening hours, photos, people, the way from the airport and property nearby. In business since 2003.`, { fa: `AZPO Estate، مشاور املاک ${p.where}: نشانی دفتر، ساعت کاری، عکس‌ها، کارکنان، مسیر از فرودگاه و ملک‌های نزدیک. از سال 2003.` },
+    `AZPO Estate, a real estate agency ${p.where}: office address, opening hours, photos, people, the way from the airport and property nearby. In business since 2003.`, { fa: `AZPO Estate، مشاور املاک ${p.where}: آدرس دفتر، ساعت کاری، عکس‌ها، کارکنان، مسیر از فرودگاه و املاک نزدیک. از سال 2003.` },
   );
   return withSeo({ title: { absolute: title }, description, alternates: alternates(url), openGraph: { title, description, url, images: [p.office.photo] } }, await seoFor(url));
 }
@@ -77,7 +77,7 @@ export default async function OfficeView({ params }: Props) {
   const services = servicesHere().filter((s) => s.slug !== "transfer");
 
   const ratings = RATINGS.filter((r) => r.city === o.city);
-  const hello = encodeURIComponent(tr(`Здравствуйте! Хочу приехать в офис ${p.where}.`, `Hello! I would like to visit your office ${p.where}.`, { fa: `سلام! می‌خواهم به دفتر شما ${p.where} بیایم.` }));
+  const hello = encodeURIComponent(tr(`Здравствуйте! Хочу приехать в офис ${p.where}.`, `Hello! I would like to visit your office ${p.where}.`, { fa: `سلام! می‌خواهم به دفتر شما ${p.where} مراجعه کنم.` }));
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6">
@@ -215,16 +215,16 @@ export default async function OfficeView({ params }: Props) {
       {picks.length > 0 && (
         <section aria-labelledby="near-h" className="pt-14 sm:pt-20">
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-            <h2 id="near-h" className={h2}>{near ? tr("Объекты рядом с офисом", "Property near the office") : tr(`Объекты ${p.where}`, `Property ${p.where}`, { fa: `ملک ${p.where}` })}</h2>
-            <Link href={listingPath({ city: o.id })} className={textLink}>{tr(`Весь каталог ${p.where}: ${objects(st.n)}`, `The whole catalogue ${p.where}: ${objects(st.n)}`, { fa: `کل کاتالوگ ${p.where}: ${objects(st.n)}` })}</Link>
+            <h2 id="near-h" className={h2}>{near ? tr("Объекты рядом с офисом", "Property near the office") : tr(`Объекты ${p.where}`, `Property ${p.where}`, { fa: `املاک ${p.where}` })}</h2>
+            <Link href={listingPath({ city: o.id })} className={textLink}>{tr(`Весь каталог ${p.where}: ${objects(st.n)}`, `The whole catalogue ${p.where}: ${objects(st.n)}`, { fa: `همهٔ املاک ${p.where}: ${objects(st.n)}` })}</Link>
           </div>
           <p className="mt-3 max-w-3xl text-pretty text-slate-600">
-            {near && p.nearText} {st.min && tr(`Цены ${p.where} начинаются от ${priceOf(st.min)}.`, `Prices ${p.where} start from ${priceOf(st.min)}.`, { fa: `قیمت ${p.where} از ${priceOf(st.min)} شروع می‌شود.` })}
+            {near && p.nearText} {st.min && tr(`Цены ${p.where} начинаются от ${priceOf(st.min)}.`, `Prices ${p.where} start from ${priceOf(st.min)}.`, { fa: `قیمت‌ها ${p.where} از ${priceOf(st.min)} شروع می‌شود.` })}
           </p>
           <ul className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-3">
             {picks.map((x) => <li key={x.id} className="w-[82%] shrink-0 snap-start sm:w-auto"><PropertyCard p={x} sizes={CAROUSEL} /></li>)}
           </ul>
-          <LinkBlock id="links-h" title={tr(`Что ищут ${p.where}`, `What people look for ${p.where}`, { fa: `پرجست‌وجوترین‌ها ${p.where}` })} items={links} />
+          <LinkBlock id="links-h" title={tr(`Что ищут ${p.where}`, `What people look for ${p.where}`, { fa: `پرجست‌وجوترین املاک ${p.where}` })} items={links} />
         </section>
       )}
 

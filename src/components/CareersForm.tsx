@@ -89,7 +89,7 @@ export default function CareersForm({ vacancy, vacancies = [] }: { vacancy?: num
   if (state.kind === "sent") {
     return (
       <div role="status" className="rounded-[24px] bg-sand p-6">
-        <p className="text-xl font-bold text-ink">{t(`Спасибо, ${f.name}! Отклик отправлен.`, `Thank you, ${f.name}! Your application has been sent.`, { fa: `${f.name}، متشکریم! درخواست شما فرستاده شد.` })}</p>
+        <p className="text-xl font-bold text-ink">{t(`Спасибо, ${f.name}! Отклик отправлен.`, `Thank you, ${f.name}! Your application has been sent.`, { fa: `${f.name}، متشکریم! درخواست شما ارسال شد.` })}</p>
         <p className="mt-2 text-pretty text-slate-600">{t(`Если опыт подойдёт, мы свяжемся с вами по номеру ${f.phone}${f.email ? " или по почте" : ""}.`, `If your experience fits, we will contact you at ${f.phone}${f.email ? " or by e-mail" : ""}.`, { fa: `اگر تجربهٔ شما مناسب باشد، با شمارهٔ \u200e${f.phone}${f.email ? " یا ایمیل" : ""} تماس می‌گیریم.` })}</p>
       </div>
     );

@@ -81,7 +81,7 @@ export default function AlertForm({ path, filters, place }: Search & { place: st
     return (
       <div role="status" className="rounded-[24px] bg-sand p-6">
         <p className="text-xl font-bold text-ink">{t("Проверьте почту", "Check your mailbox")}</p>
-        <p className="mt-2 text-pretty text-[15px] leading-relaxed text-ink/80">{t(`Мы отправили письмо на ${email}. Нажмите в нём «Подтвердить подписку», и новые объекты начнут приходить.`, `We have sent a letter to ${email}. Press “Confirm the subscription” in it, and new properties will start to arrive.`, { fa: `نامه‌ای به ${email} فرستادیم. در آن «تأیید اشتراک» را بزنید تا ملک‌های جدید برایتان بیاید.` })}</p>
+        <p className="mt-2 text-pretty text-[15px] leading-relaxed text-ink/80">{t(`Мы отправили письмо на ${email}. Нажмите в нём «Подтвердить подписку», и новые объекты начнут приходить.`, `We have sent a letter to ${email}. Press “Confirm the subscription” in it, and new properties will start to arrive.`, { fa: `ایمیلی به ${email} فرستادیم. برای دریافت املاک جدید، در آن روی «تأیید اشتراک» بزنید.` })}</p>
         <p className="mt-2 text-sm text-slate-600">{t("Письма нет? Загляните в папку «Спам».", "No letter? Look in the spam folder.")}</p>
       </div>
     );
@@ -93,7 +93,7 @@ export default function AlertForm({ path, filters, place }: Search & { place: st
         <p className="text-xl font-bold text-ink">{on ? t("Готово, вы подписаны", "Done, you are subscribed") : t("Остался один шаг", "One step left")}</p>
         <p className="mt-2 text-pretty text-[15px] leading-relaxed text-ink/80">
           {on ? t("Новые объекты придут в Telegram. Отписаться можно там же, кнопкой под сообщением.", "New properties will arrive on Telegram. You can unsubscribe there, with the button under a message.")
-            : t(`Откройте бота @${state.bot} и нажмите в нём «Старт». После этого подписка заработает.`, `Open the bot @${state.bot} and press “Start” in it. The subscription will work after that.`, { fa: `ربات @${state.bot} را باز کنید و «Start» را بزنید. پس از آن اشتراک فعال می‌شود.` })}
+            : t(`Откройте бота @${state.bot} и нажмите в нём «Старт». После этого подписка заработает.`, `Open the bot @${state.bot} and press “Start” in it. The subscription will work after that.`, { fa: `ربات @${state.bot} را باز کنید و «Start» را بزنید. پس از آن اشتراک شما فعال می‌شود.` })}
         </p>
         {!on && (
           <>
@@ -110,7 +110,7 @@ export default function AlertForm({ path, filters, place }: Search & { place: st
       <div className="min-h-[76px] rounded-[20px] bg-sand px-5 py-4" aria-live="polite">
         <p className="text-[13px] text-slate-600">{t("Ваш запрос", "Your search")}</p>
         <p className="mt-0.5 text-pretty font-bold leading-snug text-ink">{now?.say ?? "…"}</p>
-        {now && <p className="mt-0.5 text-[13px] text-slate-600">{now.total ? t(`Сейчас подходит: ${now.total}`, `Matching now: ${now.total}`, { fa: `اکنون مناسب شما: ${now.total}` }) : t("Сейчас таких объектов нет: напишем, как только появится.", "None at the moment: we will write as soon as one appears.")}</p>}
+        {now && <p className="mt-0.5 text-[13px] text-slate-600">{now.total ? t(`Сейчас подходит: ${now.total}`, `Matching now: ${now.total}`, { fa: `املاک مناسب شما هم‌اکنون: ${now.total}` }) : t("Сейчас таких объектов нет: напишем, как только появится.", "None at the moment: we will write as soon as one appears.")}</p>}
       </div>
       {telegram && (
         <fieldset>

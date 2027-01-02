@@ -12,7 +12,7 @@ const TEXT: Record<Lang, Record<PhoneProblem | "ok", string>> = {
   ru: { code: "Начните с кода страны, например +7", short: "Не хватает цифр в номере", wrong: "Проверьте код страны и цифры номера", ok: "Номер введён верно" },
   en: { code: "Start with the country code, for example +44", short: "The number is missing some digits", wrong: "Check the country code and the digits", ok: "The number is correct" },
   tr: { code: "Ülke koduyla başlayın, örneğin +90", short: "Numarada eksik rakam var", wrong: "Ülke kodunu ve rakamları kontrol edin", ok: "Numara doğru" },
-  fa: { code: "شماره را با کد کشور شروع کنید، مثلاً ‎+98", short: "چند رقم از شماره کم است", wrong: "کد کشور و رقم‌های شماره را بررسی کنید", ok: "شماره درست است" },
+  fa: { code: "شماره را با کد کشور وارد کنید، مثلاً ‎+98", short: "چند رقم از شماره کم است", wrong: "کد کشور و رقم‌های شماره را بررسی کنید", ok: "شماره درست است" },
 };
 
 /** Ten digits from 9 after "+": most likely a Russian number without its code. */

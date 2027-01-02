@@ -140,7 +140,7 @@ export default function CostCalc({ perEur, rateNote }: { perEur: PerEur; rateNot
           <div aria-live="polite">
             <p className="text-sm text-white/75">{t("Расходы сверх цены", "Costs on top of the price")}</p>
             <p className="mt-1 text-[1.9rem] font-bold leading-tight tracking-tight tabular-nums sm:text-[2.6rem]">{eur ? money(min, max) : "0"}</p>
-            <p className="mt-1 text-[15px] text-white/80">{eur ? t(`Это ${pct(min)}–${pct(max)}% от цены. Всего с квартирой ${money(eur + min, eur + max)}.`, `That is ${pct(min)}–${pct(max)}% of the price. With the flat it comes to ${money(eur + min, eur + max)}.`, { fa: `یعنی ${pct(min)} تا ${pct(max)} درصد قیمت. همراه با خود آپارتمان ${money(eur + min, eur + max)} می‌شود.` }) : t("Введите цену квартиры.", "Enter the price of the flat.")}</p>
+            <p className="mt-1 text-[15px] text-white/80">{eur ? t(`Это ${pct(min)}–${pct(max)}% от цены. Всего с квартирой ${money(eur + min, eur + max)}.`, `That is ${pct(min)}–${pct(max)}% of the price. With the flat it comes to ${money(eur + min, eur + max)}.`, { fa: `معادل ${pct(min)} تا ${pct(max)} درصد قیمت ملک. مجموع با قیمت آپارتمان: ${money(eur + min, eur + max)}.` }) : t("Введите цену квартиры.", "Enter the price of the flat.")}</p>
           </div>
           <dl className="mt-5 divide-y divide-white/12 border-y border-white/12">
             {rows.map((r) => (

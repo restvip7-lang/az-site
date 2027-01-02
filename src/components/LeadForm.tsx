@@ -71,8 +71,8 @@ export default function LeadForm({ form, context, dark = false, messengers = CON
   if (state.kind === "sent") {
     return (
       <div role="status" className="space-y-3">
-        <p className={`text-xl font-bold ${dark ? "text-white" : "text-ink"}`}>{t(`Спасибо, ${name}! Заявка отправлена.`, `Thank you, ${name}! Your request has been sent.`, { fa: `${name}، متشکریم! درخواست شما فرستاده شد.` })}</p>
-        <p className={`text-sm ${muted}`}>{t(`Менеджер AZPO свяжется с вами по номеру ${phone} в рабочее время. Если удобнее, напишите нам сразу:`, `An AZPO manager will call you at ${phone} during office hours. Or message us right away:`, { fa: `کارشناس AZPO در ساعت کاری با شمارهٔ ‎${phone} تماس می‌گیرد. یا همین حالا به ما پیام بدهید:` })}</p>
+        <p className={`text-xl font-bold ${dark ? "text-white" : "text-ink"}`}>{t(`Спасибо, ${name}! Заявка отправлена.`, `Thank you, ${name}! Your request has been sent.`, { fa: `${name}، متشکریم! درخواست شما ارسال شد.` })}</p>
+        <p className={`text-sm ${muted}`}>{t(`Менеджер AZPO свяжется с вами по номеру ${phone} в рабочее время. Если удобнее, напишите нам сразу:`, `An AZPO manager will call you at ${phone} during office hours. Or message us right away:`, { fa: `کارشناس AZPO در ساعت کاری با شمارهٔ ‎${phone} تماس می‌گیرد. یا همین حالا به ما پیام دهید:` })}</p>
         <a href={waHref} target="_blank" rel="noopener" className={`btn w-full ${dark ? "btn-sky" : "btn-primary"}`}>{t("Написать в WhatsApp", "Message on WhatsApp")}</a>
       </div>
     );

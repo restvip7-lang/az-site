@@ -168,7 +168,7 @@ export default async function Member({ params }: Props) {
             </div>
             <div>
               <h2 id="write-h" className="text-balance text-2xl font-bold tracking-tight sm:text-4xl">{tr("Написать руководителю", "Write to the owner")}</h2>
-              <p className="mt-3 max-w-lg text-pretty text-white/80">{tr(`Вопрос, предложение или замечание по работе компании? Пишите ${l.name.split(" ")[0]}у напрямую или оставьте сообщение в форме.`, `A question, a proposal or a comment about the company's work? Write to ${l.name.split(" ")[0]} directly or leave a message in the form.`, { fa: `پرسش، پیشنهاد یا نظری دربارهٔ کار شرکت دارید؟ مستقیم به ${l.name.split(" ")[0]} بنویسید یا در فرم پیام بگذارید.` })}</p>
+              <p className="mt-3 max-w-lg text-pretty text-white/80">{tr(`Вопрос, предложение или замечание по работе компании? Пишите ${l.name.split(" ")[0]}у напрямую или оставьте сообщение в форме.`, `A question, a proposal or a comment about the company's work? Write to ${l.name.split(" ")[0]} directly or leave a message in the form.`, { fa: `پرسش، پیشنهاد یا نظری دربارهٔ کار شرکت دارید؟ مستقیماً به ${l.name.split(" ")[0]} پیام دهید یا پیام خود را در فرم بنویسید.` })}</p>
               <ul className="mt-6 flex flex-wrap gap-3">
                 {direct.map((c) => (
                   <li key={c.icon}>

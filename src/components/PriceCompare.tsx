@@ -35,7 +35,7 @@ export default function PriceCompare({ p, d, floor, sea, full }: { p: Property; 
         <p className="flex items-center gap-1.5 text-sm font-bold text-white/85"><Star />{tr("Эксклюзив AZPO", "AZPO exclusive")}</p>
         <h2 id="compare-h" className="mt-2 text-balance text-2xl font-bold tracking-tight sm:text-[28px]">
           {full
-            ? <>{tr("Минимум на ", "At least ")}<Price value={p.saving!} currency={p.currency} />{tr(` дешевле похожих ${layout} в ${d.complex ?? "этом районе"}`, ` below similar ${layout} homes in ${d.complex ?? "this area"}`, { fa: ` ارزان‌تر از ملک‌های ${layout} مشابه در ${d.complex ?? "این محله"}` })}</>
+            ? <>{tr("Минимум на ", "At least ")}<Price value={p.saving!} currency={p.currency} />{tr(` дешевле похожих ${layout} в ${d.complex ?? "этом районе"}`, ` below similar ${layout} homes in ${d.complex ?? "this area"}`, { fa: ` ارزان‌تر از املاک مشابه ${layout} در ${d.complex ?? "این محله"}` })}</>
             : tr("Этот объект есть только у нас", "Only we have this property")}
         </h2>
         <ul className="mt-4 grid gap-2 text-[14px] leading-snug text-white/85 sm:grid-cols-3 sm:gap-5">
@@ -50,7 +50,7 @@ export default function PriceCompare({ p, d, floor, sea, full }: { p: Property; 
         <div className="p-6 sm:p-8">
           <table className="block w-full border-collapse text-start sm:table">
             <caption className="mb-3 block sm:table-caption text-start text-[15px] text-slate-600">
-              {tr(`Квартиры ${layout} в комплексе ${d.complex}: наша и ${n} ${plural(n, ["объявление", "объявления", "объявлений"])} с открытого рынка`, `${layout} apartments in ${d.complex}: ours and ${n} listings from the open market`, { fa: `آپارتمان‌های ${layout} در ${d.complex}: ملک ما و ${n} آگهی از بازار آزاد` })}
+              {tr(`Квартиры ${layout} в комплексе ${d.complex}: наша и ${n} ${plural(n, ["объявление", "объявления", "объявлений"])} с открытого рынка`, `${layout} apartments in ${d.complex}: ours and ${n} listings from the open market`, { fa: `آپارتمان‌های ${layout} در ${d.complex}: ملک ما و ${n} آگهی عمومی` })}
             </caption>
             <thead className="sr-only"><tr><th>{tr("Объявление", "Listing")}</th><th>{tr("Цена", "Price")}</th></tr></thead>
             <tbody className="block sm:table-row-group">
@@ -78,7 +78,7 @@ export default function PriceCompare({ p, d, floor, sea, full }: { p: Property; 
             </div>
           )}
           <p className="mt-4 text-pretty text-[13px] leading-snug text-slate-600">
-            {tr(`Цены из открытых объявлений, проверено ${date}. Это цены предложения, а не сделок; цены в лирах пересчитаны по курсу. Ссылки на источники эксперт покажет по запросу.`, `Prices from public listings, checked on ${date}. These are asking prices, not deal prices; lira prices are converted at the current rate. An expert will show the sources on request.`, { fa: `قیمت‌ها از آگهی‌های عمومی است و در ${date} بررسی شده. این قیمت پیشنهادی است، نه قیمت معامله؛ قیمت‌های لیری با نرخ روز تبدیل شده‌اند. کارشناس در صورت درخواست منابع را نشان می‌دهد.` })}
+            {tr(`Цены из открытых объявлений, проверено ${date}. Это цены предложения, а не сделок; цены в лирах пересчитаны по курсу. Ссылки на источники эксперт покажет по запросу.`, `Prices from public listings, checked on ${date}. These are asking prices, not deal prices; lira prices are converted at the current rate. An expert will show the sources on request.`, { fa: `قیمت‌ها از آگهی‌های عمومی گرفته و در تاریخ ${date} بررسی شده‌اند. این قیمت‌ها پیشنهادی هستند، نه قیمت معامله؛ قیمت‌های لیری با نرخ روز تبدیل شده‌اند. کارشناس در صورت درخواست، منابع را نشان می‌دهد.` })}
           </p>
         </div>
       )}

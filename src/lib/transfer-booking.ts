@@ -116,7 +116,7 @@ export function confirmText(name: string, b: Booking, lang: Lang): string {
   const lines = tripLines(b, lang);
   if (!bookingPrice(b)) lines.push(t("Цена: ", "Price: "));
   return [
-    t(`Здравствуйте, ${name}! Это AZPO Transfer. Ваша бронь подтверждена.`, `Hello, ${name}! This is AZPO Transfer. Your booking is confirmed.`, { fa: `سلام ${name}! اینجا AZPO Transfer است. رزرو شما تأیید شد.` }),
+    t(`Здравствуйте, ${name}! Это AZPO Transfer. Ваша бронь подтверждена.`, `Hello, ${name}! This is AZPO Transfer. Your booking is confirmed.`, { fa: `سلام ${name}! از AZPO Transfer پیام می‌دهیم. رزرو شما تأیید شد.` }),
     "", ...lines, "",
     t("Водитель, номер машины и телефон: ", "Driver, car number and phone: "),
   ].join("\n");

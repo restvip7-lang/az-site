@@ -87,7 +87,7 @@ export function newsMessage(items: Property[], what: string, all: string, manage
   ].join("\n"));
   return {
     html: [`<b>${newCount(n)}</b>\n${esc(what)}`, ...list].join("\n\n"),
-    buttons: [[n > MAX ? tr(`Ещё ${n - MAX} и все подходящие`, `${n - MAX} more and all that match`, { fa: `${n - MAX} ملک دیگر و همهٔ موارد مناسب` }) : tr("Все объекты по запросу", "All properties for this search"), all], [tr("Отписаться или изменить", "Unsubscribe or change"), manage]],
+    buttons: [[n > MAX ? tr(`Ещё ${n - MAX} и все подходящие`, `${n - MAX} more and all that match`, { fa: `${n - MAX} ملک دیگر و همهٔ املاک مناسب` }) : tr("Все объекты по запросу", "All properties for this search"), all], [tr("Отписаться или изменить", "Unsubscribe or change"), manage]],
     preview: absUrl(cardPath(items[0])),
   };
 }
@@ -95,7 +95,7 @@ export function newsMessage(items: Property[], what: string, all: string, manage
 /** The bot's answer to «Старт» from the site. */
 export const startedMessage = (what: string, total: number, all: string, manage: string): BotMessage => ({
   html: `<b>${tr("Готово, вы подписаны", "Done, you are subscribed")}</b>\n${esc(what)}\n\n${tr("Когда появится новый объект, пришлю его сюда. Не чаще одного сообщения в день.", "When a new property appears, I will send it here. One message a day at most.")}`,
-  buttons: [...(total ? [[tr(`Смотреть сейчас: ${total}`, `See them now: ${total}`, { fa: `همین حالا ببینید: ${total}` }), all] as [string, string]] : []), [tr("Мои подписки", "My subscriptions"), manage]],
+  buttons: [...(total ? [[tr(`Смотреть сейчас: ${total}`, `See them now: ${total}`, { fa: `مشاهدهٔ املاک مناسب: ${total}` }), all] as [string, string]] : []), [tr("Мои подписки", "My subscriptions"), manage]],
 });
 
 /** The bot's answer to anything else. */
