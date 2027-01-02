@@ -3,7 +3,7 @@
 // the cards), the action bar, and the side-by-side comparison of 2–4 objects.
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { CONTACTS } from "@/lib/contacts";
+import { lineOf } from "@/lib/contacts";
 import { getFavs, setFavs, toggleFav, useFavs } from "@/lib/favs";
 import { routes } from "@/lib/routes";
 import { useLang, useTr } from "@/lib/use-lang";
@@ -38,7 +38,8 @@ export function FavEmptyGate({ wait, children }: { wait: boolean; children: Reac
 
 export function FavActions({ items, shared }: { items: { id: number; name: string; href: string }[]; shared: boolean }) {
   const router = useRouter();
-  const R = routes(useLang());
+  const lang = useLang();
+  const R = routes(lang);
   const t = useTr();
   const [msg, setMsg] = useState("");
   const flash = (m: string) => {
@@ -49,7 +50,7 @@ export function FavActions({ items, shared }: { items: { id: number; name: strin
   const send = () => {
     const lines = items.map((i) => `• ID ${i.id} — ${i.name} — ${location.origin}${i.href}`).join("\n");
     const text = `${t("Здравствуйте! Хочу обсудить подборку объектов:", "Hello! I'd like to discuss this selection of properties:")}\n${lines}`;
-    window.open(`${CONTACTS.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    window.open(`${lineOf(lang).whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
   };
   const copy = async () => {
     try {

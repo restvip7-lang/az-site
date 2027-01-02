@@ -7,7 +7,7 @@ import { roomsLabel } from "@/lib/paths";
 import { comma, trIn, type More } from "@/lib/lang";
 import FavButton from "./FavButton";
 import { FactIcon, MessengerIcon } from "./icons";
-import { CONTACTS } from "@/lib/contacts";
+import { CONTACTS, lineOf } from "@/lib/contacts";
 import { badgesOf } from "@/lib/badges";
 import Badge from "./Badge";
 
@@ -33,7 +33,7 @@ export default function PropertyCard({ p, priority = false, list = false, sizes 
   const baths = p.bathrooms ? (p.bathroomsMax && p.bathroomsMax > p.bathrooms ? `${p.bathrooms}–${p.bathroomsMax}` : String(p.bathrooms)) : "–";
   const rooms = roomsLabel(p, lang) || "–";
   const place = `${p.districtSlug ? `${districtName(p.districtSlug, p.district, lang)}${comma(lang)}` : ""}${cityName(p.city, lang)}`;
-  const wa = `${CONTACTS.whatsapp}?text=${encodeURIComponent(t(`Здравствуйте! Интересует объект ID ${p.id}`, `Hello! I am interested in property ID ${p.id}`, { fa: `سلام! ملک با کد ID ${p.id} برایم جالب است` }))}`;
+  const wa = `${lineOf(lang).whatsapp}?text=${encodeURIComponent(t(`Здравствуйте! Интересует объект ID ${p.id}`, `Hello! I am interested in property ID ${p.id}`, { fa: `سلام! ملک با کد ID ${p.id} برایم جالب است` }))}`;
   const tile = "rounded-[12px] bg-sand px-1.5 py-2 text-center text-[11px] leading-tight text-slate-600";
   return (
     <article className="reveal group relative h-full">

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { CONTACTS, OFFICE_HOURS } from "@/lib/contacts";
+import { OFFICE_HOURS, lineOf } from "@/lib/contacts";
 import { routes } from "@/lib/routes";
 import { comma, trIn, type More } from "@/lib/lang";
 import { ALANYA, AYT, GZP, MAX_PAX, PLACES, VIA, askText, bookingPrice, routePrice, tripLines, writeBooking, type Booking, type Via } from "@/lib/transfer-booking";
@@ -140,7 +140,7 @@ export default function TransferForm() {
           {t("Поездка скоро? Напишите нам сразу.", "Travelling soon? Message us right away.")}
         </p>
         <div className="mt-4 flex flex-wrap gap-2.5">
-          <a href={`${CONTACTS.whatsapp}?text=${encodeURIComponent(askText(b, lang))}`} target="_blank" rel="noopener" className="btn bg-[#25d366] text-ink hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />{t("Написать в WhatsApp", "Message on WhatsApp")}</a>
+          <a href={`${lineOf(lang).whatsapp}?text=${encodeURIComponent(askText(b, lang))}`} target="_blank" rel="noopener" className="btn bg-[#25d366] text-ink hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />{t("Написать в WhatsApp", "Message on WhatsApp")}</a>
           <button type="button" className="btn text-brand-500 ring-1 ring-brand-500/25 hover:bg-brand-500 hover:text-white" onClick={() => { setF((v) => ({ ...v, date: "", time: "", flight: "", back: false, backDate: "", backTime: "" })); setState({ kind: "idle" }); }}>{t("Ещё одна бронь", "Another booking")}</button>
         </div>
       </div>
@@ -256,10 +256,10 @@ export default function TransferForm() {
         <span>{t("Согласен на обработку персональных данных в соответствии с ", "I agree to the processing of my personal data under the ")}<Link href={routes(lang).privacy} className="font-bold text-brand-500 underline underline-offset-2">{t("политикой конфиденциальности", "privacy policy")}</Link></span>
       </label>
       {soon && (
-        <p className="rounded-[18px] bg-sand p-4 text-pretty text-[15px] leading-snug text-ink">{t("До поездки меньше суток. После брони позвоните или напишите нам, чтобы менеджер точно успел: ", "The trip is in less than a day. After booking, call or message us so that the manager is sure to be in time: ")}<a href={CONTACTS.phoneHref} className="whitespace-nowrap font-bold tabular-nums text-brand-500"><span dir="ltr">{CONTACTS.phone}</span></a></p>
+        <p className="rounded-[18px] bg-sand p-4 text-pretty text-[15px] leading-snug text-ink">{t("До поездки меньше суток. После брони позвоните или напишите нам, чтобы менеджер точно успел: ", "The trip is in less than a day. After booking, call or message us so that the manager is sure to be in time: ")}<a href={lineOf(lang).phoneHref} className="whitespace-nowrap font-bold tabular-nums text-brand-500"><span dir="ltr">{lineOf(lang).phone}</span></a></p>
       )}
       {state.kind === "error" && (
-        <p role="alert" className="text-sm text-alert">{state.text} <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="font-bold underline">{t("Напишите в WhatsApp", "Message us on WhatsApp")}</a></p>
+        <p role="alert" className="text-sm text-alert">{state.text} <a href={lineOf(lang).whatsapp} target="_blank" rel="noopener" className="font-bold underline">{t("Напишите в WhatsApp", "Message us on WhatsApp")}</a></p>
       )}
       <div className="flex flex-wrap items-center gap-3 rounded-[24px] bg-brand-700 p-4 text-white sm:p-5">
         <p aria-live="polite" className="min-w-[7rem] flex-1">

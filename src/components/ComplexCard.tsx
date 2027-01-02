@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { PropertyCard as Card } from "@/lib/api";
-import { CONTACTS } from "@/lib/contacts";
+import { CONTACTS, lineOf } from "@/lib/contacts";
 import Price from "./Price";
 import { cityName, districtName } from "@/lib/geo";
 import { comma, trIn, type More } from "@/lib/lang";
@@ -28,7 +28,7 @@ export default function ComplexCard({ p, priority = false }: { p: Card; priority
   const t = (ru: string, en: string, more?: More) => trIn(lang, ru, en, more);
   const place = `${p.districtSlug ? `${districtName(p.districtSlug, p.district, lang)}${comma(lang)}` : ""}${cityName(p.city, lang)}`;
   const area = p.area ? (p.areaMax && p.areaMax > p.area ? t(`от ${p.area} до ${p.areaMax} м²`, `${p.area}–${p.areaMax} m²`, { fa: `${p.area} تا ${p.areaMax} متر مربع` }) : `${p.area} ${t("м²", "m²")}`) : null;
-  const wa = `${CONTACTS.whatsapp}?text=${encodeURIComponent(t(`Здравствуйте! Пришлите планировки и цены в комплексе ID ${p.id}`, `Hello! Please send the layouts and prices for complex ID ${p.id}`, { fa: `سلام! لطفاً نقشه‌ها و قیمت‌های مجتمع ID ${p.id} را بفرستید` }))}`;
+  const wa = `${lineOf(lang).whatsapp}?text=${encodeURIComponent(t(`Здравствуйте! Пришлите планировки и цены в комплексе ID ${p.id}`, `Hello! Please send the layouts and prices for complex ID ${p.id}`, { fa: `سلام! لطفاً نقشه‌ها و قیمت‌های مجتمع ID ${p.id} را بفرستید` }))}`;
   const rooms = layouts(p, t);
   return (
     <article className="reveal group relative">

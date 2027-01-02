@@ -1,5 +1,5 @@
 // Letters of the subscription to new objects. Tables and inline styles: mail programs know little else.
-import { CONTACTS } from "./contacts";
+import { CONTACTS, lineOf } from "./contacts";
 import type { Property } from "./api";
 import { formatPrice, num, plural } from "./format";
 import { cityName, districtName } from "./geo";
@@ -25,7 +25,7 @@ function page(preview: string, body: string, foot: string) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;font-family:Arial,Helvetica,sans-serif;color:${INK}">
 <tr><td style="padding:0 8px 18px"><a href="${esc(utm(`/${curLang()}/`))}"><img src="${absUrl("/ru/").replace(/\/ru\/$/, "")}/img/mail-logo.png" width="118" height="30" alt="AZPO Estate" style="display:block;border:0"></a></td></tr>
 <tr><td style="background:#ffffff;border-radius:24px;padding:28px 24px;font-size:16px;line-height:1.5">${body}</td></tr>
-<tr><td style="padding:20px 8px;font-size:13px;line-height:1.6;color:${GREY}">${foot}<br><br>AZPO Estate, ${tr("Алания и Анталия", "Alanya and Antalya")}<br><a href="${CONTACTS.phoneHref}" style="color:${GREY}">${CONTACTS.phone}</a> &middot; <a href="${CONTACTS.whatsapp}" style="color:${GREY}">WhatsApp</a> &middot; <a href="mailto:${CONTACTS.email}" style="color:${GREY}">${CONTACTS.email}</a></td></tr>
+<tr><td style="padding:20px 8px;font-size:13px;line-height:1.6;color:${GREY}">${foot}<br><br>AZPO Estate, ${tr("Алания и Анталия", "Alanya and Antalya")}<br><a href="${lineOf(curLang()).phoneHref}" style="color:${GREY}">${lineOf(curLang()).phone}</a> &middot; <a href="${lineOf(curLang()).whatsapp}" style="color:${GREY}">WhatsApp</a> &middot; <a href="mailto:${CONTACTS.email}" style="color:${GREY}">${CONTACTS.email}</a></td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -101,7 +101,7 @@ export const startedMessage = (what: string, total: number, all: string, manage:
 /** The bot's answer to anything else. */
 export const helpMessage = (subscribed: string | null): BotMessage => ({
   html: tr("Здесь приходят новые объекты по вашей подписке на сайте AZPO Estate. На вопросы отвечает специалист: напишите ему в WhatsApp или Telegram.\n\nОтписаться от всего: /stop", "New properties for your subscription on the AZPO Estate site arrive here. A specialist answers questions: write on WhatsApp or Telegram.\n\nTo unsubscribe from everything: /stop"),
-  buttons: [subscribed ? [tr("Мои подписки", "My subscriptions"), subscribed] : [tr("Выбрать, что искать", "Choose what to look for"), utm(R.alerts, "telegram")], [tr("Написать специалисту", "Write to a specialist"), CONTACTS.whatsapp]],
+  buttons: [subscribed ? [tr("Мои подписки", "My subscriptions"), subscribed] : [tr("Выбрать, что искать", "Choose what to look for"), utm(R.alerts, "telegram")], [tr("Написать специалисту", "Write to a specialist"), lineOf(curLang()).whatsapp]],
 });
 export const stoppedMessage = (): BotMessage => ({
   html: tr("Вы отписаны, сообщений больше не будет. Подписаться снова можно на сайте.", "You are unsubscribed, there will be no more messages. You can subscribe again on the site."),

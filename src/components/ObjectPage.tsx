@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Property } from "@/lib/api";
 import { CONTACTS, nearLabel, toCard, type Near } from "@/lib/api";
+import { lineOf } from "@/lib/contacts";
 import type { MapPoint } from "@/lib/map-point";
 import {
   INDEX_MIN, TYPED_FEATURES, TYPES, crumbs, listingPath, select, type GeoIndex, type Query,
@@ -369,7 +370,7 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
                   {layouts.map((l) => (
                     <li key={l}>
                       <a
-                        href={`${CONTACTS.whatsapp}?text=${encodeURIComponent(tr(`Здравствуйте! Пришлите планировку ${l} и цены в комплексе ID ${p.id}`, `Hello! Please send the ${l} layout and prices for complex ID ${p.id}`, { fa: `سلام! لطفاً پلان ${l} و قیمت‌های مجتمع ID ${p.id} را بفرستید` }))}`}
+                        href={`${lineOf(curLang()).whatsapp}?text=${encodeURIComponent(tr(`Здравствуйте! Пришлите планировку ${l} и цены в комплексе ID ${p.id}`, `Hello! Please send the ${l} layout and prices for complex ID ${p.id}`, { fa: `سلام! لطفاً پلان ${l} و قیمت‌های مجتمع ID ${p.id} را بفرستید` }))}`}
                         target="_blank"
                         rel="noopener"
                         className="group flex h-full flex-col rounded-[20px] border border-line p-4 transition-colors hover:border-brand-500"
@@ -455,9 +456,9 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
             <span className="block text-xs text-slate-500">ID {p.id} · {tr("записаться на просмотр", "book a viewing")}</span>
           </AskButton>
           <JivoChatButton label={tr("Онлайн-чат", "Live chat")} className="h-11 w-11 items-center justify-center rounded-full bg-sand text-brand-500"><ChatIcon /></JivoChatButton>
-          <a href={`${CONTACTS.whatsapp}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener" aria-label="WhatsApp" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white"><MessengerIcon name="whatsapp" /></a>
+          <a href={`${lineOf(curLang()).whatsapp}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener" aria-label="WhatsApp" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white"><MessengerIcon name="whatsapp" /></a>
           <a href={CONTACTS.telegram} target="_blank" rel="noopener" aria-label="Telegram" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#2AABEE] text-white"><MessengerIcon name="telegram" /></a>
-          <a href={CONTACTS.phoneHref} aria-label={tr("Позвонить", "Call")} className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-500 text-white"><MessengerIcon name="phone" size={19} /></a>
+          <a href={lineOf(curLang()).phoneHref} aria-label={tr("Позвонить", "Call")} className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-500 text-white"><MessengerIcon name="phone" size={19} /></a>
         </nav>
       )}
     </div>

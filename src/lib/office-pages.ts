@@ -1,6 +1,6 @@
 // What the pages of the two offices say (/contacts/alanya/, /contacts/antalya/).
 // Distances and driving times: Google Maps, 28.12.2026, without traffic jams.
-import { CONTACTS, OFFICE_HOURS } from "./contacts";
+import { CONTACTS, FA_LINE, OFFICE_HOURS } from "./contacts";
 import { OFFICE_GEO } from "./site";
 import { comma, curLang, isEn, tr } from "./lang";
 import type { Office } from "./offices";
@@ -99,7 +99,7 @@ export function officeFaq(p: OfficePage): { q: string; a: string }[] {
       q: tr("Когда можно прийти в офис?", "When can I visit the office?"),
       a: tr("С понедельника по пятницу с 9:00 до 18:00, в субботу с 9:00 до 15:00, воскресенье выходной. Лучше написать заранее, чтобы эксперт был в офисе, а не на показе.", "Monday to Friday from 9:00 to 18:00, Saturday from 9:00 to 15:00, closed on Sunday. It is better to write in advance, so that an expert is in the office and not at a viewing."),
     },
-    { q: tr("На каких языках говорят в офисе?", "What languages do you speak?"), a: tr("На русском, английском и турецком.", "Russian, English and Turkish.", { fa: "روسی، انگلیسی و ترکی. برای گفت‌وگو به فارسی، در چت وب‌سایت یا واتساپ پیام دهید: همکار فارسی‌زبان ما پاسخ می‌دهد." }) },
+    { q: tr("На каких языках говорят в офисе?", "What languages do you speak?"), a: tr("На русском, английском и турецком.", "Russian, English and Turkish.", { fa: `فارسی، روسی، انگلیسی و ترکی. برای گفت‌وگو به فارسی تماس بگیرید یا در واتساپ پیام دهید: ${FA_LINE.name}، کارشناس فارسی‌زبان ما، پاسخ می‌دهد.` }) },
     {
       q: tr("Есть ли у агентства лицензия?", "Is the agency licensed?"),
       a: tr("Да. У AZPO Estate лицензия на торговлю недвижимостью № 0703734 (Taşınmaz Ticareti Yetki Belgesi) Министерства торговли Турции. Компания работает с 2003 года.", "Yes. AZPO Estate holds real estate trade licence no. 0703734 (Taşınmaz Ticareti Yetki Belgesi) of the Turkish Ministry of Trade. The company has worked since 2003."),

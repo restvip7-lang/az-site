@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { seoFor, withSeo } from "@/lib/admin/seo";
 import { getAllProperties, toCard } from "@/lib/api";
 import { priceOf } from "@/lib/catalog";
-import { CONTACTS } from "@/lib/contacts";
+import { CONTACTS, lineOf } from "@/lib/contacts";
 import { formatPrice, num, objects } from "@/lib/format";
 import { AREAS, areaData, areaGuide, areaHub, areaIn, areaLive, areaName, areasChecked, eur, priceQuestion, type AreaData, type AreaLive, type AreaSlug } from "@/lib/areas";
 import { AREAS_CHECKED } from "@/lib/areas/data";
@@ -267,7 +267,7 @@ export default async function AreaGuidePage({ slug }: { slug: AreaSlug }) {
               <p className="text-lg font-bold leading-snug">{tr(`Покажем квартиры ${areaIn(a)}`, `We will show you homes ${areaIn(a)}`, { fa: `آپارتمان‌های ${areaIn(a)} را به شما نشان می‌دهیم` })}</p>
               <p className="mt-2 text-pretty text-[15px] leading-relaxed text-white/80">{tr("Напишите бюджет и что для вас важно. Специалист AZPO пришлёт подборку и ответит на вопросы о районе.", "Tell us your budget and what matters to you. An AZPO specialist will send a selection and answer questions about the area.")}</p>
               <div className="mt-4 grid gap-2">
-                <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="btn justify-start bg-[#25d366] text-white hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />WhatsApp</a>
+                <a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" className="btn justify-start bg-[#25d366] text-white hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />WhatsApp</a>
                 <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="btn justify-start bg-[#2aabee] text-white hover:brightness-105"><MessengerIcon name="telegram" size={18} />Telegram</a>
               </div>
             </div>

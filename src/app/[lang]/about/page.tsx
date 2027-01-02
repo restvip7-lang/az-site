@@ -4,10 +4,10 @@ import Link from "next/link";
 import Image from "next/image";
 import BranchTabs from "@/components/BranchTabs";
 import { SectionHead, mark } from "@/components/ui";
-import { CONTACTS } from "@/lib/contacts";
+import { CONTACTS, lineOf } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
-import { setLang, tr } from "@/lib/lang";
+import { curLang, setLang, tr } from "@/lib/lang";
 import { getTeam } from "@/lib/team";
 import MemberContacts from "@/components/MemberContacts";
 
@@ -185,7 +185,7 @@ export default async function About({ params }: Props) {
                     </div>
                     <div>
                       <dt className="eyebrow text-brand-500/90">{tr("Телефон", "Phone")}</dt>
-                      <dd className="mt-1"><a href="tel:+905455550555" className="font-bold tabular-nums text-brand-500">+90 545 555 0 555</a></dd>
+                      <dd className="mt-1"><a href={lineOf(curLang()).phoneHref} dir="ltr" className="font-bold tabular-nums text-brand-500">{lineOf(curLang()).phone}</a></dd>
                     </div>
                   </dl>
                   <a href={b.map} target="_blank" rel="noopener" className="btn btn-primary mt-6">{tr("Открыть на карте", "Open the map")}</a>

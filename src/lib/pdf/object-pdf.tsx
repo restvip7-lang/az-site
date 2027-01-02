@@ -5,7 +5,7 @@ import QRCode from "qrcode";
 import type { PropsWithChildren } from "react";
 import type { Property, Near } from "@/lib/api";
 import { nearLabel } from "@/lib/api";
-import { CONTACTS } from "@/lib/contacts";
+import { CONTACTS, lineOf } from "@/lib/contacts";
 import { formatPrice, money, withCur } from "@/lib/format";
 import { cityName, districtName } from "@/lib/geo";
 import { COST_NAMES } from "@/lib/guide/cost-names";
@@ -132,7 +132,7 @@ export async function objectPdf(o: PdfInput): Promise<Buffer> {
   );
   const Foot = () => (
     <View style={[s.foot, { flexDirection: row() }]} fixed>
-      <Text>AZPO Estate · {CONTACTS.phone} · {CONTACTS.email}</Text>
+      <Text>AZPO Estate · {lineOf(curLang()).phone} · {CONTACTS.email}</Text>
       <Text render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
     </View>
   );
@@ -172,7 +172,7 @@ export async function objectPdf(o: PdfInput): Promise<Buffer> {
           <View style={{ flexGrow: 1, flexBasis: 0 }}>
             <T style={{ fontSize: 13, fontWeight: 700 }}>{tr("Все фото и свежая цена на сайте", "All photos and today's price on the site")}</T>
             <Link src={o.url} style={{ color: "#fff", fontSize: 10, marginTop: 3, ...(rtl() && { textAlign: "right" as const }) }}>{o.url.replace(/^https?:\/\//, "")}</Link>
-            <T style={{ marginTop: 5 }}><Link src={`${CONTACTS.whatsapp}?text=${encodeURIComponent(tr(`Здравствуйте! Интересует объект ID ${p.id}`, `Hello! I am interested in property ID ${p.id}`, { fa: `سلام! ملک با کد ID ${p.id} برایم جالب است` }))}`} style={{ color: "#fff" }}>{tr("Телефон и WhatsApp", "Phone and WhatsApp")}: {rtl() ? "\u200e" : ""}{CONTACTS.phone}</Link></T>
+            <T style={{ marginTop: 5 }}><Link src={`${lineOf(curLang()).whatsapp}?text=${encodeURIComponent(tr(`Здравствуйте! Интересует объект ID ${p.id}`, `Hello! I am interested in property ID ${p.id}`, { fa: `سلام! ملک با کد ID ${p.id} برایم جالب است` }))}`} style={{ color: "#fff" }}>{tr("Телефон и WhatsApp", "Phone and WhatsApp")}: {rtl() ? "\u200e" : ""}{lineOf(curLang()).phone}</Link></T>
           </View>
         </View>
         <Foot />

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CONTACTS } from "@/lib/contacts";
+import { CONTACTS, lineOf } from "@/lib/contacts";
 import { routes } from "@/lib/routes";
 import { trIn, type More } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
@@ -59,10 +59,10 @@ export default function QuickBar() {
       <nav aria-label={t("Быстрая связь", "Quick contact")} className="quick-dock fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[480px] lg:hidden">
         <ul className="grid h-16 grid-cols-5 rounded-[22px] bg-white/95 px-1 shadow-[0_18px_40px_-16px_rgb(22_52_87/0.55)] ring-1 ring-brand-500/10 backdrop-blur">
           <li>
-            <a href={CONTACTS.phoneHref} className={side}><span className="text-brand-500"><MessengerIcon name="phone" size={21} /></span>{t("Звонок", "Call")}</a>
+            <a href={lineOf(lang).phoneHref} className={side}><span className="text-brand-500"><MessengerIcon name="phone" size={21} /></span>{t("Звонок", "Call")}</a>
           </li>
           <li>
-            <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className={side}><span className="text-[#128c4a]"><MessengerIcon name="whatsapp" size={22} /></span>WhatsApp</a>
+            <a href={lineOf(lang).whatsapp} target="_blank" rel="noopener" className={side}><span className="text-[#128c4a]"><MessengerIcon name="whatsapp" size={22} /></span>WhatsApp</a>
           </li>
           <li className="relative">
             <button

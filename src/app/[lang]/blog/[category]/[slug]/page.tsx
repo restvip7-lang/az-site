@@ -11,7 +11,7 @@ import { kmText } from "@/lib/format";
 import { redirectFor, seoFor, withSeo } from "@/lib/admin/seo";
 import { isArea, isAreaPage } from "@/lib/areas/slugs";
 import { CATEGORY_BY_SLUG, blogPath } from "@/lib/blog";
-import { CONTACTS } from "@/lib/contacts";
+import { lineOf } from "@/lib/contacts";
 import { OG_LOCALE, alternates } from "@/lib/i18n";
 import { curLang, setLang, tr } from "@/lib/lang";
 import { photoOg } from "@/lib/og-default";
@@ -199,7 +199,7 @@ export default async function ArticlePage({ params }: Props) {
             <div className="hatch-light rounded-[20px] bg-brand-500 p-6 text-white">
               <p className="text-xl font-bold leading-tight">{tr("Нужна консультация по вашей ситуации?", "Need advice on your situation?")}</p>
               <p className="mt-2 text-sm text-white/80">{tr("Специалист AZPO ответит в WhatsApp или Telegram.", "An AZPO specialist will answer in WhatsApp or Telegram.")}</p>
-              <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="btn btn-sky mt-5 w-full">{tr("Написать в WhatsApp", "Write on WhatsApp")} <Arrow /></a>
+              <a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" className="btn btn-sky mt-5 w-full">{tr("Написать в WhatsApp", "Write on WhatsApp")} <Arrow /></a>
             </div>
           </aside>
         </div>

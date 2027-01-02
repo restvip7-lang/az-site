@@ -1,6 +1,6 @@
-import { CONTACTS } from "@/lib/contacts";
+import { lineOf } from "@/lib/contacts";
 import { MessengerIcon } from "./icons";
-import { tr } from "@/lib/lang";
+import { curLang, tr } from "@/lib/lang";
 import QuickBar from "./QuickBar";
 
 /** Computer (lg and up): round WhatsApp button, above the Jivo chat label once it loads (the English Jivo channel shows a round button instead, so higher there). Phone and tablet: the contact dock (QuickBar). */
@@ -9,7 +9,7 @@ export default function FloatingContact() {
     <>
       <QuickBar />
       <a
-        href={CONTACTS.whatsapp}
+        href={lineOf(curLang()).whatsapp}
         target="_blank"
         rel="noopener"
         aria-label={tr("Написать в WhatsApp", "Message us on WhatsApp")}

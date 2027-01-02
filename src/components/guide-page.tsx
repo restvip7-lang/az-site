@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CONTACTS } from "@/lib/contacts";
+import { CONTACTS, lineOf } from "@/lib/contacts";
 import { seoFor } from "@/lib/admin/seo";
 import { COSTS_CHECKED } from "@/lib/guide/costs";
 import { guideChecked, guideMenu, guidePage, perEur, type AnyGuideSlug } from "@/lib/guide";
@@ -184,7 +184,7 @@ export default async function GuideView({ slug }: { slug: AnyGuideSlug }) {
               <p className="text-lg font-bold leading-snug">{tr("Есть вопрос по вашей покупке?", "A question about your purchase?")}</p>
               <p className="mt-2 text-pretty text-[15px] leading-relaxed text-white/80">{tr("Напишите, что хотите купить. Специалист AZPO ответит и посчитает расходы по конкретной квартире.", "Tell us what you want to buy. An AZPO specialist will answer and count the costs for a particular flat.")}</p>
               <div className="mt-4 grid gap-2">
-                <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="btn justify-start bg-[#25d366] text-white hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />WhatsApp</a>
+                <a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" className="btn justify-start bg-[#25d366] text-white hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />WhatsApp</a>
                 <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="btn justify-start bg-[#2aabee] text-white hover:brightness-105"><MessengerIcon name="telegram" size={18} />Telegram</a>
               </div>
             </div>

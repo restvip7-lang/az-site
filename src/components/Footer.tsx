@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getAllProperties } from "@/lib/api";
 import { geoIndex, listingPath, popular, type LinkItem } from "@/lib/catalog";
-import { CONTACTS } from "@/lib/contacts";
+import { CONTACTS, lineOf } from "@/lib/contacts";
 import { cityName, districtName } from "@/lib/geo";
 import { faFeatured } from "@/lib/fa/guide-menu";
 import { guideMenu } from "@/lib/guide/menu";
@@ -73,9 +73,9 @@ export default async function Footer() {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center">
           <FooterBandText />
           <div className="grid grid-cols-1 gap-2 font-bold sm:grid-cols-3 lg:w-[540px]">
-            <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#25d366] transition-[filter] hover:brightness-95"><MessengerIcon name="whatsapp" />WhatsApp</a>
+            <a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#25d366] transition-[filter] hover:brightness-95"><MessengerIcon name="whatsapp" />WhatsApp</a>
             <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#2aabee] transition-[filter] hover:brightness-95"><MessengerIcon name="telegram" />Telegram</a>
-            <a href={CONTACTS.phoneHref} className="flex h-12 items-center justify-center gap-2 rounded-full bg-white text-brand-500 transition-colors hover:bg-sand"><MessengerIcon name="phone" />{tr("Позвонить", "Call")}</a>
+            <a href={lineOf(curLang()).phoneHref} className="flex h-12 items-center justify-center gap-2 rounded-full bg-white text-brand-500 transition-colors hover:bg-sand"><MessengerIcon name="phone" />{tr("Позвонить", "Call")}</a>
           </div>
         </div>
       </div>
@@ -94,11 +94,11 @@ export default async function Footer() {
               ))}
             </ul>
             <p>
-              <a href={CONTACTS.phoneHref} className="text-xl font-bold tabular-nums hover:text-sky"><span dir="ltr">{CONTACTS.phone}</span></a><br />
+              <a href={lineOf(curLang()).phoneHref} className="text-xl font-bold tabular-nums hover:text-sky"><span dir="ltr">{lineOf(curLang()).phone}</span></a><br />
               <a href={`mailto:${CONTACTS.email}`} className="text-[15px] text-white/75 hover:text-white">{CONTACTS.email}</a>
             </p>
             <ul className="flex flex-wrap gap-2">
-              <li><a href={CONTACTS.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp" className={`${round} hover:bg-[#25d366] hover:ring-[#25d366]`}><MessengerIcon name="whatsapp" size={18} /></a></li>
+              <li><a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp" className={`${round} hover:bg-[#25d366] hover:ring-[#25d366]`}><MessengerIcon name="whatsapp" size={18} /></a></li>
               <li><a href={CONTACTS.telegram} target="_blank" rel="noopener" aria-label="Telegram" className={`${round} hover:bg-[#229ed9] hover:ring-[#229ed9]`}><MessengerIcon name="telegram" size={18} /></a></li>
               <li><a href={CONTACTS.instagram} target="_blank" rel="noopener" aria-label="Instagram" className={`${round} hover:bg-[#e1306c] hover:ring-[#e1306c]`}><MessengerIcon name="instagram" size={18} /></a></li>
               <li><a href={CONTACTS.youtube} target="_blank" rel="noopener" aria-label="YouTube" className={`${round} hover:bg-[#ff0000] hover:ring-[#ff0000]`}><MessengerIcon name="youtube" size={20} /></a></li>

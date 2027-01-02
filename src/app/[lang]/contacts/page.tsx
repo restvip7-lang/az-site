@@ -3,10 +3,10 @@ import LeadForm from "@/components/LeadForm";
 import Offices from "@/components/Offices";
 import { Breadcrumbs } from "@/components/catalog-blocks";
 import { MessengerIcon } from "@/components/icons";
-import { CONTACTS } from "@/lib/contacts";
+import { CONTACTS, FA_LINE, lineOf } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
-import { setLang, tr } from "@/lib/lang";
+import { curLang, setLang, tr } from "@/lib/lang";
 
 type Props = { params: Promise<{ lang: string }> };
 
@@ -22,8 +22,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Contacts({ params }: Props) {
   setLang((await params).lang);
   const ways: { href: string; label: string; value: string; icon: "phone" | "whatsapp" | "telegram" | "mail"; tone: string; external?: boolean }[] = [
-    { href: CONTACTS.phoneHref, label: tr("Позвонить", "Call"), value: CONTACTS.phone, icon: "phone", tone: "bg-brand-500" },
-    { href: CONTACTS.whatsapp, label: "WhatsApp", value: tr("Написать в чат", "Open the chat"), icon: "whatsapp", tone: "bg-[#25d366]", external: true },
+    { href: lineOf(curLang()).phoneHref, label: tr("Позвонить", "Call"), value: lineOf(curLang()).phone, icon: "phone", tone: "bg-brand-500" },
+    { href: lineOf(curLang()).whatsapp, label: "WhatsApp", value: tr("Написать в чат", "Open the chat"), icon: "whatsapp", tone: "bg-[#25d366]", external: true },
     { href: CONTACTS.telegram, label: "Telegram", value: "@AZPOproperties", icon: "telegram", tone: "bg-[#229ed9]", external: true },
     { href: `mailto:${CONTACTS.email}`, label: tr("Почта", "Email"), value: CONTACTS.email, icon: "mail", tone: "bg-sky" },
   ];
@@ -36,6 +36,7 @@ export default async function Contacts({ params }: Props) {
           <p className="eyebrow text-brand-500/90">{tr("Контакты", "Contacts")}</p>
           <h1 className="mt-2 text-balance text-3xl font-bold leading-tight tracking-tight text-ink sm:text-5xl">{tr("Офисы AZPO Estate в Алании и Анталии", "AZPO Estate offices in Alanya and Antalya")}</h1>
           <p className="mt-4 max-w-lg text-pretty leading-relaxed text-slate-600">{tr("Два офиса на побережье: Алания и Анталия. Отвечаем по телефону, в WhatsApp и Telegram, а встретиться можно в любом из офисов.", "Two offices on the coast, in Alanya and Antalya. We answer by phone, WhatsApp and Telegram, and you can meet us at either office.")}</p>
+          {curLang() === "fa" && <p className="mt-4 max-w-lg text-pretty font-bold leading-relaxed text-ink">{`کارشناس فارسی‌زبان ما ${FA_LINE.name} است. به فارسی، ترکی و انگلیسی به شما پاسخ می‌دهد.`}</p>}
           <ul className="mt-8 grid gap-3 sm:grid-cols-2">
             {ways.map((w) => (
               <li key={w.label}>

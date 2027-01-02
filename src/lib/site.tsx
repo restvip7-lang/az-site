@@ -38,7 +38,7 @@ export const officeLd = (o: OfficeInfo, url = `${SITE_URL}/ru/contacts/${o.id}/`
   hasMap: o.map,
   openingHoursSpecification: o.hours.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.days, opens: h.opens, closes: h.closes })),
   sameAs: [o.yandex],
-  knowsLanguage: ["ru", "en", "tr"],
+  knowsLanguage: ["ru", "en", "tr", "fa"],
 });
 
 /**
@@ -60,7 +60,7 @@ export const organizationLd = {
   telephone: CONTACTS.phone.replace(/\s/g, ""),
   email: CONTACTS.email,
   areaServed: { "@type": "Country", name: "Turkey" },
-  knowsLanguage: ["ru", "en", "tr"],
+  knowsLanguage: ["ru", "en", "tr", "fa"],
   hasCredential: {
     "@type": "EducationalOccupationalCredential",
     credentialCategory: "license",

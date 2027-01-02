@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Logo from "./Logo";
 import { FavLink } from "./FavButton";
-import { CONTACTS, OFFICE_HOURS } from "@/lib/contacts";
+import { CONTACTS, OFFICE_HOURS, lineOf } from "@/lib/contacts";
 import { routes } from "@/lib/routes";
 import { useLang } from "@/lib/use-lang";
 import LangSwitch from "./LangSwitch";
@@ -187,8 +187,8 @@ export default function Header({ cities, types, picks, projects, services, guide
       <div className="hidden bg-brand-700 text-[13px] text-white/85 lg:block">
         <div className="mx-auto flex h-9 max-w-[1600px] items-center gap-5 px-6 2xl:px-[50px]">
           <span>{t("Офисы в Алании и Анталии · с 2003 года", "Offices in Alanya and Antalya · since 2003")}</span>
-          <a href={CONTACTS.phoneHref} className="ms-auto flex items-center gap-1.5 font-bold tabular-nums text-white hover:text-sky"><MessengerIcon name="phone" size={14} /><span dir="ltr">{CONTACTS.phone}</span></a>
-          <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="flex items-center gap-1.5 hover:text-white"><MessengerIcon name="whatsapp" size={14} />WhatsApp</a>
+          <a href={lineOf(lang).phoneHref} className="ms-auto flex items-center gap-1.5 font-bold tabular-nums text-white hover:text-sky"><MessengerIcon name="phone" size={14} /><span dir="ltr">{lineOf(lang).phone}</span></a>
+          <a href={lineOf(lang).whatsapp} target="_blank" rel="noopener" className="flex items-center gap-1.5 hover:text-white"><MessengerIcon name="whatsapp" size={14} />WhatsApp</a>
           <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="flex items-center gap-1.5 hover:text-white"><MessengerIcon name="telegram" size={14} />Telegram</a>
           <CurrencySwitch dark />
           <LangSwitch dark className="!text-[11px]" />
@@ -314,7 +314,7 @@ export default function Header({ cities, types, picks, projects, services, guide
 
           <div className="ms-auto flex items-center gap-2">
             <FavLink />
-            <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp" className="icon-btn !h-10 !w-10 lg:hidden"><MessengerIcon name="whatsapp" /></a>
+            <a href={lineOf(lang).whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp" className="icon-btn !h-10 !w-10 lg:hidden"><MessengerIcon name="whatsapp" /></a>
             <Link href={`${R.home}#consult`} className="btn btn-primary hidden !py-2.5 xl:inline-flex">{t("Подобрать объект", "Find me a property")}</Link>
             <button
               className="flex h-10 w-10 items-center justify-center rounded-full bg-sand text-brand-500 lg:hidden"
@@ -392,9 +392,9 @@ export default function Header({ cities, types, picks, projects, services, guide
               {types.map((ty) => <li key={ty.href}><Link href={ty.href} className="inline-block rounded-full bg-sand px-3.5 py-2 text-sm text-brand-500">{ty.label}</Link></li>)}
             </ul>
             <div className="mt-6 grid grid-cols-3 gap-2 text-sm font-bold">
-              <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-[#25d366] text-white"><MessengerIcon name="whatsapp" />WhatsApp</a>
+              <a href={lineOf(lang).whatsapp} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-[#25d366] text-white"><MessengerIcon name="whatsapp" />WhatsApp</a>
               <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-[#2aabee] text-white"><MessengerIcon name="telegram" />Telegram</a>
-              <a href={CONTACTS.phoneHref} className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-brand-500 text-white"><MessengerIcon name="phone" />{t("Звонок", "Call")}</a>
+              <a href={lineOf(lang).phoneHref} className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-brand-500 text-white"><MessengerIcon name="phone" />{t("Звонок", "Call")}</a>
             </div>
             <div className="mt-5 flex items-center justify-between">
               <a href={`mailto:${CONTACTS.email}`} className="text-slate-600">{CONTACTS.email}</a>

@@ -1,10 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CONTACTS } from "@/lib/contacts";
+import { CONTACTS, lineOf } from "@/lib/contacts";
 import { faqTopics } from "@/lib/faq";
 import { NOT_EN, alternates } from "@/lib/i18n";
-import { isEn, setLang, tr } from "@/lib/lang";
+import { curLang, isEn, setLang, tr } from "@/lib/lang";
 import { R } from "@/lib/routes";
 import { JsonLd } from "@/lib/site";
 import { seoFor, withSeo } from "@/lib/admin/seo";
@@ -70,9 +70,9 @@ export default async function FaqPage({ params }: Props) {
           <p className="text-xl font-bold">{tr("Не нашли ответ?", "No answer here?")}</p>
           <p className="mt-2 text-pretty text-white/80">{tr("Задайте вопрос в мессенджере: эксперт или юрист AZPO ответит.", "Ask in a messenger: an AZPO expert or lawyer will answer.")}</p>
           <div className="mt-6 grid gap-2.5">
-            <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="btn justify-start bg-[#25d366] text-white hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />WhatsApp</a>
+            <a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" className="btn justify-start bg-[#25d366] text-white hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />WhatsApp</a>
             <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="btn justify-start bg-[#2aabee] text-white hover:brightness-105"><MessengerIcon name="telegram" size={18} />Telegram</a>
-            <a href={CONTACTS.phoneHref} className="btn justify-start bg-white/10 tabular-nums text-white ring-1 ring-white/25 hover:bg-white/15"><MessengerIcon name="phone" size={18} /><span dir="ltr">{CONTACTS.phone}</span></a>
+            <a href={lineOf(curLang()).phoneHref} className="btn justify-start bg-white/10 tabular-nums text-white ring-1 ring-white/25 hover:bg-white/15"><MessengerIcon name="phone" size={18} /><span dir="ltr">{lineOf(curLang()).phone}</span></a>
           </div>
         </aside>
       </div>

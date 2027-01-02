@@ -3,10 +3,10 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { listingPath } from "@/lib/catalog";
-import { CONTACTS } from "@/lib/contacts";
+import { CONTACTS, lineOf } from "@/lib/contacts";
 import { NOT_EN, alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
-import { isEn, setLang, tr } from "@/lib/lang";
+import { curLang, isEn, setLang, tr } from "@/lib/lang";
 import { photoOg } from "@/lib/og-default";
 import { OWN_PAGE, SERVICES, SERVICE_BY_SLUG, serviceHref, serviceLd, servicesHere } from "@/lib/services";
 import { JsonLd } from "@/lib/site";
@@ -144,7 +144,7 @@ export default async function ServicePage({ params }: Props) {
                   {tr("Получить консультацию", "Get a consultation")}
                   <ArrowDot className="transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
                 </a>
-                <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="btn text-white ring-1 ring-white/35 hover:bg-white/10">
+                <a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" className="btn text-white ring-1 ring-white/35 hover:bg-white/10">
                   <MessengerIcon name="whatsapp" size={18} />WhatsApp
                 </a>
               </div>
@@ -272,9 +272,9 @@ export default async function ServicePage({ params }: Props) {
               <p className="text-xl font-bold">{tr("Удобнее написать?", "Prefer to message?")}</p>
               <p className="mt-2 text-pretty text-white/80">{tr("Опишите задачу в мессенджере, и специалист AZPO ответит.", "Describe your case in a messenger, and an AZPO specialist will reply.")}</p>
               <div className="mt-6 grid gap-2.5">
-                <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="btn justify-start bg-[#25d366] text-white hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />WhatsApp</a>
+                <a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" className="btn justify-start bg-[#25d366] text-white hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />WhatsApp</a>
                 <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="btn justify-start bg-[#2aabee] text-white hover:brightness-105"><MessengerIcon name="telegram" size={18} />Telegram</a>
-                <a href={CONTACTS.phoneHref} className="btn justify-start bg-white/10 tabular-nums text-white ring-1 ring-white/25 hover:bg-white/15"><MessengerIcon name="phone" size={18} /><span dir="ltr">{CONTACTS.phone}</span></a>
+                <a href={lineOf(curLang()).phoneHref} className="btn justify-start bg-white/10 tabular-nums text-white ring-1 ring-white/25 hover:bg-white/15"><MessengerIcon name="phone" size={18} /><span dir="ltr">{lineOf(curLang()).phone}</span></a>
               </div>
             </aside>
           </div>
