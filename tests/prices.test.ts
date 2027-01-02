@@ -28,7 +28,7 @@ const all = [
 const geo = geoIndex(all);
 const perEur = { EUR: 1, USD: 1.07, RUB: 88, TRY: 55 };
 const rub = { EUR: 88, USD: 82, KZT: 0.18, TRY: 1.6 };
-const pages = PRICE_SLUGS.flatMap((s) => (["ru", "en"] as Lang[]).map((l) => [s, l] as const));
+const pages = PRICE_SLUGS.flatMap((s) => (["ru", "en", "de"] as Lang[]).map((l) => [s, l] as const));
 const page = (s: (typeof PRICE_SLUGS)[number], items = all) => pricePage(priceCtx(items, s, geoIndex(items), perEur, rub));
 
 describe("prices pages", () => {

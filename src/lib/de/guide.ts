@@ -421,7 +421,7 @@ Schulden des Vorbesitzers werden vor dem Kauf beglichen. Bei den Verträgen hilf
 
   mortgage: (c) => ({
     title: "Immobilienkredit in der Türkei für Ausländer: Zinsen",
-    description: "Bekommen Ausländer in der Türkei einen Immobilienkredit? Zinsen von etwa 3\u00a0% im Monat, bis 10 Jahre, 30 bis 50\u00a0% Eigenkapital, Unterlagen und Ratenzahlung als Alternative.",
+    description: "Immobilienkredit in der Türkei für Ausländer: Zinsen von etwa 3\u00a0% im Monat, bis 10 Jahre, 30 bis 50\u00a0% Eigenkapital, Unterlagen und Ratenzahlung.",
     h1: "Immobilienkredit in der Türkei für Ausländer",
     lead: "Immobilienkredite gibt es in der Türkei, aber sie sind teuer: Ende Dezember 2026 verlangen die Banken etwa 3\u00a0% im Monat. Mit Aufenthaltserlaubnis und nachgewiesenem Einkommen hat ein Ausländer bessere Chancen. Die meisten kaufen deshalb mit eigenem Geld oder mit Ratenzahlung beim Bauträger.",
     facts: [["2,84–2,99\u00a0%", "im Monat, Dezember 2026"], ["bis 10 Jahre", "übliche Laufzeit eines Kredits in Lira"], ["30–50\u00a0%", "Eigenkapital, das Banken meist verlangen"]],

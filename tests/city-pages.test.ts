@@ -33,7 +33,7 @@ const rub = { EUR: 100, USD: 85, KZT: 0.17, TRY: 2 };
 const each = (lang: Lang, f: (q: Query) => void) => withLang(lang, () => pages.forEach(f));
 const ctxOf = (q: Query) => cityCtx(all, select(all, q), q, geo, rub);
 
-describe.each(["ru", "en"] as Lang[])("main city and country pages, %s", (lang) => {
+describe.each(["ru", "en", "de"] as Lang[])("main city and country pages, %s", (lang) => {
   it("titles and descriptions fit the search results and differ", () => {
     const seen = new Set<string>();
     each(lang, (q) => {
