@@ -286,7 +286,7 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
             <FactIcon name="pin" size={16} className="text-brand-500" />
             {/* District and city lead to their catalogue pages. */}
             <span>
-              {p.districtSlug && <><Link href={listingPath(geoQ)} className={placeLink}>{where}</Link>, </>}
+              {p.districtSlug && <><Link href={listingPath(geoQ)} className={placeLink}>{where}</Link>{comma(curLang())}</>}
               <Link href={listingPath({ city: p.city })} className={placeLink}>{cityName(p.city)}</Link>
             </span>
             <span className="tabular-nums">· ID {p.id}</span>
