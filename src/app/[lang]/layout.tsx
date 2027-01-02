@@ -15,6 +15,7 @@ import FloatingContact from "@/components/FloatingContact";
 import ScrollTop from "@/components/ScrollTop";
 import FavToast from "@/components/FavToast";
 import Motion from "@/components/Motion";
+import NotFoundTrail from "@/components/NotFoundTrail";
 import RatesSeed from "@/components/RatesSeed";
 import { getEurPerUsd } from "@/lib/fx";
 import Consent from "@/components/Consent";
@@ -148,6 +149,7 @@ export default async function RootLayout({ children, params }: { children: React
         <ScrollTop />
         <FavToast />
         <Motion />
+        <NotFoundTrail />
         <JsonLd data={organizationLd} />
         {process.env.VERCEL ? <Analytics /> : null}
         {process.env.VERCEL ? <SpeedInsights /> : null}

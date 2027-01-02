@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { seoFor, withSeo } from "@/lib/admin/seo";
 import { getAllProperties, type Property } from "@/lib/api";
 import { geoIndex, listingPath, select } from "@/lib/catalog";
+import { topExclusives } from "@/lib/exclusive";
 import { getRubRates } from "@/lib/fx";
 import { cityName, districtName } from "@/lib/geo";
 import { perEur } from "@/lib/guide";
@@ -217,7 +218,7 @@ function Exclusives({ items, href }: { items: Property[]; href: string }) {
     [tr("Проверка до задатка", "Checked before the deposit"), tr("ТАПУ, долги и обременения смотрим заранее.", "We look at the title deed, debts and encumbrances in advance.")],
     ...(saving ? [[tr("Сравнение с рынком", "Compared with the market"), tr("Видно, сколько просят за похожие квартиры в том же комплексе.", "You see what others ask for similar homes in the same complex.")] as [string, string]] : []),
   ];
-  const top = [...items].sort((a, b) => (b.saving ?? 0) - (a.saving ?? 0) || (a.priceEur ?? 0) - (b.priceEur ?? 0)).slice(0, 3);
+  const top = topExclusives(items);
   return (
     <section id="owner" aria-labelledby="owner-h" className={`mt-12 grid scroll-mt-28 grid-cols-1 gap-6 p-5 sm:mt-16 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-12 ${card}`}>
       <div>
