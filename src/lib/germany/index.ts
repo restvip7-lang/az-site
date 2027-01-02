@@ -29,13 +29,13 @@ export interface GerCity {
 export const GER_CITIES: GerCity[] = [
   { de: "Köln/Bonn", ru: "Кёльн/Бонн", lon: 7.1, lat: 50.9, week: 14, gzp: true },
   { de: "Düsseldorf", ru: "Дюссельдорф", lon: 6.8, lat: 51.3, week: 13, at: "r", fly: true, gzp: true },
-  { de: "Berlin", ru: "Берлин", lon: 13.5, lat: 52.4, week: 13, at: "t", fly: true },
+  { de: "Berlin", ru: "Берлин", lon: 13.5, lat: 52.4, week: 13, at: "r", fly: true },
   { de: "Hannover", ru: "Ганновер", lon: 9.7, lat: 52.5, week: 13, at: "t", wide: true },
   { de: "Frankfurt", ru: "Франкфурт", lon: 8.6, lat: 50, week: 12, min: 235, at: "r", fly: true },
   { de: "Hamburg", ru: "Гамбург", lon: 10, lat: 53.6, week: 11, min: 220, at: "r", fly: true },
   { de: "München", ru: "Мюнхен", lon: 11.8, lat: 48.35, week: 11, min: 200, at: "t", fly: true },
   { de: "Stuttgart", ru: "Штутгарт", lon: 9.2, lat: 48.7, week: 10, at: "b", wide: true },
-  { de: "Leipzig", ru: "Лейпциг", lon: 12.2, lat: 51.4, week: 9, at: "b", wide: true },
+  { de: "Leipzig", ru: "Лейпциг", lon: 12.2, lat: 51.4, week: 9, at: "t", wide: true },
   { de: "Nürnberg", ru: "Нюрнберг", lon: 11.1, lat: 49.5, week: 8, min: 215, gzp: true },
   { de: "Saarbrücken", ru: "Саарбрюккен", lon: 7.1, lat: 49.2, week: 3 },
   { de: "Münster/Osnabrück", ru: "Мюнстер/Оснабрюк", lon: 7.7, lat: 52.1, week: 2 },
@@ -60,11 +60,11 @@ export const GER_AIRPORTS = [
 ] as const;
 
 /** Asking prices of flats in German cities, €/m² (immowelt, 30.09.2026: 75 m², three rooms, built in the 1990s). */
-export const GER_M2: { de: string; ru: string; eur: number }[] = [
+export const GER_M2: { de: string; ru: string; eur: number; wide?: boolean }[] = [
   { de: "München", ru: "Мюнхен", eur: 8035 },
   { de: "Hamburg", ru: "Гамбург", eur: 6010 },
   { de: "Berlin", ru: "Берлин", eur: 5007 },
-  { de: "Köln", ru: "Кёльн", eur: 4874 },
+  { de: "Köln", ru: "Кёльн", eur: 4874, wide: true },
   { de: "Leipzig", ru: "Лейпциг", eur: 2607 },
 ];
 

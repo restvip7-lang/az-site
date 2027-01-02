@@ -80,8 +80,6 @@ export default function GerHelp({ t }: { t: GermanyText["help"] }) {
           { icon: "pin", t: t.acts.web, href: C.web, tone: TONE.telegram },
           { icon: "route", t: t.acts.route, href: maps("dir", C.query), tone: TONE.route },
         ]}
-        socialsTitle=""
-        socials={[]}
       />
     </ul>
   );

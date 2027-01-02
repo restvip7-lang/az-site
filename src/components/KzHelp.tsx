@@ -36,8 +36,8 @@ export const out = { target: "_blank", rel: "noopener" } as const;
 const ext = (href: string) => (href.startsWith("http") ? out : {});
 export const TONE = { call: "bg-brand-500 text-white", whatsapp: "bg-[#25d366] text-white", telegram: "bg-[#229ed9] text-white", sos: "bg-alert text-white", route: "bg-kz-gold text-ink" };
 
-export function Card({ title, href, map, picture, badge, rows, address, acts, socials, socialsTitle, ours = true }: {
-  title: string; href?: string; map: string; picture: ReactNode; badge?: ReactNode; rows: Row[]; address: string; acts: Act[]; socials: Social[]; socialsTitle: string; ours?: boolean;
+export function Card({ title, href, map, picture, badge, rows, address, acts, socials = [], socialsTitle, ours = true }: {
+  title: string; href?: string; map: string; picture: ReactNode; badge?: ReactNode; rows: Row[]; address: string; acts: Act[]; socials?: Social[]; socialsTitle?: string; ours?: boolean;
 }) {
   return (
     <li data-no-goal={ours ? undefined : ""} className="reveal flex flex-col overflow-hidden md:max-lg:last:col-span-2 md:max-lg:last:flex-row rounded-[28px] bg-white ring-1 ring-brand-500/8">
@@ -72,14 +72,14 @@ export function Card({ title, href, map, picture, badge, rows, address, acts, so
             </li>
           ))}
         </ul>
-        <div className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4">
+        {socials.length > 0 && <div className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4">
           <span className="text-sm text-ink/70">{socialsTitle}</span>
           <ul className="flex gap-1.5">
             {socials.map((s) => (
               <li key={s.t}><a href={s.href} {...ext(s.href)} aria-label={`${s.t}: ${title}`} title={s.t} className="flex h-11 w-11 items-center justify-center rounded-full bg-sand text-brand-500 transition-colors hover:bg-brand-500 hover:text-white"><MessengerIcon name={s.icon} size={19} /></a></li>
             ))}
           </ul>
-        </div>
+        </div>}
       </div>
     </li>
   );

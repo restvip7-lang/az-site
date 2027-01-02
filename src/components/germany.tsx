@@ -125,7 +125,7 @@ function CoastSign({ t, cars }: { t: GermanyText["map"]; cars: (number | null)[]
   const [gzp, ayt] = GER_AIRPORTS;
   const town = cx(32.01, 36.56);
   return (
-    <div className="z-10 self-start justify-self-end rounded-[20px] bg-ger-road p-[5px] shadow-[0_20px_40px_-24px_rgb(0_0_0/0.8)] sm:w-[60%] sm:[grid-area:1/1]">
+    <div className="z-10 w-full self-start justify-self-end rounded-[20px] bg-ger-road p-[5px] shadow-[0_20px_40px_-24px_rgb(0_0_0/0.8)] sm:w-[60%] sm:[grid-area:1/1]">
       <div className="overflow-hidden rounded-[15px] border-[2.5px] border-white">
         <div className="relative" style={{ aspectRatio: `${COAST_W} / ${COAST_H}` }}>
           <LiveSvg viewBox={`0 0 ${COAST_W} ${COAST_H}`} className="absolute inset-0 h-full w-full" aria-hidden>
@@ -151,7 +151,7 @@ function CoastSign({ t, cars }: { t: GermanyText["map"]; cars: (number | null)[]
           <span style={at(32.12, 36.33)} className={`${pill} -translate-x-full`}><Din className="text-[13px] sm:text-sm">{gzp.km} km · {t.drive[0]}</Din></span>
         </div>
         <div className="flex items-center justify-between gap-3 border-t-[2.5px] border-white px-3 py-2.5 lg:max-xl:flex-col lg:max-xl:items-start">
-          <p className="text-pretty text-[13px] leading-snug text-white sm:text-sm">{cars[0] != null && cars[1] != null ? t.cars(cars[0], cars[1]) : t.meet}</p>
+          <p className="text-pretty text-sm font-bold leading-snug text-white">{cars[0] != null && cars[1] != null ? t.cars(cars[0], cars[1]).map((s) => <span key={s} className="block whitespace-nowrap">{s}</span>) : t.meet}</p>
           <Link href={R.transfer} className="shrink-0 rounded-full bg-white px-4 py-2.5 text-sm font-bold leading-none text-ger-road transition-colors hover:bg-brand-100">{t.order}</Link>
         </div>
       </div>
@@ -297,14 +297,14 @@ export function EurPrices({ rows }: { rows: EurRow[] }) {
 }
 
 /** What one sum buys in square metres: every little box of the floor is a metre. */
-export function Metres({ sum, places, per }: { sum: number; places: { name: string; eur: number; ours: boolean }[]; per: string }) {
+export function Metres({ sum, places, per }: { sum: number; places: { name: string; eur: number; ours: boolean; wide?: boolean }[]; per: string }) {
   return (
     <ul className={`reveal flex flex-wrap items-end justify-between gap-x-4 gap-y-7 [--u:11px] sm:[--u:13px] xl:[--u:15px] ${box}`}>
       {places.map((p, i) => {
         const m2 = sum / p.eur;
         const side = `calc(var(--u) * ${Math.sqrt(m2).toFixed(2)})`;
         return (
-          <li key={p.name} className="min-w-[5.4rem]">
+          <li key={p.name} className={`min-w-[5.4rem] ${p.wide ? "max-sm:hidden" : ""}`}>
             <span
               aria-hidden
               className={`draw-y block border-2 ${p.ours ? "border-brand-500 bg-brand-500" : "border-ink/70 bg-ger-gold"}`}

@@ -123,7 +123,7 @@ export default async function Germany({ params }: Props) {
     row(3, "villa", sale(undefined, "villas"), (p) => p.house),
   ].filter((r) => r.cells.length);
   const ours = PRICE_CITIES.flatMap((k) => (c.city[k].m2 ? [{ name: c.city[k].name, eur: c.city[k].m2!, ours: true }] : []));
-  const metres = [...ours, ...GER_M2.map((p) => ({ name: lang === "de" ? p.de : p.ru, eur: p.eur, ours: false }))].sort((a, b) => a.eur - b.eur);
+  const metres = [...ours, ...GER_M2.map((p) => ({ name: lang === "de" ? p.de : p.ru, eur: p.eur, ours: false, wide: p.wide }))].sort((a, b) => a.eur - b.eur);
   const cards = picks(all, START).map((p) => toCard(p));
   const cars = [routePrice(GZP, ALANYA), routePrice(AYT, ALANYA)];
   const ask = (topic: string, [title, body]: [string, string]) => <AskStrip topic={topic} title={title} text={body} action={t.askBtn} />;

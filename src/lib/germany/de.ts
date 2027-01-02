@@ -43,7 +43,7 @@ export const deText = (c: GerCtx) => ({
     alt: "Direktflüge aus Deutschland nach Antalya, im Sommer auch nach Gazipaşa",
     winter: "das ganze Jahr", summer: "nur in der Saison",
     drive: ["40 Min.", "2 Std."] as Pair,
-    cars: (a: number, b: number) => `Wir holen Sie ab: ${a}\u00a0€ ab Gazipaşa, ${b}\u00a0€ ab Antalya`,
+    cars: (a: number, b: number) => [`Ab Gazipaşa ${a}\u00a0€`, `Ab Antalya ${b}\u00a0€`],
     meet: "Wir holen Sie am Flughafen ab",
     order: "Transfer bestellen",
   },
@@ -134,7 +134,7 @@ export const deText = (c: GerCtx) => ({
     lead: "Viele Käufer aus Deutschland planen den Ruhestand am Meer. Deutschland und die Türkei haben dafür ein Abkommen über soziale Sicherheit.",
     cards: [
       ["Deutsche Rente", "kommt auch in die Türkei", "Die Altersrente wird in der Regel in voller Höhe gezahlt. Bei einer Erwerbsminderungsrente fragen Sie vor dem Umzug die Deutsche Rentenversicherung."],
-      ["Gesetzliche Krankenkasse", "bleibt zuständig", "Wer eine deutsche und keine türkische Rente bezieht, bleibt versichert. Mit dem Formular T/A 20 melden Sie sich bei der türkischen SGK an, für den Urlaub gilt T/A 11."],
+      ["Gesetzliche Krankenkasse", "bleibt zuständig", "Wer eine deutsche und keine türkische Rente bezieht, bleibt versichert. Mit dem Formular T/A 20 melden Sie sich bei der türkischen SGK an, für den Urlaub gilt T/A 11."],
       ["Pflegeversicherung", "zahlt dort nicht", "Leistungen bei Pflegebedürftigkeit gibt es in der Türkei nicht. Privat Versicherte klären den Schutz im Ausland mit ihrer Versicherung."],
     ] as Three[],
     tax: "Wenn Sie ganz in die Türkei ziehen, darf Deutschland Ihre gesetzliche Rente nur noch begrenzt besteuern: höchstens 10 % auf den Teil über 10.000 € im Jahr.",
