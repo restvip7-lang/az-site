@@ -87,7 +87,7 @@ function compareFaq(rows: CompareRow[]) {
     const top = priced.slice(-2).reverse().map((r) => `${r.name} (${eur(r.pm!)})`).join(tr(" и ", " and "));
     items.push({
       q: tr("Где в Алании самые доступные цены на квартиры?", "Where in Alanya are flats the most affordable?"),
-      a: tr(`По каталогу AZPO самый низкий средний метр в квартирах сейчас в районах ${cheap}. Дороже всего ${top}. Цены обновляются вместе с каталогом.`, `In the AZPO catalogue the lowest average price per square metre of flats is now in ${cheap}. The highest: ${top}. Prices are updated together with the catalogue.`, { fa: `طبق کاتالوگ AZPO، کمترین میانگین قیمت هر متر مربع آپارتمان اکنون در ${cheap} است. گران‌ترین محله‌ها: ${top}. قیمت‌ها همراه با کاتالوگ به‌روز می‌شوند.` }),
+      a: tr(`По каталогу AZPO самый низкий средний метр в квартирах сейчас в районах ${cheap}. Дороже всего ${top}. Цены обновляются вместе с каталогом.`, `In the AZPO catalogue the lowest average price per square metre of flats is now in ${cheap}. The highest: ${top}. Prices are updated together with the catalogue.`, { fa: `طبق فهرست املاک AZPO، کمترین میانگین قیمت هر متر مربع آپارتمان اکنون در ${cheap} است. گران‌ترین محله‌ها: ${top}. قیمت‌ها همراه با فهرست املاک به‌روز می‌شوند.` }),
     });
   }
   return items;

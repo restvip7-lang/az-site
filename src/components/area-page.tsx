@@ -189,7 +189,7 @@ function Hero({ h1, lead, facts, children }: { h1: string; lead: string; facts?:
 const catalogLabel = (a: AreaData, live: AreaLive) =>
   !live.whole ? tr("Объекты в Анталии", "Property in Antalya")
   : a.quarter ? tr(`Все объекты ${geoIn(a.place.city, a.place.district)}: ${live.whole}`, `All ${objects(live.whole)} ${geoIn(a.place.city, a.place.district)}`, { fa: `همهٔ ${objects(live.whole)} ${geoIn(a.place.city, a.place.district)}` })
-  : tr(`Объекты в каталоге: ${live.whole}`, `${objects(live.whole)} in the catalogue`, { fa: `${objects(live.whole)} در کاتالوگ` });
+  : tr(`Объекты в каталоге: ${live.whole}`, `${objects(live.whole)} in the catalogue`, { fa: `${objects(live.whole)} در فهرست` });
 
 /* ───────────────────────── A guide to one district ───────────────────────── */
 
@@ -286,7 +286,7 @@ export default async function AreaGuidePage({ slug }: { slug: AreaSlug }) {
           </section>
         )}
 
-        <Faq items={[...g.faq, ...(price ? [price] : [])]} title={tr(`Вопросы о районе ${name}`, `Questions about ${name}`, { fa: `سؤالات دربارهٔ ${name}` })} />
+        <Faq items={[...g.faq, ...(price ? [price] : [])]} title={tr(`Вопросы о районе ${name}`, `Questions about ${name}`, { fa: `سؤالات متداول دربارهٔ ${name}` })} />
         <AskForm title={tr(`Подберём жильё ${areaIn(a)}`, `We will find you a home ${areaIn(a)}`, { fa: `${areaIn(a)} خانهٔ مناسب شما را پیدا می‌کنیم` })} context={`${tr("Гид по району", "Area guide")}: ${name}`} />
         <Checked sources={g.sources} />
       </div>

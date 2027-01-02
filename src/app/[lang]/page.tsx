@@ -143,7 +143,7 @@ function homeFaqFa(all: Property[]) {
     },
     {
       q: "قیمت ملک در ترکیه چقدر است؟",
-      a: `در کاتالوگ AZPO ${objects(st.n)} در شهرهای مختلف وجود دارد و قیمت‌ها از ${priceOf(st.min)} شروع می‌شود.${st.avgM2 ? ` میانگین قیمت هر متر مربع در املاک آماده حدود ${money(st.avgM2)} است.` : ""}${ala.min ? ` در آلانیا قیمت از ${priceOf(ala.min)} شروع می‌شود.` : ""} قیمت به فاصله تا دریا، چشم‌انداز، امکانات مجتمع و مرحلهٔ ساخت بستگی دارد.`,
+      a: `در فهرست املاک AZPO ${objects(st.n)} در شهرهای مختلف وجود دارد و قیمت‌ها از ${priceOf(st.min)} شروع می‌شود.${st.avgM2 ? ` میانگین قیمت هر متر مربع در املاک آماده حدود ${money(st.avgM2)} است.` : ""}${ala.min ? ` در آلانیا قیمت از ${priceOf(ala.min)} شروع می‌شود.` : ""} قیمت به فاصله تا دریا، چشم‌انداز، امکانات مجتمع و مرحلهٔ ساخت بستگی دارد.`,
     },
     {
       q: "هزینه‌ها و مالیات خرید چقدر است؟",
@@ -527,7 +527,7 @@ export default async function Home({ params }: Props) {
           ) : curLang() === "fa" ? (
           <div className="space-y-4 text-pretty leading-relaxed text-ink/80">
             <p>
-              بازار املاک ترکیه برای خریدار خارجی یکی از شفاف‌ترین بازارهاست: مالکیت در ادارهٔ ثبت دولتی به ثبت می‌رسد و می‌توان ملک را هم در مرحلهٔ ساخت و هم به‌صورت آماده خرید. در کاتالوگ AZPO {objects(st.n)}{st.min ? ` با قیمت از ${priceOf(st.min)}` : ""} وجود دارد. بیشتر املاک در سواحل مدیترانه قرار دارند: <Link href={listingPath({ city: "alanya" })} className={L}>خرید ملک در آلانیا</Link>، <Link href={listingPath({ city: "antalya" })} className={L}>آنتالیا</Link> و بلک، و همچنین در <Link href={listingPath({ city: "istanbul" })} className={L}>استانبول</Link>.
+              بازار املاک ترکیه برای خریدار خارجی یکی از شفاف‌ترین بازارهاست: مالکیت در ادارهٔ ثبت دولتی به ثبت می‌رسد و می‌توان ملک را هم در مرحلهٔ ساخت و هم به‌صورت آماده خرید. در فهرست املاک AZPO {objects(st.n)}{st.min ? ` با قیمت از ${priceOf(st.min)}` : ""} وجود دارد. بیشتر املاک در سواحل مدیترانه قرار دارند: <Link href={listingPath({ city: "alanya" })} className={L}>خرید ملک در آلانیا</Link>، <Link href={listingPath({ city: "antalya" })} className={L}>آنتالیا</Link> و بلک، و همچنین در <Link href={listingPath({ city: "istanbul" })} className={L}>استانبول</Link>.
             </p>
             <p>
               آلانیا شهری ساحلی با نوار ساحلی طولانی و پروژه‌های نوساز فراوان است. {alaStats.min ? `قیمت املاک در این شهر از ${priceOf(alaStats.min)} شروع می‌شود. ` : ""}محله‌های پرطرفدار {topDistricts.map((d, i) => (

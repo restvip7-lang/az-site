@@ -410,7 +410,7 @@ export default async function PricesPage({ slug }: { slug: PriceSlug }) {
           ))}</div>)}
         </div>
 
-        <Faq items={p.faq} title={tr(`Вопросы о ценах ${inCity}`, `Questions about prices ${inCity}`, { fa: `سؤالات دربارهٔ قیمت ${inCity}` })} />
+        <Faq items={p.faq} title={tr(`Вопросы о ценах ${inCity}`, `Questions about prices ${inCity}`, { fa: `سؤالات متداول دربارهٔ قیمت ${inCity}` })} />
 
         <section className="pt-12">
           <h2 className="mb-4 text-xl font-bold tracking-tight text-ink sm:text-2xl">{tr("Полезные разделы", "Useful pages")}</h2>
