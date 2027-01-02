@@ -14,8 +14,8 @@ export const stripLang = (path: string) => path.replace(new RegExp(`${LANG_PREFI
 /** The same page in another language: "/ru/turkey/alanya/" → "/en/turkey/alanya/". */
 export const inLang = (path: string, lang: Lang) => `/${lang}${stripLang(path)}`;
 
-/** Sections that exist in Russian only (the blog without the guides to the districts of Antalya, FAQ and the services marked ruOnly in lib/services). */
-const RU_ONLY = new RegExp(`^/(blog(?!/area-guides/(${AREA_PAGES.join("|")})/)|faq|services/(viewing-tour|online-viewing|legal-consultation|sell-property))/`);
+/** Sections that exist in Russian only (the blog without the guides to the districts of Antalya, FAQ, the page for Kazakhstan and the services marked ruOnly in lib/services). */
+const RU_ONLY = new RegExp(`^/(blog(?!/area-guides/(${AREA_PAGES.join("|")})/)|faq|kazakhstan|services/(viewing-tour|online-viewing|legal-consultation|sell-property))/`);
 
 /** The page in another language for the language switch; a Russian-only page leads to the other language's home. */
 export function langHref(path: string, to: Lang) {

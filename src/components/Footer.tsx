@@ -17,7 +17,7 @@ const guide = (): [string, string][] => [
   [R.prices, tr("Цены по городам и районам", "Prices by city and district")],
   [R.areas, tr("Районы Анталии", "Areas of Antalya")],
   [R.alerts, tr("Подписка на новые объекты", "New property alerts")],
-  ...(isEn() ? [] : ([[R.faq, "Вопросы и ответы"]] as [string, string][])),
+  ...(isEn() ? [] : ([[R.kazakhstan, "Гражданам Казахстана"], [R.faq, "Вопросы и ответы"]] as [string, string][])),
 ];
 const services = (): [string, string][] => [
   [R.service("citizenship"), tr("Гражданство за инвестиции", "Citizenship by investment")],
