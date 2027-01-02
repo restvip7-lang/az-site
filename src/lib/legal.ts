@@ -7,10 +7,10 @@ export interface Source {
 }
 
 // Answers on the residence permit, shared by services.ts, services-en.ts and landings.ts.
-export const RESIDENCE_PRICE_RU = "Не меньше $200 000 за один жилой объект: так во всех городах Турции для покупок с 16 октября 2023 года. Считается цена продажи в ТАПУ, пересчитанная по курсу Центробанка Турции на день покупки. Земля, магазины и офисы не подходят, а жильё должно использоваться для жизни. Для покупок с 26 апреля 2022 по 15 октября 2023 года действовал прежний порог: $75 000 в крупных городах и $50 000 в остальных.";
+export const RESIDENCE_PRICE_RU = "Не меньше $200 000 за один жилой объект: так во всех городах Турции для покупок с 16 октября 2023 года. Считается цена продажи в ТАПУ, пересчитанная по курсу Центробанка Турции на день покупки. Земля, магазины и офисы не подходят. В жилье нужно жить самому: сдавать его в аренду по правилам ВНЖ нельзя. Для покупок с 26 апреля 2022 по 15 октября 2023 года действовал прежний порог: $75 000 в крупных городах и $50 000 в остальных.";
 export const RESIDENCE_CLOSED_RU = "С 2022 года миграционная служба закрывает для новых ВНЖ кварталы, где живёт много иностранцев; в Алании под это попали Махмутлар, Кестель, Авсаллар и Каргыджак. В июне 2026 года местная пресса и торговая палата Алании сообщили, что заявления в этих кварталах снова принимают, но официального документа миграционной службы мы не нашли. Поэтому адрес проверяем до задатка.";
 export const RESIDENCE_FAMILY_RU = "Да, если они указаны в ТАПУ совладельцами: тогда супруг, несовершеннолетние дети и взрослые дети на иждивении подают на ВНЖ по этой же недвижимости. Без доли в ТАПУ семье нужен другой вид ВНЖ, например семейный, со своими условиями. Поэтому супруга удобно сразу вписать в ТАПУ. Исключение: если вы покупаете под гражданство, объект должен целиком принадлежать инвестору, доли там не засчитывают.";
-export const RESIDENCE_PRICE_EN = "At least $200,000 for one residential property: this applies in every Turkish city to purchases from 16 October 2023. What counts is the sale price in the title deed (TAPU), converted at the Central Bank of Turkey rate on the purchase date. Land, shops and offices do not qualify, and the home must be used to live in. For purchases from 26 April 2022 to 15 October 2023 the old threshold applied: $75,000 in metropolitan cities and $50,000 elsewhere.";
+export const RESIDENCE_PRICE_EN = "At least $200,000 for one residential property: this applies in every Turkish city to purchases from 16 October 2023. What counts is the sale price in the title deed (TAPU), converted at the Central Bank of Turkey rate on the purchase date. Land, shops and offices do not qualify. You must live in the home yourself: the permit rules do not allow renting it out. For purchases from 26 April 2022 to 15 October 2023 the old threshold applied: $75,000 in metropolitan cities and $50,000 elsewhere.";
 export const RESIDENCE_CLOSED_EN = "Since 2022 the migration service has closed neighbourhoods with many foreign residents to new residence permits; in Alanya these included Mahmutlar, Kestel, Avsallar and Kargıcak. In June 2026 the local press and the Alanya chamber of commerce reported that applications there are accepted again, but we have not found an official document from the migration service. So we check the address before the deposit.";
 export const RESIDENCE_FAMILY_EN = "Yes, if they are co-owners in the title deed: then the spouse, minor children and dependent adult children apply for a residence permit on the same property. Without a share in the deed, the family needs another type of permit, such as a family residence permit, with its own conditions. So it is convenient to add your spouse to the deed straight away. The exception is buying for citizenship: there the property must belong entirely to the investor, and shares do not count.";
 
@@ -30,9 +30,13 @@ export const CITIZEN_SEVERAL_EN = "Yes. For finished properties there is no limi
 export const CITIZEN_VALUE_RU = "Да. Сумму подтверждают цена в ТАПУ, банковские платежи и справка об оценке (Tutar Tespit Belgesi). С 28 сентября 2026 года оценку делает любая компания с лицензией SPK, справка действует 12 месяцев. Кадастр проверяет всё это и выдаёт справку о соответствии.";
 export const CITIZEN_VALUE_EN = "Yes. The amount is confirmed by the deed price, the bank payments and a valuation certificate (Tutar Tespit Belgesi). Since 28 September 2026 any appraiser licensed by the SPK can prepare it, and it is valid for 12 months. The land registry checks everything and issues a certificate of conformity.";
 
-export const RULES_CHECKED = () => tr("декабрь 2026", "December 2026");
+export const RULES_CHECKED = () => tr("январь 2027", "January 2027");
 
 export const residenceSources = (): Source[] => [
+  {
+    name: tr("e-İkamet: документы для краткосрочного ВНЖ и порог $200 000", "e-İkamet: documents for a short-term residence permit and the $200,000 threshold"),
+    url: "https://e-ikamet.goc.gov.tr/Ikamet/BasvuruIstenenBelgeler/BasvuruFormuIstenenBelgeler?tur=0",
+  },
   {
     name: tr("Миграционная служба Турции (Göç İdaresi): виды ВНЖ", "Turkish Presidency of Migration Management (Göç İdaresi): types of residence permit"),
     url: "https://www.goc.gov.tr/ikamet-izni-cesitleri17",

@@ -27,10 +27,10 @@ import { money } from "@/lib/format";
 const forCitizenship = () => listingPath({ deal: "sale", type: "apartments", feature: "citizenship" });
 
 const meta = () => ({
-  title: tr("Гражданство Турции за недвижимость 2026: условия и цена", "Turkish citizenship by investment in property 2026"),
+  title: tr("Гражданство Турции за недвижимость 2027: условия и цена", "Turkish citizenship by investment in property 2027"),
   description: tr(
-    "Как получить гражданство Турции за недвижимость от $400 000: условия на декабрь 2026, документы, шаги, пример расчёта, семья. Подбор и сопровождение AZPO.",
-    "Turkish citizenship by buying property from $400,000: requirements as of December 2026, documents, steps, a cost example, family. Selection and support by AZPO.",
+    "Как получить гражданство Турции за недвижимость от $400 000: условия на январь 2027, документы, шаги, пример расчёта, семья. Подбор и сопровождение AZPO.",
+    "Turkish citizenship by buying property from $400,000: requirements as of January 2027, documents, steps, a cost example, family. Selection and support by AZPO.",
   ),
   alternates: alternates(R.service("citizenship")),
 }) satisfies Metadata;

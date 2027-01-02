@@ -75,7 +75,7 @@ export const EN_TURKEY: CountryPages = {
       {
         h: "How buying works",
         p: [
-          "You choose a home, the documents are checked, you sign a contract and pay a deposit. Then come the tax number, the valuation report, DASK earthquake insurance and the deal at the land registry. On the day of the deal the buyer receives the TAPU, the title deed.",
+          "You choose a home, the documents are checked, you sign a contract and pay a deposit. Then come the tax number, currency exchange at a bank, DASK earthquake insurance and the deal at the land registry. On the day of the deal the buyer receives the TAPU, the title deed.",
           "If you can't travel, we show homes on a video call, and the deal can be signed with a notarised power of attorney.",
         ],
         links: [["How we check a property", R.service("due-diligence")], ["After-sales service", R.service("after-sales")]],
@@ -205,7 +205,7 @@ export const EN_TURKEY: CountryPages = {
         },
         {
           q: "What documents do I need to buy an apartment in Turkey?",
-          a: "A passport with a translation and a Turkish tax number, which the tax office issues on your passport. The deal also needs a valuation report and DASK earthquake insurance. Most buyers open an account in a Turkish bank to pay.",
+          a: "A passport with a translation and a Turkish tax number, which the tax office issues on your passport. The deal also needs DASK earthquake insurance. A valuation report is required only if you buy for citizenship or with a mortgage. Most buyers open an account in a Turkish bank to pay.",
         },
         installment(c),
         {
