@@ -1,9 +1,12 @@
 // Drawings of the page for citizens of Kazakhstan: flights, prices in tenge, where people buy, the transfer, passports, taxes.
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { AIRPORTS, KZ_BUYERS, KZ_CITIES, SWIFT_FEES, TRANSFER_STEPS, type KzCity } from "@/lib/kazakhstan";
+import { AIRLINES, AIRPORTS, KZ_BUYERS, KZ_CITIES, KZ_WORDS, SWIFT_FEES, TRANSFER_STEPS, type Airline, type KzCity } from "@/lib/kazakhstan";
 import { listingPath } from "@/lib/catalog";
+import { R } from "@/lib/routes";
 import { Art, type ArtName } from "./art";
+import Kazakh from "./Kazakh";
+import KzOrnament from "./KzOrnament";
 import LiveSvg from "./LiveSvg";
 import { ArrowDot } from "./ui";
 
@@ -14,14 +17,20 @@ const delay = (ms: number) => ({ "--g": `${ms}ms` }) as CSSProperties;
 /* ───────────── Flights ───────────── */
 
 // Plain coordinates are enough at this size: a degree of longitude is drawn 0.72 as wide as a degree of latitude.
-const [W, E, N, S] = [24, 88.5, 56.6, 33.6];
+const [W, E, N, S] = [20, 88.5, 56.6, 33.4];
 const K = 12;
 const MAP_W = (E - W) * 0.72 * K;
 const MAP_H = (N - S) * K;
 const px = (lon: number, lat: number): [number, number] => [(lon - W) * 0.72 * K, (N - lat) * K];
-const shape = (pts: number[]) => {
+/** Turkey is drawn larger than Kazakhstan, from its north-eastern corner, so that its coast can be told apart. */
+const [TX, TY] = px(44.8, 42);
+const tr = (lon: number, lat: number): [number, number] => {
+  const [x, y] = px(lon, lat);
+  return [TX + (x - TX) * 1.3, TY + (y - TY) * 1.3];
+};
+const shape = (pts: number[], at = px) => {
   const out: string[] = [];
-  for (let i = 0; i < pts.length; i += 2) out.push(px(pts[i], pts[i + 1]).map((v) => v.toFixed(1)).join(" "));
+  for (let i = 0; i < pts.length; i += 2) out.push(at(pts[i], pts[i + 1]).map((v) => v.toFixed(1)).join(" "));
   return `M${out.join("L")}Z`;
 };
 const KAZAKHSTAN = shape([
@@ -33,10 +42,10 @@ const KAZAKHSTAN = shape([
 const TURKEY = shape([
   44.8, 39.7, 44.4, 38.3, 44.8, 37.2, 43.9, 37.3, 42.3, 37.2, 40.7, 37.1, 39.5, 36.7, 38.2, 36.9, 36.7, 36.8, 36.4, 36, 36.1, 35.9, 36.2, 36.6, 35.5, 36.6, 34.7, 36.8, 34, 36.2, 32.5, 36.1, 31.7, 36.6, 30.6, 36.8, 30.4, 36.3, 29.7, 36.1,
   28.7, 36.7, 27.6, 36.7, 27, 37.7, 26.3, 38.2, 26.8, 39, 26.2, 39.5, 27.3, 40.4, 28.8, 40.5, 29.2, 41.2, 31.1, 41.1, 32.3, 41.7, 33.5, 42, 35.2, 42, 36.9, 41.3, 38.3, 41, 39.5, 41.1, 40.4, 41, 41.5, 41.5, 42.6, 41.6, 43.6, 41.1, 43.7, 40.3, 44.4, 40,
-]);
-const THRACE = shape([27.2, 40.6, 26.2, 40.1, 26, 40.7, 26.6, 41.6, 27.1, 42.1, 28, 42, 28.9, 41.3, 28.8, 41.1, 27.6, 41]);
-const AYT = px(30.8, 36.95);
-const GZP = px(32.3, 36.3);
+], tr);
+const THRACE = shape([27.2, 40.6, 26.2, 40.1, 26, 40.7, 26.6, 41.6, 27.1, 42.1, 28, 42, 28.9, 41.3, 28.8, 41.1, 27.6, 41], tr);
+const AYT = tr(30.8, 36.95);
+const GZP = tr(32.3, 36.3);
 /** A line to the coast bends to the north, the farther the city the more. */
 const arc = (x: number, y: number, [tx, ty]: [number, number]) => `M${x} ${y}Q${(x + tx) / 2} ${(y + ty) / 2 - 18 - (x - tx) * 0.13} ${tx} ${ty}`;
 
@@ -102,14 +111,79 @@ function Flights() {
   );
 }
 
+// The coast around Alanya on its own, larger map.
+const [CW, CN] = [30.35, 37.06];
+const C = 170;
+const COAST_W = 2.75 * 0.803 * C;
+const COAST_H = 0.94 * C;
+const cx = (lon: number, lat: number): [number, number] => [(lon - CW) * 0.803 * C, (CN - lat) * C];
+const LAND = shape([
+  30.2, 37.2, 33.2, 37.2, 33.2, 36.08, 32.85, 36.03, 32.55, 36.1, 32.4, 36.19, 32.27, 36.27, 32.19, 36.4, 32.08, 36.5, 32.01, 36.53, 31.99, 36.5, 31.97, 36.54, 31.8, 36.59, 31.6, 36.68, 31.39, 36.76, 31.1, 36.84, 30.85, 36.85, 30.7, 36.87, 30.62, 36.85, 30.57, 36.78, 30.58, 36.6,
+  30.5, 36.5, 30.47, 36.3, 30.42, 36.1, 30.2, 36.1,
+], cx);
+const ROADS = [
+  [[32.3, 36.31], [32.25, 36.4], [32.13, 36.5], [32.01, 36.56]],
+  [[30.8, 36.91], [31.1, 36.89], [31.42, 36.83], [31.7, 36.69], [32.01, 36.56]],
+].map((pts) => {
+  const p = pts.map(([lon, lat]) => cx(lon, lat));
+  return p.slice(1).reduce((d, [x, y], i) => {
+    const [[x0, y0], [x1, y1]] = [p[i - 1] ?? p[i], p[i]];
+    const [x3, y3] = p[i + 2] ?? [x, y];
+    return `${d}C${[x1 + (x - x0) / 6, y1 + (y - y0) / 6, x - (x3 - x1) / 6, y - (y3 - y1) / 6, x, y].map((v) => v.toFixed(1)).join(" ")}`;
+  }, `M${p[0].map((v) => v.toFixed(1)).join(" ")}`);
+});
+
+/** Alanya between its two airports: kilometres, time and the way to order a car. */
+function Coast({ cars }: { cars: (number | null)[] }) {
+  const at = (lon: number, lat: number) => { const [x, y] = cx(lon, lat); return { left: `${(x / COAST_W) * 100}%`, top: `${(y / COAST_H) * 100}%` }; };
+  const pill = "absolute -translate-y-1/2 whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-xs leading-none text-ink sm:text-[13px]";
+  const [gzp, ayt] = AIRPORTS;
+  return (
+    <div className="relative mt-[calc(49%+1rem)] self-end justify-self-end overflow-hidden rounded-[24px] bg-brand-500 ring-1 ring-white/25 [grid-area:1/1] max-sm:w-full sm:mt-[38%] sm:w-[62%]">
+      <div className="relative" style={{ aspectRatio: `${COAST_W} / ${COAST_H}` }}>
+        <LiveSvg viewBox={`0 0 ${COAST_W} ${COAST_H}`} className="absolute inset-0 h-full w-full" aria-hidden>
+          <path d={LAND} fill="#e30a17" fillOpacity=".55" stroke="#fff" strokeOpacity=".4" strokeLinejoin="round" />
+          {ROADS.map((d, i) => (
+            <g key={i}>
+              <path d={d} fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth="5" strokeLinecap="round" />
+              <path d={d} fill="none" stroke="#fff" strokeWidth="2.6" strokeDasharray="0.1 7" strokeLinecap="round" className="flow" />
+            </g>
+          ))}
+          {[cx(32.3, 36.31), cx(30.8, 36.91)].map(([x, y], i) => (
+            <g key={i} transform={`translate(${x} ${y})`}>
+              <circle r="9.5" fill="#fff" />
+              <path d={PLANE} transform="rotate(-45) scale(.62)" fill="var(--color-brand-700)" />
+            </g>
+          ))}
+          <circle cx={cx(32.01, 36.56)[0]} cy={cx(32.01, 36.56)[1]} r="7" fill="none" stroke="var(--color-kz-gold)" strokeWidth="1.5" className="motion-reduce:hidden">
+            <animate attributeName="r" values="7;20" dur="2.5s" repeatCount="indefinite" />
+            <animate attributeName="opacity" values=".9;0" dur="2.5s" repeatCount="indefinite" />
+          </circle>
+          <circle cx={cx(32.01, 36.56)[0]} cy={cx(32.01, 36.56)[1]} r="7" fill="var(--color-kz-gold)" stroke="#fff" strokeWidth="2" />
+        </LiveSvg>
+        <b style={at(30.95, 36.97)} className="absolute -translate-y-1/2 text-[13px] leading-none text-white sm:text-[15px]">Анталия</b>
+        <b style={at(32.11, 36.63)} className="absolute -translate-y-1/2 text-lg leading-none text-white sm:text-xl">Алания</b>
+        <b style={at(32.41, 36.31)} className="absolute -translate-y-1/2 text-[13px] leading-none text-white sm:text-[15px]">Газипаша</b>
+        <span style={at(30.98, 36.68)} className={pill}><b>{ayt.km} км</b>, {ayt.drive}</span>
+        <span style={at(32.1, 36.33)} className={`${pill} -translate-x-full`}><b>{gzp.km} км</b>, {gzp.drive}</span>
+      </div>
+      <div className="flex items-center justify-between gap-3 bg-brand-700/60 px-4 py-3">
+        <p className="text-pretty text-[13px] leading-snug text-white/90 sm:text-sm">{cars[0] != null && cars[1] != null ? <>Встретим и довезём: <b className="whitespace-nowrap text-white">{cars[0]} €</b> из Газипаши, <b className="whitespace-nowrap text-white">{cars[1]} €</b> из Анталии</> : "Встретим в аэропорту и довезём до Алании"}</p>
+        <Link href={R.transfer} className="shrink-0 rounded-full bg-sky px-4 py-2.5 text-sm font-bold leading-none text-ink transition-colors hover:bg-[#63c8ee]">Заказать трансфер</Link>
+      </div>
+    </div>
+  );
+}
+
 /** Direct flights from nine cities to Antalya and Gazipaşa, on the dark first panel: planes fly where there are flights in winter too. */
-export function FlightMap() {
+export function FlightMap({ cars }: { cars: (number | null)[] }) {
   const at = ([x, y]: [number, number]) => ({ left: `${(x / MAP_W) * 100}%`, top: `${(y / MAP_H) * 100}%` });
   return (
     <figure>
-      <div className="relative w-full" style={{ aspectRatio: `${MAP_W} / ${MAP_H}` }}>
+      <div className="grid">
+      <div className="relative w-full self-start [grid-area:1/1]" style={{ aspectRatio: `${MAP_W} / ${MAP_H}` }}>
         <LiveSvg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
-          {[KAZAKHSTAN, TURKEY, THRACE].map((d) => <path key={d} d={d} fill="#fff" fillOpacity=".13" stroke="#fff" strokeOpacity=".3" strokeWidth="1" strokeLinejoin="round" />)}
+          {([[KAZAKHSTAN, "var(--color-kz)", 0.5], [TURKEY, "#e30a17", 0.55], [THRACE, "#e30a17", 0.55]] as const).map(([d, fill, o]) => <path key={d} d={d} fill={fill} fillOpacity={o} stroke="#fff" strokeOpacity=".35" strokeWidth="1" strokeLinejoin="round" />)}
           {KZ_CITIES.map((c) => {
             const [x, y] = px(c.lon, c.lat);
             return (
@@ -131,12 +205,27 @@ export function FlightMap() {
         <b style={at(AYT)} className="absolute mt-3 -translate-x-[85%] whitespace-nowrap text-[13px] leading-none text-white sm:text-base">Анталия</b>
         <b style={at(GZP)} className="absolute ml-2 mt-0.5 whitespace-nowrap text-[11px] leading-none text-white [text-shadow:0_0_3px_#1f4472,0_0_5px_#1f4472] sm:text-[13px]">Газипаша</b>
       </div>
+      <Coast cars={cars} />
+      </div>
       <figcaption className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-[13px] leading-none text-white/85 sm:justify-end sm:text-sm">
         <span className="sr-only">Прямые рейсы в Анталию из городов Казахстана: {KZ_CITIES.map((c) => `${c.name} ${hours(c.h)}`).join(", ")}. В Газипашу летают из Астаны и Алматы.</span>
         <span className="flex items-center gap-2"><svg viewBox="-16 -10 30 20" className="h-4 w-6" aria-hidden><path d="M-16 0H-10" stroke="var(--color-sky)" strokeWidth="2.4" /><path d={PLANE} fill="#fff" /></svg>летают и зимой</span>
         <span className="flex items-center gap-2"><svg viewBox="0 0 30 4" className="h-1 w-7" aria-hidden><path d="M2 2H29" stroke="var(--color-sky)" strokeWidth="3.4" strokeDasharray="0.1 8" strokeLinecap="round" /></svg>чаще с весны до осени</span>
       </figcaption>
     </figure>
+  );
+}
+
+/** Logos of the airlines on white plates, so that they read on any card. */
+function Carriers({ by }: { by: Airline[] }) {
+  return (
+    <span className="mt-2 flex flex-wrap gap-2">
+      {by.map((k) => {
+        const { name, logo, w, h } = AIRLINES[k];
+        // eslint-disable-next-line @next/next/no-img-element -- small files of our own, nothing to resize
+        return <span key={k} className="flex h-9 items-center rounded-xl bg-white px-2 ring-1 ring-brand-500/12"><img src={logo} alt={name} width={w} height={h} loading="lazy" decoding="async" style={{ width: w, height: h }} /></span>;
+      })}
+    </span>
   );
 }
 
@@ -151,15 +240,15 @@ export function Airports({ cars }: { cars: (number | null)[] }) {
             <h3 className="text-xl font-bold leading-tight tracking-tight sm:text-2xl">{a.name}</h3>
             <p className={`mt-1 text-[15px] ${dark ? "text-white/80" : "text-ink/70"}`}>{a.d}</p>
             <div className="mt-5">
-              <p className="flex items-baseline justify-between gap-3"><span className="text-[15px]">До Алании на машине</span><b className="text-lg tabular-nums">{a.drive}</b></p>
+              <p className="flex items-baseline justify-between gap-3"><span className="text-[15px]">До Алании</span><b className="text-lg tabular-nums">{a.km} км, {a.drive}</b></p>
               <span aria-hidden className={`mt-2 block h-3 rounded-full ${dark ? "bg-white/15" : "bg-brand-50"}`}><span className={`draw-x block h-full rounded-full ${dark ? "bg-sky" : "bg-brand-200"}`} style={{ width: `${(a.minutes / 120) * 100}%` }} /></span>
               {cars[i] != null && <p className={`mt-2 text-sm ${dark ? "text-white/80" : "text-ink/70"}`}>трансфер AZPO {cars[i]}&nbsp;€ за машину</p>}
             </div>
             <dl className={`mt-5 divide-y border-t ${dark ? "divide-white/15 border-white/15" : "divide-brand-500/10 border-brand-500/10"}`}>
-              {a.flights.map(([from, when]) => (
+              {a.flights.map(([from, when, by]) => (
                 <div key={from} className="grid grid-cols-[5.4rem_minmax(0,1fr)] gap-3 py-3 sm:grid-cols-[6.5rem_minmax(0,1fr)]">
                   <dt className="font-bold">{from}</dt>
-                  <dd className={`text-pretty text-[15px] leading-snug ${dark ? "text-white/90" : "text-ink/80"}`}>{when}</dd>
+                  <dd className={`text-pretty text-[15px] leading-snug ${dark ? "text-white/90" : "text-ink/80"}`}>{when}<Carriers by={by} /></dd>
                 </div>
               ))}
             </dl>
@@ -194,6 +283,26 @@ export function FlightBars() {
         <span className="flex items-center gap-2"><span aria-hidden className="h-3 w-3 rounded-[3px] bg-brand-500" />летают и зимой</span>
         <span className="flex items-center gap-2"><span aria-hidden className="h-3 w-3 rounded-[3px] bg-brand-200" />чаще с весны до осени</span>
       </p>
+    </div>
+  );
+}
+
+/** Words that Kazakh and Turkish share, between two ornaments. */
+export function KzWords() {
+  return (
+    <div className="reveal overflow-hidden rounded-[28px] bg-kz-soft text-ink sm:rounded-[40px]">
+      <KzOrnament className="text-kz" gem="var(--color-kz-gold)" />
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-6 px-5 py-7 sm:grid-cols-3 sm:px-8 sm:py-9 lg:grid-cols-6">
+        {KZ_WORDS.map(([kk, tr, ru], i) => (
+          <li key={kk} className="reveal text-center" style={delay(i * 70)}>
+            <p className="text-2xl leading-none tracking-tight text-kz-deep"><Kazakh>{kk}</Kazakh></p>
+            <span aria-hidden className="mx-auto my-2.5 block h-4 w-0.5 rounded-full bg-kz-gold" />
+            <p lang="tr" className="text-2xl font-bold leading-none tracking-tight text-[#c20914]">{tr}</p>
+            <p className="mt-2.5 text-[15px] leading-none text-ink/70">{ru}</p>
+          </li>
+        ))}
+      </ul>
+      <KzOrnament className="-scale-y-100 text-kz" gem="var(--color-kz-gold)" />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
 import { KZ_CALL_HOURS, KZ_TOPICS, KZ_VIA, kzAsk, type KzTopic, type KzVia } from "@/lib/kazakhstan";
+import KzOrnament from "./KzOrnament";
 import LeadForm from "./LeadForm";
 import { MessengerIcon } from "./icons";
 
@@ -63,7 +64,8 @@ export default function KzLead() {
 
   const call = via === "Звонок";
   return (
-    <div className="relative isolate overflow-hidden rounded-[32px] bg-brand-500 px-4 py-8 text-white sm:rounded-[40px] sm:px-10 sm:py-12">
+    <div className="relative isolate overflow-hidden rounded-[32px] bg-brand-500 px-4 pb-8 pt-14 text-white sm:rounded-[40px] sm:px-10 sm:pb-12 sm:pt-[4.5rem]">
+      <KzOrnament className="absolute inset-x-0 top-0 -scale-y-100 text-kz-gold" />
       <div aria-hidden className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-sky/25 blur-3xl" />
       <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-12">
         <div>
@@ -75,7 +77,7 @@ export default function KzLead() {
             {call && <Chips legend="Когда позвонить, время Казахстана" items={HOURS} on={(v) => hour === HOURS.indexOf(v)} pick={(v) => setHour((h) => (h === HOURS.indexOf(v) ? null : HOURS.indexOf(v)))} />}
           </div>
         </div>
-        <div className="rounded-[24px] bg-white/10 p-5 ring-1 ring-white/25 sm:p-6">
+        <div className="rounded-[24px] bg-white/10 p-4 ring-1 ring-white/25 sm:p-6">
           <LeadForm form="kazakhstan" context={kzAsk(topics, via, call && hour !== null ? KZ_CALL_HOURS[hour] : undefined)} dark />
         </div>
       </div>
