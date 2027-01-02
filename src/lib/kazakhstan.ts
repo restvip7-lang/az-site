@@ -166,3 +166,23 @@ export const kzFaq = (c: KzCtx): { q: string; a: string }[] => [
     a: "Нет, офисы AZPO в Алании и Анталии, рядом с самими объектами. С покупателями из Алматы, Астаны и других городов работаем онлайн: звонок, видеопоказ, документы и сделка по доверенности. Если решите приехать, встретим в аэропорту.",
   },
 ];
+
+/** What a visitor may want to talk about: the buttons along the page tick one of these in the form. */
+export const KZ_TOPICS = ["Выбор квартиры", "Перевод денег", "ВНЖ и гражданство", "Налоги", "Документы"] as const;
+export type KzTopic = (typeof KZ_TOPICS)[number];
+export const KZ_VIA = ["Звонок", "WhatsApp", "Telegram"] as const;
+export type KzVia = (typeof KZ_VIA)[number];
+
+/** Kazakhstan (UTC+5) is two hours ahead of Turkey (UTC+3) all year round. */
+export const KZ_AHEAD = 2;
+/** When to call, hours in Kazakhstan: the office hours of a weekday (OFFICE_HOURS) in three parts. */
+export const KZ_CALL_HOURS: [from: number, to: number][] = [[11, 14], [14, 17], [17, 20]];
+
+/** The answers as the manager reads them in the request (up to 200 characters, see parseLead). */
+export function kzAsk(topics: readonly KzTopic[], via: KzVia, hours?: [number, number]): string {
+  return [
+    "Консультация для Казахстана",
+    topics.length > 0 && `вопросы: ${KZ_TOPICS.filter((t) => topics.includes(t)).join(", ")}`,
+    via === "Звонок" ? `позвонить${hours ? ` с ${hours[0]}:00 до ${hours[1]}:00 по Казахстану (в Турции ${hours[0] - KZ_AHEAD}:00–${hours[1] - KZ_AHEAD}:00)` : ""}` : `ответить в ${via}`,
+  ].filter(Boolean).join("; ");
+}
