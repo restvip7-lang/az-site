@@ -132,7 +132,7 @@ export function contactFields(lead: CrmLead, s: BitrixSettings) {
 export const ORIGINATOR = "azpo.ru";
 
 export function dealFields(lead: CrmLead, contact: number, s: BitrixSettings, site: string) {
-  const lang = lead.page?.match(/^\/(ru|en|fa)(?:\/|$)/)?.[1] ?? lead.lang?.slice(0, 2);
+  const lang = lead.page?.match(/^\/(ru|en|fa|de)(?:\/|$)/)?.[1] ?? lead.lang?.slice(0, 2);
   return {
     title: cut(`Заявка с сайта №${lead.id}${lead.context ? `: ${plain(lead.context)}` : ""}`, 255),
     categoryId: s.funnels[directionOf(lead)],

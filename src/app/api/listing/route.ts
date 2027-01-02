@@ -11,7 +11,7 @@ import { withLang } from "@/lib/lang";
 export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
   const path = sp.get("path") ?? "";
-  const m = path.match(/^\/(ru|en|fa)\/turkey\/(.*)$/);
+  const m = path.match(/^\/(ru|en|fa|de)\/turkey\/(.*)$/);
   if (!m) return NextResponse.json({ error: "bad path" }, { status: 400 });
 
   const all = await getAllProperties();

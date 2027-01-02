@@ -1,3 +1,4 @@
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseRequest, requestHref } from "@/lib/ai-search";
 import { AREA_PAGES, AREA_SLUGS } from "@/lib/areas/slugs";
@@ -20,6 +21,15 @@ const c = { byPrice: ["Kepez (≈ 1.240 €)", "Lara (≈ 2.000 €)"] };
 const parts = (md: string) => md.match(/^## /gm)?.length ?? 0;
 const text = (v: unknown): string => (typeof v === "string" ? v : Array.isArray(v) ? v.map(text).join("\n") : v && typeof v === "object" ? Object.values(v).map(text).join("\n") : "");
 const links = (s: string) => [...s.matchAll(/\]\((\/[^)]*)\)/g)].map((m) => m[1]);
+
+describe("addresses", () => {
+  it("every pattern with the languages knows German", () => {
+    const files = (readdirSync("src", { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f));
+    const lists = files.flatMap((f) => [...readFileSync(`src/${f}`, "utf8").matchAll(/\((?:\?:)?((?:ru\|)?en(?:\|\w\w)+)\)/g)].map((m) => `${f}: ${m[1]}`));
+    expect(lists.length).toBeGreaterThan(3);
+    expect(lists.filter((l) => !l.endsWith("en|fa|de"))).toEqual([]);
+  });
+});
 
 describe("German", () => {
   it("has a text for every entry the dictionary needs, without Cyrillic", () => {

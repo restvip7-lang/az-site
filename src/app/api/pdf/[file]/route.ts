@@ -53,7 +53,7 @@ async function make(id: number) {
 }
 
 export async function GET(_: Request, { params }: { params: Promise<{ file: string }> }) {
-  const [, lang, id] = (await params).file.match(/^(?:(en|fa)-)?(\d{1,7})\.pdf$/) ?? [];
+  const [, lang, id] = (await params).file.match(/^(?:(en|fa|de)-)?(\d{1,7})\.pdf$/) ?? [];
   if (!id) return plain(404, "Not found");
   if (waiting >= MAX_WAITING) return plain(503, "Busy, try again in a minute");
   return withLang(lang, async () => {

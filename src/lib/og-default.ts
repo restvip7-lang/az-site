@@ -8,7 +8,7 @@ const V = "v=2";
 export const siteOg = () => ({ url: `/${curLang()}/opengraph-image?${V}`, width: 1200, height: 630, alt: tr("AZPO Estate — недвижимость в Турции", "AZPO Estate: property in Turkey") });
 
 /** An object's picture, and a catalogue landing's (src/app/api/og). */
-export const objectOg = (id: number, lang: string, alt: string) => ({ url: `/api/og/${lang === "ru" ? "" : "en-"}${id}.jpg?${V}`, width: 1200, height: 630, alt });
+export const objectOg = (id: number, lang: string, alt: string) => ({ url: `/api/og/${lang === "ru" ? "" : lang === "de" ? "de-" : "en-"}${id}.jpg?${V}`, width: 1200, height: 630, alt });
 export const landingOg = (path: string, alt: string) => ({ url: `/api/og/landing.jpg?p=${encodeURIComponent(path)}&${V}`, width: 1200, height: 630, alt });
 
 /** The share picture of a page with its own photo. Unsplash originals are over 600 KB, which WhatsApp leaves out. */

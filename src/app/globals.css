@@ -81,6 +81,9 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
+/* Only long German words are split at the end of a line. */
+html:lang(de) body { hyphens: auto; hyphenate-limit-chars: 16 6 6; }
+
 /*
  * Persian: its letters are joined, so nothing may space them out, and their tails need taller lines than Lato's.
  * Latin words inside keep Lato.

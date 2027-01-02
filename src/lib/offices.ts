@@ -20,7 +20,7 @@ export function officeOfText(text: string): Office | null {
 
 /** The office a lead's page or subject names: /ru/turkey/alanya/…, «Квартиры в Анталии». A text about both names neither. */
 export function officeOfLead(lead: { page?: string | null; context?: string | null }): Office | null {
-  const city = lead.page?.match(/^\/(?:ru|en|fa)\/turkey\/([a-z-]+)\//)?.[1];
+  const city = lead.page?.match(/^\/(?:ru|en|fa|de)\/turkey\/([a-z-]+)\//)?.[1];
   const byPage = officeOfCity(city);
   if (byPage) return byPage;
   return officeOfText(lead.context ?? "");

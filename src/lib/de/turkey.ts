@@ -1,7 +1,7 @@
 // German texts of the country-wide pages: the same facts as in city-pages/ru-turkey.ts and city-pages/en-turkey.ts.
 import { routes } from "../routes";
 import type { CityCtx, CountryPages } from "../city-pages/index";
-import { CHECK_LINKS, citizenship, complexesN, eur, flatsN, has, installment, isAre, layoutDe, list, meter, price, propsN, times, top, typical } from "./cities";
+import { CHECK_LINKS, citizenship, complexesN, eur, flatsN, has, installment, layoutDe, list, meter, price, propsN, times, top, typical } from "./cities";
 
 const R = routes("de");
 const tr = (rest = "") => `/de/turkey/${rest}`;
@@ -162,8 +162,8 @@ export const DE_TURKEY: CountryPages = {
           h: "Günstige Wohnungen",
           p: [
             list(
-              c.under100 && `Bis 100.000\u00a0€ gibt es zurzeit ${optionsN(c.under100)}, bis 150.000\u00a0€ ${num(c.upTo(150_000))}.`,
-              "Für dieses Geld kauft man meist eine 1+1: in Alanya außerhalb des Zentrums oder in einem älteren Haus, in Mersin in einer neuen Wohnanlage.",
+              c.under100 && `Bis 100.000\u00a0€ gibt es zurzeit ${optionsN(c.under100)}, bis 150.000\u00a0€ sind es ${num(c.upTo(150_000))}.`,
+              "Für dieses Geld kauft man meist eine Wohnung 1+1: in Alanya außerhalb des Zentrums oder in einem älteren Haus, in Mersin in einer neuen Wohnanlage.",
             ),
             "Prüfen Sie eine günstige Wohnung genauso sorgfältig wie eine teure. Offenes Hausgeld, eine fehlende Nutzungsgenehmigung und alte Leitungen können mehr kosten, als Sie gespart haben.",
           ],

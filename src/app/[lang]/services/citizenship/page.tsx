@@ -107,7 +107,7 @@ export default async function Citizenship({ params }: Props) {
           <h1 className="text-5xl font-bold leading-[0.95] tracking-[-0.045em] text-brand-500 sm:text-7xl lg:text-[5.6rem]">
             <span className={turkishFirst ? "slant" : "font-light"}>{tr("Гражданство", "Turkish", { fa: "شهروندی", de: "Türkische" })}</span>{" "}
             <br />
-            <span className={turkishFirst ? "font-light" : "slant"}>{tr("Турции", "citizenship", { fa: "ترکیه", de: "Staatsbürgerschaft" })}</span>{" "}
+            <span className={turkishFirst ? "font-light" : "slant"}>{tr("Турции", "citizenship", { fa: "ترکیه", de: "Staats\u00adbürgerschaft" })}</span>{" "}
             <span className="mt-4 block text-2xl font-bold tracking-[-0.02em] sm:text-3xl">{tr("за инвестиции в недвижимость", "by investment in property")}</span>
           </h1>
           <p className="mt-8 max-w-xl text-xl font-bold leading-snug text-brand-500 sm:text-2xl">

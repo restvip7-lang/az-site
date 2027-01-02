@@ -33,7 +33,7 @@ test("object pictures: Russian and English, JPEG up to 300 KB", async () => {
   expect((await sharp(ru).metadata()).format).toBe("jpeg");
   expect(ru.equals(en)).toBe(false);
   expect(ru.length).toBeLessThan(300_000);
-  for (const file of ["1.jpg", "de-916.jpg", "916.png"]) expect((await get(file)).status).toBe(404);
+  for (const file of ["1.jpg", "tr-916.jpg", "916.png"]) expect((await get(file)).status).toBe(404);
 });
 
 test("landing pictures follow the language of the page", async () => {

@@ -64,5 +64,9 @@ export const keepPlus = (s: string) => s.replace(/\u200e?(\d\+\d)/g, "\u200e$1")
 export const trIn = (lang: Lang, ru: string, en: string, more?: More) =>
   lang === "ru" ? ru : lang === "en" ? en : keepPlus(more?.[lang] ?? WORDS[lang]?.[en] ?? en);
 
+/** Long German words with a place to break, for headings and narrow cells on a phone. */
+const LONG_DE: [RegExp, string][] = [[/Aufenthaltserlaubnis/g, "Aufenthalts\u00aderlaubnis"], [/Staatsbürgerschaft/g, "Staats\u00adbürgerschaft"], [/Bestandsimmobilie/g, "Bestands\u00adimmobilie"]];
+export const soft = <T extends string | null>(text: T) => (text && curLang() === "de" ? LONG_DE.reduce((s, [word, parts]) => s.replace(word, parts), text as string) : text);
+
 /** The text for the language of the page: tr("Главная", "Home"). */
 export const tr = (ru: string, en: string, more?: More) => trIn(curLang(), ru, en, more);

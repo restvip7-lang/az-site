@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = tr("Недвижимость в Турции: квартиры и виллы у моря | AZPO Estate", "Property in Turkey: apartments and villas by the sea | AZPO Estate");
   const description = tr(
     `Купить недвижимость в Турции с AZPO Estate: ${n ? `${n} объектов` : "сотни объектов"} в Алании, Анталии и Стамбуле, юридическая проверка, гражданство и ВНЖ, сопровождение до ключей.`,
-    `Buy property in Turkey with AZPO Estate: ${n ? `${n} properties` : "hundreds of properties"} in Alanya, Antalya and Istanbul, legal checks, citizenship and residence permits, support until you get the keys.`, { fa: `خرید ملک در ترکیه با AZPO Estate: ${n ? `${n} ملک` : "صدها ملک"} در آلانیا، آنتالیا و استانبول، بررسی حقوقی، شهروندی و اقامت، همراهی تا تحویل کلید.`, de: `Immobilien in der Türkei kaufen mit AZPO Estate: ${n ? `${n} Immobilien` : "Hunderte Immobilien"} in Alanya, Antalya und Istanbul, rechtliche Prüfung, Staatsbürgerschaft und Aufenthaltserlaubnis, Begleitung bis zur Schlüsselübergabe.` },
+    `Buy property in Turkey with AZPO Estate: ${n ? `${n} properties` : "hundreds of properties"} in Alanya, Antalya and Istanbul, legal checks, citizenship and residence permits, support until you get the keys.`, { fa: `خرید ملک در ترکیه با AZPO Estate: ${n ? `${n} ملک` : "صدها ملک"} در آلانیا، آنتالیا و استانبول، بررسی حقوقی، شهروندی و اقامت، همراهی تا تحویل کلید.`, de: `Immobilien in der Türkei kaufen mit AZPO Estate: ${n ? `${n} Immobilien` : "Hunderte Immobilien"} in Alanya, Antalya und Istanbul, rechtliche Prüfung, Begleitung bis zur Schlüsselübergabe.` },
   );
   return withSeo({
     title: { absolute: title },

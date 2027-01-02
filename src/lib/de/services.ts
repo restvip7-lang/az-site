@@ -20,7 +20,7 @@ export const SERVICES_DE: Record<string, Partial<ServiceDef>> = {
     name: "Aufenthaltserlaubnis beim Immobilienkauf",
     h1: "Aufenthaltserlaubnis in der Türkei durch Immobilienkauf",
     short: "Aufenthaltserlaubnis für Eigentümer einer Wohnimmobilie ab 200.000\u00a0$: Wir prüfen Immobilie und Viertel und bereiten die Unterlagen vor.",
-    title: "Aufenthaltserlaubnis Türkei durch Immobilienkauf 2026: Regeln, Kosten",
+    title: "Aufenthaltserlaubnis Türkei durch Immobilienkauf 2026",
     description: "Aufenthaltserlaubnis in der Türkei beim Kauf einer Wohnimmobilie ab 200.000\u00a0$: Regeln Stand Dezember 2026, Unterlagen, Kosten, Familie und Verlängerung.",
     lead: "Eine Aufenthaltserlaubnis durch Immobilienkauf erhalten in der Türkei Eigentümer, deren Wohnimmobilie laut Tapu mindestens 200.000\u00a0$ gekostet hat: Das gilt seit dem 16. Oktober 2023 in allen Städten. Die Adresse muss in einem Viertel liegen, das für neue Anträge von Ausländern offen ist. Wir prüfen die Immobilie vor der Anzahlung, helfen bei den Unterlagen und begleiten Sie, bis Sie die Karte erhalten.",
     checks: {
@@ -158,7 +158,7 @@ export const SERVICES_DE: Record<string, Partial<ServiceDef>> = {
     facts: [["Schlüssel", "nehmen wir für Sie entgegen"], ["Vermietung", "und Verwaltung"], ["Berichte", "mit Fotos und Video"]],
     badge: ["Während Sie weg sind", "kümmern wir uns um Ihre Wohnung"],
     name: "Betreuung nach dem Kauf",
-    h1: "Betreuung für Immobilieneigentümer in der Türkei nach dem Kauf",
+    h1: "Betreuung nach dem Immobilienkauf in der Türkei",
     short: "Renovierung, Möbel, Vermietung, Nebenkosten und Verwaltung, während Sie nicht in der Türkei sind.",
     title: "Betreuung nach dem Immobilienkauf in der Türkei",
     description: "Was AZPO nach dem Immobilienkauf in der Türkei übernimmt: Strom und Wasser, Möbel und Renovierung, Vermietung und Verwaltung, Rechnungen und Pflege der Wohnung.",
@@ -203,7 +203,7 @@ export const SERVICES_DE: Record<string, Partial<ServiceDef>> = {
     h1: "Besichtigungsreise zu Immobilien in Alanya und Antalya",
     short: "Kommen Sie nach Alanya oder Antalya: Ein Experte wählt die Immobilien vorher aus und zeigt sie Ihnen mit den Stadtteilen vor Ort.",
     title: "Besichtigungsreise zu Immobilien in Alanya und Antalya",
-    description: "Besichtigungsreise zu Immobilien in der Türkei mit AZPO: Auswahl vor der Anreise, Empfang am Flughafen, Besichtigungen in Alanya und Antalya, Beratung durch einen Juristen.",
+    description: "Besichtigungsreise zu Immobilien in der Türkei: Auswahl vor der Anreise, Empfang am Flughafen, Besichtigungen in Alanya und Antalya, Beratung durch Juristen.",
     lead: "Auf der Besichtigungsreise zeigt Ihnen AZPO Wohnungen und Stadtteile von Alanya und Antalya mit dem Firmenwagen, nach einer Auswahl, die vorher auf Ihr Budget und Ihre Ziele abgestimmt ist. Ein Experte empfängt Sie und zeigt Ihnen Immobilien, den Weg zum Meer und die Infrastruktur, und ein Jurist beantwortet Fragen zu Kauf und Unterlagen.",
     checks: {
       h: "Was zur Reise gehört",

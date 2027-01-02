@@ -28,7 +28,7 @@ export default function ForeignSales({ start }: { start: MarketPlace }) {
               <span className="absolute left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap text-[11px] font-bold tabular-nums text-ink transition-[bottom] duration-500 ease-out sm:text-sm" style={{ bottom: `${(y.n / max) * 100}%` }}>{num(y.n, lang)}</span>
               <span aria-hidden className={`absolute inset-x-0 bottom-0 rounded-t-[4px] transition-[height] duration-500 ease-out ${y.part ? "bg-[repeating-linear-gradient(135deg,var(--color-brand-500)_0_5px,var(--color-brand-200)_5px_9px)]" : "bg-brand-500"}`} style={{ height: `${(y.n / max) * 100}%` }} />
             </span>
-            <span className="w-full border-t border-line pt-1.5 text-center text-xs tabular-nums text-ink/75 sm:text-sm">{y.year}{y.part && <span className="block text-[10px] leading-tight sm:text-xs">{t(`${FOREIGN_PART.months} мес.`, `${FOREIGN_PART.months} months`, { fa: `${FOREIGN_PART.months} ماه`, de: `${FOREIGN_PART.months} Monate` })}</span>}</span>
+            <span className="w-full border-t border-line pt-1.5 text-center text-xs tabular-nums text-ink/75 sm:text-sm">{y.year}{y.part && <span className="block text-[10px] leading-tight sm:text-xs">{t(`${FOREIGN_PART.months} мес.`, `${FOREIGN_PART.months} months`, { fa: `${FOREIGN_PART.months} ماه`, de: `${FOREIGN_PART.months} Mon.` })}</span>}</span>
           </li>
         ))}
       </ol>

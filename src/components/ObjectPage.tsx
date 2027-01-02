@@ -13,7 +13,7 @@ import { cityIn, cityName, districtName } from "@/lib/geo";
 import { objectName, roomsLabel } from "@/lib/paths";
 import { R } from "@/lib/routes";
 import { JsonLd, SITE_URL, absUrl } from "@/lib/site";
-import { comma, curLang, tr, type Lang } from "@/lib/lang";
+import { comma, curLang, soft, tr, type Lang } from "@/lib/lang";
 import { sayWhat, whatPath, type AlertWhat } from "@/lib/alert-query";
 import AlertButton from "./AlertButton";
 import Gallery from "./Gallery";
@@ -91,7 +91,7 @@ function factIcon(label: string): FactIconName {
   if (/город|район|city|district|локац|شهر|محله|stadt|^ort$/.test(l)) return "pin";
   if (/планиров|спальн|layout|bedroom|پلان|اتاق|grundriss|schlafzimmer/.test(l)) return "bed";
   if (/площад|area|m²|м²|متراژ|fläche/.test(l)) return "area";
-  if (/сануз|ванн|bath|سرویس|badezimmer/.test(l)) return "bath";
+  if (/сануз|ванн|bath|سرویس|bäder|^bad/.test(l)) return "bath";
   if (/этаж|floor|طبقه|etage/.test(l)) return "floor";
   if (/год|year|сдач|سال|baujahr|fertigstellung/.test(l)) return "year";
   if (/мор|sea|пляж|beach|دریا|ساحل|meer|strand/.test(l)) return "sea";
@@ -360,7 +360,7 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
                       <span aria-hidden className="absolute start-0 top-0 flex h-10 w-10 items-center justify-center rounded-[12px] bg-sand text-brand-500"><FactIcon name={factIcon(k)} /></span>
                       {k}
                     </dt>
-                    <dd className="mt-0.5 text-sm tabular-nums text-slate-600">{v}</dd>
+                    <dd className="mt-0.5 text-sm tabular-nums text-slate-600">{soft(v)}</dd>
                   </div>
                 ))}
               </dl>

@@ -99,7 +99,7 @@ export function FitTiles({ yes, no, short = false }: { yes: Tile[]; no: Tile[]; 
 
 function Deed({ owners }: { owners: [name: string, share: string, child?: boolean][] }) {
   return (
-    <div className="w-[128px] shrink-0 rounded-[14px] bg-white p-3 shadow-[0_14px_30px_-18px_rgb(22_52_87/0.6)] sm:w-[170px] sm:p-4">
+    <div className="w-max min-w-[128px] shrink-0 rounded-[14px] bg-white p-3 shadow-[0_14px_30px_-18px_rgb(22_52_87/0.6)] sm:w-[170px] sm:p-4">
       <p className="flex items-center gap-1.5 border-b-2 border-brand-500 pb-2 text-sm font-bold tracking-wide text-brand-500 sm:text-base"><Art name="deed" size={26} />{tr("ТАПУ", "TAPU")}</p>
       <ul className="mt-2 grid gap-1.5">
         {owners.map(([n, s, child]) => (
@@ -381,16 +381,16 @@ export function CostPicture({ price, priceText, extra, extraText, rows }: { pric
   const top = Math.max(...rows.map((r) => r.max));
   return (
     <div className={`reveal ${box}`}>
-      <div className="flex items-end justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <Art name="flat" className="h-14 w-14 sm:h-20 sm:w-20" />
+      <div className="flex items-end justify-between gap-2 sm:gap-4">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Art name="flat" className="h-11 w-11 shrink-0 sm:h-20 sm:w-20" />
           <div>
             <p className="text-2xl font-bold tabular-nums leading-none tracking-tight text-ink sm:text-4xl">{priceText}</p>
             <p className="mt-1.5 text-[15px] leading-tight text-ink/70">{tr("остаются в вашей квартире", "stay in your apartment")}</p>
           </div>
         </div>
         <div className="text-end">
-          <p className="whitespace-nowrap text-base font-bold tabular-nums leading-tight text-ink sm:text-2xl">{extraText}</p>
+          <p className="whitespace-nowrap text-[15px] font-bold tabular-nums leading-tight text-ink sm:text-2xl">{extraText}</p>
           <p className="mt-1 text-[15px] leading-tight text-ink/70">{tr("сверх цены", "on top")}</p>
         </div>
       </div>

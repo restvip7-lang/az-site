@@ -6,7 +6,7 @@ import { listingPath } from "@/lib/catalog";
 import { CONTACTS, lineOf } from "@/lib/contacts";
 import { NOT_EN, alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
-import { curLang, isEn, setLang, tr } from "@/lib/lang";
+import { curLang, isEn, setLang, soft, tr } from "@/lib/lang";
 import { photoOg } from "@/lib/og-default";
 import { OWN_PAGE, SERVICES, SERVICE_BY_SLUG, serviceHref, serviceLd, servicesHere } from "@/lib/services";
 import { JsonLd } from "@/lib/site";
@@ -137,7 +137,7 @@ export default async function ServicePage({ params }: Props) {
             <div aria-hidden className="absolute -bottom-32 end-0 -z-10 h-80 w-80 rounded-full bg-sky/25 blur-3xl" />
             <div>
               <p className="eyebrow text-sky">{tr("Услуги AZPO", "AZPO services")}</p>
-              <h1 className="mt-4 text-balance text-4xl font-bold leading-[1.02] tracking-[-0.035em] sm:text-6xl">{seo?.h1 ?? s.h1 ?? s.name}</h1>
+              <h1 className="mt-4 text-balance text-4xl font-bold leading-[1.02] tracking-[-0.035em] sm:text-6xl">{soft(seo?.h1 ?? s.h1 ?? s.name)}</h1>
               <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-white/85">{seo?.intro ?? s.lead}</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <a href="#service-form" className="btn group bg-white text-brand-700 shadow-[0_14px_30px_-14px_rgb(0_0_0/0.6)] hover:bg-brand-50">
@@ -297,7 +297,7 @@ export default async function ServicePage({ params }: Props) {
                     <Image src={o.photo} alt="" fill sizes="(max-width: 1024px) 50vw, 300px" className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
                   </span>
                   <span className="flex flex-1 flex-col p-4 sm:p-5">
-                    <span className="font-bold leading-snug text-ink group-hover:text-brand-500">{o.menu ?? o.name}</span>
+                    <span className="font-bold leading-snug text-ink group-hover:text-brand-500">{soft(o.menu ?? o.name)}</span>
                     {o.hint && <span className="mt-1 text-sm leading-snug text-ink/60">{o.hint}</span>}
                   </span>
                 </Link>

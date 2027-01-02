@@ -56,6 +56,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ file: st
     const jpeg = await ogPhoto(src);
     return jpeg ? new Response(jpeg, { headers: HEADERS }) : Response.redirect(src);
   }
-  const [, lang, id] = file.match(/^(?:(en)-)?(\d+)\.jpg$/) ?? [];
-  return id ? withLang(lang, () => object(Number(id))) : notFound();
+  const [, lang = "ru", id] = file.match(/^(?:(en|fa|de)-)?(\d+)\.jpg$/) ?? [];
+  return id ? withLang(ogLang(lang), () => object(Number(id))) : notFound();
 }
