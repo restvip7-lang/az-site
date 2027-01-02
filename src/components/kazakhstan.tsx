@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { AIRPORTS, KZ_BUYERS, KZ_CITIES, SWIFT_FEES, TRANSFER_STEPS, type KzCity } from "@/lib/kazakhstan";
 import { listingPath } from "@/lib/catalog";
 import { Art, type ArtName } from "./art";
+import LiveSvg from "./LiveSvg";
 import { ArrowDot } from "./ui";
 
 const box = "rounded-[28px] bg-white p-5 ring-1 ring-brand-500/8 sm:rounded-[40px] sm:p-8 lg:p-10";
@@ -54,33 +55,87 @@ const SIDE: Record<KzCity["at"], string> = {
   bl: "-translate-x-[85%] mt-1.5",
 };
 
-/** Direct flights from nine cities to Antalya and Gazipaşa, on the dark first panel. */
+/** A plane seen from above, nose to the right, its middle at 0 0. */
+const PLANE = "M11 0C11 .9 10 1.5 8.6 1.5H3.2L-2.6 9H-5L-1.9 1.5H-6.4L-8.4 4H-10L-8.8 0L-10-4H-8.4L-6.4-1.5H-1.9L-5-9H-2.6L3.2-1.5H8.6C10-1.5 11-.9 11 0Z";
+/** The flights of winter take off one after another: seconds of the whole round and of one flight. */
+const ROUND = 12.5;
+const FLIGHT = 6.25;
+const FLIGHTS = (["Алматы", "Астана", "Шымкент", "Алматы", "Астана"] as const).map((name, i) => {
+  const c = KZ_CITIES.find((x) => x.name === name)!;
+  const [x, y] = px(c.lon, c.lat);
+  return { x, y, d: arc(x, y, i % 2 ? GZP : AYT), begin: `${-FLIGHT * 0.45 + (i * ROUND) / 5 - (i ? ROUND : 0)}s` };
+});
+
+function Flights() {
+  const share = FLIGHT / ROUND;
+  const loop = (begin: string) => ({ dur: `${ROUND}s`, begin, repeatCount: "indefinite" });
+  const path = (begin: string) => ({ ...loop(begin), calcMode: "spline" as const, keyTimes: `0;${share};1`, keySplines: ".35 0 .65 1;0 0 1 1" });
+  return (
+    <g className="motion-reduce:hidden">
+      {FLIGHTS.map(({ x, y, d, begin }, i) => {
+        const seen = <animate attributeName="opacity" values="0;1;1;0;0" keyTimes={`0;${share * 0.08};${share * 0.92};${share};1`} {...loop(begin)} />;
+        return (
+          <g key={i}>
+            <circle cx={x} cy={y} r="4" fill="none" stroke="#fff" strokeWidth="1.5" opacity="0">
+              <animate attributeName="r" values="4;15;15" keyTimes="0;.12;1" {...loop(begin)} />
+              <animate attributeName="opacity" values=".9;0;0" keyTimes="0;.12;1" {...loop(begin)} />
+            </circle>
+            <path d={d} pathLength="100" fill="none" stroke="#fff" strokeWidth="2.6" strokeDasharray="13 200" strokeDashoffset="13" opacity="0">
+              <animate attributeName="stroke-dashoffset" values="13;-87;-87" {...path(begin)} />
+              {seen}
+            </path>
+            <g opacity="0">
+              <path d={PLANE} className="max-sm:scale-[1.65]" fill="#fff" stroke="#1f4472" strokeWidth="1" />
+              <animateMotion path={d} rotate="auto" keyPoints="0;1;1" {...path(begin)} />
+              {seen}
+            </g>
+          </g>
+        );
+      })}
+      {[AYT, GZP].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="5" fill="none" stroke="var(--color-sky)" strokeWidth="1.5" opacity="0">
+          <animate attributeName="r" values="5;18" dur="2.5s" begin={`${i * -1.25}s`} repeatCount="indefinite" />
+          <animate attributeName="opacity" values=".8;0" dur="2.5s" begin={`${i * -1.25}s`} repeatCount="indefinite" />
+        </circle>
+      ))}
+    </g>
+  );
+}
+
+/** Direct flights from nine cities to Antalya and Gazipaşa, on the dark first panel: planes fly where there are flights in winter too. */
 export function FlightMap() {
   const at = ([x, y]: [number, number]) => ({ left: `${(x / MAP_W) * 100}%`, top: `${(y / MAP_H) * 100}%` });
   return (
-    <figure className="relative w-full" style={{ aspectRatio: `${MAP_W} / ${MAP_H}` }}>
-      <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
-        {[KAZAKHSTAN, TURKEY, THRACE].map((d) => <path key={d} d={d} fill="#fff" fillOpacity=".13" stroke="#fff" strokeOpacity=".3" strokeWidth="1" strokeLinejoin="round" />)}
-        {KZ_CITIES.map((c) => {
-          const [x, y] = px(c.lon, c.lat);
-          return (
-            <g key={c.name}>
-              <path d={arc(x, y, AYT)} fill="none" stroke="var(--color-sky)" strokeWidth="1.6" strokeOpacity={c.winter ? 1 : 0.6} strokeDasharray={c.winter ? undefined : "4 4"} />
-              {c.gzp && <path d={arc(x, y, GZP)} fill="none" stroke="var(--color-sky)" strokeWidth="1.6" />}
-              <circle cx={x} cy={y} r={c.winter ? 4.5 : 3.2} fill="#fff" />
-            </g>
-          );
-        })}
-        <circle cx={AYT[0]} cy={AYT[1]} r="11" fill="var(--color-sky)" fillOpacity=".3" />
-        <circle cx={AYT[0]} cy={AYT[1]} r="5.5" fill="var(--color-sky)" />
-        <circle cx={GZP[0]} cy={GZP[1]} r="4" fill="var(--color-sky)" />
-      </svg>
-      {KZ_CITIES.map((c) => (
-        <span key={c.name} style={at(px(c.lon, c.lat))} className={`absolute whitespace-nowrap text-[11px] leading-none text-white [text-shadow:0_0_3px_#1f4472,0_0_5px_#1f4472] sm:text-[13px] ${SIDE[c.at]} ${c.winter ? "font-bold" : "text-white/85"} ${c.wide ? "max-sm:hidden" : ""}`}>{c.name}</span>
-      ))}
-      <b style={at(AYT)} className="absolute mt-3 -translate-x-[85%] whitespace-nowrap text-[13px] leading-none text-white sm:text-base">Анталия</b>
-      <b style={at(GZP)} className="absolute ml-2 mt-0.5 whitespace-nowrap text-[11px] leading-none text-white [text-shadow:0_0_3px_#1f4472,0_0_5px_#1f4472] sm:text-[13px]">Газипаша</b>
-      <figcaption className="sr-only">Прямые рейсы в Анталию из городов Казахстана: {KZ_CITIES.map((c) => `${c.name} ${hours(c.h)}`).join(", ")}. В Газипашу летают из Астаны и Алматы.</figcaption>
+    <figure>
+      <div className="relative w-full" style={{ aspectRatio: `${MAP_W} / ${MAP_H}` }}>
+        <LiveSvg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
+          {[KAZAKHSTAN, TURKEY, THRACE].map((d) => <path key={d} d={d} fill="#fff" fillOpacity=".13" stroke="#fff" strokeOpacity=".3" strokeWidth="1" strokeLinejoin="round" />)}
+          {KZ_CITIES.map((c) => {
+            const [x, y] = px(c.lon, c.lat);
+            return (
+              <g key={c.name}>
+                <path d={arc(x, y, AYT)} fill="none" stroke="var(--color-sky)" strokeWidth={c.winter ? 1.6 : 2.2} strokeOpacity={c.winter ? 0.8 : 0.75} className={c.winter ? undefined : "flow"} strokeDasharray={c.winter ? undefined : "0.1 7"} strokeLinecap="round" />
+                {c.gzp && <path d={arc(x, y, GZP)} fill="none" stroke="var(--color-sky)" strokeWidth="1.6" strokeOpacity=".8" />}
+                <circle cx={x} cy={y} r={c.winter ? 4.5 : 3.2} fill="#fff" />
+              </g>
+            );
+          })}
+          <circle cx={AYT[0]} cy={AYT[1]} r="11" fill="var(--color-sky)" fillOpacity=".3" />
+          <circle cx={AYT[0]} cy={AYT[1]} r="5.5" fill="var(--color-sky)" />
+          <circle cx={GZP[0]} cy={GZP[1]} r="4" fill="var(--color-sky)" />
+          <Flights />
+        </LiveSvg>
+        {KZ_CITIES.map((c) => (
+          <span key={c.name} style={at(px(c.lon, c.lat))} className={`absolute whitespace-nowrap text-[11px] leading-none text-white [text-shadow:0_0_3px_#1f4472,0_0_5px_#1f4472] sm:text-[13px] ${SIDE[c.at]} ${c.winter ? "font-bold" : "text-white/85"} ${c.wide ? "max-sm:hidden" : ""}`}>{c.name}</span>
+        ))}
+        <b style={at(AYT)} className="absolute mt-3 -translate-x-[85%] whitespace-nowrap text-[13px] leading-none text-white sm:text-base">Анталия</b>
+        <b style={at(GZP)} className="absolute ml-2 mt-0.5 whitespace-nowrap text-[11px] leading-none text-white [text-shadow:0_0_3px_#1f4472,0_0_5px_#1f4472] sm:text-[13px]">Газипаша</b>
+      </div>
+      <figcaption className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-[13px] leading-none text-white/85 sm:justify-end sm:text-sm">
+        <span className="sr-only">Прямые рейсы в Анталию из городов Казахстана: {KZ_CITIES.map((c) => `${c.name} ${hours(c.h)}`).join(", ")}. В Газипашу летают из Астаны и Алматы.</span>
+        <span className="flex items-center gap-2"><svg viewBox="-16 -10 30 20" className="h-4 w-6" aria-hidden><path d="M-16 0H-10" stroke="var(--color-sky)" strokeWidth="2.4" /><path d={PLANE} fill="#fff" /></svg>летают и зимой</span>
+        <span className="flex items-center gap-2"><svg viewBox="0 0 30 4" className="h-1 w-7" aria-hidden><path d="M2 2H29" stroke="var(--color-sky)" strokeWidth="3.4" strokeDasharray="0.1 8" strokeLinecap="round" /></svg>чаще с весны до осени</span>
+      </figcaption>
     </figure>
   );
 }
@@ -125,7 +180,12 @@ export function FlightBars() {
         {KZ_CITIES.map((c, i) => (
           <li key={c.name} className="grid grid-cols-[8.6rem_minmax(0,1fr)_5.4rem] items-center gap-3 text-[15px] sm:grid-cols-[10rem_minmax(0,1fr)_6rem] sm:text-base">
             <span className="text-ink">{c.name}</span>
-            <span aria-hidden className={`draw-x h-4 rounded-r-[4px] ${c.winter ? "bg-brand-500" : "bg-brand-200"}`} style={{ width: `${(c.h[1] / max) * 100}%`, ...delay(100 + i * 60) }} />
+            <span aria-hidden className="pr-4">
+              <span className="relative block" style={{ width: `${(c.h[1] / max) * 100}%`, ...delay(100 + i * 60) }}>
+                <span className={`draw-x block h-1.5 rounded-full ${c.winter ? "bg-brand-500" : "bg-brand-200"}`} />
+                <span className="fly-x pointer-events-none absolute inset-0"><svg viewBox="-11 -10 23 20" className={`absolute -right-4 top-1/2 h-[18px] w-[21px] -translate-y-1/2 ${c.winter ? "text-brand-500" : "text-brand-200"}`}><path d={PLANE} fill="currentColor" /></svg></span>
+              </span>
+            </span>
             <b className="whitespace-nowrap text-right tabular-nums text-ink">{hours(c.h)}</b>
           </li>
         ))}
