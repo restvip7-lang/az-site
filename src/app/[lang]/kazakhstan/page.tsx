@@ -4,14 +4,16 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import BudgetFinder, { type BudgetCur } from "@/components/BudgetFinder";
 import Collapsible from "@/components/Collapsible";
-import LeadForm from "@/components/LeadForm";
+import Kazakh from "@/components/Kazakh";
+import KzLead, { AskLink, AskStrip } from "@/components/KzLead";
+import KzOrnament from "@/components/KzOrnament";
 import PropertyCard from "@/components/PropertyCard";
 import TengeButton from "@/components/TengeButton";
 import type { ArtName } from "@/components/art";
 import { Breadcrumbs, Faq, RulesSources } from "@/components/catalog-blocks";
 import { PageJumps } from "@/components/city-page";
 import { Folded, Papers, Route } from "@/components/infographic";
-import { Airports, FlightBars, FlightMap, KzBuyers, KztPrices, OnePassport, StayCards, SumSteps, SwiftFees, TaxSides, mln, type KztRow } from "@/components/kazakhstan";
+import { Airports, FlightBars, FlightMap, KzBuyers, KzWords, KztPrices, OnePassport, StayCards, SumSteps, SwiftFees, TaxSides, mln, type KztRow } from "@/components/kazakhstan";
 import { ArrowDot } from "@/components/ui";
 import { seoFor, withSeo } from "@/lib/admin/seo";
 import { getAllProperties, toCard, type Property } from "@/lib/api";
@@ -129,6 +131,7 @@ export default async function Kazakhstan({ params }: Props) {
     ["9 городов", "с прямым рейсом в Анталию, из двух и в Газипашу"],
   ];
   const cards = picks(all, START_KZT / kzt.EUR).map((p) => toCard(p));
+  const cars = [routePrice(GZP, ALANYA), routePrice(AYT, ALANYA)];
   const fine = (n: number) => `${(n * MRP).toLocaleString("ru-RU")} ₸`;
 
   return (
@@ -158,16 +161,18 @@ export default async function Kazakhstan({ params }: Props) {
           <div aria-hidden className="absolute -bottom-32 right-0 -z-10 h-80 w-80 rounded-full bg-sky/25 blur-3xl" />
           <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-12">
             <div>
+              <p className="mb-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-lg font-bold leading-tight text-kz-gold sm:text-xl"><Kazakh>Қош келдіңіз!</Kazakh><span lang="tr" className="text-white/80">Hoş geldiniz!</span></p>
               <h1 className="text-balance text-[2.1rem] font-bold leading-[1.06] tracking-[-0.03em] sm:text-5xl">{seo?.h1 ?? H1}</h1>
               <p className="mt-4 max-w-2xl text-pretty text-[17px] leading-relaxed text-white/85 sm:text-lg">{seo?.intro ?? "Купить квартиру в Турции из Казахстана можно на общих правилах для иностранцев, и приезжать на сделку необязательно. Здесь цены в тенге, порядок перевода денег, ВНЖ, налоги двух стран и прямые рейсы."}</p>
               <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
-                <a href="#lead" className="btn btn-sky">Подобрать квартиру</a>
-                <a href="#money" className="btn btn-ghost-light">Как перевести деньги</a>
+                <AskLink via="Звонок" className="btn btn-sky">Заказать звонок</AskLink>
+                <AskLink topic="Выбор квартиры" className="btn btn-ghost-light">Подобрать квартиру</AskLink>
               </div>
             </div>
-            <FlightMap />
+            <FlightMap cars={cars} />
           </div>
-          <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-white/15 pt-6 lg:mt-10 lg:grid-cols-4">
+          <KzOrnament className="mt-8 text-kz-gold lg:mt-10" />
+          <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4">
             {facts.map(([v, l]) => (
               <div key={l} className="flex flex-col-reverse justify-end">
                 <dt className="mt-1 text-pretty text-[13px] leading-snug text-white/75 sm:text-sm">{l}</dt>
@@ -191,6 +196,7 @@ export default async function Kazakhstan({ params }: Props) {
               ["taxes", "Налоги"],
               ["flights", "Рейсы"],
               ["faq", "Вопросы"],
+              ["lead", "Консультация"],
             ]}
           />
         </div>
@@ -211,6 +217,10 @@ export default async function Kazakhstan({ params }: Props) {
           <p className="mt-4 text-pretty text-[15px] leading-relaxed text-ink/75">В 2022 году было 2&nbsp;805 покупок, в 2025 году 713. Ажиотажа больше нет, времени на выбор и торг достаточно.</p>
         </Section>
 
+        <Section id="language" title="Казахский и турецкий похожи" lead="Это родственные тюркские языки. Многие слова вы узнаете сразу, поэтому освоиться в Турции казахстанцам проще.">
+          <KzWords />
+        </Section>
+
         <Section id="money" title="Как перевести деньги за квартиру из Казахстана" lead="Подойдёт любой банк Казахстана с переводами SWIFT, предельной суммы нет. Главное, чтобы деньги шли с вашего счёта и были связаны с договором.">
           <Route steps={SEND.map(([h, d]) => [h, glue(d)])} art={SEND_ART} finish={{ art: "deed", t: "Оплата и ТАПУ", d: "Продавец получает деньги через банк, а вы документ о собственности" }} />
           <h3 className="mb-4 mt-10 text-xl font-bold tracking-tight text-ink sm:mb-5 sm:mt-12 sm:text-2xl">Что попросит банк в Казахстане</h3>
@@ -219,6 +229,7 @@ export default async function Kazakhstan({ params }: Props) {
           <div className="mt-4 rounded-[24px] bg-brand-100 p-5 text-pretty leading-relaxed text-ink/85 sm:rounded-[32px] sm:p-7">
             <b className="text-ink">Не платите наличными, криптовалютой и через счета посторонних людей.</b> Такую оплату нечем подтвердить: банк не выдаст справку об обмене, а сумма не зачтётся для ВНЖ и гражданства. Переводите с запасом по времени: первую проверку документов банк может вести несколько дней.
           </div>
+          <AskStrip topic="Перевод денег" title="Есть вопросы по переводу?" text="Расскажем, как оплатить квартиру из вашего банка и какие документы взять." action="Получить консультацию" />
         </Section>
 
         <Section id="stay" title="Сколько можно жить в Турции: без визы, с ВНЖ, с гражданством">
@@ -233,6 +244,7 @@ export default async function Kazakhstan({ params }: Props) {
           <OnePassport>
             {glue(`Турция второе гражданство разрешает, Казахстан нет: это статья 13 Конституции, которая действует с 1 июля 2026 года. Получив турецкий паспорт, нужно за 30 дней сообщить об этом в полицию или консульство Казахстана. За молчание штраф 100 МРП (${fine(100)}), за поездки по старому паспорту 200 МРП (${fine(200)}).`)}
           </OnePassport>
+          <AskStrip topic="ВНЖ и гражданство" title="Хотите ВНЖ или гражданство?" text="Подскажем, какая квартира подойдёт и с чего начать." action="Получить консультацию" />
         </Section>
 
         <Section id="papers" title="Какие документы подготовить в Казахстане" lead="Для самой покупки возьмите только загранпаспорт. Остальное зависит от того, приедете ли вы и оформляет ли ВНЖ семья.">
@@ -265,10 +277,11 @@ export default async function Kazakhstan({ params }: Props) {
             ]}
           />
           <p className="mt-4 text-pretty text-[15px] leading-relaxed text-ink/75">Это правила для налоговых резидентов Казахстана. Если вы живёте в Турции больше шести месяцев в году, порядок другой: уточните его у налогового консультанта.</p>
+          <AskStrip topic="Налоги" title="Непонятно с налогами?" text="Перезвоним и объясним, что и когда платить после покупки." action="Получить консультацию" />
         </Section>
 
         <Section id="flights" title="Прямые рейсы из Казахстана в Анталию и Газипашу" lead="Зимой в Анталию летают из Алматы, Астаны и Шымкента, в Газипашу из Алматы и Астаны. Расписание меняется каждый сезон, проверьте его до покупки билета.">
-          <Airports cars={[routePrice(GZP, ALANYA), routePrice(AYT, ALANYA)]} />
+          <Airports cars={cars} />
           <h3 className="mb-4 mt-10 text-xl font-bold tracking-tight text-ink sm:mb-5 sm:mt-12 sm:text-2xl">Сколько лететь до Анталии</h3>
           <FlightBars />
           <p className="mt-4 text-pretty text-[15px] leading-relaxed text-ink/80">
@@ -284,6 +297,7 @@ export default async function Kazakhstan({ params }: Props) {
         )}
 
         <Faq items={faq} title="Вопросы казахстанцев о покупке в Турции" />
+        <AskStrip title="Не нашли свой вопрос?" text="Закажите звонок или напишите: менеджер ответит по вашей ситуации." action="Задать вопрос" />
 
         <section aria-labelledby="help-h" className="pt-14 sm:pt-20">
           <h2 id="help-h" className="text-balance text-2xl font-bold tracking-tight text-ink sm:text-4xl">Куда обращаться в Турции</h2>
@@ -316,13 +330,7 @@ export default async function Kazakhstan({ params }: Props) {
           </ul>
         </section>
 
-        <section id="lead" className="scroll-mt-28 pt-12 sm:pt-16">
-          <div className="mx-auto max-w-3xl rounded-[32px] bg-white p-5 sm:rounded-[40px] sm:p-9">
-            <h2 className="text-balance text-2xl font-bold tracking-tight text-ink sm:text-3xl">Подберём квартиру и расскажем, как её оплатить из Казахстана</h2>
-            <p className="mb-6 mt-2 text-pretty text-ink/65">Оставьте телефон: специалист AZPO ответит в WhatsApp или Telegram и пришлёт варианты с ценами.</p>
-            <LeadForm form="kazakhstan" context="Покупка из Казахстана" />
-          </div>
-        </section>
+        <section id="lead" aria-labelledby="lead-h" className="scroll-mt-7 pt-12 sm:pt-16 lg:scroll-mt-14"><KzLead /></section>
 
         <div className="mt-10"><Collapsible folded height={200} more="Показать все источники"><RulesSources sources={kzSources} checked={CHECKED} className="" /></Collapsible></div>
       </div>

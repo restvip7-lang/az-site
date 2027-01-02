@@ -50,21 +50,28 @@ export const KZ_CITIES: KzCity[] = [
 ];
 
 /** The two airports of the coast: who flies there from Kazakhstan (timetable of winter 2026–27 and summer 2027). */
-export const AIRPORTS: { name: string; d: string; drive: string; minutes: number; flights: [from: string, when: string][]; note: string }[] = [
+export const AIRLINES = {
+  airastana: { name: "Air Astana", logo: "/img/airlines/air-astana.svg", w: 84, h: 22 },
+  pegasus: { name: "Pegasus", logo: "/img/airlines/pegasus.svg", w: 80, h: 14 },
+  flyarystan: { name: "FlyArystan", logo: "/img/airlines/flyarystan.webp", w: 88, h: 26 },
+} as const;
+export type Airline = keyof typeof AIRLINES;
+/** `km`: by road to the centre of Alanya. */
+export const AIRPORTS: { name: string; d: string; drive: string; minutes: number; km: number; flights: [from: string, when: string, by: Airline[]][]; note: string }[] = [
   {
-    name: "Аэропорт Газипаша", d: "ближайший к Алании", drive: "40 минут", minutes: 40,
+    name: "Аэропорт Газипаша", d: "ближайший к Алании", drive: "40 минут", minutes: 40, km: 40,
     flights: [
-      ["Алматы", "Зимой по понедельникам, с\u00a015\u00a0мая по средам и субботам"],
-      ["Астана", "Зимой по воскресеньям, с\u00a017\u00a0мая по понедельникам и четвергам"],
+      ["Алматы", "Зимой по понедельникам, с\u00a015\u00a0мая по средам и субботам", ["flyarystan"]],
+      ["Астана", "Зимой по воскресеньям, с\u00a017\u00a0мая по понедельникам и четвергам", ["flyarystan"]],
     ],
-    note: "Летает FlyArystan. С конца марта до середины мая рейсов нет.",
+    note: "С конца марта до середины мая рейсов нет.",
   },
   {
-    name: "Аэропорт Анталии", d: "главный на побережье", drive: "около 2 часов", minutes: 120,
+    name: "Аэропорт Анталии", d: "главный на побережье", drive: "2 часа", minutes: 120, km: 125,
     flights: [
-      ["Алматы", "Круглый год, Air Astana и Pegasus"],
-      ["Астана", "Зимой Pegasus два раза в неделю, с весны ещё Air Astana"],
-      ["Шымкент", "Pegasus по четвергам и воскресеньям"],
+      ["Алматы", "Круглый год", ["airastana", "pegasus"]],
+      ["Астана", "Зимой Pegasus два раза в неделю, с весны ещё Air Astana", ["pegasus", "airastana"]],
+      ["Шымкент", "По четвергам и воскресеньям", ["pegasus"]],
     ],
     note: "Ещё из шести городов рейсы в основном с весны до осени.",
   },
@@ -165,4 +172,34 @@ export const kzFaq = (c: KzCtx): { q: string; a: string }[] => [
     q: "Есть ли у AZPO офис в Алматы или Астане?",
     a: "Нет, офисы AZPO в Алании и Анталии, рядом с самими объектами. С покупателями из Алматы, Астаны и других городов работаем онлайн: звонок, видеопоказ, документы и сделка по доверенности. Если решите приехать, встретим в аэропорту.",
   },
+];
+
+/** What a visitor may want to talk about: the buttons along the page tick one of these in the form. */
+export const KZ_TOPICS = ["Выбор квартиры", "Перевод денег", "ВНЖ и гражданство", "Налоги", "Документы"] as const;
+export type KzTopic = (typeof KZ_TOPICS)[number];
+export const KZ_VIA = ["Звонок", "WhatsApp", "Telegram"] as const;
+export type KzVia = (typeof KZ_VIA)[number];
+
+/** Kazakhstan (UTC+5) is two hours ahead of Turkey (UTC+3) all year round. */
+export const KZ_AHEAD = 2;
+/** When to call, hours in Kazakhstan: the office hours of a weekday (OFFICE_HOURS) in three parts. */
+export const KZ_CALL_HOURS: [from: number, to: number][] = [[11, 14], [14, 17], [17, 20]];
+
+/** The answers as the manager reads them in the request (up to 200 characters, see parseLead). */
+export function kzAsk(topics: readonly KzTopic[], via: KzVia, hours?: [number, number]): string {
+  return [
+    "Консультация для Казахстана",
+    topics.length > 0 && `вопросы: ${KZ_TOPICS.filter((t) => topics.includes(t)).join(", ")}`,
+    via === "Звонок" ? `позвонить${hours ? ` с ${hours[0]}:00 до ${hours[1]}:00 по Казахстану (в Турции ${hours[0] - KZ_AHEAD}:00–${hours[1] - KZ_AHEAD}:00)` : ""}` : `ответить в ${via}`,
+  ].filter(Boolean).join("; ");
+}
+
+/** Words that sound alike in Kazakh and Turkish. */
+export const KZ_WORDS: [kazakh: string, turkish: string, russian: string][] = [
+  ["теңіз", "deniz", "море"],
+  ["күн", "gün", "день"],
+  ["жол", "yol", "дорога"],
+  ["жұлдыз", "yıldız", "звезда"],
+  ["алма", "elma", "яблоко"],
+  ["қонақ", "konuk", "гость"],
 ];

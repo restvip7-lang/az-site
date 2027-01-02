@@ -19,6 +19,11 @@
   --color-muted-ink: #6f6c78; /* the same grey for text: 5:1 on white, 4.6:1 on the page background */
   --color-line: #dbe5f1;
   --color-sky: #3fb9e7;
+  /* The page for Kazakhstan. */
+  --color-kz: #00afca;
+  --color-kz-deep: #00728a;
+  --color-kz-soft: #e0f4f7;
+  --color-kz-gold: #f0bf45;
   --color-sand: #edf4fc;
   /* Red accent for the "Под гражданство" tag (asked for by AZPO; white text on it passes AA). */
   --color-alert: #d1293d;
@@ -195,6 +200,9 @@ html[data-motion] .reveal[data-in="a"] .fly-x { animation: fly-x 900ms var(--eas
 .flow { animation: flow 1.1s linear infinite; }
 [data-away] .flow { animation-play-state: paused; }
 @keyframes flow { from { stroke-dashoffset: 7.1; } }
+
+/* A Kazakh ornament fades out at both ends instead of being cut. */
+.kz-band { mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
 
 /* Positioning for the highlights sits in a layer, so a utility such as `fixed` still wins. */
 @layer components {

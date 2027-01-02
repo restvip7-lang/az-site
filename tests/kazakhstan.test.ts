@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { langHref } from "@/lib/i18n";
-import { KZ_BUYERS, KZ_CITIES, KZ_CHECKED, TRANSFER_STEPS, kzFaq, kzSources } from "@/lib/kazakhstan";
+import { OFFICE_HOURS } from "@/lib/contacts";
+import { KZ_AHEAD, KZ_BUYERS, KZ_CALL_HOURS, KZ_CITIES, KZ_CHECKED, KZ_TOPICS, TRANSFER_STEPS, kzAsk, kzFaq, kzSources } from "@/lib/kazakhstan";
 import { routes } from "@/lib/routes";
 
 describe("page for citizens of Kazakhstan", () => {
@@ -28,5 +29,15 @@ describe("page for citizens of Kazakhstan", () => {
   it("names a source for every rule and the day they were checked", () => {
     expect(kzSources.every((s) => s.url?.startsWith("https://"))).toBe(true);
     expect(KZ_CHECKED).toMatch(/^\d{4}-\d\d-\d\d$/);
+  });
+  it("offers calls within the office hours", () => {
+    const week = OFFICE_HOURS[0];
+    expect(KZ_CALL_HOURS[0][0] - KZ_AHEAD).toBe(parseInt(week.opens));
+    expect(KZ_CALL_HOURS[KZ_CALL_HOURS.length - 1][1] - KZ_AHEAD).toBe(parseInt(week.closes));
+  });
+  it("tells the manager what to answer, how and when", () => {
+    expect(kzAsk(["Налоги", "Перевод денег"], "Звонок", [14, 17])).toBe("Консультация для Казахстана; вопросы: Перевод денег, Налоги; позвонить с 14:00 до 17:00 по Казахстану (в Турции 12:00–15:00)");
+    expect(kzAsk([], "WhatsApp")).toBe("Консультация для Казахстана; ответить в WhatsApp");
+    expect(kzAsk(KZ_TOPICS, "Звонок", [11, 14]).length).toBeLessThanOrEqual(200);
   });
 });
