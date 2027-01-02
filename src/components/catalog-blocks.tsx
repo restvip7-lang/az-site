@@ -197,8 +197,8 @@ export function InfoTable({ id, title, head, rows, total, note, sums = false, cl
 /** When the legal rules (or the market statistics) on a page were checked and the official sources they come from. */
 export function RulesSources({ sources, checked, kind = "rules", className = "mt-8" }: { sources: Source[]; checked: string; kind?: "rules" | "market"; className?: string }) {
   const [title, text] = kind === "rules"
-    ? [tr(`Правила проверены: ${checked}`, `Rules checked: ${checked}`, { fa: `تاریخ بررسی مقررات: ${checked}` }), tr("Правила меняются, поэтому перед вашей сделкой мы сверяем их ещё раз. Источники:", "Rules change, so we check them again before your purchase. Sources:")]
-    : [tr(`Статистика рынка проверена: ${checked}`, `Market statistics checked: ${checked}`, { fa: `تاریخ بررسی آمار بازار: ${checked}` }), tr("Цены по городам и районам считаются по каталогу AZPO и меняются вместе с ним. Источники обзора рынка:", "Prices by city and district are counted from the AZPO catalogue and change with it. Sources of the market review:")];
+    ? [tr(`Правила проверены: ${checked}`, `Rules checked: ${checked}`, { fa: `تاریخ بررسی مقررات: ${checked}`, de: `Regeln geprüft: ${checked}` }), tr("Правила меняются, поэтому перед вашей сделкой мы сверяем их ещё раз. Источники:", "Rules change, so we check them again before your purchase. Sources:")]
+    : [tr(`Статистика рынка проверена: ${checked}`, `Market statistics checked: ${checked}`, { fa: `تاریخ بررسی آمار بازار: ${checked}`, de: `Marktstatistik geprüft: ${checked}` }), tr("Цены по городам и районам считаются по каталогу AZPO и меняются вместе с ним. Источники обзора рынка:", "Prices by city and district are counted from the AZPO catalogue and change with it. Sources of the market review:")];
   return (
     <aside className={`rounded-[20px] bg-white p-5 text-sm leading-relaxed text-ink/75 ring-1 ring-brand-500/8 sm:p-6 ${className}`}>
       <p className="font-bold text-ink">{title}</p>
@@ -246,7 +246,7 @@ export function LayoutPrices({ rows, title }: { rows: LayoutRow[]; title: string
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-slate-600">{tr(`Обновлено ${new Date().toLocaleDateString(loc)} по каталогу AZPO: квартиры с одной планировкой и одной ценой; обычная цена — середина ряда цен. Цены в долларах пересчитаны в евро по курсу ЕЦБ.`, `Updated ${new Date().toLocaleDateString(loc)} from the AZPO catalogue: flats with one layout and one price; the typical price is the middle of the range. Dollar prices are converted to euros at the ECB rate.`, { fa: `به‌روزشده در ${new Date().toLocaleDateString(loc)} بر اساس فهرست املاک AZPO: آپارتمان‌هایی با یک نوع واحد و یک قیمت؛ قیمت معمول یعنی میانهٔ قیمت‌ها. قیمت‌های دلاری با نرخ بانک مرکزی اروپا به یورو تبدیل شده‌اند.` })}</p>
+      <p className="mt-2 text-xs text-slate-600">{tr(`Обновлено ${new Date().toLocaleDateString(loc)} по каталогу AZPO: квартиры с одной планировкой и одной ценой; обычная цена — середина ряда цен. Цены в долларах пересчитаны в евро по курсу ЕЦБ.`, `Updated ${new Date().toLocaleDateString(loc)} from the AZPO catalogue: flats with one layout and one price; the typical price is the middle of the range. Dollar prices are converted to euros at the ECB rate.`, { fa: `به‌روزشده در ${new Date().toLocaleDateString(loc)} بر اساس فهرست املاک AZPO: آپارتمان‌هایی با یک نوع واحد و یک قیمت؛ قیمت معمول یعنی میانهٔ قیمت‌ها. قیمت‌های دلاری با نرخ بانک مرکزی اروپا به یورو تبدیل شده‌اند.`, de: `Stand ${new Date().toLocaleDateString(loc)}, AZPO-Katalog: Wohnungen mit einem Grundriss und einem Preis; der übliche Preis ist der mittlere Wert. Dollarpreise sind zum EZB-Kurs in Euro umgerechnet.` })}</p>
     </section>
   );
 }
@@ -279,7 +279,7 @@ export function PriceStats({ rows, title }: { rows: { label: string; n: number; 
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-slate-600">{tr(`По данным каталога AZPO на ${new Date().toLocaleDateString(dayLocale())}. Цены в долларах пересчитаны в евро по курсу ЕЦБ; средняя цена м² — по готовым объектам с одной ценой.`, `AZPO catalogue data as of ${new Date().toLocaleDateString(dayLocale())}. Dollar prices are converted to euros at the ECB rate; the average price per m² is for ready properties with a single price.`, { fa: `بر اساس فهرست املاک AZPO در ${new Date().toLocaleDateString(dayLocale())}. قیمت‌های دلاری با نرخ بانک مرکزی اروپا به یورو تبدیل شده‌اند؛ میانگین قیمت هر متر مربع فقط برای املاک آماده‌ای محاسبه شده که یک قیمت مشخص دارند.` })}</p>
+      <p className="mt-2 text-xs text-slate-600">{tr(`По данным каталога AZPO на ${new Date().toLocaleDateString(dayLocale())}. Цены в долларах пересчитаны в евро по курсу ЕЦБ; средняя цена м² — по готовым объектам с одной ценой.`, `AZPO catalogue data as of ${new Date().toLocaleDateString(dayLocale())}. Dollar prices are converted to euros at the ECB rate; the average price per m² is for ready properties with a single price.`, { fa: `بر اساس فهرست املاک AZPO در ${new Date().toLocaleDateString(dayLocale())}. قیمت‌های دلاری با نرخ بانک مرکزی اروپا به یورو تبدیل شده‌اند؛ میانگین قیمت هر متر مربع فقط برای املاک آماده‌ای محاسبه شده که یک قیمت مشخص دارند.`, de: `Daten des AZPO-Katalogs, Stand ${new Date().toLocaleDateString(dayLocale())}. Dollarpreise sind zum EZB-Kurs in Euro umgerechnet; der durchschnittliche Quadratmeterpreis gilt für fertige Immobilien mit einem einzigen Preis.` })}</p>
     </section>
   );
 }

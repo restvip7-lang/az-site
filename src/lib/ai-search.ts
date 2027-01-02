@@ -55,34 +55,34 @@ function stems(forms: string[]) {
 const CITY_EXTRA: Record<string, string[]> = { alanya: ["алан"], antalya: ["антал"], istanbul: ["истанбул"] };
 
 const TYPE_RX: Record<string, RegExp> = {
-  apartments: /квартир|апартамент|апарт(?![\p{L}])|flat|apartment|однушк|двушк|трешк|студи|آپارتمان|استودیو/u,
-  villas: /вилл|коттедж|таунхаус|частн\S* дом|(?<![\p{L}])дом(?:а|ик)?(?![\p{L}])|villa|house|ویلا|خانه/u,
+  apartments: /квартир|апартамент|апарт(?![\p{L}])|flat|apartment|wohnung|однушк|двушк|трешк|студи|آپارتمان|استودیو/u,
+  villas: /вилл|коттедж|таунхаус|частн\S* дом|(?<![\p{L}])дом(?:а|ик)?(?![\p{L}])|villa|villen|house|haus(?![\p{L}])|häuser|ویلا|خانه/u,
   penthouses: /пентхаус|penthouse|پنت ?هاوس/u,
-  duplexes: /дуплекс|duplex|دوبلکس/u,
-  commercial: /коммерч|commercial|помещени|تجاری|مغازه/u,
+  duplexes: /дуплекс|duplex|maisonett|دوبلکس/u,
+  commercial: /коммерч|commercial|gewerbe|ladenlokal|помещени|تجاری|مغازه/u,
   hotels: /отел|гостиниц|hotel|هتل/u,
 };
 
 const FEATURE_RX: Record<string, RegExp> = {
-  exclusive: /эксклюзив|exclusive|انحصاری/u,
-  "sea-view": /вид\S* на море|морск\S* вид|sea ?view|(?:دید|چشم ?انداز|ویو)\S* (?:به )?دریا|رو به دریا/u,
-  "first-line": /перв\S* лини|(?:у|возле|рядом с) (?:мор|пляж)|first ?line|beachfront|خط اول|(?:کنار|لب|نزدیک)\S* (?:دریا|ساحل)/u,
-  citizenship: /гражданств|паспорт|citizenship|شهروندی|پاسپورت|تابعیت/u,
-  "residence-permit": /внж|вид\S* на жительств|residen|اقامت/u,
-  new: /новостро|new ?build|نوساز/u,
-  resale: /втори[чк]|resale|دست دوم/u,
-  "from-developer": /от застройщик|from (?:the )?developer|از سازنده/u,
-  luxury: /элит|люкс|премиум|luxury|premium|لوکس/u,
-  cheap: /недорог|дешев|бюджетн\S* (?:вариант|квартир|жиль)|эконом|cheap|affordable|ارزان/u,
-  investment: /инвест|под аренд|сдава|сдачи|доходн|investment|rental|سرمایه ?گذاری|اجاره/u,
+  exclusive: /эксклюзив|exclusive|exklusiv|انحصاری/u,
+  "sea-view": /вид\S* на море|морск\S* вид|sea ?view|meer(?:es)?blick|blick (?:aufs|auf das) meer|(?:دید|چشم ?انداز|ویو)\S* (?:به )?دریا|رو به دریا/u,
+  "first-line": /перв\S* лини|(?:у|возле|рядом с) (?:мор|пляж)|first ?line|beachfront|erste\S* (?:meeres)?linie|(?:am|nahe) (?:meer|strand)|strandnah|خط اول|(?:کنار|لب|نزدیک)\S* (?:دریا|ساحل)/u,
+  citizenship: /гражданств|паспорт|citizenship|staatsbürger|شهروندی|پاسپورت|تابعیت/u,
+  "residence-permit": /внж|вид\S* на жительств|residen|aufenthalt|اقامت/u,
+  new: /новостро|new ?build|neubau|نوساز/u,
+  resale: /втори[чк]|resale|bestand|gebraucht|دست دوم/u,
+  "from-developer": /от застройщик|from (?:the )?developer|vom bauträger|از سازنده/u,
+  luxury: /элит|люкс|премиум|luxury|premium|luxus|لوکس/u,
+  cheap: /недорог|дешев|бюджетн\S* (?:вариант|квартир|жиль)|эконом|cheap|affordable|günstig|billig|preiswert|ارزان/u,
+  investment: /инвест|под аренд|сдава|сдачи|доходн|investment|rental|kapitalanlage|vermiet|rendite|سرمایه ?گذاری|اجاره/u,
 };
 
 const ROOM_WORDS: [RegExp, number][] = [
   [/студи|studio|استودیو/u, 0],
-  [/однушк|однокомнат|(?:1|одн[аио]) спальн|one bed|1 bed|(?:1|یک) ?خوابه?/u, 1],
-  [/двушк|двухкомнат|(?:2|две) спальн|two bed|2 bed|(?:2|دو) ?خوابه?/u, 2],
-  [/трешк|трехкомнат|(?:3|три) спальн|three bed|3 bed|(?:3|سه) ?خوابه?/u, 3],
-  [/четырехкомнат|(?:4|четыре) спальн|four bed|4 bed|(?:4|چهار) ?خوابه?/u, 4],
+  [/однушк|однокомнат|(?:1|одн[аио]) спальн|one bed|1 bed|(?:1|ein) ?schlafzimmer|(?:2|zwei) ?zimmer|(?:1|یک) ?خوابه?/u, 1],
+  [/двушк|двухкомнат|(?:2|две) спальн|two bed|2 bed|(?:2|zwei) ?schlafzimmer|(?:3|drei) ?zimmer|(?:2|دو) ?خوابه?/u, 2],
+  [/трешк|трехкомнат|(?:3|три) спальн|three bed|3 bed|(?:3|drei) ?schlafzimmer|(?:4|vier) ?zimmer|(?:3|سه) ?خوابه?/u, 3],
+  [/четырехкомнат|(?:4|четыре) спальн|four bed|4 bed|(?:4|vier) ?schlafzimmer|(?:5|fünf) ?zimmer|(?:4|چهار) ?خوابه?/u, 4],
 ];
 
 const fmt = (n: number, lang: Lang) => (lang === "en" ? `${n.toLocaleString("en-GB")} €` : money(n, "EUR", lang));
@@ -91,13 +91,13 @@ const fmt = (n: number, lang: Lang) => (lang === "en" ? `${n.toLocaleString("en-
 function amount(num: string, unit: string | undefined) {
   const n = Number(num.replace(/[ .](?=\d{3}(?!\d))/g, "").replace(",", "."));
   if (!Number.isFinite(n) || n <= 0) return undefined;
-  if (unit && /^(?:млн|миллион|m|mln|میلیون)/u.test(unit)) return Math.round(n * 1_000_000);
-  if (unit && /^(?:тыс|к|k|هزار)/u.test(unit)) return Math.round(n * 1000);
+  if (unit && /^(?:млн|миллион|mio|million|m|mln|میلیون)/u.test(unit)) return Math.round(n * 1_000_000);
+  if (unit && /^(?:тыс|к|k|tsd|tausend|هزار)/u.test(unit)) return Math.round(n * 1000);
   return n < 10_000 ? Math.round(n * 1000) : Math.round(n);
 }
 
 const NUM = "(\\d[\\d .,]*\\d|\\d)";
-const UNIT = "\\s*(млн|миллион\\S*|тыс\\S*|к|k|m|mln|هزار|میلیون)?(?![\\p{L}])";
+const UNIT = "\\s*(млн|миллион\\S*|тыс\\S*|к|k|tsd|tausend|mio|million\\S*|m|mln|هزار|میلیون)?(?![\\p{L}])";
 
 export function parseRequest(input: string, v: AiVocab, lang: Lang = "ru"): AiResult {
   let text = norm(input);
@@ -114,13 +114,13 @@ export function parseRequest(input: string, v: AiVocab, lang: Lang = "ru"): AiRe
       if (m) { r.rooms = n; break; }
     }
   }
-  text = text.replace(/(?:\d|одн[аио]|две|три|четыре) спальн\S*/gu, " ");
+  text = text.replace(/(?:\d|одн[аио]|две|три|четыре) спальн\S*|(?<![\p{L}\d])(?:\d|ein|zwei|drei|vier|fünf) ?(?:schlaf)?zimmer\S*/gu, " ");
 
   // Budget: "от 100 до 200 тысяч", "до 150к", "до 1,2 млн", "бюджет 150 000", "100-200 тыс".
-  const range = text.match(new RegExp(`(?:(?:от|از)\\s*)?${NUM}${UNIT}\\s*(?:-|до|تا)\\s*${NUM}${UNIT}`, "u"));
-  const to = text.match(new RegExp(`(?:до|не дороже|максимум|макс|бюджет\\S*|за|under|up to|max|تا|زیر|حداکثر|بودجه)\\s*${NUM}${UNIT}`, "u"));
-  const from = text.match(new RegExp(`(?:от|дороже|from|over|از|بالای)\\s*${NUM}${UNIT}`, "u"));
-  if (range && /от|از|-/.test(range[0])) {
+  const range = text.match(new RegExp(`(?:(?:от|از|von|zwischen)\\s*)?${NUM}${UNIT}\\s*(?:-|до|تا|bis|und)\\s*${NUM}${UNIT}`, "u"));
+  const to = text.match(new RegExp(`(?:до|не дороже|максимум|макс|бюджет\\S*|за|under|up to|bis(?: zu)?|unter|höchstens|maximal|max|budget|تا|زیر|حداکثر|بودجه)\\s*${NUM}${UNIT}`, "u"));
+  const from = text.match(new RegExp(`(?:от|дороже|from|over|ab|über|mindestens|از|بالای)\\s*${NUM}${UNIT}`, "u"));
+  if (range && /от|از|-|von|zwischen|bis/.test(range[0])) {
     const unit = range[2] ?? range[4];
     r.priceFrom = amount(range[1], range[2] ?? unit);
     r.priceTo = amount(range[3], range[4] ?? unit);

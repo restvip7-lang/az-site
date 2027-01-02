@@ -45,9 +45,9 @@ export function sayWhat({ q, f }: AlertWhat, geo?: GeoIndex): string {
     : f.rooms === 0 ? tr("студии", "studios")
       : `${f.rooms}+1${f.rooms >= 5 ? tr(" и больше", " or more") : ""}`;
   const price = f.price_from && f.price_to
-    ? tr(`от ${eur(f.price_from).replace(/\s?€/, "")} до ${eur(f.price_to)}`, `${eur(f.price_from)} to ${eur(f.price_to)}`, { fa: `از ${eur(f.price_from)} تا ${eur(f.price_to)}` })
+    ? tr(`от ${eur(f.price_from).replace(/\s?€/, "")} до ${eur(f.price_to)}`, `${eur(f.price_from)} to ${eur(f.price_to)}`, { fa: `از ${eur(f.price_from)} تا ${eur(f.price_to)}`, de: `${eur(f.price_from)} bis ${eur(f.price_to)}` })
     : f.price_to ? `${tr("до", "up to")} ${eur(f.price_to)}`
       : f.price_from ? `${tr("от", "from")} ${eur(f.price_from)}` : null;
-  const tags = (f.tags ?? []).map((t) => FEATURE_BY_SLUG[t]?.label).filter(Boolean).map((l) => l!.charAt(0).toLowerCase() + l!.slice(1));
+  const tags = (f.tags ?? []).map((t) => FEATURE_BY_SLUG[t]?.label).filter(Boolean).map((l) => (curLang() === "de" ? l! : l!.charAt(0).toLowerCase() + l!.slice(1)));
   return [phrase({ ...q, page: 1 }, geo), rooms, price, ...tags].filter(Boolean).join(curLang() === "fa" ? "، " : ", ");
 }

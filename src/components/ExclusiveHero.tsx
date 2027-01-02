@@ -33,7 +33,7 @@ export default function ExclusiveHero({ l, best, complex, market }: { l: Landing
       </div>
       {best && bars.length > 0 ? (
         <Link href={cardPath(best)} className="group block rounded-[24px] bg-white p-5 text-ink sm:p-6">
-          <p className="text-[15px] font-bold leading-snug">{tr(`Пример: ${roomsLabel(best)}, ${complex}`, `Example: ${roomsLabel(best)}, ${complex}`, { fa: `نمونه: ${roomsLabel(best)}، ${complex}` })}</p>
+          <p className="text-[15px] font-bold leading-snug">{tr(`Пример: ${roomsLabel(best)}, ${complex}`, `Example: ${roomsLabel(best)}, ${complex}`, { fa: `نمونه: ${roomsLabel(best)}، ${complex}`, de: `Beispiel: ${roomsLabel(best)}, ${complex}` })}</p>
           <div className="mt-4 grid gap-3.5">
             {bars.map(([label, v, own]) => (
               <div key={label}>

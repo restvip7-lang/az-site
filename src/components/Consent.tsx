@@ -156,7 +156,9 @@ export default function Consent({ privacyHref, lang }: { privacyHref: string; la
             : `We turn on session recording${vk ? " and VK Ads tracking" : ""} only if you agree.`,
           { fa: ga
             ? `ضبط بازدید، Google Analytics و شخصی‌سازی تبلیغات (${vk ? "Google، VK" : "Google"}) را فقط با رضایت شما فعال می‌کنیم.`
-            : `ضبط بازدید${vk ? " و آمار تبلیغات VK" : ""} را فقط با رضایت شما فعال می‌کنیم.` },
+            : `ضبط بازدید${vk ? " و آمار تبلیغات VK" : ""} را فقط با رضایت شما فعال می‌کنیم.`, de: ga
+            ? `Sitzungsaufzeichnung, Google Analytics und personalisierte Werbung (${vk ? "Google, VK" : "Google"}) schalten wir nur mit Ihrer Einwilligung ein.`
+            : `Die Sitzungsaufzeichnung${vk ? " und die Messung der VK-Werbung" : ""} schalten wir nur mit Ihrer Einwilligung ein.` },
         )}{" "}
         <Link href={privacyHref} className="font-bold text-brand-500 underline underline-offset-2">{t("Подробнее", "Details")}</Link>
       </p>

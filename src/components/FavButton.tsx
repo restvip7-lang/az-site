@@ -58,7 +58,7 @@ export default function FavButton({ id, variant = "card" }: { id: number; varian
     );
   }
   return (
-    <button type="button" aria-pressed={on} aria-label={on ? t(`Убрать объект ID ${id} из избранного`, `Remove property ID ${id} from favourites`, { fa: `حذف ملک ID ${id} از علاقه‌مندی‌ها` }) : t(`Добавить объект ID ${id} в избранное`, `Add property ID ${id} to favourites`, { fa: `افزودن ملک ID ${id} به علاقه‌مندی‌ها` })} onClick={(e) => { setClicked(true); if (!on) { flyToHeader(e.currentTarget); track("favorite_add", { id }); } toggleFav(id); }}
+    <button type="button" aria-pressed={on} aria-label={on ? t(`Убрать объект ID ${id} из избранного`, `Remove property ID ${id} from favourites`, { fa: `حذف ملک ID ${id} از علاقه‌مندی‌ها`, de: `Immobilie ID ${id} von der Merkliste entfernen` }) : t(`Добавить объект ID ${id} в избранное`, `Add property ID ${id} to favourites`, { fa: `افزودن ملک ID ${id} به علاقه‌مندی‌ها`, de: `Immobilie ID ${id} auf die Merkliste setzen` })} onClick={(e) => { setClicked(true); if (!on) { flyToHeader(e.currentTarget); track("favorite_add", { id }); } toggleFav(id); }}
       className={`flex h-10 w-10 items-center justify-center rounded-full shadow-[0_4px_14px_-6px_rgb(22_52_87/0.6)] backdrop-blur transition-[color,background-color,scale] duration-150 ease-out active:scale-90 ${on ? "bg-white text-[#e0475b]" : "bg-white/85 text-brand-500 hover:bg-white hover:text-[#e0475b]"}`}>
       <span className={on && clicked ? "flex animate-pop motion-reduce:animate-none" : "flex"}><Heart filled={on} /></span>
     </button>

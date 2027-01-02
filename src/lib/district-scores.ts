@@ -47,7 +47,7 @@ export const ALANYA_SCORES: DistrictScore[] = [
 
 export const seaOf = (d: DistrictScore) => ({
   m: d.sea.m,
-  label: d.sea.m ? tr(d.sea.label, d.sea.label.replace(/(\d),(\d)/g, "$1.$2").replace("км", "km"), { fa: d.sea.label.replace(/(\d),(\d)/g, "$1.$2").replace("–", " تا ").replace("км", "کیلومتر") }) : tr("у моря", "by the sea"),
+  label: d.sea.m ? tr(d.sea.label, d.sea.label.replace(/(\d),(\d)/g, "$1.$2").replace("км", "km"), { fa: d.sea.label.replace(/(\d),(\d)/g, "$1.$2").replace("–", " تا ").replace("км", "کیلومتر"), de: d.sea.label.replace("км", "km") }) : tr("у моря", "by the sea"),
 });
 export const noteOf = (d: DistrictScore) => (d.note === "в горах" ? tr("в горах", "in the hills") : d.note ? tr("не у моря", "not by the sea") : undefined);
 

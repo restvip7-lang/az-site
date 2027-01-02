@@ -60,7 +60,7 @@ function TextParts({ parts }: { parts: ReturnType<typeof sectionsOf> }) {
 const km = (n: number) => `${n} ${tr("км", "km")}`;
 const BEACH = { sand: () => tr("песок", "sand"), pebble: () => tr("галька", "pebble"), rocks: () => tr("скалы и площадки", "cliffs and platforms"), none: () => "" };
 const TRAM = { yes: () => tr("есть", "yes"), near: () => tr("рядом, на трассе", "nearby, on the main road"), no: () => tr("нет", "no") };
-const seaOf = (a: AreaData) => (a.sea ? tr(`${km(a.sea)} до пляжа`, `${km(a.sea)} to the beach`, { fa: `${km(a.sea)} تا ساحل` }) : tr(`у моря, ${BEACH[a.beach]()}`, `by the sea, ${BEACH[a.beach]()}`, { fa: `کنار دریا، ${BEACH[a.beach]()}` }));
+const seaOf = (a: AreaData) => (a.sea ? tr(`${km(a.sea)} до пляжа`, `${km(a.sea)} to the beach`, { fa: `${km(a.sea)} تا ساحل`, de: `${km(a.sea)} zum Strand` }) : tr(`у моря, ${BEACH[a.beach]()}`, `by the sea, ${BEACH[a.beach]()}`, { fa: `کنار دریا، ${BEACH[a.beach]()}`, de: `am Meer, ${BEACH[a.beach]()}` }));
 const wayOf = (w: { km: number; min: number }) => `${km(w.km)}${comma(curLang())}${w.min} ${tr("мин", "min")}`;
 
 /** The district on a part of the map. */
@@ -68,7 +68,7 @@ function AreaView({ a, className = "" }: { a: AreaData; className?: string }) {
   const [x, y, w] = a.view;
   const size = w / 24;
   return (
-    <MapArt viewBox={`${x} ${y} ${w} ${w * 0.72}`} title={tr(`${areaName(a)} на карте Анталии`, `${areaName(a)} on the map of Antalya`, { fa: `${areaName(a)} روی نقشهٔ آنتالیا` })} tramWidth={w / 200} className={className} marks={
+    <MapArt viewBox={`${x} ${y} ${w} ${w * 0.72}`} title={tr(`${areaName(a)} на карте Анталии`, `${areaName(a)} on the map of Antalya`, { fa: `${areaName(a)} روی نقشهٔ آنتالیا`, de: `${areaName(a)} auf der Karte von Antalya` })} tramWidth={w / 200} className={className} marks={
         <>
           <MapPlane size={size} />
           <MapPoint at={AREA_POINTS.oldTown} label={tr("Калеичи", "Kaleiçi")} side="left" size={size * 0.86} />
@@ -100,7 +100,7 @@ function AreaNav({ current }: { current?: AreaSlug }) {
 function Checked({ sources }: { sources: Source[] }) {
   return (
     <aside className="mt-10 rounded-[20px] bg-white p-5 text-sm leading-relaxed text-ink/75 ring-1 ring-brand-500/8 sm:p-6">
-      <p className="font-bold text-ink">{tr(`Сведения проверены ${areasChecked()}`, `Facts checked on ${areasChecked()}`, { fa: `اطلاعات در ${areasChecked()} بررسی شده است` })}</p>
+      <p className="font-bold text-ink">{tr(`Сведения проверены ${areasChecked()}`, `Facts checked on ${areasChecked()}`, { fa: `اطلاعات در ${areasChecked()} بررسی شده است`, de: `Angaben geprüft: ${areasChecked()}` })}</p>
       <p className="mt-1">{tr("Цены считаются по каталогу AZPO и меняются вместе с ним. Время в пути указано без пробок. Источники:", "Prices are counted from the AZPO catalogue and change with it. Travel times are without traffic. Sources:")}</p>
       <ul className="mt-2 grid gap-1.5 sm:grid-cols-2 sm:gap-x-8">
         {sources.map((s) => (
@@ -188,8 +188,8 @@ function Hero({ h1, lead, facts, children }: { h1: string; lead: string; facts?:
 /** Lara and Altıntaş have no page of their own in the catalogue: the link says which municipality it opens. */
 const catalogLabel = (a: AreaData, live: AreaLive) =>
   !live.whole ? tr("Объекты в Анталии", "Property in Antalya")
-  : a.quarter ? tr(`Все объекты ${geoIn(a.place.city, a.place.district)}: ${live.whole}`, `All ${objects(live.whole)} ${geoIn(a.place.city, a.place.district)}`, { fa: `همهٔ ${objects(live.whole)} ${geoIn(a.place.city, a.place.district)}` })
-  : tr(`Объекты в каталоге: ${live.whole}`, `${objects(live.whole)} in the catalogue`, { fa: `${objects(live.whole)} در فهرست` });
+  : a.quarter ? tr(`Все объекты ${geoIn(a.place.city, a.place.district)}: ${live.whole}`, `All ${objects(live.whole)} ${geoIn(a.place.city, a.place.district)}`, { fa: `همهٔ ${objects(live.whole)} ${geoIn(a.place.city, a.place.district)}`, de: `Alle ${objects(live.whole)} ${geoIn(a.place.city, a.place.district)}` })
+  : tr(`Объекты в каталоге: ${live.whole}`, `${objects(live.whole)} in the catalogue`, { fa: `${objects(live.whole)} در فهرست`, de: `${objects(live.whole)} im Katalog` });
 
 /* ───────────────────────── A guide to one district ───────────────────────── */
 
@@ -264,7 +264,7 @@ export default async function AreaGuidePage({ slug }: { slug: AreaSlug }) {
             </nav>
             <div className="relative isolate overflow-hidden rounded-[28px] bg-brand-700 p-6 text-white">
               <div aria-hidden className="absolute -end-20 -top-20 -z-10 h-56 w-56 rounded-full bg-sky/25 blur-3xl" />
-              <p className="text-lg font-bold leading-snug">{tr(`Покажем квартиры ${areaIn(a)}`, `We will show you homes ${areaIn(a)}`, { fa: `آپارتمان‌های ${areaIn(a)} را به شما نشان می‌دهیم` })}</p>
+              <p className="text-lg font-bold leading-snug">{tr(`Покажем квартиры ${areaIn(a)}`, `We will show you homes ${areaIn(a)}`, { fa: `آپارتمان‌های ${areaIn(a)} را به شما نشان می‌دهیم`, de: `Wir zeigen Ihnen Wohnungen ${areaIn(a)}` })}</p>
               <p className="mt-2 text-pretty text-[15px] leading-relaxed text-white/80">{tr("Напишите бюджет и что для вас важно. Специалист AZPO пришлёт подборку и ответит на вопросы о районе.", "Tell us your budget and what matters to you. An AZPO specialist will send a selection and answer questions about the area.")}</p>
               <div className="mt-4 grid gap-2">
                 <a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" className="btn justify-start bg-[#25d366] text-white hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />WhatsApp</a>
@@ -274,20 +274,20 @@ export default async function AreaGuidePage({ slug }: { slug: AreaSlug }) {
           </aside>
         </div>
 
-        {live.layouts.length > 0 && <LayoutPrices title={tr(`Цены на квартиры ${areaIn(a)}`, `Flat prices ${areaIn(a)}`, { fa: `قیمت آپارتمان ${areaIn(a)}` })} rows={live.layouts} />}
+        {live.layouts.length > 0 && <LayoutPrices title={tr(`Цены на квартиры ${areaIn(a)}`, `Flat prices ${areaIn(a)}`, { fa: `قیمت آپارتمان ${areaIn(a)}`, de: `Wohnungspreise ${areaIn(a)}` })} rows={live.layouts} />}
 
         {picks.length > 0 && (
           <section aria-labelledby="here-h" className="mt-14">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-              <h2 id="here-h" className={h2}>{tr(`Что продаётся ${areaIn(a)}`, `For sale ${areaIn(a)}`, { fa: `املاک برای فروش ${areaIn(a)}` })}</h2>
+              <h2 id="here-h" className={h2}>{tr(`Что продаётся ${areaIn(a)}`, `For sale ${areaIn(a)}`, { fa: `املاک برای فروش ${areaIn(a)}`, de: `Zum Verkauf ${areaIn(a)}` })}</h2>
               <Link href={live.href} className="btn btn-ghost">{catalogLabel(a, live)} <Arrow /></Link>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{picks.map((p) => <PropertyCard key={p.id} p={p} />)}</div>
           </section>
         )}
 
-        <Faq items={[...g.faq, ...(price ? [price] : [])]} title={tr(`Вопросы о районе ${name}`, `Questions about ${name}`, { fa: `سؤالات متداول دربارهٔ ${name}` })} />
-        <AskForm title={tr(`Подберём жильё ${areaIn(a)}`, `We will find you a home ${areaIn(a)}`, { fa: `${areaIn(a)} خانهٔ مناسب شما را پیدا می‌کنیم` })} context={`${tr("Гид по району", "Area guide")}: ${name}`} />
+        <Faq items={[...g.faq, ...(price ? [price] : [])]} title={tr(`Вопросы о районе ${name}`, `Questions about ${name}`, { fa: `سؤالات متداول دربارهٔ ${name}`, de: `Fragen zu ${name}` })} />
+        <AskForm title={tr(`Подберём жильё ${areaIn(a)}`, `We will find you a home ${areaIn(a)}`, { fa: `${areaIn(a)} خانهٔ مناسب شما را پیدا می‌کنیم`, de: `Wir finden eine Immobilie ${areaIn(a)} für Sie` })} context={`${tr("Гид по району", "Area guide")}: ${name}`} />
         <Checked sources={g.sources} />
       </div>
     </div>
@@ -389,7 +389,7 @@ export function AreaTeaser({ a }: { a: AreaData }) {
         <p className="mt-3 max-w-xl text-pretty leading-relaxed text-ink/75">{g.short}</p>
         <p className="mt-5 text-[15px] font-bold text-brand-500">{tr("Кварталы, пляж, дорога, плюсы и минусы →", "Neighbourhoods, beach, transport, pros and cons →")}</p>
         <p className="relative z-10 mt-4 flex w-fit flex-wrap gap-2 text-sm font-bold">
-          {more.map((x) => <Link key={x.slug} href={R.area(x.slug)} className="rounded-full bg-sand px-4 py-2.5 text-ink transition-colors hover:bg-brand-500 hover:text-white">{tr(`Гид: ${areaName(x)}`, `Guide: ${areaName(x)}`, { fa: `راهنمای ${areaName(x)}` })}</Link>)}
+          {more.map((x) => <Link key={x.slug} href={R.area(x.slug)} className="rounded-full bg-sand px-4 py-2.5 text-ink transition-colors hover:bg-brand-500 hover:text-white">{tr(`Гид: ${areaName(x)}`, `Guide: ${areaName(x)}`, { fa: `راهنمای ${areaName(x)}`, de: `Ratgeber: ${areaName(x)}` })}</Link>)}
           <Link href={R.areas} className="rounded-full bg-sand px-4 py-2.5 text-ink transition-colors hover:bg-brand-500 hover:text-white">{tr("Все районы на карте", "All areas on the map")}</Link>
         </p>
       </div>

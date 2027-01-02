@@ -22,7 +22,7 @@ export default function PriceCompare({ p, d, floor, sea, full }: { p: Property; 
   const date = d.marketAt && new Date(d.marketAt).toLocaleDateString(dayLocale(), { day: "numeric", month: "long", year: "numeric" }).replace(/ г\.$/, "");
   const facts = (r: (typeof rows)[number]) => [
     `${r.area} ${tr("м²", "m²")}`,
-    r.floor ? tr(`${r.floor} этаж`, `floor ${r.floor}`, { fa: `طبقهٔ ${r.floor}` }) : null,
+    r.floor ? tr(`${r.floor} этаж`, `floor ${r.floor}`, { fa: `طبقهٔ ${r.floor}`, de: `${r.floor}. Etage` }) : null,
     r.furnished ? tr("с мебелью", "furnished") : tr("без мебели", "unfurnished"),
     r.sea ? tr("вид на море", "sea view") : null,
   ].filter(Boolean);
@@ -35,7 +35,7 @@ export default function PriceCompare({ p, d, floor, sea, full }: { p: Property; 
         <p className="flex items-center gap-1.5 text-sm font-bold text-white/85"><Star />{tr("Эксклюзив AZPO", "AZPO exclusive")}</p>
         <h2 id="compare-h" className="mt-2 text-balance text-2xl font-bold tracking-tight sm:text-[28px]">
           {full
-            ? <>{tr("Минимум на ", "At least ")}<Price value={p.saving!} currency={p.currency} />{tr(` дешевле похожих ${layout} в ${d.complex ?? "этом районе"}`, ` below similar ${layout} homes in ${d.complex ?? "this area"}`, { fa: ` ارزان‌تر از املاک مشابه ${layout} در ${d.complex ?? "این محله"}` })}</>
+            ? <>{tr("Минимум на ", "At least ")}<Price value={p.saving!} currency={p.currency} />{tr(` дешевле похожих ${layout} в ${d.complex ?? "этом районе"}`, ` below similar ${layout} homes in ${d.complex ?? "this area"}`, { fa: ` ارزان‌تر از املاک مشابه ${layout} در ${d.complex ?? "این محله"}`, de: ` günstiger als ähnliche Wohnungen ${layout} in ${d.complex ?? "diesem Stadtteil"}` })}</>
             : tr("Этот объект есть только у нас", "Only we have this property")}
         </h2>
         <ul className="mt-4 grid gap-2 text-[14px] leading-snug text-white/85 sm:grid-cols-3 sm:gap-5">
@@ -50,14 +50,14 @@ export default function PriceCompare({ p, d, floor, sea, full }: { p: Property; 
         <div className="p-6 sm:p-8">
           <table className="block w-full border-collapse text-start sm:table">
             <caption className="mb-3 block sm:table-caption text-start text-[15px] text-slate-600">
-              {tr(`Квартиры ${layout} в комплексе ${d.complex}: наша и ${n} ${plural(n, ["объявление", "объявления", "объявлений"])} с открытого рынка`, `${layout} apartments in ${d.complex}: ours and ${n} listings from the open market`, { fa: `آپارتمان‌های ${layout} در ${d.complex}: ملک ما و ${n} آگهی عمومی` })}
+              {tr(`Квартиры ${layout} в комплексе ${d.complex}: наша и ${n} ${plural(n, ["объявление", "объявления", "объявлений"])} с открытого рынка`, `${layout} apartments in ${d.complex}: ours and ${n} listings from the open market`, { fa: `آپارتمان‌های ${layout} در ${d.complex}: ملک ما و ${n} آگهی عمومی`, de: `Wohnungen ${layout} in ${d.complex}: unsere und ${n} öffentliche Anzeigen` })}
             </caption>
             <thead className="sr-only"><tr><th>{tr("Объявление", "Listing")}</th><th>{tr("Цена", "Price")}</th></tr></thead>
             <tbody className="block sm:table-row-group">
               {rows.map((r, i) => (
                 <tr key={i} className={`block py-3 sm:table-row sm:py-0 ${r.own ? "rounded-[18px] bg-brand-50" : i > 1 ? "border-t border-line" : ""}`}>
                   <th scope="row" className={`block px-4 align-middle font-normal sm:table-cell sm:w-[46%] sm:py-3 sm:pe-3 ${r.own ? "sm:rounded-s-[18px]" : ""}`}>
-                    <span className={`flex items-center gap-1.5 text-[15px] ${r.own ? "font-bold text-ink" : "text-ink/85"}`}>{r.own ? <><Star />{tr(`AZPO, ID ${p.id}`, `AZPO, ID ${p.id}`, { fa: `AZPO، ID ${p.id}` })}</> : tr(`Объявление ${i}`, `Listing ${i}`, { fa: `آگهی ${i}` })}</span>
+                    <span className={`flex items-center gap-1.5 text-[15px] ${r.own ? "font-bold text-ink" : "text-ink/85"}`}>{r.own ? <><Star />{tr(`AZPO, ID ${p.id}`, `AZPO, ID ${p.id}`, { fa: `AZPO، ID ${p.id}`, de: `AZPO, ID ${p.id}` })}</> : tr(`Объявление ${i}`, `Listing ${i}`, { fa: `آگهی ${i}`, de: `Anzeige ${i}` })}</span>
                     <span className="mt-0.5 block text-pretty text-[13px] leading-snug text-slate-600">{facts(r).join(" · ")}</span>
                   </th>
                   <td className={`mt-1.5 block px-4 align-middle sm:mt-0 sm:table-cell sm:py-3 sm:ps-0 ${r.own ? "sm:rounded-e-[18px]" : ""}`}>
@@ -78,7 +78,7 @@ export default function PriceCompare({ p, d, floor, sea, full }: { p: Property; 
             </div>
           )}
           <p className="mt-4 text-pretty text-[13px] leading-snug text-slate-600">
-            {tr(`Цены из открытых объявлений, проверено ${date}. Это цены предложения, а не сделок; цены в лирах пересчитаны по курсу. Ссылки на источники эксперт покажет по запросу.`, `Prices from public listings, checked on ${date}. These are asking prices, not deal prices; lira prices are converted at the current rate. An expert will show the sources on request.`, { fa: `قیمت‌ها از آگهی‌های عمومی گرفته و در تاریخ ${date} بررسی شده‌اند. این قیمت‌ها پیشنهادی هستند، نه قیمت معامله؛ قیمت‌های لیری با نرخ روز تبدیل شده‌اند. کارشناس در صورت درخواست، منابع را نشان می‌دهد.` })}
+            {tr(`Цены из открытых объявлений, проверено ${date}. Это цены предложения, а не сделок; цены в лирах пересчитаны по курсу. Ссылки на источники эксперт покажет по запросу.`, `Prices from public listings, checked on ${date}. These are asking prices, not deal prices; lira prices are converted at the current rate. An expert will show the sources on request.`, { fa: `قیمت‌ها از آگهی‌های عمومی گرفته و در تاریخ ${date} بررسی شده‌اند. این قیمت‌ها پیشنهادی هستند، نه قیمت معامله؛ قیمت‌های لیری با نرخ روز تبدیل شده‌اند. کارشناس در صورت درخواست، منابع را نشان می‌دهد.`, de: `Preise aus öffentlichen Anzeigen, geprüft am ${date}. Es sind Angebotspreise, keine tatsächlichen Kaufpreise; Preise in Lira sind zum aktuellen Kurs umgerechnet. Auf Wunsch zeigt Ihnen ein Experte die Quellen.` })}
           </p>
         </div>
       )}

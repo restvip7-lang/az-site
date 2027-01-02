@@ -197,8 +197,12 @@ export function districtIn(slug: string, fallback?: string | null) {
   return D[slug]?.[1] ?? `районе ${districtName(slug, fallback)}`;
 }
 
-/** "в Махмутларе" / "in Mahmutlar". */
+/** German places that take an article. */
+const IN_DE: Record<string, string> = { center: "im Zentrum von Alanya", kleopatra: "im Viertel Kleopatra", cumhuriyet: "im Viertel Cumhuriyet" };
+
+/** "в Махмутларе" / "in Mahmutlar" / "im Zentrum von Alanya". */
 export const geoIn = (cityKey?: string, district?: string | null, fallback?: string | null) => {
+  if (curLang() === "de" && district && IN_DE[district]) return IN_DE[district];
   const w = tr("в", "in");
   return district ? `${w} ${districtIn(district, fallback)}` : cityKey ? `${w} ${cityIn(cityKey)}` : tr("в Турции", "in Turkey");
 };

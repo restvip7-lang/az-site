@@ -53,7 +53,7 @@ export default function AiPanel({ lang, inputId, inputRef, text, onText, result,
                 <button
                   type="button"
                   onClick={() => onRemove(c.key)}
-                  aria-label={t(`Убрать: ${c.label}`, `Remove: ${c.label}`, { fa: `حذف: ${c.label}` })}
+                  aria-label={t(`Убрать: ${c.label}`, `Remove: ${c.label}`, { fa: `حذف: ${c.label}`, de: `Entfernen: ${c.label}` })}
                   className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand-50 px-3 text-[13px] font-bold text-brand-500 ring-1 ring-inset ring-brand-100 transition-colors hover:bg-brand-100"
                 >
                   {c.label}<span aria-hidden className="text-muted-ink">×</span>
@@ -80,7 +80,7 @@ export default function AiPanel({ lang, inputId, inputRef, text, onText, result,
             <p className="font-bold">{t("Точных совпадений нет. Ближайшие варианты:", "No exact matches. The nearest options:")}</p>
             <ul className="mt-1.5 space-y-1">
               {near.map((o) => (
-                <li key={o.href}><Link href={o.href} className="font-bold text-brand-500 underline underline-offset-2">{t(`без «${o.label}»`, `without “${o.label}”`, { fa: `بدون «${o.label}»` })}</Link> <span className="text-muted-ink">· {o.n}</span></li>
+                <li key={o.href}><Link href={o.href} className="font-bold text-brand-500 underline underline-offset-2">{t(`без «${o.label}»`, `without “${o.label}”`, { fa: `بدون «${o.label}»`, de: `ohne „${o.label}“` })}</Link> <span className="text-muted-ink">· {o.n}</span></li>
               ))}
               <li><a href="#consult" className="font-bold text-brand-500 underline underline-offset-2">{t("или попросите эксперта подобрать вручную", "or ask an expert to pick by hand")}</a></li>
             </ul>

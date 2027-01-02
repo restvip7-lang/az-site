@@ -106,7 +106,7 @@ export function tripLines(b: Booking, lang: Lang): string[] {
     [`${day(b.date, lang)}${comma(lang)}${b.time}`, b.flight && `${t("рейс", "flight")} ${b.flight.toUpperCase()}`].filter(Boolean).join(comma(lang)),
     b.back && [t("Обратно", "Return"), [b.back.date && day(b.back.date, lang), b.back.time].filter(Boolean).join(comma(lang))].filter(Boolean).join(": "),
     `${t("Пассажиров", "Passengers")}: ${b.pax}${b.child ? t(", детское кресло", ", child seat") : ""}`,
-    price && t(`Цена: ${eur(price, lang)} за машину`, `Price: ${eur(price, lang)} for the car`, { fa: `قیمت: ${eur(price, lang)} برای هر خودرو` }),
+    price && t(`Цена: ${eur(price, lang)} за машину`, `Price: ${eur(price, lang)} for the car`, { fa: `قیمت: ${eur(price, lang)} برای هر خودرو`, de: `Preis: ${eur(price, lang)} für das ganze Fahrzeug` }),
   ].filter(Boolean) as string[];
 }
 
@@ -116,7 +116,7 @@ export function confirmText(name: string, b: Booking, lang: Lang): string {
   const lines = tripLines(b, lang);
   if (!bookingPrice(b)) lines.push(t("Цена: ", "Price: "));
   return [
-    t(`Здравствуйте, ${name}! Это AZPO Transfer. Ваша бронь подтверждена.`, `Hello, ${name}! This is AZPO Transfer. Your booking is confirmed.`, { fa: `سلام ${name}! از AZPO Transfer پیام می‌دهیم. رزرو شما تأیید شد.` }),
+    t(`Здравствуйте, ${name}! Это AZPO Transfer. Ваша бронь подтверждена.`, `Hello, ${name}! This is AZPO Transfer. Your booking is confirmed.`, { fa: `سلام ${name}! از AZPO Transfer پیام می‌دهیم. رزرو شما تأیید شد.`, de: `Guten Tag, ${name}! Hier ist AZPO Transfer. Ihre Buchung ist bestätigt.` }),
     "", ...lines, "",
     t("Водитель, номер машины и телефон: ", "Driver, car number and phone: "),
   ].join("\n");

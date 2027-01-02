@@ -62,7 +62,7 @@ function PriceTable({ id, title, head, rows, note, fit = false, more }: { id: st
 }
 
 const from = (p: Property | null) => (p ? formatPrice(p.price, p.currency) : "—");
-const updated = () => tr(`Обновлено ${new Date().toLocaleDateString("ru-RU")} по каталогу AZPO.`, `Updated ${new Date().toLocaleDateString("en-GB")} from the AZPO catalogue.`, { fa: `به‌روزشده در ${new Date().toLocaleDateString(dayLocale())} بر اساس فهرست املاک AZPO.` });
+const updated = () => tr(`Обновлено ${new Date().toLocaleDateString("ru-RU")} по каталогу AZPO.`, `Updated ${new Date().toLocaleDateString("en-GB")} from the AZPO catalogue.`, { fa: `به‌روزشده در ${new Date().toLocaleDateString(dayLocale())} بر اساس فهرست املاک AZPO.`, de: `Stand ${new Date().toLocaleDateString(dayLocale())}, AZPO-Katalog.` });
 
 /** What the table compares: everything on sale, apartments, houses, or the first prices of complexes. */
 export type AreaKind = "all" | "flats" | "houses" | "projects";
@@ -101,7 +101,7 @@ export function AreaPrices({ title, rows, kind, cities = false }: { title: strin
     <PriceTable
       id="districts"
       fit={kind === "all" || kind === "projects"}
-      more={cities ? tr(`Показать все города (${rows.length})`, `Show all ${rows.length} cities`, { fa: `نمایش هر ${rows.length} شهر` }) : tr(`Показать все районы (${rows.length})`, `Show all ${rows.length} districts`, { fa: `نمایش هر ${rows.length} محله` })}
+      more={cities ? tr(`Показать все города (${rows.length})`, `Show all ${rows.length} cities`, { fa: `نمایش هر ${rows.length} شهر`, de: `Alle ${rows.length} Städte anzeigen` }) : tr(`Показать все районы (${rows.length})`, `Show all ${rows.length} districts`, { fa: `نمایش هر ${rows.length} محله`, de: `Alle ${rows.length} Stadtteile anzeigen` })}
       title={title}
       head={[cities ? tr("Город", "City") : tr("Район", "District"), t.n, ...t.cols.map(([h]) => h)]}
       rows={rows.map((r) => ({

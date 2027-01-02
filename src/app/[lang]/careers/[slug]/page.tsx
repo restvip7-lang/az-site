@@ -26,8 +26,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!found?.vacancy) return {};
   const v = found.vacancy;
   const where = officeName(v.office, curLang());
-  const title = tr(`${v.title}: вакансия в AZPO Estate, ${where}`, `${v.title}: job at AZPO Estate, ${where}`, { fa: `${v.title}: استخدام در AZPO Estate، ${where}` });
-  const description = v.intro || tr(`Вакансия «${v.title}» в агентстве недвижимости AZPO Estate, ${where}. Обязанности, требования, условия и форма отклика.`, `${v.title} at the AZPO Estate property agency, ${where}. Duties, requirements, terms and an application form.`, { fa: `${v.title} در آژانس املاک AZPO Estate، ${where}. وظایف، شرایط، مزایا و فرم درخواست.` });
+  const title = tr(`${v.title}: вакансия в AZPO Estate, ${where}`, `${v.title}: job at AZPO Estate, ${where}`, { fa: `${v.title}: استخدام در AZPO Estate، ${where}`, de: `${v.title}: Stelle bei AZPO Estate, ${where}` });
+  const description = v.intro || tr(`Вакансия «${v.title}» в агентстве недвижимости AZPO Estate, ${where}. Обязанности, требования, условия и форма отклика.`, `${v.title} at the AZPO Estate property agency, ${where}. Duties, requirements, terms and an application form.`, { fa: `${v.title} در آژانس املاک AZPO Estate، ${where}. وظایف، شرایط، مزایا و فرم درخواست.`, de: `${v.title} bei der Immobilienagentur AZPO Estate, ${where}. Aufgaben, Anforderungen, Konditionen und Bewerbungsformular.` });
   return {
     title: { absolute: title },
     description,

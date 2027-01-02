@@ -94,12 +94,12 @@ export function officeFaq(p: OfficePage): { q: string; a: string }[] {
     ? tr("Офис стоит на бульваре Кейкубат, через дорогу от торгового центра Alanyum.", "It is on Keykubat Boulevard, across the road from the Alanyum shopping centre.")
     : tr("Офис стоит на бульваре Бюлента Эджевита, в 9 минутах пешком от торгового центра TerraCity.", "It is on Bülent Ecevit Boulevard, a 9-minute walk from the TerraCity shopping centre.");
   return [
-    { q: tr(`Где находится агентство AZPO Estate ${where}?`, `Where is the AZPO Estate agency ${where}?`, { fa: `آژانس املاک AZPO Estate ${where} کجاست؟` }), a: tr(`Адрес: ${o.addressRu}. ${place}`, `Address: ${o.address}. ${place}`, { fa: `آدرس: ${o.address}. ${place}` }) },
+    { q: tr(`Где находится агентство AZPO Estate ${where}?`, `Where is the AZPO Estate agency ${where}?`, { fa: `آژانس املاک AZPO Estate ${where} کجاست؟`, de: `Wo ist die Agentur AZPO Estate ${where}?` }), a: tr(`Адрес: ${o.addressRu}. ${place}`, `Address: ${o.address}. ${place}`, { fa: `آدرس: ${o.address}. ${place}`, de: `Adresse: ${o.address}. ${place}` }) },
     {
       q: tr("Когда можно прийти в офис?", "When can I visit the office?"),
       a: tr("С понедельника по пятницу с 9:00 до 18:00, в субботу с 9:00 до 15:00, воскресенье выходной. Лучше написать заранее, чтобы эксперт был в офисе, а не на показе.", "Monday to Friday from 9:00 to 18:00, Saturday from 9:00 to 15:00, closed on Sunday. It is better to write in advance, so that an expert is in the office and not at a viewing."),
     },
-    { q: tr("На каких языках говорят в офисе?", "What languages do you speak?"), a: tr("На русском, английском и турецком.", "Russian, English and Turkish.", { fa: `فارسی، روسی، انگلیسی و ترکی. برای گفت‌وگو به فارسی تماس بگیرید یا در واتساپ پیام دهید: ${FA_LINE.name}، کارشناس فارسی‌زبان ما، پاسخ می‌دهد.` }) },
+    { q: tr("На каких языках говорят в офисе?", "What languages do you speak?"), a: tr("На русском, английском и турецком.", "Russian, English and Turkish.", { fa: `فارسی، روسی، انگلیسی و ترکی. برای گفت‌وگو به فارسی تماس بگیرید یا در واتساپ پیام دهید: ${FA_LINE.name}، کارشناس فارسی‌زبان ما، پاسخ می‌دهد.`, de: "Russisch, Englisch und Türkisch." }) },
     {
       q: tr("Есть ли у агентства лицензия?", "Is the agency licensed?"),
       a: tr("Да. У AZPO Estate лицензия на торговлю недвижимостью № 0703734 (Taşınmaz Ticareti Yetki Belgesi) Министерства торговли Турции. Компания работает с 2003 года.", "Yes. AZPO Estate holds real estate trade licence no. 0703734 (Taşınmaz Ticareti Yetki Belgesi) of the Turkish Ministry of Trade. The company has worked since 2003."),

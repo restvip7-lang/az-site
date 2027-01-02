@@ -162,9 +162,9 @@ export default function Header({ cities, types, picks, projects, services, guide
     { slug: "about", href: R.about, label: t("О компании", "About us"), hint: t("Кто мы и как работаем", "Who we are and how we work") },
     { slug: "team", href: R.team, label: t("Команда", "Team"), hint: t("Специалисты и их контакты", "Our people and their contacts") },
     { slug: "reviews", href: R.reviews, label: t("Отзывы", "Reviews"), hint: t("Истории клиентов и оценки на картах", "Client stories and map ratings") },
-    { slug: "careers", href: R.careers, label: t("Вакансии", "Careers"), hint: vacancies ? t(`Открыто: ${vacancies}`, `Open now: ${vacancies}`, { fa: `موقعیت‌های شغلی: ${vacancies}` }) : t("Можно прислать резюме", "Send us your CV") },
+    { slug: "careers", href: R.careers, label: t("Вакансии", "Careers"), hint: vacancies ? t(`Открыто: ${vacancies}`, `Open now: ${vacancies}`, { fa: `موقعیت‌های شغلی: ${vacancies}`, de: `Offene Stellen: ${vacancies}` }) : t("Можно прислать резюме", "Send us your CV") },
   ];
-  const OFFICES = CONTACTS.offices.map((o) => ({ slug: "office", href: R.office(o.id), label: t(`Офис в ${o.cityIn}`, `${o.cityEn} office`, { fa: `دفتر ${trIn(lang, o.city, o.cityEn)}` }), hint: t(o.hint.ru, o.hint.en) }));
+  const OFFICES = CONTACTS.offices.map((o) => ({ slug: "office", href: R.office(o.id), label: t(`Офис в ${o.cityIn}`, `${o.cityEn} office`, { fa: `دفتر ${trIn(lang, o.city, o.cityEn)}`, de: `Büro ${o.cityEn}` }), hint: t(o.hint.ru, o.hint.en) }));
   const NAV_END = en ? [] : [{ href: R.blog, label: t("Блог", "Blog") }];
   const CONTACT = { href: R.contacts, label: t("Контакты", "Contacts") };
   useEffect(() => {
@@ -209,7 +209,7 @@ export default function Header({ cities, types, picks, projects, services, guide
                   </nav>
                   {first && (
                     <nav aria-label={first.label}>
-                      <p className={colTitle}>{t(`Районы: ${first.label}`, `Areas of ${first.label}`, { fa: `محله‌های ${first.label}` })}</p>
+                      <p className={colTitle}>{t(`Районы: ${first.label}`, `Areas of ${first.label}`, { fa: `محله‌های ${first.label}`, de: `Stadtteile von ${first.label}` })}</p>
                       {first.districts.map((d) => <Link key={d.href} href={d.href} className={colLink}>{d.label}</Link>)}
                       <Link href={first.href} className={`${colLink} font-bold text-brand-500`}>{t("Все районы →", "All areas →")}</Link>
                     </nav>
@@ -227,7 +227,7 @@ export default function Header({ cities, types, picks, projects, services, guide
                     <Image src="/img/types/pop1.webp" alt="" fill sizes="280px" className="object-cover transition-transform duration-500 group-hover/promo:scale-105" />
                     <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,rgb(14_32_56/0.85))]" />
                     <span className="absolute inset-x-4 bottom-4 text-white">
-                      <span className="block text-xs font-bold uppercase tracking-[0.18em] text-white/80">{t(`${projects} проектов`, `${projects} projects`, { fa: `${projects} پروژه` })}</span>
+                      <span className="block text-xs font-bold uppercase tracking-[0.18em] text-white/80">{t(`${projects} проектов`, `${projects} projects`, { fa: `${projects} پروژه`, de: `${projects} Projekte` })}</span>
                       <span className="mt-1 block text-lg font-bold leading-tight">{t("Новостройки от застройщиков →", "New builds from developers →")}</span>
                     </span>
                   </Link>

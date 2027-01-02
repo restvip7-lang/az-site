@@ -49,9 +49,9 @@ export function confirmLetter(what: string, manage: string, active: boolean): Le
 }
 
 const MAX = 6;
-const newCount = (n: number) => tr(`${n} ${plural(n, ["новый объект", "новых объекта", "новых объектов"])}`, `${n} new ${n === 1 ? "property" : "properties"}`, { fa: `${n} ملک جدید` });
+const newCount = (n: number) => tr(`${n} ${plural(n, ["новый объект", "новых объекта", "новых объектов"])}`, `${n} new ${n === 1 ? "property" : "properties"}`, { fa: `${n} ملک جدید`, de: `${n} neue ${n === 1 ? "Immobilie" : "Immobilien"}` });
 const placeOf = (o: Property) => [o.districtSlug && districtName(o.districtSlug, o.district), cityName(o.city)].filter(Boolean).join(comma(curLang()));
-const toSea = (m: number) => { const far = m >= 1000 ? `${num(m / 1000)} ${tr("км", "km")}` : `${m} ${tr("м", "m")}`; return tr(`до моря ${far}`, `${far} to the sea`, { fa: `${far} تا دریا` }); };
+const toSea = (m: number) => { const far = m >= 1000 ? `${num(m / 1000)} ${tr("км", "km")}` : `${m} ${tr("м", "m")}`; return tr(`до моря ${far}`, `${far} to the sea`, { fa: `${far} تا دریا`, de: `${far} zum Meer` }); };
 const priceOf = (o: Property) => `${o.priceMax ? tr("от ", "from ") : ""}${formatPrice(o.price, o.currency)}`;
 
 /** New objects for one subscription. */
@@ -61,7 +61,7 @@ export function newsLetter(items: Property[], what: string, all: string, manage:
   const cards = items.slice(0, MAX).map((o) => {
     const href = esc(utm(cardPath(o)));
     const photo = o.images[0] ? `<a href="${href}"><img src="${esc(`${absUrl("/ru/").replace(/\/ru\/$/, "")}/api/img/?u=${encodeURIComponent(o.images[0])}&w=640&q=75&f=jpg`)}" width="552" alt="" style="display:block;width:100%;height:auto;border:0;border-radius:16px"></a>` : "";
-    const facts = [o.bathrooms ? tr(`санузлов: ${o.bathrooms}`, `bathrooms: ${o.bathrooms}`, { fa: `سرویس بهداشتی: ${o.bathrooms}` }) : null, o.seaM ? toSea(o.seaM) : null, o.year ? tr(`${o.year} год`, String(o.year)) : null].filter(Boolean).join(" &middot; ");
+    const facts = [o.bathrooms ? tr(`санузлов: ${o.bathrooms}`, `bathrooms: ${o.bathrooms}`, { fa: `سرویس بهداشتی: ${o.bathrooms}`, de: `Badezimmer: ${o.bathrooms}` }) : null, o.seaM ? toSea(o.seaM) : null, o.year ? tr(`${o.year} год`, String(o.year)) : null].filter(Boolean).join(" &middot; ");
     const where = placeOf(o);
     return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:24px;border-top:1px solid ${LINE}"><tr><td style="padding-top:24px">${photo}
 <p style="margin:14px 0 0;font-size:22px;font-weight:bold;color:${BLUE}">${priceOf(o)}</p>
@@ -71,7 +71,7 @@ export function newsLetter(items: Property[], what: string, all: string, manage:
   return {
     subject: `${count}: ${what}`,
     html: page(items.slice(0, 3).map((o) => `${objectName(o, { where: false })}${comma(curLang())}${formatPrice(o.price, o.currency)}`).join("; "),
-      `${h1(count)}${p(`${tr("По вашему запросу:", "For your search:")} <b>${esc(what)}</b>`)}${cards}${button(all, n > MAX ? tr(`Ещё ${n - MAX} и все подходящие`, `${n - MAX} more and all that match`, { fa: `${n - MAX} ملک دیگر و همهٔ موارد مناسب` }) : tr("Все объекты по запросу", "All properties for this search"))}`,
+      `${h1(count)}${p(`${tr("По вашему запросу:", "For your search:")} <b>${esc(what)}</b>`)}${cards}${button(all, n > MAX ? tr(`Ещё ${n - MAX} и все подходящие`, `${n - MAX} more and all that match`, { fa: `${n - MAX} ملک دیگر و همهٔ موارد مناسب`, de: `${n - MAX} weitere und alle passenden` }) : tr("Все объекты по запросу", "All properties for this search"))}`,
       `${tr("Вы подписались на новые объекты на сайте AZPO Estate.", "You subscribed to new properties on the AZPO Estate site.")} <a href="${esc(manage)}" style="color:${GREY}">${tr("Отписаться или изменить", "Unsubscribe or change")}</a>`),
   };
 }
@@ -87,7 +87,7 @@ export function newsMessage(items: Property[], what: string, all: string, manage
   ].join("\n"));
   return {
     html: [`<b>${newCount(n)}</b>\n${esc(what)}`, ...list].join("\n\n"),
-    buttons: [[n > MAX ? tr(`Ещё ${n - MAX} и все подходящие`, `${n - MAX} more and all that match`, { fa: `${n - MAX} ملک دیگر و همهٔ املاک مناسب` }) : tr("Все объекты по запросу", "All properties for this search"), all], [tr("Отписаться или изменить", "Unsubscribe or change"), manage]],
+    buttons: [[n > MAX ? tr(`Ещё ${n - MAX} и все подходящие`, `${n - MAX} more and all that match`, { fa: `${n - MAX} ملک دیگر و همهٔ املاک مناسب`, de: `${n - MAX} weitere und alle passenden` }) : tr("Все объекты по запросу", "All properties for this search"), all], [tr("Отписаться или изменить", "Unsubscribe or change"), manage]],
     preview: absUrl(cardPath(items[0])),
   };
 }
@@ -95,7 +95,7 @@ export function newsMessage(items: Property[], what: string, all: string, manage
 /** The bot's answer to «Старт» from the site. */
 export const startedMessage = (what: string, total: number, all: string, manage: string): BotMessage => ({
   html: `<b>${tr("Готово, вы подписаны", "Done, you are subscribed")}</b>\n${esc(what)}\n\n${tr("Когда появится новый объект, пришлю его сюда. Не чаще одного сообщения в день.", "When a new property appears, I will send it here. One message a day at most.")}`,
-  buttons: [...(total ? [[tr(`Смотреть сейчас: ${total}`, `See them now: ${total}`, { fa: `مشاهدهٔ املاک مناسب: ${total}` }), all] as [string, string]] : []), [tr("Мои подписки", "My subscriptions"), manage]],
+  buttons: [...(total ? [[tr(`Смотреть сейчас: ${total}`, `See them now: ${total}`, { fa: `مشاهدهٔ املاک مناسب: ${total}`, de: `Jetzt ansehen: ${total}` }), all] as [string, string]] : []), [tr("Мои подписки", "My subscriptions"), manage]],
 });
 
 /** The bot's answer to anything else. */

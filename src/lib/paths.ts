@@ -1,5 +1,5 @@
 // Object URLs and names, shared by server pages and client components (no data imports here).
-import { CITIES, cityName, districtIn } from "./geo";
+import { CITIES, cityName, districtIn, geoIn } from "./geo";
 import { keepPlus, curLang, trIn, type Lang } from "./lang";
 
 type Loc = { id: number; city: string; districtSlug: string | null };
@@ -35,6 +35,12 @@ export function objectName(p: Named, opts: { where?: boolean } = {}) {
     const rooms = p.bedMin || p.bedMax ? ` ${roomsLabel(p, "fa")}` : "";
     const where = opts.where === false ? "" : p.districtSlug ? ` در ${districtIn(p.districtSlug, p.district)}` : CITIES[p.city] ? ` در ${cityName(p.city, "fa")}` : "";
     return keepPlus(`${kind}${rooms}${where}${p.area ? `، ${p.area} متر مربع` : ""}`);
+  }
+  if (curLang() === "de") {
+    const kind = trIn("de", "", SINGULAR_EN[p.types[0]] ?? (p.isProject ? "New-build project" : "Property"));
+    const rooms = p.bedMin || p.bedMax ? ` ${roomsLabel(p, "de")}` : "";
+    const where = opts.where === false ? "" : p.districtSlug ? ` ${geoIn(p.city, p.districtSlug, p.district)}` : CITIES[p.city] ? ` in ${cityName(p.city, "de")}` : "";
+    return `${kind}${rooms}${where}${p.area ? `, ${p.area}\u00a0m²` : ""}`;
   }
   if (curLang() === "en") {
     const kind = SINGULAR_EN[p.types[0]] ?? (p.isProject ? "New-build project" : "Property");

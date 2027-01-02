@@ -26,5 +26,5 @@ export function priceNote(slug: string, p: Awaited<ReturnType<typeof alanyaFlatP
   if (i === 0) return tr("самый доступный метр в Алании", "the lowest price per metre in Alanya");
   if (i === p.ranked.length - 1) return tr("самый дорогой метр в Алании", "the highest price per metre in Alanya");
   if (!p.avg) return null;
-  return pm < p.avg ? tr(`ниже среднего по Алании (${eur(p.avg)})`, `below the Alanya average (${eur(p.avg)})`, { fa: `پایین‌تر از میانگین آلانیا (${eur(p.avg)})` }) : tr(`выше среднего по Алании (${eur(p.avg)})`, `above the Alanya average (${eur(p.avg)})`, { fa: `بالاتر از میانگین آلانیا (${eur(p.avg)})` });
+  return pm < p.avg ? tr(`ниже среднего по Алании (${eur(p.avg)})`, `below the Alanya average (${eur(p.avg)})`, { fa: `پایین‌تر از میانگین آلانیا (${eur(p.avg)})`, de: `unter dem Durchschnitt von Alanya (${eur(p.avg)})` }) : tr(`выше среднего по Алании (${eur(p.avg)})`, `above the Alanya average (${eur(p.avg)})`, { fa: `بالاتر از میانگین آلانیا (${eur(p.avg)})`, de: `über dem Durchschnitt von Alanya (${eur(p.avg)})` });
 }

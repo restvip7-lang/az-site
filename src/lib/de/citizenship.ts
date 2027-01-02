@@ -1,1 +1,102 @@
-export { CITIZENSHIP_FA as CITIZENSHIP_DE } from "../fa/citizenship";
+// German texts of the citizenship page, the same structure as in ../citizenship.ts.
+import type { CitizenshipTexts } from "../citizenship";
+import { CITIZEN_RULES_DE, CITIZEN_SEVERAL_DE, CITIZEN_TERM_DE, CITIZEN_VALUE_DE } from "./legal";
+
+export const CITIZENSHIP_DE: CitizenshipTexts = {
+  EXPERT_POINTS: [
+    "Seit 2003 in der Türkei",
+    "Büros in Alanya und Antalya",
+    "Eigene Juristen im Büro",
+    "Prüfung von Immobilie und Unterlagen vor der Anzahlung",
+    "Eigener Transfer zu Besichtigungen und zum Kauftermin",
+    "Betreuung nach dem Kauf",
+  ],
+  GIVES: [
+    { t: "Staatsbürgerschaft für die Familie", d: "Zusammen mit dem Investor erhalten Ehepartner und Kinder unter 18 Jahren die Staatsbürgerschaft, ein eigener Kauf ist nicht nötig." },
+    { t: "Bildung", d: "Kinder besuchen türkische Schulen und Universitäten zu denselben Bedingungen wie türkische Staatsbürger." },
+    { t: "Arbeit und Unternehmen", d: "Sie können ohne Arbeitserlaubnis arbeiten und ein Unternehmen führen." },
+    { t: "Gesundheit", d: "Staatliche Gesundheitsversorgung und Versicherung wie für alle Bürger." },
+    { t: "Immobilien ohne Beschränkung", d: "Die Verbote und Obergrenzen für Ausländer gelten für türkische Staatsbürger nicht." },
+    { t: "Leben ohne Verlängerungen", d: "Die Staatsbürgerschaft gibt Ihnen unbefristet das Recht, im Land zu leben: ohne Aufenthaltskarte und ohne Versicherung dafür." },
+  ],
+  WAYS: [
+    { h: "Durch Investition", d: "Ohne Mindestaufenthalt und ohne Sprachprüfung.", months: 8, label: "ab 8 Monaten bis zum Pass" },
+    { h: "Durch Ehe mit einem türkischen Staatsbürger", months: 36, label: "3 Jahre bis zum Antrag" },
+    { h: "Nach 5 Jahren Leben in der Türkei", d: "Ohne lange Abwesenheit, mit Einkommen und Türkischkenntnissen.", months: 60, label: "5 Jahre bis zum Antrag" },
+    { h: "Durch Abstammung", d: "Wenn Mutter oder Vater die türkische Staatsbürgerschaft hat. Die Geburt in der Türkei allein genügt nicht." },
+  ],
+  INVEST: [
+    "Immobilien ab 400.000\u00a0$",
+    "Einlage bei einer türkischen Bank ab 500.000\u00a0$",
+    "Investition in ein Unternehmen ab 500.000\u00a0$",
+    "50 Arbeitsplätze für türkische Staatsbürger",
+    "Staatsanleihen ab 500.000\u00a0$",
+    "Anteile an Immobilien- oder Risikokapitalfonds ab 500.000\u00a0$",
+    "Beiträge zum Rentensystem ab 500.000\u00a0$",
+  ],
+  FIT: {
+    yes: [
+      ["Wohnung", "oder eine andere Einheit mit eigener Tapu"],
+      ["Haus mit Grundstück", "das Grundstück und das Gebäude darauf"],
+      ["Mehrere Immobilien", "fertige: Ihre Beträge werden addiert"],
+      ["Im Bau", "die ganze Summe in einem notariellen Vertrag und im Voraus bezahlt"],
+    ],
+    no: [
+      ["Unbebautes Land", "ein Grundstück ohne Gebäude, landwirtschaftliche Flächen"],
+      ["Ein Anteil", "auch wenn der andere Eigentümer Ihr Ehepartner ist"],
+      ["Im Besitz eines Ausländers", "oder vor weniger als drei Jahren von einem Ausländer an einen türkischen Eigentümer verkauft"],
+      ["Schon genutzt", "jemand hat mit dieser Immobilie bereits die Staatsbürgerschaft erhalten"],
+    ],
+  },
+  STEPS: [
+    ["Auswahl und Prüfung", "Vor der Anzahlung prüfen wir Preis, Eigentümer und Geschichte der Immobilie im Grundbuchamt."],
+    ["Steuernummer, Konto, Wertgutachten", "Sie erhalten eine Steuernummer und ein Bankkonto. Ein Gutachter mit SPK-Lizenz erstellt das Gutachten; die Bescheinigung gilt 12 Monate."],
+    ["Devisentausch und Zahlung", "Die Bank kauft Ihre Devisen an und stellt eine Bescheinigung (DAB) aus. Das Geld geht über die Bank an den Verkäufer."],
+    ["Tapu mit Verkaufssperre", "Die Immobilie wird auf den Investor eingetragen, zusammen mit der Verpflichtung, sie 3 Jahre lang nicht zu verkaufen."],
+    ["Konformitätsbescheinigung", "Das Grundbuchamt prüft Preis, Zahlungen und Wertgutachten und bestätigt, dass die Investition geeignet ist."],
+    ["Aufenthaltserlaubnis für Investoren", "Sie beantragen die Aufenthaltserlaubnis persönlich; sie ist nötig, solange der Antrag auf Staatsbürgerschaft läuft."],
+    ["Antrag auf Staatsbürgerschaft", "Die Unterlagen reichen Sie persönlich bei der Behörde ein. Die endgültige Entscheidung trifft der Präsident der Türkei."],
+  ],
+  DOCS: [
+    ["Reisepass", "mit beglaubigter Übersetzung"],
+    ["Familienurkunden", "Geburt, Eheschließung oder Scheidung, mit beglaubigter Übersetzung"],
+    ["Führungszeugnis", "nicht älter als 6 Monate"],
+    ["Konformitätsbescheinigung und Aufenthaltskarte", "erhalten Sie in den Schritten 5 und 6"],
+    ["Formular Vat-4", "mit Ihrer Unterschrift"],
+    ["Quittung für den Antrag", "135,45 TRY pro Person im Jahr 2026"],
+  ],
+  COSTS: {
+    deed: ["Tapu-Gebühr", "2\u00a0%, wenn Sie nur Ihre Hälfte zahlen, 4\u00a0%, wenn Sie für beide Seiten zahlen"],
+    office: ["Leistungen des Grundbuchamts", "Tarif 2026 für einen Kauf mit ausländischer Beteiligung"],
+    valuation: ["Wertgutachten für die Staatsbürgerschaft", "für eine Wohnung bis 250\u00a0m²"],
+    certificate: ["Devisenankaufsbescheinigung", "je nach Bank"],
+    translator: ["Dolmetscher beim Kauftermin", "vereidigt, Pflicht"],
+    papers: ["Übersetzung des Reisepasses und Notar", "für einen Käufer"],
+    dask: ["Erdbebenversicherung DASK", "für ein Jahr, 100\u00a0m²"],
+    utilities: ["Wasser und Strom auf Ihren Namen", "Verträge und Kautionen"],
+    people: ["Aufenthaltskarten und Anträge auf Staatsbürgerschaft", "für drei Personen, ohne die Gebühr für die Aufenthaltserlaubnis"],
+  },
+  COST_GROUPS: [
+    ["Tapu-Gebühr: 2\u00a0% für Sie allein oder 4\u00a0% für beide Seiten", ["deed"]],
+    ["Grundbuchamt, Wertgutachten und Bankbescheinigung", ["office", "valuation", "certificate"]],
+    ["Wasser, Strom und Versicherung", ["utilities", "dask"]],
+    ["Dolmetscher und Notar", ["translator", "papers"]],
+    ["Aufenthaltskarten und Anträge für drei Personen", ["people"]],
+  ],
+  FAQ: [
+    ["Wie schnell bekommt man die türkische Staatsbürgerschaft?", `Die Staatsbürgerschaft durch Investition ist der schnellste Weg. ${CITIZEN_TERM_DE} Auf dem allgemeinen Weg muss man 5 Jahre in der Türkei leben, durch Ehe kann man den Antrag nach 3 Jahren stellen.`],
+    ["Was kostet die türkische Staatsbürgerschaft durch Investition?", "Der größte Betrag, ab 400.000\u00a0$, bleibt in Ihrer Immobilie. Zusätzlich zum Kaufpreis zahlen Sie die Tapu-Gebühr, die Leistungen des Grundbuchamts, das Wertgutachten, den Devisentausch und die Übersetzungen: meist 2–5\u00a0% des Preises. Ein ausführliches Beispiel steht weiter oben auf dieser Seite."],
+    ["Wer kann die türkische Staatsbürgerschaft durch Immobilienkauf beantragen?", "Bürger der meisten Länder zu denselben Bedingungen, auch aus Deutschland, Österreich und der Schweiz. Nur syrische Staatsbürger können den Antrag nicht über Immobilien stellen, weil sie in der Türkei keine kaufen dürfen."],
+    ["Gibt es Anforderungen an die Immobilie?", CITIZEN_RULES_DE],
+    ["Kann man mehrere Wohnungen für zusammen 400.000\u00a0$ kaufen?", CITIZEN_SEVERAL_DE],
+    ["Wird der Wert der Immobilie geprüft?", CITIZEN_VALUE_DE],
+    ["Kann die Immobilie auf den Ehepartner oder auf beide eingetragen werden?", "Für die Staatsbürgerschaft nicht. Es zählen nur Immobilien, die ganz auf den Investor eingetragen sind: Ein Anteil oder ein Kauf auf den Namen des Ehepartners wird nicht angerechnet. Die Staatsbürgerschaft erhält Ihr Ehepartner trotzdem zusammen mit Ihnen."],
+    ["Wie erhalten Kinder die türkische Staatsbürgerschaft?", "Kinder unter 18 Jahren erhalten sie zusammen mit dem Elternteil, der investiert. Ein erwachsenes Kind wird nur aufgenommen, wenn es unterhaltsberechtigt ist und das mit Unterlagen belegt wird. Ein Kind, das während des Verfahrens 18 wird, gilt als erwachsen, warten Sie deshalb besser nicht zu lange."],
+    ["Können die Eltern des Investors die Staatsbürgerschaft erhalten?", "Über Ihre Investition nicht: Das Gesetz nennt nur Ehepartner und Kinder. Eltern können eine Aufenthaltserlaubnis nach den allgemeinen Regeln beantragen."],
+    ["Muss man in die Türkei reisen?", "Ja. Der Kauf ist per Vollmacht möglich, aber die Konformitätsbescheinigung, die Aufenthaltserlaubnis und den Antrag auf Staatsbürgerschaft erledigt der Investor persönlich."],
+    ["Muss man in der Türkei leben oder Türkisch lernen?", "Für die Staatsbürgerschaft durch Investition gibt es weder einen Mindestaufenthalt noch eine Sprachprüfung. Beides gilt für den allgemeinen Weg nach 5 Jahren Leben im Land."],
+    ["Was ist der Unterschied zwischen Aufenthaltserlaubnis und Staatsbürgerschaft?", "Mit einer Aufenthaltserlaubnis dürfen Sie befristet in der Türkei leben; sie muss verlängert werden und erlaubt keine Arbeit. Die Staatsbürgerschaft ist unbefristet und gibt alle Rechte eines Bürgers. Durch Immobilienkauf ist eine Aufenthaltserlaubnis ab 200.000\u00a0$ möglich, die Staatsbürgerschaft ab 400.000\u00a0$."],
+    ["Muss ich meine bisherige Staatsangehörigkeit aufgeben?", "Die Türkei verlangt das nicht. Deutschland lässt Mehrstaatigkeit seit dem 27. Juni 2024 zu. In Österreich und anderen Ländern können strengere Regeln gelten, klären Sie das deshalb vor dem Antrag bei den Behörden Ihres Landes."],
+    ["Wann darf ich die Immobilie verkaufen?", "Drei Jahre nach dem Eintrag in der Tapu. Die Staatsbürgerschaft behalten Sie. Vorher verhindert die im Grundbuchamt eingetragene Sperre den Verkauf."],
+  ],
+};

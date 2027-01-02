@@ -60,7 +60,7 @@ export default async function CareersConsent({ params }: Props) {
           {text.map((p) => <p key={p} className="mt-3 text-pretty leading-relaxed text-slate-600">{p}</p>)}
         </section>
       ))}
-      <p className="mt-10 text-sm text-slate-600">{tr(`Редакция от ${d}.${m}.${y}.`, `Version of ${d}.${m}.${y}.`, { fa: `نسخهٔ ${d}.${m}.${y}.` })}</p>
+      <p className="mt-10 text-sm text-slate-600">{tr(`Редакция от ${d}.${m}.${y}.`, `Version of ${d}.${m}.${y}.`, { fa: `نسخهٔ ${d}.${m}.${y}.`, de: `Fassung vom ${d}.${m}.${y}.` })}</p>
     </div>
   );
 }

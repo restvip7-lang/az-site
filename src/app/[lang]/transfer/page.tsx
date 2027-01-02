@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = tr("Трансфер из аэропорта Анталии в Аланию и из Газипаши: цены | AZPO", "Antalya and Gazipaşa airport to Alanya transfer: prices | AZPO");
   const description = tr(
     `Трансфер Анталия – Алания ${ayt} €, Газипаша – Алания ${gzp} € за минивэн Mercedes до ${MAX_PAX} человек. Свои машины и водители AZPO, встреча с табличкой, бронь подтверждает менеджер.`,
-    `Antalya Airport to Alanya €${ayt}, Gazipaşa Airport to Alanya €${gzp} for a Mercedes minivan with up to ${MAX_PAX} people. AZPO's own cars and drivers, meet and greet, bookings confirmed by a manager.`, { fa: `از فرودگاه آنتالیا تا آلانیا ${ayt} یورو و از فرودگاه غازی‌پاشا تا آلانیا ${gzp} یورو با ون مرسدس برای حداکثر ${MAX_PAX} نفر. خودرو و رانندهٔ اختصاصی AZPO، استقبال در فرودگاه، تأیید رزرو توسط کارشناس.` },
+    `Antalya Airport to Alanya €${ayt}, Gazipaşa Airport to Alanya €${gzp} for a Mercedes minivan with up to ${MAX_PAX} people. AZPO's own cars and drivers, meet and greet, bookings confirmed by a manager.`, { fa: `از فرودگاه آنتالیا تا آلانیا ${ayt} یورو و از فرودگاه غازی‌پاشا تا آلانیا ${gzp} یورو با ون مرسدس برای حداکثر ${MAX_PAX} نفر. خودرو و رانندهٔ اختصاصی AZPO، استقبال در فرودگاه، تأیید رزرو توسط کارشناس.`, de: `Flughafen Antalya – Alanya ${ayt}\u00a0€, Flughafen Gazipaşa – Alanya ${gzp}\u00a0€ für einen Mercedes-Minivan mit bis zu ${MAX_PAX} Personen. Eigene Fahrzeuge und Fahrer von AZPO, Empfang mit Namensschild, persönliche Bestätigung der Buchung.` },
   );
   return { title: { absolute: title }, description, alternates: alternates(R.transfer), openGraph: { title, description, url: R.transfer, images: ["/img/transfer/vip-minivan-wide.webp"] } };
 }
@@ -90,7 +90,7 @@ export default async function Transfer({ params }: Props) {
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
         {/* ───────────── Prices ───────────── */}
         <section id="prices" className="scroll-mt-28 pt-16 sm:pt-24">
-          <SectionHead title={mark(tr("Сколько стоит *трансфер*", "What the *transfer* costs"))} sub={tr(`Цена за машину в одну сторону, до ${MAX_PAX} пассажиров. Обратно стоит столько же.`, `The price for the car one way, up to ${MAX_PAX} passengers. The way back costs the same.`, { fa: `قیمت برای کل خودرو و یک مسیر است، تا ${MAX_PAX} مسافر. قیمت مسیر برگشت نیز همین است.` })} />
+          <SectionHead title={mark(tr("Сколько стоит *трансфер*", "What the *transfer* costs"))} sub={tr(`Цена за машину в одну сторону, до ${MAX_PAX} пассажиров. Обратно стоит столько же.`, `The price for the car one way, up to ${MAX_PAX} passengers. The way back costs the same.`, { fa: `قیمت برای کل خودرو و یک مسیر است، تا ${MAX_PAX} مسافر. قیمت مسیر برگشت نیز همین است.`, de: `Preis für das ganze Fahrzeug und eine Strecke, bis zu ${MAX_PAX} Fahrgäste. Die Rückfahrt kostet genauso viel.` })} />
           <CoastLine />
           <TransferPrices />
           <p className="mt-4 text-pretty text-center text-sm leading-relaxed text-ink/70">{tr("Расстояние и время примерные, без пробок. Едете в Авсаллар, Махмутлар или Каргыджак? Укажите адрес, менеджер подтвердит цену до двери.", "Distances and times are approximate, without traffic. Going to Avsallar, Mahmutlar or Kargıcak? Add the address, and the manager will confirm the price to your door.")}</p>

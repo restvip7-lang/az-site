@@ -33,7 +33,7 @@ export default function PropertyCard({ p, priority = false, list = false, sizes 
   const baths = p.bathrooms ? (p.bathroomsMax && p.bathroomsMax > p.bathrooms ? `${p.bathrooms}–${p.bathroomsMax}` : String(p.bathrooms)) : "–";
   const rooms = roomsLabel(p, lang) || "–";
   const place = `${p.districtSlug ? `${districtName(p.districtSlug, p.district, lang)}${comma(lang)}` : ""}${cityName(p.city, lang)}`;
-  const wa = `${lineOf(lang).whatsapp}?text=${encodeURIComponent(t(`Здравствуйте! Интересует объект ID ${p.id}`, `Hello! I am interested in property ID ${p.id}`, { fa: `سلام! ملک با کد ID ${p.id} برایم جالب است` }))}`;
+  const wa = `${lineOf(lang).whatsapp}?text=${encodeURIComponent(t(`Здравствуйте! Интересует объект ID ${p.id}`, `Hello! I am interested in property ID ${p.id}`, { fa: `سلام! ملک با کد ID ${p.id} برایم جالب است`, de: `Guten Tag! Ich interessiere mich für die Immobilie ID ${p.id}` }))}`;
   const tile = "rounded-[12px] bg-sand px-1.5 py-2 text-center text-[11px] leading-tight text-slate-600";
   return (
     <article className="reveal group relative h-full">
@@ -43,7 +43,7 @@ export default function PropertyCard({ p, priority = false, list = false, sizes 
             {p.images[0] && (
               <Image
                 src={p.images[0]}
-                alt={t(`${p.name} — фото`, `${p.name}, photo`, { fa: `${p.name}، عکس` })}
+                alt={t(`${p.name} — фото`, `${p.name}, photo`, { fa: `${p.name}، عکس`, de: `${p.name}, Foto` })}
                 fill
                 priority={priority}
                 sizes={list ? "(max-width: 640px) 42vw, 320px" : sizes}
@@ -68,7 +68,7 @@ export default function PropertyCard({ p, priority = false, list = false, sizes 
           </h3>
           <ul className="mt-3 grid grid-cols-3 gap-1.5" aria-label={t("Характеристики", "Key facts")}>
             <li className={tile}><b className="block truncate text-[14px] text-ink">{rooms}</b>{t("планировка", "layout")}</li>
-            <li className={tile}><b className="block truncate text-[14px] tabular-nums text-ink">{area ? `${area} ${t("м²", "m²", { fa: "متر" })}` : "–"}</b>{t("площадь", "area")}</li>
+            <li className={tile}><b className="block truncate text-[14px] tabular-nums text-ink">{area ? `${area} ${t("м²", "m²", { fa: "متر", de: "m²" })}` : "–"}</b>{t("площадь", "area")}</li>
             <li className={tile}><b className="block text-[14px] tabular-nums text-ink">{baths}</b>{t("санузлы", "bathrooms")}</li>
           </ul>
           {p.saving ? (
@@ -82,7 +82,7 @@ export default function PropertyCard({ p, priority = false, list = false, sizes 
               {p.priceMax ? <span className="me-1 text-[13px] font-normal text-muted-ink">{t("от", "from")}</span> : null}
               <Price value={p.price} currency={p.currency} />
             </p>
-            <a href={wa} target="_blank" rel="noopener" aria-label={t(`Спросить про ID ${p.id} в WhatsApp`, `Ask about ID ${p.id} on WhatsApp`, { fa: `پرسش دربارهٔ ID ${p.id} در واتساپ` })} className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#25d366] text-white transition-[filter] hover:brightness-95"><MessengerIcon name="whatsapp" /></a>
+            <a href={wa} target="_blank" rel="noopener" aria-label={t(`Спросить про ID ${p.id} в WhatsApp`, `Ask about ID ${p.id} on WhatsApp`, { fa: `پرسش دربارهٔ ID ${p.id} در واتساپ`, de: `Per WhatsApp nach ID ${p.id} fragen` })} className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#25d366] text-white transition-[filter] hover:brightness-95"><MessengerIcon name="whatsapp" /></a>
             <a href={CONTACTS.telegram} target="_blank" rel="noopener" aria-label="Telegram" className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2aabee] text-white transition-[filter] hover:brightness-95"><MessengerIcon name="telegram" /></a>
           </div>
         </div>

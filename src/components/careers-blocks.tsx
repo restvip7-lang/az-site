@@ -24,7 +24,7 @@ export function OfficeCard({ o, wide = false }: { o: (typeof CONTACTS.offices)[n
   return (
     <li className={`overflow-hidden rounded-[28px] bg-white ${wide ? "md:col-span-2 md:grid md:grid-cols-[1.35fr_1fr]" : ""}`}>
       <div className={`relative aspect-[16/9] bg-brand-100 ${wide ? "md:aspect-[2/1]" : ""}`}>
-        <Image src={o.photos[0]} alt={tr(`Офис AZPO, ${o.city}`, `AZPO office, ${o.cityEn}`, { fa: `دفتر AZPO، ${tr(o.city, o.cityEn)}` })} fill sizes={wide ? "(max-width: 768px) 100vw, 740px" : "(max-width: 768px) 100vw, 620px"} className="object-cover" />
+        <Image src={o.photos[0]} alt={tr(`Офис AZPO, ${o.city}`, `AZPO office, ${o.cityEn}`, { fa: `دفتر AZPO، ${tr(o.city, o.cityEn)}`, de: `AZPO-Büro, ${o.cityEn}` })} fill sizes={wide ? "(max-width: 768px) 100vw, 740px" : "(max-width: 768px) 100vw, 620px"} className="object-cover" />
       </div>
       <div className={wide ? "p-6 sm:p-8 md:self-center" : "p-6"}>
         <h3 className="text-xl font-bold tracking-tight text-ink">{tr(o.city, o.cityEn)}</h3>
