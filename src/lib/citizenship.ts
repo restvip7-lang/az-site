@@ -6,8 +6,8 @@ import { CITIZEN_RULES_EN, CITIZEN_RULES_RU, CITIZEN_SEVERAL_EN, CITIZEN_SEVERAL
 import { type Lang, locale } from "@/lib/lang";
 import { withCur } from "@/lib/format";
 
-/** State payments per person in 2026, lira: the residence card (Göç İdaresi) and the citizenship application (NVİ). */
-export const CARD_FEE = 964;
+/** State payments per person, lira: the residence card in 2027 (Göç İdaresi) and the citizenship application (NVİ: 2026, the new amount is not out yet). */
+export const CARD_FEE = 1232;
 export const APPLICATION_FEE = 135.45;
 
 /** The example: a finished 100 m² flat for $400 000 and a family of three. */
@@ -98,12 +98,12 @@ const RU = {
     ["Справка об отсутствии судимости", "не старше 6 месяцев"],
     ["Справка о соответствии и карта ВНЖ", "вы получите их на шагах 5 и 6"],
     ["Анкета Vat-4", "с вашей подписью"],
-    ["Квитанция за заявление", "135,45 ₺ за каждого человека в 2026 году"],
+    ["Квитанция за заявление", "135,45 ₺ за каждого человека по тарифу 2026 года, новый ещё не объявили"],
   ],
   COSTS: {
     deed: ["Сбор за ТАПУ", "2%, если вы платите свою половину, 4%, если платите за обе стороны"],
-    office: ["Услуги кадастра", "тариф 2026 года для сделки с иностранцем"],
-    valuation: ["Оценка для гражданства", "квартира до 250 м²"],
+    office: ["Услуги кадастра", "тариф 2027 года для сделки с иностранцем"],
+    valuation: ["Оценка для гражданства", "квартира меньше 150 м²"],
     certificate: ["Справка об обмене валюты", "зависит от банка"],
     translator: ["Переводчик на сделке", "присяжный, обязателен"],
     papers: ["Перевод паспорта и нотариус", "на одного покупателя"],
@@ -200,12 +200,12 @@ const EN: CitizenshipTexts = {
     ["Criminal record certificate", "no older than 6 months"],
     ["Certificate of conformity and residence card", "you get them at steps 5 and 6"],
     ["Form Vat-4", "with your signature"],
-    ["Receipt for the application", "TRY 135.45 per person in 2026"],
+    ["Receipt for the application", "TRY 135.45 per person by the 2026 tariff, the new one is not announced yet"],
   ],
   COSTS: {
     deed: ["Title deed fee", "2% if you pay your own half, 4% if you pay for both sides"],
-    office: ["Land registry services", "the 2026 tariff for a deal with a foreigner"],
-    valuation: ["Valuation for citizenship", "an apartment of up to 250 m²"],
+    office: ["Land registry services", "the 2027 tariff for a deal with a foreigner"],
+    valuation: ["Valuation for citizenship", "an apartment under 150 m²"],
     certificate: ["Currency exchange certificate", "depends on the bank"],
     translator: ["Interpreter at the deal", "sworn, required"],
     papers: ["Passport translation and notary", "for one buyer"],

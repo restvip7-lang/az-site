@@ -94,7 +94,7 @@ export default function ObjectCosts({ id, title, price, listed, area, isNew, fro
               <div key={r.key} className="flex items-baseline justify-between gap-4 border-b border-line py-2.5">
                 <dt className="min-w-0">
                   <span className="block text-[15px] font-bold leading-snug text-ink">{tr(...COST_NAMES[r.key].name)}</span>
-                  <span className="block text-[13px] leading-snug text-slate-600">{r.key === "deed" ? "4% " : ""}{tr(...COST_NAMES[r.key].note)}</span>
+                  <span className="block text-[13px] leading-snug text-slate-600">{r.key === "deed" ? `4${tr("%", "%")} ` : ""}{tr(...COST_NAMES[r.key].note)}</span>
                 </dt>
                 <dd className="shrink-0 whitespace-nowrap text-[15px] font-bold tabular-nums text-ink">{range(r.min, r.max)}</dd>
               </div>

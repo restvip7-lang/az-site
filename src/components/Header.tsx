@@ -198,7 +198,7 @@ export default function Header({ cities, types, picks, projects, services, guide
       <header className={`sticky top-0 z-40 border-b border-line bg-white transition-shadow duration-300 ${scrolled || open ? "shadow-[0_8px_24px_-18px_rgb(22_52_87/0.5)]" : ""}`}>
         <div className="relative mx-auto flex h-16 max-w-[1600px] items-center gap-6 px-4 sm:px-6 lg:h-[72px] xl:gap-8 2xl:px-[50px]">
           <Logo lang={lang} />
-          <nav aria-label={t("Основное меню", "Main menu")} className="hidden h-full items-center gap-5 lg:flex xl:gap-7">
+          <nav aria-label={t("Основное меню", "Main menu")} className="hidden h-full items-center gap-5 lg:flex min-[1380px]:gap-7">
             <div className="group/menu flex h-full items-center" {...dropdown("menu")}>
               <Link href={R.sale} aria-haspopup="true" aria-current={active(R.catalog) ? "page" : undefined} className={navLink}>{t("Купить", "Buy")}</Link>
               <div className={`${panel} ${shut === "menu" ? "" : showMenu}`}>
@@ -315,7 +315,7 @@ export default function Header({ cities, types, picks, projects, services, guide
           <div className="ms-auto flex items-center gap-2">
             <FavLink />
             <a href={lineOf(lang).whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp" className="icon-btn !h-10 !w-10 lg:hidden"><MessengerIcon name="whatsapp" /></a>
-            <Link href={`${R.home}#consult`} className="btn btn-primary hidden !py-2.5 xl:inline-flex">{t("Подобрать объект", "Find me a property")}</Link>
+            <Link href={`${R.home}#consult`} className="btn btn-primary hidden whitespace-nowrap !px-5 !py-2.5 xl:inline-flex min-[1380px]:!px-[1.6rem]">{t("Подобрать объект", "Find me a property")}</Link>
             <button
               className="flex h-10 w-10 items-center justify-center rounded-full bg-sand text-brand-500 lg:hidden"
               aria-label={open ? t("Закрыть меню", "Close menu") : t("Открыть меню", "Open menu")}

@@ -1,5 +1,5 @@
 // German texts of the buyer's guide: the same rules and amounts as in guide/ru.ts and guide/en.ts.
-import { FOREIGN_FEE, OFFICE_FEE, PAPERS, PROXY, TRANSLATOR, VALUATION } from "../guide/costs";
+import { FOREIGN_FEE, OFFICE_FEE, PAPERS, PROXY, TRANSLATOR, UTILITIES_NEW, UTILITIES_RESALE, VALUATION } from "../guide/costs";
 import { sourceList } from "../guide/sources";
 import { routes } from "../routes";
 import type { GuideTexts } from "../guide/index";
@@ -13,24 +13,29 @@ const S = sourceList({
   guide2026: "Kanzlei Schindhelm: Immobilienerwerb durch Ausländer in der Türkei, 2026",
   dab: "TKGM: Devisenankaufsbescheinigung für ausländische Käufer",
   gos: "Türkisches Handelsministerium: sicheres Zahlungssystem, Leitfaden vom 30.11.2026",
-  tariff: "TKGM: Gebührenverzeichnis des Grundbuchamts für 2026",
-  coefficients: "Koeffizienten der Grundbuchämter in der Provinz Antalya, 2026",
+  tariff: "EmlakDream, 02.01.2027: Gebührenverzeichnis des Grundbuchamts für 2027",
+  valuationFee: "Kapitalmarktbehörde (SPK): Mindesttarif für Wertgutachten, 2027",
+  notary: "Sanayi Gazetesi: Notargebühren 2027",
+  coefficients: "Koeffizienten und Beträge der Grundbuchämter in der Provinz Antalya, 2027",
   deedFee: "Türkische Steuerverwaltung: Tapu-Gebühr und Strafe bei zu niedrig angegebenem Preis, 09.07.2026",
   vat: "Mehrwertsteuer auf Immobilien 2026",
   commission: "Maklerprovision: gesetzliche Obergrenze, 2026",
   market: "Marktübliche Preise: Banken, Notare und Übersetzer, Dezember 2026",
   propertyTax: "PwC: Sätze der Grundsteuer, 2026",
+  homeValue: "Türkische Steuerverwaltung: amtliche Werte und Grenze für teure Wohnimmobilien, 2027",
   rentGuide: "Türkische Steuerverwaltung: Mieteinnahmen von Nichtansässigen",
   saleTax: "Türkische Steuerverwaltung: Gewinne aus dem Verkauf von Immobilien, 2026",
-  incomeTax: "PwC: Stufen der Einkommensteuer, 2026",
+  incomeTax: "Türkische Steuerverwaltung: Freibeträge und Stufen der Einkommensteuer, 2027",
   corporateTax: "PwC: Körperschaftsteuer, 2026",
+  waste: "Gebühr für die Müllabfuhr, 2027",
   revaluation: "Neubewertungssatz für 2027: 27,83\u00a0%",
   condominium: "Gesetz Nr. 7579 vom 22.05.2026: Regeln für das Hausgeld",
   aidatPress: "Alanya Postası, 07.12.2025: was Bewohner von Wohnanlagen in Alanya zahlen",
   electricity: "Strompreis für Haushalte, Tarif ab 04.04.2026",
+  electricityLimit: "Milliyet: Verbrauchsgrenze beim Strom im Jahr 2027",
   water: "Yeni Alanya, 06.07.2026: Wasserpreise in der Provinz Antalya",
-  utilities: "CK Akdeniz Elektrik, ASAT und Enerya: Anschlussgebühren, 2026",
-  dask: "DASK-Versicherung: Tarif vom November 2026",
+  utilities: "Cumhuriyet: Kaution und Anschluss für Strom und Gas, 2027; Wasser nach dem Tarif von ASAT 2026",
+  dask: "DASK-Versicherung: Tarif ab 1. Januar 2027",
   ltv: "Kreditgrenzen nach Energieklasse: Tabelle der BDDK, 2026",
   ltvSecond: "BDDK, Beschluss Nr. 11604 vom 19.11.2026: zweite und dritte Immobilie",
   mortgageForeign: "Immobilienkredite für Ausländer: Bedingungen und Durchschnittszins der Zentralbank, Dezember 2026",
@@ -130,17 +135,17 @@ In der Vollmacht steht, was Ihr Vertreter darf: eine bestimmte Immobilie kaufen,
 
 | Kosten | Betrag | Wer legt ihn fest |
 | Tapu-Gebühr (Tapu Harcı) | 4\u00a0% des Preises in der Tapu: nach dem Gesetz zahlen Käufer und Verkäufer je 2\u00a0% | Gebührengesetz Nr. 492 |
-| Leistungen des Grundbuchamts (Döner Sermaye) | ${c.lira(OFFICE_FEE + FOREIGN_FEE)} | Gebührenverzeichnis des Grundbuchamts 2026 |
+| Leistungen des Grundbuchamts (Döner Sermaye) | ${c.lira(OFFICE_FEE + FOREIGN_FEE)} | Gebührenverzeichnis des Grundbuchamts 2027 |
 | Devisenankaufsbescheinigung (DAB) | 150–600\u00a0€ | Bank |
 | Vereidigter Dolmetscher bei der Unterschrift | ${c.lira(...TRANSLATOR)} | Markt |
 | Übersetzung und Beglaubigung des Passes | ${c.lira(...PAPERS)} | Notar und Übersetzer |
-| DASK-Versicherung, pro Jahr | ${c.lira(900, 3500)} für 100\u00a0m² | DASK-Tarif |
-| Wasser und Strom auf Ihren Namen | ${c.lira(2000, 16700)} | Versorger |
+| DASK-Versicherung, pro Jahr | ${c.lira(900, 3600)} für 100\u00a0m² | DASK-Tarif |
+| Wasser und Strom auf Ihren Namen | ${c.lira(UTILITIES_RESALE[0], UTILITIES_NEW[1])} | Versorger |
 | Nutzungsgenehmigung (İskan) im Neubau | bis ${c.lira(40000)}, wenn nicht im Preis enthalten | Vertrag mit dem Bauträger |
 | Vollmacht, wenn Sie nicht anreisen | ${c.lira(...PROXY)} | Notar |
 | Wertgutachten, nur für die Staatsbürgerschaft | ab ${c.lira(VALUATION[0])} | SPK-Mindesttarif |
 
-Wo ein Tarif oder ein Gesetz genannt ist, gilt der genaue Betrag für Dezember 2026. Die übrigen Beträge sind marktübliche Richtwerte und hängen von Bank, Notar und Gebäude ab.
+Wo ein Tarif oder ein Gesetz genannt ist, gilt der genaue Betrag für Januar 2027. Die übrigen Beträge sind marktübliche Richtwerte und hängen von Bank, Notar und Gebäude ab.
 
 ## Tapu-Gebühr: Wer zahlt die 4\u00a0%?
 
@@ -150,12 +155,12 @@ Berechnet wird sie vom Preis, den Sie beim Grundbuchamt angeben. Er darf nicht u
 
 ## Leistungen des Grundbuchamts
 
-Außer der Gebühr berechnet das Grundbuchamt seine Arbeit. In Alanya und Antalya besteht der Betrag 2026 aus zwei Teilen:
+Außer der Gebühr berechnet das Grundbuchamt seine Arbeit. In Alanya und Antalya besteht der Betrag 2027 aus zwei Teilen:
 
-- ${c.lira(OFFICE_FEE)} für die Eintragung einer Immobilie. In anderen Landkreisen beginnt der Betrag bei 2.227\u00a0₺.
+- ${c.lira(OFFICE_FEE)} für die Eintragung einer Immobilie. In anderen Landkreisen beginnt der Betrag bei 2.847\u00a0₺.
 - ${c.lira(FOREIGN_FEE)} zusätzlich, wenn eine der Parteien Ausländer ist. Das gilt in der ganzen Türkei gleich.
 
-Die Mehrwertsteuer ist enthalten. Das Gebührenverzeichnis steigt jeden Januar, 2027 werden diese Beträge also höher sein.
+Die Mehrwertsteuer ist enthalten. Die Gebühren steigen jeden Januar: 2027 sind sie um 27,83\u00a0% gestiegen.
 
 ## Mehrwertsteuer auf Immobilien
 
@@ -186,11 +191,11 @@ Die türkischen Vorschriften begrenzen die Provision auf 4\u00a0% des Preises pl
       { q: "Was kostet die Tapu bei einer Wohnung für 100.000\u00a0€?", a: `Wenn Sie die ganzen 4\u00a0% zahlen, beträgt die Gebühr 4.000\u00a0€. Für die Eintragung eines ausländischen Käufers nimmt das Grundbuchamt weitere ${c.eur(OFFICE_FEE + FOREIGN_FEE)}. Die übrigen Kosten rechnet der Rechner auf dieser Seite hinzu.` },
       { q: "Gibt es in der Türkei eine Grunderwerbsteuer?", a: "Eine eigene Steuer gibt es nicht. Ihre Rolle übernimmt die Tapu-Gebühr, 4\u00a0% des Kaufpreises. Im Neubau kann im Preis auch Mehrwertsteuer enthalten sein." },
       { q: "Was kostet der Dolmetscher?", a: `Meist ${c.lira(...TRANSLATOR)}. Ein vereidigter Dolmetscher ist Pflicht, wenn der Käufer kein Türkisch spricht.` },
-      { q: "Was kostet ein Wertgutachten?", a: `Nach dem Tarif 2026 mindestens ${c.lira(VALUATION[0])} für eine Wohnung bis 250\u00a0m². Seit Dezember 2024 ist es für einen gewöhnlichen Kauf nicht mehr nötig, nur noch für die Staatsbürgerschaft und einen Immobilienkredit.` },
-      { q: "Ändern sich die Nebenkosten 2027?", a: "Die Tapu-Gebühr bleibt bei 4\u00a0%, eine Änderung ist nicht angekündigt. Die Tarife des Grundbuchamts und der Notare steigen jeden Januar, die Beträge in Lira werden nach Neujahr also höher." },
+      { q: "Was kostet ein Wertgutachten?", a: `Nach dem Tarif 2027 mindestens ${c.lira(VALUATION[0])} für eine Wohnung unter 150\u00a0m² und ab ${c.lira(27491)} bei 150–250\u00a0m². Seit Dezember 2024 ist es für einen gewöhnlichen Kauf nicht mehr nötig, nur noch für die Staatsbürgerschaft und einen Immobilienkredit.` },
+      { q: "Wie haben sich die Nebenkosten 2027 geändert?", a: `Die Tapu-Gebühr beträgt weiter 4\u00a0%. Die Leistungen des Grundbuchamts bei einem Kauf mit ausländischer Beteiligung kosten jetzt ${c.lira(OFFICE_FEE + FOREIGN_FEE)} statt 27.549\u00a0₺. Die Notare haben ihre Gebühren am 1. Januar um 32\u00a0% erhöht, auch der Mindestpreis für ein Wertgutachten ist gestiegen.` },
       { q: "Kann man bei den Nebenkosten sparen?", a: "Die ehrlichen Wege: mit dem Verkäufer die Teilung der Tapu-Gebühr vereinbaren, beim Bauträger ohne Mehrwertsteuer kaufen und die Umtauschbedingungen von zwei oder drei Banken vergleichen. Einen zu niedrigen Preis in der Tapu anzugeben ist gefährlich." },
     ],
-    sources: [S.deedFee, S.tariff, S.coefficients, S.guide2026, S.valuation, S.vat, S.commission, S.dask, S.utilities, S.market],
+    sources: [S.deedFee, S.tariff, S.coefficients, S.guide2026, S.valuation, S.valuationFee, S.vat, S.commission, S.notary, S.dask, S.utilities, S.market],
     links: [["Kauf Schritt für Schritt", R.guide], ["Steuern nach dem Kauf", G("taxes")], ["Rechtliche Prüfung", R.service("due-diligence")], ["Preise nach Stadt und Stadtteil", R.prices]],
   }),
 
@@ -199,7 +204,7 @@ Die türkischen Vorschriften begrenzen die Provision auf 4\u00a0% des Preises pl
     description: "Steuern auf Immobilien in der Türkei einfach erklärt: Grundsteuer 0,1 bis 0,2\u00a0% im Jahr, Steuer auf Mieteinnahmen und Verkauf, Luxusimmobilien, Sätze und Termine.",
     h1: "Steuern auf Immobilien in der Türkei",
     lead: "Jedes Jahr zahlt der Eigentümer einer Wohnung Grundsteuer, 0,1\u00a0% oder 0,2\u00a0% des amtlichen Werts. Wenn Sie die Wohnung vermieten oder innerhalb von fünf Jahren verkaufen, kommt Einkommensteuer hinzu. Hier finden Sie Sätze, Termine und Beispiele.",
-    facts: [["0,2\u00a0%", "Grundsteuer in Antalya, Alanya und Mersin"], ["58.000\u00a0₺", "Mieteinnahmen für 2026 sind steuerfrei"], ["5 Jahre", "danach ist der Verkauf frei von Einkommensteuer"]],
+    facts: [["0,2\u00a0%", "Grundsteuer in Antalya, Alanya und Mersin"], ["74.000\u00a0₺", "Mieteinnahmen für 2027 sind steuerfrei"], ["5 Jahre", "danach ist der Verkauf frei von Einkommensteuer"]],
     body: `
 ## Welche Steuern der Eigentümer zahlt
 
@@ -208,7 +213,7 @@ Die türkischen Vorschriften begrenzen die Provision auf 4\u00a0% des Preises pl
 | Auf Mieteinnahmen | 15–40\u00a0% auf den Teil über dem Freibetrag | Steuererklärung im März |
 | Beim Verkauf | 15–40\u00a0% vom Gewinn | nur wenn Ihnen die Wohnung weniger als 5 Jahre gehörte |
 | Auf teure Wohnimmobilien (Değerli Konut) | 0,3–1\u00a0% auf den Teil über der Grenze | Februar und August |
-| Müllabfuhr | 4\u00a0₺ pro m³ Wasser | in der Wasserrechnung |
+| Müllabfuhr | 5\u00a0₺ pro m³ Wasser | in der Wasserrechnung |
 
 Die Tapu-Gebühr von 4\u00a0% zahlt man einmal, beim Kauf. Siehe [Nebenkosten](${G("costs")}).
 
@@ -220,7 +225,7 @@ Beispiel: Der amtliche Wert einer Wohnung beträgt 3.000.000\u00a0₺. Die Steue
 
 Gezahlt wird in zwei Teilen: der erste von März bis Mai, der zweite im November. Bei Verspätung kommen Zinsen hinzu.
 
-2027 steigen die amtlichen Werte um 27,83\u00a0%, das ist der Neubewertungssatz für das Jahr. Um denselben Satz steigt die Steuer.
+2027 sind die amtlichen Werte um 27,83\u00a0% gestiegen, das ist der Neubewertungssatz für das Jahr. Um denselben Satz ist die Steuer gestiegen.
 
 ## Wie und wo man zahlt
 
@@ -232,9 +237,9 @@ Ein neuer Eigentümer gibt zuerst bei der Gemeinde eine Erklärung zur Immobilie
 
 ## Steuer auf Mieteinnahmen
 
-Mieteinnahmen aus Wohnraum sind für 2026 bis 58.000\u00a0₺ steuerfrei. Vom Rest können Sie 15\u00a0% als Ausgaben ohne Belege abziehen oder Ihre tatsächlichen Ausgaben mit Belegen. Was übrig bleibt, wird ab 15\u00a0% besteuert.
+Mieteinnahmen aus Wohnraum sind für 2027 bis 74.000\u00a0₺ steuerfrei. Für 2026 ist der Freibetrag kleiner, 58.000\u00a0₺: Er gilt für die Steuererklärung, die Sie im März 2027 abgeben. Vom Rest können Sie 15\u00a0% als Ausgaben ohne Belege abziehen oder Ihre tatsächlichen Ausgaben mit Belegen. Was übrig bleibt, wird ab 15\u00a0% besteuert.
 
-Beispiel: Die Wohnung ist für 20.000\u00a0₺ im Monat vermietet, das sind 240.000\u00a0₺ im Jahr. Abzüglich des Freibetrags von 58.000\u00a0₺ und 15\u00a0% für Ausgaben bleiben 154.700\u00a0₺. Die Steuer beträgt 15\u00a0%, also ${c.lira(23205)}.
+Beispiel für 2027: Die Wohnung ist für 20.000\u00a0₺ im Monat vermietet, das sind 240.000\u00a0₺ im Jahr. Abzüglich des Freibetrags von 74.000\u00a0₺ und 15\u00a0% für Ausgaben bleiben 141.100\u00a0₺. Die Steuer beträgt 15\u00a0%, also ${c.lira(21165)}.
 
 Die Erklärung gibt man im März des Folgejahres ab, gezahlt wird in zwei Teilen, im März und im Juli. Für Ansässige und Nichtansässige gilt dieselbe Regel.
 
@@ -244,17 +249,17 @@ Für Vermietungen bis zu 100 Tagen braucht man außerdem eine Genehmigung des Mi
 
 Gehörte Ihnen die Wohnung mehr als fünf Jahre, ist der Verkauf frei von Einkommensteuer. Bei kürzerer Zeit wird der Gewinn besteuert, nicht der ganze Preis.
 
-Der Gewinn ist der Verkaufspreis minus Kaufpreis, erhöht um den Anstieg der Erzeugerpreise, und minus die Kosten des Verkaufs. Danach wird ein Freibetrag abgezogen, für 2026 sind es 150.000\u00a0₺. Deshalb sollte beim Kauf der wirkliche Preis in der Tapu stehen.
+Der Gewinn ist der Verkaufspreis minus Kaufpreis, erhöht um den Anstieg der Erzeugerpreise, und minus die Kosten des Verkaufs. Danach wird ein Freibetrag abgezogen: 190.000\u00a0₺ bei einem Verkauf im Jahr 2027 und 150.000\u00a0₺ bei einem Verkauf im Jahr 2026. Deshalb sollte beim Kauf der wirkliche Preis in der Tapu stehen.
 
 Wer nicht in der Türkei lebt, gibt die Erklärung innerhalb von 15 Tagen nach dem Verkauf ab.
 
 ## Steuer auf teure Wohnimmobilien
 
-Sie gilt für Wohnimmobilien mit einem amtlichen Wert für 2026 über ${c.lira(17711000)}. Der Satz beträgt 0,3–1\u00a0% und gilt nur für den Teil über der Grenze. Wer nur eine Wohnung besitzt, ist befreit.
+Sie gilt für Wohnimmobilien mit einem amtlichen Wert im Jahr 2027 über ${c.lira(20175000)}. Der Satz beträgt 0,3–1\u00a0% und gilt nur für den Teil über der Grenze. Wer nur eine Wohnung besitzt, ist befreit.
 
 ## Weitere Steuern in der Türkei
 
-- **Einkommensteuer.** Stufen für 2026: 15\u00a0% bis 190.000\u00a0₺ im Jahr, 20\u00a0% bis 400.000, 27\u00a0% bis 1.000.000, 35\u00a0% bis 5.300.000 und 40\u00a0% darüber.
+- **Einkommensteuer.** Stufen für 2027: 15\u00a0% bis 240.000\u00a0₺ im Jahr, 20\u00a0% bis 500.000, 27\u00a0% bis 1.270.000, 35\u00a0% bis 6.700.000 und 40\u00a0% darüber.
 - **Mehrwertsteuer (KDV).** Der Regelsatz beträgt 20\u00a0%, für einige Waren und Leistungen gelten 10\u00a0% und 1\u00a0%.
 - **Körperschaftsteuer.** 25\u00a0%, für Banken und Versicherer 30\u00a0%.
 - **Übernachtungssteuer.** 2\u00a0% des Hotelpreises.
@@ -269,7 +274,7 @@ Steuerlich ansässig werden Sie, wenn Sie mehr als sechs Monate im Jahr in der T
       { q: "Was passiert, wenn ich nicht zahle?", a: "Die Gemeinde berechnet für jeden Monat Zinsen. Schulden verhindern auch den Verkauf: Vor dem Kauf wird eine Bescheinigung verlangt, dass nichts offen ist." },
       { q: "Muss ich auch in meinem Land Steuern zahlen?", a: "Das hängt davon ab, wo Sie steuerlich ansässig sind. Viele Länder berücksichtigen die Steuer, die Sie schon in der Türkei gezahlt haben. Klären Sie die Regeln mit einem Steuerberater in Ihrem Land." },
     ],
-    sources: [S.propertyTax, S.rentGuide, S.saleTax, S.incomeTax, S.corporateTax, S.revaluation],
+    sources: [S.propertyTax, S.homeValue, S.rentGuide, S.saleTax, S.incomeTax, S.corporateTax, S.waste],
     links: [["Nebenkosten beim Kauf", G("costs")], ["Hausgeld und Nebenkosten", G("aidat")], ["Betreuung nach dem Kauf", R.service("after-sales")], ["Wohnungen als Kapitalanlage", "/de/turkey/sale/apartments/investment/"]],
   }),
 
@@ -385,20 +390,20 @@ Nein, auch wenn Sie nicht in der Wohnung leben oder den Pool nicht nutzen. Jeder
 | Gas, wenn das Haus einen Anschluss hat | nach Tarif des Versorgers | hängt von der Heizung ab |
 | Internet | nach Tarif des Anbieters | der Vertrag läuft meist ein oder zwei Jahre |
 
-Im Sommer und im Winter steigt die Stromrechnung: Gekühlt und geheizt wird mit der Klimaanlage.
+Im Sommer und im Winter steigt die Stromrechnung: Gekühlt und geheizt wird mit der Klimaanlage. Ab 2027 zahlt eine Wohnung mit mehr als 3.000\u00a0kWh im Jahr den Preis ohne staatlichen Zuschuss, er ist höher.
 
 ## Wasser und Strom auf den eigenen Namen anmelden
 
-- **Strom.** Sie brauchen Reisepass oder Aufenthaltskarte, Zählernummer und DASK-Police. Die Kaution beträgt ab ${c.lira(1315)}.
+- **Strom.** Sie brauchen Reisepass oder Aufenthaltskarte, Zählernummer und DASK-Police. Die Kaution beträgt ab ${c.lira(1710)}.
 - **Wasser.** Sie brauchen Tapu, İskan, DASK-Police und Ausweis. In Alanya ist es ohne Aufenthaltserlaubnis deutlich teurer: etwa ${c.lira(11085, 13533)} gegenüber ${c.lira(705, 3153)} mit Aufenthaltserlaubnis.
-- **Gas.** Der Anschluss einer neuen Adresse kostet ${c.lira(8066)} plus Mehrwertsteuer, die Kaution für eine Therme beträgt ${c.lira(4097)}.
+- **Gas.** Der Anschluss einer neuen Adresse kostet ${c.lira(10492)} plus Mehrwertsteuer, die Kaution für eine Therme beträgt ${c.lira(5329)}.
 
 Schulden des Vorbesitzers werden vor dem Kauf beglichen. Bei den Verträgen hilft die [Betreuung nach dem Kauf](${R.service("after-sales")}) von AZPO.
 
 ## Was im Jahr zusammenkommt
 
 - Hausgeld: ${c.lira(18000, 60000)}.
-- DASK-Versicherung für eine Wohnung mit 100\u00a0m²: ${c.lira(900, 3500)}.
+- DASK-Versicherung für eine Wohnung mit 100\u00a0m²: ${c.lira(900, 3600)}.
 - Grundsteuer: 0,2\u00a0% des amtlichen Werts. Ein Beispiel steht auf der Seite [Steuern](${G("taxes")}).
 - Wasser und Strom: nach Zähler. Eine leere Wohnung verbraucht fast nichts.
 `,
@@ -410,7 +415,7 @@ Schulden des Vorbesitzers werden vor dem Kauf beglichen. Bei den Verträgen hilf
       { q: "Was kostet eine leere Wohnung?", a: "Sie zahlen Hausgeld, DASK-Versicherung und Grundsteuer. Wasser und Strom werden kaum verbraucht, kleine Grundgebühren können aber bleiben." },
       { q: "Wie erfahre ich das Hausgeld vor dem Kauf?", a: "Lassen Sie sich vom Verkäufer oder Verwalter die letzte Quittung, das Protokoll der Eigentümerversammlung und eine Bescheinigung zeigen, dass nichts offen ist. Bei der rechtlichen Prüfung fordern wir diese Unterlagen an." },
     ],
-    sources: [S.condominium, S.aidatPress, S.electricity, S.water, S.utilities, S.dask, S.revaluation],
+    sources: [S.condominium, S.aidatPress, S.electricity, S.electricityLimit, S.water, S.utilities, S.dask, S.revaluation],
     links: [["Steuern für Eigentümer", G("taxes")], ["Betreuung nach dem Kauf", R.service("after-sales")], ["Wohnungen in Alanya", "/de/turkey/alanya/sale/apartments/"], ["Nebenkosten beim Kauf", G("costs")]],
   }),
 

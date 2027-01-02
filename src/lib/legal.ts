@@ -42,7 +42,7 @@ export const residenceSources = (): Source[] => [
     url: "https://www.goc.gov.tr/ikamet-sss",
   },
   {
-    name: tr("Göç İdaresi: цена карты ВНЖ на 2026 год", "Göç İdaresi: the price of the residence card in 2026"),
+    name: tr("Göç İdaresi: цена карты ВНЖ на 2027 год", "Göç İdaresi: the price of the residence card in 2027"),
     url: "https://www.goc.gov.tr/belge-bedeli-ve-harc-miktari",
   },
   {

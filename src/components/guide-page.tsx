@@ -18,10 +18,10 @@ import CostCalc from "./CostCalc";
 import { ServiceIcon } from "./Header";
 import LeadForm from "./LeadForm";
 import PropertyCard from "./PropertyCard";
-import { Breadcrumbs, Faq, RulesSources } from "./catalog-blocks";
+import { Breadcrumbs, Faq, RulesSources, UsefulLinks } from "./catalog-blocks";
 import { PageJumps } from "./city-page";
 import { MessengerIcon } from "./icons";
-import { Arrow, ArrowDot } from "./ui";
+import { Arrow } from "./ui";
 
 /** A part without a table shows this many pixels; one of more than FOLD_CHARS arrives folded. */
 const FOLD_HEIGHT = 290;
@@ -34,6 +34,27 @@ const sectionsOf = (body: string) =>
     const md = rest.join("\n").trim();
     return { h: h.trim(), id: headingId(h), md, table: /^\|/m.test(md), long: plainText(md).length > FOLD_CHARS };
   });
+
+/** Every guide in Persian, by subject. Empty in other languages. */
+export function FaGuides({ url }: { url: string }) {
+  const groups = faGuides();
+  if (!groups.length) return null;
+  return (
+    <section aria-labelledby="guides-h" className="pt-12">
+      <h2 id="guides-h" className="mb-4 text-xl font-bold tracking-tight text-ink sm:text-2xl">همهٔ راهنماها</h2>
+      <div className="grid gap-3 md:grid-cols-3">
+        {[{ title: tr("Справочник покупателя", "Buyer's guide"), items: guideMenu() }, ...groups].map((g) => (
+          <nav key={g.title} aria-label={g.title} className="rounded-[28px] bg-white p-6 ring-1 ring-brand-500/8">
+            <h3 className="font-bold text-ink">{g.title}</h3>
+            <ul className="mt-3 grid text-[15px] leading-snug">
+              {g.items.map((i) => <li key={i.href}><Link href={i.href} aria-current={i.href === url ? "page" : undefined} className="block py-1.5 text-brand-500 transition-colors hover:text-ink aria-[current=page]:font-bold aria-[current=page]:text-ink">{i.label}</Link></li>)}
+            </ul>
+          </nav>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 /** A page of the buyer's guide: a short answer, the facts, the parts of the text and the way to ask. */
 export default async function GuideView({ slug }: { slug: AnyGuideSlug }) {
@@ -69,7 +90,7 @@ export default async function GuideView({ slug }: { slug: AnyGuideSlug }) {
           inLanguage: curLang(),
           mainEntityOfPage: absUrl(url),
           image: absUrl(picture?.src ?? "/img/dest/alanya.webp"),
-          datePublished: checkedOn,
+          datePublished: isFaSlug(slug) ? checkedOn : "2026-12-28",
           dateModified: checkedOn,
           author: { "@id": `${SITE_URL}/#organization` },
           publisher: { "@id": `${SITE_URL}/#organization` },
@@ -203,37 +224,8 @@ export default async function GuideView({ slug }: { slug: AnyGuideSlug }) {
           </section>
         )}
 
-        {/* ───────────── Where to go next ───────────── */}
-        <section className="pt-12">
-          <h2 className="mb-4 text-xl font-bold tracking-tight text-ink sm:text-2xl">{tr("Полезные разделы", "Useful pages")}</h2>
-          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {p.links.map(([l, h]) => (
-              <li key={h}>
-                <Link href={h} className="group flex h-full items-center justify-between gap-3 rounded-[20px] bg-white px-5 py-4 font-bold text-ink ring-1 ring-brand-500/10 transition-[color,box-shadow] duration-200 ease-out hover:text-brand-500 hover:ring-brand-500/40">
-                  {l}
-                  <ArrowDot className="shrink-0 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* ───────────── All guides in Persian ───────────── */}
-        {groups.length > 0 && (
-          <section aria-labelledby="guides-h" className="pt-12">
-            <h2 id="guides-h" className="mb-4 text-xl font-bold tracking-tight text-ink sm:text-2xl">همهٔ راهنماها</h2>
-            <div className="grid gap-3 md:grid-cols-3">
-              {[{ title: tr("Справочник покупателя", "Buyer's guide"), items: guideMenu() }, ...groups].map((g) => (
-                <nav key={g.title} aria-label={g.title} className="rounded-[28px] bg-white p-6 ring-1 ring-brand-500/8">
-                  <h3 className="font-bold text-ink">{g.title}</h3>
-                  <ul className="mt-3 grid text-[15px] leading-snug">
-                    {g.items.map((i) => <li key={i.href}><Link href={i.href} aria-current={i.href === url ? "page" : undefined} className="block py-1.5 text-brand-500 transition-colors hover:text-ink aria-[current=page]:font-bold aria-[current=page]:text-ink">{i.label}</Link></li>)}
-                  </ul>
-                </nav>
-              ))}
-            </div>
-          </section>
-        )}
+        <UsefulLinks links={p.links} />
+        <FaGuides url={url} />
 
         {/* ───────────── Form ───────────── */}
         <section id="lead" className="scroll-mt-28 pt-12 sm:pt-16">

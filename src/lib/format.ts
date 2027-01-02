@@ -17,9 +17,9 @@ export const num = (n: number, lang: Lang = curLang()) => n.toLocaleString(local
 /** 2.5 км / 2.5 km. */
 export const kmText = (n: number, lang: Lang = curLang()) => `${n.toLocaleString(locale(lang))} ${trIn(lang, "км", "km")}`;
 
-export type Cur = "EUR" | "USD" | "TRY" | "RUB" | "KZT";
-const SIGNS: Record<Cur, string> = { EUR: "€", USD: "$", TRY: "₺", RUB: "₽", KZT: "₸" };
-const NAMES_FA: Record<Cur, string> = { EUR: "یورو", USD: "دلار", TRY: "لیر", RUB: "روبل", KZT: "تنگه" };
+export type Cur = "EUR" | "USD" | "TRY" | "RUB" | "KZT" | "IRT";
+const SIGNS: Record<Cur, string> = { EUR: "€", USD: "$", TRY: "₺", RUB: "₽", KZT: "₸", IRT: "تومان" };
+const NAMES_FA: Record<Cur, string> = { EUR: "یورو", USD: "دلار", TRY: "لیر", RUB: "روبل", KZT: "تنگه", IRT: "تومان" };
 /** An amount with its currency: 12 500 € / €12,500 / ۱۲,۵۰۰ یورو. */
 export const withCur = (text: string, cur: Cur = "EUR", lang: Lang = curLang()) =>
   lang === "en" ? `${SIGNS[cur]}${text}` : `${text}\u00a0${lang === "fa" ? NAMES_FA[cur] : SIGNS[cur]}`;

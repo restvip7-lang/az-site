@@ -19,7 +19,7 @@ import { PRICE_CITIES, budgetData, districtRows, priceCtx, pricePage, type Cell,
 import { EURO_YEAR, FOREIGN_PART, INDEX_YEAR, INDEX_YEAR_EUR, MARKET_CHECKED, marketSources } from "@/lib/prices/market";
 import { R } from "@/lib/routes";
 import { JsonLd, SITE_URL, absUrl } from "@/lib/site";
-import BudgetFinder, { type BudgetCur } from "./BudgetFinder";
+import BudgetFinder, { type BudgetRates } from "./BudgetFinder";
 import Collapsible from "./Collapsible";
 import ForeignSales from "./ForeignSales";
 import LeadForm from "./LeadForm";
@@ -174,7 +174,7 @@ function SeaSteps({ rows, title, max }: { rows: SeaRow[]; title: string; max: nu
 }
 
 function Market({ slug }: { slug: PriceSlug }) {
-  const pct = (n: number) => `${n > 0 ? "+" : "−"}${Math.abs(n).toLocaleString(locale())}%`;
+  const pct = (n: number) => `\u200e${n > 0 ? "+" : "−"}${Math.abs(n).toLocaleString(locale())}${tr("%", "%")}`;
   const share = Math.round((FOREIGN_PART.now.alanya / FOREIGN_PART.now.turkey) * 100);
   const facts: [string, string, string][] = [
     [pct(INDEX_YEAR.turkey), tr("в лирах", "in lira"), tr("На столько за год подорожало жильё по индексу Центрального банка.", "How much homes grew in price over the year by the Central Bank's index.")],
@@ -287,7 +287,7 @@ export default async function PricesPage({ slug }: { slug: PriceSlug }) {
   const inCity = c.in.replace(" ", "\u00a0");
   // Two columns of about the same height.
   const half = Math.floor(parts.length / 2);
-  const money: Record<BudgetCur, number> = { EUR: 1, USD: rates.USD, RUB: rates.RUB, TRY: rates.TRY, KZT: rub ? rub.EUR / rub.KZT : KZT_FALLBACK };
+  const money: BudgetRates = { EUR: 1, USD: rates.USD, RUB: rates.RUB, TRY: rates.TRY, KZT: rub ? rub.EUR / rub.KZT : KZT_FALLBACK };
   const groups: BarGroup[] = (slug ? [slug] : PRICE_CITIES).map((k: PriceCity) => ({
     key: k, label: c.city[k].name, in: c.city[k].in,
     rows: (slug ? c.places : districtRows(all, k, geo)).map((r) => ({ key: r.key, name: r.name, href: r.href, m2: r.m2, one: r.one && !r.one.from ? r.one.eur : null, two: r.two && !r.two.from ? r.two.eur : null })),

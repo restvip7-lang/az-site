@@ -86,7 +86,7 @@ export const SERVICES_DE: Record<string, Partial<ServiceDef>> = {
     ],
     terms: [
       ["Dauer", "Nach dem Gesetz entscheidet die Migrationsbehörde innerhalb von 90 Tagen. In der Praxis hängt es davon ab, wie ausgelastet die Behörde in Ihrer Stadt ist."],
-      ["Karte und Gebühr", "Die Aufenthaltskarte kostet 2026 für Bürger aller Länder 964 TRY. Die Gebühr hängt von Ihrer Staatsangehörigkeit und der Dauer ab, das System e-İkamet berechnet sie. Der Termin ist kostenlos."],
+      ["Karte und Gebühr", "Die Aufenthaltskarte kostet 2027 für Bürger aller Länder 1.232 TRY. Die Gebühr hängt von Ihrer Staatsangehörigkeit und der Dauer ab, das System e-İkamet berechnet sie. Der Termin ist kostenlos."],
       ["Versicherung und Übersetzungen", "Der Preis der Versicherung hängt von Alter und Dauer ab; Übersetzungen und Notar werden gesondert bezahlt."],
       ["Leistungen von AZPO", "Auf Anfrage: je nach Zahl der Familienmitglieder und Umfang der Leistungen. Den Betrag nennen wir vor Beginn der Arbeit."],
     ],
@@ -97,7 +97,7 @@ export const SERVICES_DE: Record<string, Partial<ServiceDef>> = {
       { q: "Wie bekommt ein Kind eine Aufenthaltserlaubnis in der Türkei?", a: "Am einfachsten nehmen Sie das Kind als Miteigentümer in die Tapu auf: Dann erhält es die Aufenthaltserlaubnis mit derselben Immobilie, und unter 18 Jahren ist keine Versicherung nötig. Ohne Anteil ist eine Aufenthaltserlaubnis für Familienangehörige möglich, dafür muss der Eigentümer aber vorher mindestens ein Jahr mit Aufenthaltserlaubnis in der Türkei gelebt haben." },
       { q: "Wie lange gilt die Aufenthaltserlaubnis?", a: RESIDENCE_TERM_DE },
       { q: "Kann man gleich eine Aufenthaltserlaubnis für 3 oder 5 Jahre bekommen?", a: RESIDENCE_INVESTOR_DE },
-      { q: "Was kostet die Aufenthaltserlaubnis in der Türkei?", a: "Die Aufenthaltskarte kostet 2026 pro Person 964 TRY; der Preis ändert sich jedes Jahr im Januar. Hinzu kommen die Gebühr, die von Staatsangehörigkeit und Dauer abhängt, die Krankenversicherung, Übersetzungen und der Notar. Termin und Antrag sind kostenlos." },
+      { q: "Was kostet die Aufenthaltserlaubnis in der Türkei?", a: "Die Aufenthaltskarte kostet 2027 pro Person 1.232 TRY; der Preis ändert sich jedes Jahr im Januar. Hinzu kommen die Gebühr, die von Staatsangehörigkeit und Dauer abhängt, die Krankenversicherung, Übersetzungen und der Notar. Termin und Antrag sind kostenlos." },
       { q: "Braucht man für die Aufenthaltserlaubnis ein Wertgutachten?", a: "Für den Kauf selbst nicht: Das Grundbuchamt verlangt ein Wertgutachten nur, wenn die Immobilie für die Staatsbürgerschaft gekauft wird. Für die Aufenthaltserlaubnis zählt der Preis in der Tapu, er darf deshalb nicht zu niedrig angegeben werden." },
       { q: "Wann und wie verlängert man die Aufenthaltserlaubnis als Eigentümer?", a: "Den Antrag stellen Sie in e-İkamet in den letzten 60 Tagen der Gültigkeit und auf jeden Fall, bevor die Karte abläuft. Die Bedingungen sind dieselben: Die Immobilie gehört Ihnen weiterhin, Versicherung und Pass sind gültig." },
       { q: "Kann man die Türkei verlassen, solange der Antrag läuft?", a: "Ja, für höchstens 15 Tage pro Reise. Nehmen Sie das Antragsdokument und die Zahlungsbelege mit, dann gibt es an der Grenze keine Strafe und Sie brauchen kein neues Visum." },

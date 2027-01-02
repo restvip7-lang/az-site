@@ -14,7 +14,7 @@ export default function ForeignSales({ start }: { start: MarketPlace }) {
   const years = [...FOREIGN_SALES[place].map(([year, n]) => ({ year, n, part: false })), { year: FOREIGN_PART.year, n: FOREIGN_PART.now[place], part: true }];
   const max = Math.max(...years.map((y) => y.n));
   const change = partChange(place);
-  const pct = `${change > 0 ? "+" : "−"}${Math.abs(change).toLocaleString(locale(lang))}%`;
+  const pct = `\u200e${change > 0 ? "+" : "−"}${Math.abs(change).toLocaleString(locale(lang))}${trIn(lang, "%", "%")}`;
   return (
     <figure>
       <figcaption className="text-lg font-bold leading-snug text-ink sm:text-xl">{t("Сколько жилья покупают иностранцы", "How many homes foreigners buy")}</figcaption>

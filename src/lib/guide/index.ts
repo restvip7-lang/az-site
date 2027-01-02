@@ -56,7 +56,7 @@ export async function perEur(): Promise<{ rates: PerEur; live: boolean }> {
   return r ? { rates: { EUR: 1, USD: r.EUR / r.USD, RUB: r.EUR, TRY: r.EUR / r.TRY }, live: true } : { rates: PER_EUR_FALLBACK, live: false };
 }
 
-function guideCtx(tryPerEur: number): GuideCtx {
+export function guideCtx(tryPerEur: number): GuideCtx {
   const lang = curLang();
   const num = (v: number, digits = 0) => v.toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const one = (n: number) => {

@@ -853,3 +853,13 @@ export function indexableQuery(all: Property[], q: Omit<Query, "page">) {
   const parent = parentOf(q);
   return isIndexable(kindOf({ ...q, page: 1 }), select(all, q).length, parent ? select(all, parent).length : undefined, hasCityPage(q), indexMin(q));
 }
+
+/** Ready flats by the sea up to this price, a district at a time, those with more photos first. */
+export function seaFlats(all: Property[], top: number) {
+  const seen = new Set<string>();
+  return all
+    .filter((p) => !p.isProject && p.images[0] && p.photoCount >= 6 && p.types.includes("Квартиры") && ["alanya", "antalya", "mersin"].includes(p.city) && (p.priceEur ?? 0) > top * 0.55 && (p.priceEur ?? 0) <= top)
+    .sort((a, b) => (a.seaM ?? 1e5) - (b.seaM ?? 1e5) || b.id - a.id)
+    .filter((p) => !seen.has(p.districtSlug ?? p.city) && seen.add(p.districtSlug ?? p.city))
+    .slice(0, 3);
+}

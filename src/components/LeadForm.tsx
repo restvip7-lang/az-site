@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
-import { CONTACTS } from "@/lib/contacts";
+import { CONTACTS, lineOf } from "@/lib/contacts";
 import { routes } from "@/lib/routes";
 import { trIn, type More } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
@@ -19,11 +19,12 @@ type State = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind:
  */
 /**
  * form: where the form stands; each place is its own goal in Metrika and Google Analytics (src/lib/goals.ts).
- * messengers: whose WhatsApp / Telegram the buttons open (the company's, or the owner's on his page).
+ * messengers: whose WhatsApp / Telegram the buttons open (the line of the page's language, or the owner's on his page).
  */
-export default function LeadForm({ form, context, dark = false, messengers = CONTACTS }: { form: LeadFormKind; context?: string; dark?: boolean; messengers?: { whatsapp: string; telegram: string } }) {
+export default function LeadForm({ form, context, dark = false, messengers }: { form: LeadFormKind; context?: string; dark?: boolean; messengers?: { whatsapp: string; telegram: string } }) {
   const uid = useId();
   const lang = useLang();
+  const { whatsapp, telegram } = messengers ?? { whatsapp: lineOf(lang).whatsapp, telegram: CONTACTS.telegram };
   const t = (ru: string, en: string, more?: More) => trIn(lang, ru, en, more);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -47,7 +48,7 @@ export default function LeadForm({ form, context, dark = false, messengers = CON
   ].filter(Boolean).join(" ");
   // The server answers in Russian; English pages show their own text instead.
   const failed = t("Не удалось отправить заявку.", "Couldn't send your request.");
-  const waHref = `${messengers.whatsapp}?text=${encodeURIComponent(waText)}`;
+  const waHref = `${whatsapp}?text=${encodeURIComponent(waText)}`;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -101,7 +102,7 @@ export default function LeadForm({ form, context, dark = false, messengers = CON
           </span>
         </button>
         <span className={`text-sm ${muted}`}>{t("или", "or")}</span>
-        <a href={messengers.telegram} target="_blank" rel="noopener" aria-label="Telegram" className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-500 shadow-[0_1px_4px_rgb(0_0_0/0.2)] transition-colors hover:bg-sky hover:text-white"><MessengerIcon name="telegram" /></a>
+        <a href={telegram} target="_blank" rel="noopener" aria-label="Telegram" className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-500 shadow-[0_1px_4px_rgb(0_0_0/0.2)] transition-colors hover:bg-sky hover:text-white"><MessengerIcon name="telegram" /></a>
         <a href={waHref} target="_blank" rel="noopener" aria-label="WhatsApp" className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#128c4a] shadow-[0_1px_4px_rgb(0_0_0/0.2)] transition-colors hover:bg-[#25D366] hover:text-white"><MessengerIcon name="whatsapp" /></a>
       </div>
       {state.kind === "error" && (

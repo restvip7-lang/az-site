@@ -146,7 +146,7 @@ export function FamilyDeed({ kind }: { kind: "permit" | "citizenship" }) {
           </>
         ) : (
           <>
-            <Outcome ok h={tr("Квартира целиком на инвесторе", "The investor owns it all")} d={tr("Гражданство получают инвестор, супруг и дети до 18 лет", "The investor, the spouse and children under 18 get citizenship")} owners={[[you, "100%"]]} art="passport" gets={[toYou, toSpouse, toChild]} none={[]} />
+            <Outcome ok h={tr("Квартира целиком на инвесторе", "The investor owns it all")} d={tr("Гражданство получают инвестор, супруг и дети до 18 лет", "The investor, the spouse and children under 18 get citizenship")} owners={[[you, tr("100%", "100%", { fa: "100٪", de: "100\u00a0%" })]]} art="passport" gets={[toYou, toSpouse, toChild]} none={[]} />
             <Outcome ok={false} h={tr("Квартира в долях с супругом", "Shared with the spouse")} d={tr("Доли для гражданства не засчитывают", "Shares do not count for citizenship")} owners={[[you, "1/2"], [spouse, "1/2"]]} art="passport" gets={[]} none={[toYou, toSpouse, toChild]} />
           </>
         )}
@@ -339,9 +339,9 @@ export function Route({ steps, art, finish, four = false }: { steps: [string, st
 }
 
 /** Papers to collect: a picture and a line for each; `note` fills the rest of the last row after seven papers. */
-export function Papers({ items, art, note }: { items: [string, string][] | string[][]; art: ArtName[]; note?: string }) {
+export function Papers({ items, art, note, two = false }: { items: [string, string][] | string[][]; art: ArtName[]; note?: string; two?: boolean }) {
   return (
-    <ul className="grid gap-2.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+    <ul className={`grid gap-2.5 sm:grid-cols-2 sm:gap-4 ${two ? "" : "lg:grid-cols-3"}`}>
       {items.map(([h, d], i) => (
         <li key={h} className="reveal flex items-center gap-4 rounded-[24px] bg-white p-4 ring-1 ring-brand-500/8 sm:p-5">
           <Art name={art[i]} className="h-14 w-14 sm:h-[72px] sm:w-[72px]" />
