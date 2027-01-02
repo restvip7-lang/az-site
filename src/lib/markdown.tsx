@@ -111,11 +111,11 @@ export function Markdown({ blocks, stack = false }: { blocks: Block[]; stack?: b
           case "quote":
             return <blockquote key={k} className="my-7 rounded-[20px] bg-sand px-6 py-5 font-bold text-ink">{withBreaks(b.text, k)}</blockquote>;
           case "ul":
-            return <ul key={k} className="my-5 space-y-2 pl-1">{b.items.map((it, j) => (
-              <li key={j} className="relative pl-6 before:absolute before:left-0 before:top-[0.7em] before:h-2 before:w-3 before:-skew-x-[20deg] before:bg-sky">{inline(it, `${k}-${j}`)}</li>
+            return <ul key={k} className="my-5 space-y-2 ps-1">{b.items.map((it, j) => (
+              <li key={j} className="relative ps-6 before:absolute before:start-0 before:top-[0.7em] before:h-2 before:w-3 before:-skew-x-[20deg] before:bg-sky">{inline(it, `${k}-${j}`)}</li>
             ))}</ul>;
           case "ol":
-            return <ol key={k} className="my-5 list-decimal space-y-2 pl-6 marker:font-bold marker:text-brand-500">{b.items.map((it, j) => <li key={j} className="pl-1">{inline(it, `${k}-${j}`)}</li>)}</ol>;
+            return <ol key={k} className="my-5 list-decimal space-y-2 ps-6 marker:font-bold marker:text-brand-500">{b.items.map((it, j) => <li key={j} className="ps-1">{inline(it, `${k}-${j}`)}</li>)}</ol>;
           case "img":
             return safeHref(b.src) ? (
               <figure key={k} className="my-8">
@@ -131,7 +131,7 @@ export function Markdown({ blocks, stack = false }: { blocks: Block[]; stack?: b
             const pad = stack && b.rows[0]?.length > 3 ? "px-2.5 sm:px-4" : "px-4";
             return (
               <div key={k} className="my-7 overflow-x-auto rounded-[20px] ring-1 ring-brand-500/15">
-                <table className={`w-full border-collapse bg-white text-left text-[15px] ${st ? "max-sm:block" : ""}`}>
+                <table className={`w-full border-collapse bg-white text-start text-[15px] ${st ? "max-sm:block" : ""}`}>
                   <tbody className={st ? "max-sm:block" : ""}>{b.rows.map((r, j) => (
                     <tr key={j} className={`${j === 0 ? "bg-brand-500 text-white" : "border-t border-brand-500/10"} ${st ? (j === 0 ? "max-sm:sr-only" : "max-sm:block max-sm:px-4 max-sm:py-3 max-sm:[&:nth-child(2)]:border-t-0") : ""}`}>
                       {r.map((c, n) => (j === 0

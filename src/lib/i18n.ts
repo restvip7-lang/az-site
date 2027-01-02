@@ -4,6 +4,7 @@
 // With two domains (domains.ts) the links are absolute: Russian on azpo.ru, the rest on azpo.com.
 import { baseFor, splitDomains } from "./domains";
 import { AREA_PAGES } from "./areas/slugs";
+import { FA_SLUGS } from "./guide/fa-slugs";
 import { DEFAULT_LANG, LANGS, LANG_PREFIX, curLang, isLang, type Lang } from "./lang";
 
 export { LANGS, DEFAULT_LANG, isLang, type Lang };
@@ -19,11 +20,15 @@ export const inLang = (path: string, lang: Lang) => `/${lang}${stripLang(path)}`
 /** Sections that do not exist in English (the blog without the guides to the districts of Antalya, FAQ and the services marked ruOnly in lib/services). */
 const NO_EN = new RegExp(`^/(blog(?!/area-guides/(${AREA_PAGES.join("|")})/)|faq|services/(viewing-tour|online-viewing|legal-consultation|sell-property))/`);
 
-/** The page in another language for the language switch; a page without an English version leads to the English home. */
+/** Guide pages that exist in Persian only. */
+const ONLY_FA = new RegExp(`^/guide/(${FA_SLUGS.join("|")})/$`);
+
+/** The page in another language for the language switch; a page without an English version leads to the English home, a Persian-only one to the guide. */
 export function langHref(path: string, to: Lang) {
   const bare = path.replace(LANG_PREFIX, "") || "/";
   const rest = bare.endsWith("/") ? bare : `${bare}/`;
   if (to === "en" && NO_EN.test(rest)) return `/${to}/`;
+  if (to !== "fa" && ONLY_FA.test(rest)) return `/${to}/guide/`;
   return `/${to}${rest}`;
 }
 
