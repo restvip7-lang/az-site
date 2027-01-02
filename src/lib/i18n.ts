@@ -8,9 +8,9 @@ import { FA_SLUGS } from "./guide/fa-slugs";
 import { DEFAULT_LANG, LANGS, LANG_PREFIX, curLang, isLang, type Lang } from "./lang";
 
 export { LANGS, DEFAULT_LANG, isLang, type Lang };
-export const OG_LOCALE: Record<Lang, string> = { ru: "ru_RU", en: "en_US", fa: "fa_IR" };
+export const OG_LOCALE: Record<Lang, string> = { ru: "ru_RU", en: "en_US", fa: "fa_IR", de: "de_DE" };
 /** Languages of the sections that were never written in English (the blog, FAQ, some services). */
-export const NOT_EN: Lang[] = ["ru", "fa"];
+export const NOT_EN: Lang[] = ["ru", "fa", "de"];
 
 /** "/ru/turkey/alanya/" → "/turkey/alanya/". */
 export const stripLang = (path: string) => path.replace(new RegExp(`${LANG_PREFIX.source}(?=/)`), "");

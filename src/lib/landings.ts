@@ -4,6 +4,7 @@
 import { curLang } from "./lang";
 import type { Query } from "./catalog";
 import { LANDINGS_FA } from "./fa/landings";
+import { LANDINGS_DE } from "./de/landings";
 import { CITIZEN_RULES_EN, CITIZEN_RULES_RU, CITIZEN_SEVERAL_EN, CITIZEN_SEVERAL_RU, CITIZEN_TERM_EN, CITIZEN_TERM_RU, CITIZEN_VALUE_EN, CITIZEN_VALUE_RU, RESIDENCE_CLOSED_EN, RESIDENCE_CLOSED_RU, RESIDENCE_FAMILY_EN, RESIDENCE_FAMILY_RU, RESIDENCE_PRICE_EN, RESIDENCE_PRICE_RU } from "./legal";
 
 export interface Landing {
@@ -235,7 +236,7 @@ export const EN: Record<string, Landing> = {
 /** The landing block of a page across all types, or null for other pages. */
 export function landingOf(q: Pick<Query, "feature" | "type" | "complexes">): Landing | null {
   if (!q.feature || q.type || q.complexes) return null;
-  return { ru: RU, en: EN, fa: LANDINGS_FA }[curLang()][q.feature] ?? null;
+  return { ru: RU, en: EN, fa: LANDINGS_FA, de: LANDINGS_DE }[curLang()][q.feature] ?? null;
 }
 
 /** Questions of a landing in Russian, in the same order as in the other languages (lib/faq finds them by their text). */

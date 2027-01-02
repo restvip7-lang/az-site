@@ -189,7 +189,7 @@ export function districtName(slug: string, fallback?: string | null, lang: Lang 
 /** All spellings of a district (Russian, Russian locative, English, API name), for free-text search. */
 export function districtForms(slug: string, fallback?: string | null): string[] {
   const d = D[slug];
-  return [d?.[0], d?.[1], D_EN[slug], D_EN[slug] && trIn("fa", "", D_EN[slug]), fallback].filter((x): x is string => !!x);
+  return [d?.[0], d?.[1], D_EN[slug], D_EN[slug] && trIn("fa", "", D_EN[slug]), D_EN[slug] && trIn("de", "", D_EN[slug]), fallback].filter((x): x is string => !!x);
 }
 
 export function districtIn(slug: string, fallback?: string | null) {

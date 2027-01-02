@@ -92,7 +92,7 @@ export default function Consent({ privacyHref, lang }: { privacyHref: string; la
     setChoice(saved === "all" && gaId(lang) && !agreedToGoogle() ? null : saved);
     // Russian, English and Persian pages have their own Jivo widgets (lines of the same account).
     const en = process.env.NEXT_PUBLIC_JIVO_ID_EN || process.env.NEXT_PUBLIC_JIVO_ID;
-    const jivo = lang === "fa" ? process.env.NEXT_PUBLIC_JIVO_ID_FA || en : lang === "en" ? en : process.env.NEXT_PUBLIC_JIVO_ID;
+    const jivo = lang === "fa" ? process.env.NEXT_PUBLIC_JIVO_ID_FA || en : lang === "de" ? process.env.NEXT_PUBLIC_JIVO_ID_DE || en : lang === "en" ? en : process.env.NEXT_PUBLIC_JIVO_ID;
     if (!jivo) return;
     // The chat waits until the page is up, so it does not slow the first screen.
     const timer = window.setTimeout(() => loadJivo(jivo), 4000);

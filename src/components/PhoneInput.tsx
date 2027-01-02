@@ -6,12 +6,13 @@ import type { Lang as SiteLang } from "@/lib/langs";
 import FieldBox from "./FieldBox";
 
 type Lang = SiteLang | "tr";
-const HOME: Record<Lang, PhoneHome> = { ru: "7", en: "", tr: "90", fa: "98" };
-const EXAMPLE: Record<PhoneHome, string> = { "7": "+7 (999) 123 45-67", "90": "+90 532 123 45 67", "98": "+98 912 345 6789", "": "+44 7400 123 456" };
+const HOME: Record<Lang, PhoneHome> = { ru: "7", en: "", tr: "90", fa: "98", de: "49" };
+const EXAMPLE: Record<PhoneHome, string> = { "7": "+7 (999) 123 45-67", "90": "+90 532 123 45 67", "98": "+98 912 345 6789", "49": "+49 151 234 567 89", "": "+44 7400 123 456" };
 const TEXT: Record<Lang, Record<PhoneProblem | "ok", string>> = {
   ru: { code: "Начните с кода страны, например +7", short: "Не хватает цифр в номере", wrong: "Проверьте код страны и цифры номера", ok: "Номер введён верно" },
   en: { code: "Start with the country code, for example +44", short: "The number is missing some digits", wrong: "Check the country code and the digits", ok: "The number is correct" },
   tr: { code: "Ülke koduyla başlayın, örneğin +90", short: "Numarada eksik rakam var", wrong: "Ülke kodunu ve rakamları kontrol edin", ok: "Numara doğru" },
+  de: { code: "Beginnen Sie mit der Landesvorwahl, zum Beispiel +49", short: "In der Nummer fehlen Ziffern", wrong: "Bitte prüfen Sie Landesvorwahl und Ziffern", ok: "Die Nummer ist korrekt" },
   fa: { code: "شماره را با کد کشور وارد کنید، مثلاً ‎+98", short: "چند رقم از شماره کم است", wrong: "کد کشور و رقم‌های شماره را بررسی کنید", ok: "شماره درست است" },
 };
 

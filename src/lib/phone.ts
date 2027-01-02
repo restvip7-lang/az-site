@@ -1,8 +1,8 @@
 // Phone numbers as people type them: "8999…", "0539…", "0049…", "+7 (999) 123 45-67" → country code and digits,
 // shown in the usual groups. The number itself is checked with libphonenumber, loaded only when a phone field is used.
 
-/** Country code meant when the visitor starts without "+": Russia on Russian pages, Iran on Persian ones, Turkey in the admin, none on English pages. */
-export type PhoneHome = "7" | "90" | "98" | "";
+/** Country code meant when the visitor starts without "+": Russia on Russian pages, Iran on Persian and Germany on German ones, Turkey in the admin, none on English pages. */
+export type PhoneHome = "7" | "90" | "98" | "49" | "";
 
 // Countries where every number has the same length: the mask also limits the input.
 const MASKS: Record<string, string> = {
@@ -36,7 +36,7 @@ const EXTRA_ZERO = /^(90|98|44|49|380|971|972|994|996|33|31|32|41|43|46)0+/;
 /** 9… that is no country's code: a Russian mobile number, "+999 123…" → +7 (999) 123… */
 const NO_SUCH_CODE = /^(?:969|97[89]|99[0179])/;
 /** How a number begins at home when it is typed without a code: 9… in Russia and Iran, 5… in Turkey. All have 10 digits. */
-const HOME_START: Record<PhoneHome, string> = { "7": "9", "90": "5", "98": "9", "": "-" };
+const HOME_START: Record<PhoneHome, string> = { "7": "9", "90": "5", "98": "9", "49": "-", "": "-" };
 const HOME_DIGITS = 10;
 
 const onlyDigits = (s: string) => s.replace(/\D/g, "");
@@ -76,6 +76,7 @@ export function readPhone(raw: string, home: PhoneHome = "", international = raw
     if (!international && d[0] === "9" && d.length <= 10) d = `98${d}`;
     d = d.replace(/^09/, "989").replace(/^05/, "905"); // many Persian readers live in Turkey
   }
+  if (home === "49") d = d.replace(/^0(?=[1-9])/, "49"); // 0151… at home; no country's code starts with 0
   d = d.replace(EXTRA_ZERO, "$1").replace(/^7(?:7(?=9)|8(?=[89]))/, "7"); // "+7 8 999…": 8 is not part of the number
   const mask = maskOf(d);
   return d.slice(0, mask ? codeOf(d).length + size(mask) : MAX_DIGITS);

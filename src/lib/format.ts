@@ -33,8 +33,8 @@ export function plural(n: number, [one, few, many]: [string, string, string]) {
   return many;
 }
 
-/** English plural: pluralEn(2, "property", "properties") → "properties". */
+/** English and German plural: pluralEn(2, "property", "properties") → "properties". */
 export const pluralEn = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 export const objects = (n: number, lang: Lang = curLang()) =>
-  lang === "fa" ? `${num(n, lang)} ملک` : lang === "en" ? `${n} ${pluralEn(n, "property", "properties")}` : `${n} ${plural(n, ["объект", "объекта", "объектов"])}`;
+  lang === "fa" ? `${num(n, lang)} ملک` : lang === "de" ? `${num(n, lang)} ${pluralEn(n, "Immobilie", "Immobilien")}` : lang === "en" ? `${n} ${pluralEn(n, "property", "properties")}` : `${n} ${plural(n, ["объект", "объекта", "объектов"])}`;

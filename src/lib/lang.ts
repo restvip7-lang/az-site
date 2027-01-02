@@ -50,7 +50,7 @@ export const dayLocale = (lang: Lang = curLang()) => dateLocale(lang);
 type Words = Record<string, string>;
 const WORDS: Partial<Record<Lang, Words>> =
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  typeof window === "undefined" ? { fa: require("./words/fa.json") as Words } : {};
+  typeof window === "undefined" ? { fa: require("./words/fa.json") as Words, de: require("./words/de.json") as Words } : {};
 export const addWords = (lang: Lang, words: Words) => { WORDS[lang] = words; };
 export const hasWords = (lang: Lang) => lang === "ru" || lang === "en" || !!WORDS[lang];
 

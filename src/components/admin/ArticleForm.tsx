@@ -22,6 +22,7 @@ export interface ArticleValues {
   published_at: string; // yyyy-mm-dd
   geo: string; // "alanya/mahmutlar", "alanya" or ""
   fa: Partial<Record<"title" | "excerpt" | "body" | "seo_title" | "seo_description", string | null>>;
+  de: Partial<Record<"title" | "excerpt" | "body" | "seo_title" | "seo_description", string | null>>;
   url?: string; // public URL when published
 }
 
@@ -135,6 +136,20 @@ export default function ArticleForm({ action, values, places }: { action: (s: Fo
                 <label key={k} className="block">
                   <span className="adm-label">{l}</span>
                   <textarea name={`${k}_fa`} dir="rtl" lang="fa" rows={rows} defaultValue={values.fa[k] ?? ""} className="adm-input leading-relaxed" />
+                </label>
+              ))}
+            </div>
+          </Fold>
+        </section>
+
+        <section className="adm-card">
+          <Fold summary={t("Версия на немецком")} open={Boolean(values.de.title)}>
+            <div className="space-y-4">
+              <p className="adm-hint">{t("Статья появится на /de/, когда заполнены заголовок и текст на немецком.")}</p>
+              {([["title", t("Заголовок (H1) *").replace(" *", ""), 1], ["excerpt", t("Анонс"), 2], ["body", t("Текст"), 16], ["seo_title", "Title", 1], ["seo_description", "Description", 3]] as const).map(([k, l, rows]) => (
+                <label key={k} className="block">
+                  <span className="adm-label">{l}</span>
+                  <textarea name={`${k}_de`} lang="de" rows={rows} defaultValue={values.de[k] ?? ""} className="adm-input leading-relaxed" />
                 </label>
               ))}
             </div>

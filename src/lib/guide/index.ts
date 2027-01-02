@@ -6,6 +6,7 @@ import { COSTS_CHECKED, PER_EUR_FALLBACK, type PerEur } from "./costs";
 import type { Source } from "../legal";
 import { EN_GUIDE } from "./en";
 import { FA_GUIDE } from "../fa/guide";
+import { DE_GUIDE } from "../de/guide";
 import { RU_GUIDE } from "./ru";
 import { faGuidePage } from "../fa/guide-live";
 import { isFaSlug, type FaSlug } from "./fa-slugs";
@@ -84,7 +85,7 @@ export function glueAll<T>(v: T): T {
 
 export async function guidePage(slug: AnyGuideSlug): Promise<GuidePage> {
   const { rates } = await perEur();
-  const p = isFaSlug(slug) ? await faGuidePage(slug, guideCtx(rates.TRY), rates) : { ru: RU_GUIDE, en: EN_GUIDE, fa: FA_GUIDE }[curLang()][slug](guideCtx(rates.TRY));
+  const p = isFaSlug(slug) ? await faGuidePage(slug, guideCtx(rates.TRY), rates) : { ru: RU_GUIDE, en: EN_GUIDE, fa: FA_GUIDE, de: DE_GUIDE }[curLang()][slug](guideCtx(rates.TRY));
   return {
     ...p,
     lead: glue(p.lead),

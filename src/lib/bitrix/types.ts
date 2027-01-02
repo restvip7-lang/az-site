@@ -143,7 +143,7 @@ export function dealFields(lead: CrmLead, contact: number, s: BitrixSettings, si
       lead.context && `[b]Интересует:[/b] ${plain(lead.context)}`,
       lead.message && `[b]Сообщение:[/b] ${plain(lead.message)}`,
       lead.page?.startsWith("/") && `[b]Страница:[/b] ${site}${encodeURI(plain(lead.page))}`,
-      isLang(lang) && `[b]Язык сайта:[/b] ${{ ru: "русский", en: "английский", fa: "фарси" }[lang]}`,
+      isLang(lang) && `[b]Язык сайта:[/b] ${{ ru: "русский", en: "английский", fa: "фарси", de: "немецкий" }[lang]}`,
     ].filter(Boolean).join("\n"),
     ...common(lead, s),
   };

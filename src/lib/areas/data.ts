@@ -81,6 +81,6 @@ export const AREAS: AreaData[] = [
 ];
 
 export const areaData = (slug: AreaSlug) => AREAS.find((a) => a.slug === slug)!;
-export const areaName = (a: AreaData) => a.name[{ ru: 0, en: 2, fa: 3 }[curLang()]];
+export const areaName = (a: AreaData) => a.name[{ ru: 0, en: 2, fa: 3, de: 2 }[curLang()]];
 /** "в Ларе", "in Lara" */
-export const areaIn = (a: AreaData) => ({ ru: `в ${a.name[1]}`, en: `in ${a.name[2]}`, fa: `در ${a.name[3]}` })[curLang()];
+export const areaIn = (a: AreaData) => ({ ru: `в ${a.name[1]}`, en: `in ${a.name[2]}`, fa: `در ${a.name[3]}`, de: `in ${a.name[2]}` })[curLang()];

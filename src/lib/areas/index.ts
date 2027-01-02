@@ -9,6 +9,7 @@ import type { Source } from "../legal";
 import { AREAS, AREAS_CHECKED, areaData, areaIn, areaName, type AreaData } from "./data";
 import { EN_AREA_GUIDES, EN_HUB } from "./en";
 import { FA_AREA_GUIDES, FA_HUB } from "../fa/areas";
+import { DE_AREA_GUIDES, DE_HUB } from "../de/areas";
 import { RU_AREA_GUIDES, RU_HUB } from "./ru";
 import { AREA_SLUGS, type AreaSlug } from "./slugs";
 import { AREA_SOURCES, type AreaSource } from "./sources";
@@ -85,12 +86,12 @@ const sources = (keys: AreaSource[]): Source[] => keys.map((k) => AREA_SOURCES[k
 const clean = (items: QA[]) => items.map(({ q, a }) => ({ q, a: glue(a) }));
 
 export function areaGuide(slug: AreaSlug) {
-  const g = { ru: RU_AREA_GUIDES, en: EN_AREA_GUIDES, fa: FA_AREA_GUIDES }[curLang()][slug];
+  const g = { ru: RU_AREA_GUIDES, en: EN_AREA_GUIDES, fa: FA_AREA_GUIDES, de: DE_AREA_GUIDES }[curLang()][slug];
   return { ...g, lead: glue(g.lead), fits: g.fits.map(glue), mind: g.mind.map(glue), body: glue(g.body), faq: clean(g.faq), sources: sources(g.sources) };
 }
 
 export function areaHub(all: Property[]) {
-  const h = { ru: RU_HUB, en: EN_HUB, fa: FA_HUB }[curLang()];
+  const h = { ru: RU_HUB, en: EN_HUB, fa: FA_HUB, de: DE_HUB }[curLang()];
   const byPrice = AREAS.map((a) => ({ a, m2: areaLive(all, a).m2 }))
     .filter((r): r is { a: AreaData; m2: number } => r.m2 !== null)
     .sort((x, y) => x.m2 - y.m2)

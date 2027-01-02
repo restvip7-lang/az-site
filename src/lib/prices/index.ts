@@ -13,6 +13,7 @@ import { R } from "../routes";
 import { budgetItems, type BudgetItem, type BudgetPlace, type Ladder } from "./budget";
 import { EN_PRICES } from "./en";
 import { FA_PRICES } from "../fa/prices";
+import { DE_PRICES } from "../de/prices";
 import { RU_PRICES } from "./ru";
 import { PRICE_CITIES, type PriceCity, type PriceSlug } from "./slugs";
 
@@ -194,7 +195,7 @@ function middleArea(flats: Property[], beds: number) {
 }
 
 export function pricePage(c: PriceCtx): PricePage {
-  const p = { ru: RU_PRICES, en: EN_PRICES, fa: FA_PRICES }[curLang()][c.slug](c);
+  const p = { ru: RU_PRICES, en: EN_PRICES, fa: FA_PRICES, de: DE_PRICES }[curLang()][c.slug](c);
   // Titles go to <title> as they are.
   return { ...glueAll(p), title: p.title, description: p.description };
 }

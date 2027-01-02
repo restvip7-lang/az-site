@@ -6,6 +6,7 @@ import { SITE_URL, absUrl } from "./site";
 import { curLang, isEn, tr } from "./lang";
 import { SERVICES_EN } from "./services-en";
 import { SERVICES_FA } from "./fa/services";
+import { SERVICES_DE } from "./de/services";
 import { RESIDENCE_CLOSED_RU, RESIDENCE_FAMILY_RU, RESIDENCE_INVESTOR_RU, RESIDENCE_PRICE_RU, RESIDENCE_TERM_RU } from "./legal";
 
 export interface ServiceDef {
@@ -455,7 +456,7 @@ const SERVICES_RU: ServiceDef[] = [
 
 /** Each text field follows the language of the page (services-en.ts, fa/services.ts). */
 function localized(ru: ServiceDef): ServiceDef {
-  const texts = { ru: {}, en: SERVICES_EN[ru.slug] ?? {}, fa: SERVICES_FA[ru.slug] ?? {} };
+  const texts = { ru: {}, en: SERVICES_EN[ru.slug] ?? {}, fa: SERVICES_FA[ru.slug] ?? {}, de: SERVICES_DE[ru.slug] ?? {} };
   const o = {} as ServiceDef;
   for (const k of Object.keys(ru) as (keyof ServiceDef)[]) {
     Object.defineProperty(o, k, { enumerable: true, get: () => { const own: Partial<ServiceDef> = texts[curLang()]; return k in own ? own[k] : ru[k]; } });

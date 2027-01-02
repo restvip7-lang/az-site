@@ -12,7 +12,7 @@ describe("one domain (no NEXT_PUBLIC_SITE_URL_INTL)", () => {
   it("keeps paths relative", () => {
     expect(splitDomains()).toBe(false);
     expect(hrefFor("/en/turkey/")).toBe("/en/turkey/");
-    expect(languageAlternates("/turkey/")).toEqual({ ru: "/ru/turkey/", en: "/en/turkey/", fa: "/fa/turkey/", "x-default": "/ru/turkey/" });
+    expect(languageAlternates("/turkey/")).toEqual({ ru: "/ru/turkey/", en: "/en/turkey/", fa: "/fa/turkey/", de: "/de/turkey/", "x-default": "/ru/turkey/" });
     expect(loc("https://azpo.ru/en/turkey")).toBe("https://azpo.ru/en/turkey/");
   });
 });
@@ -35,6 +35,7 @@ describe("Russian on azpo.ru, other languages on azpo.com", () => {
       ru: "https://azpo.ru/ru/turkey/",
       en: "https://azpo.com/en/turkey/",
       fa: "https://azpo.com/fa/turkey/",
+      de: "https://azpo.com/de/turkey/",
       "x-default": "https://azpo.com/en/turkey/",
     });
     expect(languageAlternates("/blog/", ["ru"])).toEqual({ ru: "https://azpo.ru/ru/blog/" });

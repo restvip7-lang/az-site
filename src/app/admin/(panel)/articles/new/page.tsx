@@ -19,7 +19,7 @@ export default async function NewArticle({ searchParams }: { searchParams: Promi
   return (
     <>
       <PageHead title={t("Новая статья")} back={{ href: "/admin/articles/", label: t("Все статьи") }} />
-      <ArticleForm action={saveArticleAction} places={geoOptions(await adminLang())} values={{ category, slug: "", title: "", excerpt: "", body: "", cover: "", author: me.name, seo_title: "", seo_description: "", published: false, published_at: "", geo: "", fa: {} }} />
+      <ArticleForm action={saveArticleAction} places={geoOptions(await adminLang())} values={{ category, slug: "", title: "", excerpt: "", body: "", cover: "", author: me.name, seo_title: "", seo_description: "", published: false, published_at: "", geo: "", fa: {}, de: {} }} />
     </>
   );
 }

@@ -1,5 +1,6 @@
 // Texts of the citizenship page (/services/citizenship/) and its example of the costs of a $400 000 purchase.
 import { CITIZENSHIP_FA } from "./fa/citizenship";
+import { CITIZENSHIP_DE } from "./de/citizenship";
 import { CITIZENSHIP_USD, purchaseCosts, roundEstimate, type CostKey, type PerEur } from "./guide/costs";
 import { CITIZEN_RULES_EN, CITIZEN_RULES_RU, CITIZEN_SEVERAL_EN, CITIZEN_SEVERAL_RU, CITIZEN_TERM_EN, CITIZEN_TERM_RU, CITIZEN_VALUE_EN, CITIZEN_VALUE_RU } from "./legal";
 import { type Lang, locale } from "@/lib/lang";
@@ -32,7 +33,7 @@ export function citizenshipExample(r: PerEur): { rows: { key: ExampleKey; min: n
 /** "$8 000–16 000", "$540". */
 export function usdRange(min: number, max: number, lang: Lang): string {
   const f = (n: number) => roundEstimate(n).toLocaleString(locale(lang));
-  if (lang === "fa") return withCur(f(min) === f(max) ? f(min) : `${f(min)}–${f(max)}`, "USD", lang);
+  if (lang !== "ru" && lang !== "en") return withCur(f(min) === f(max) ? f(min) : `${f(min)}–${f(max)}`, "USD", lang);
   return f(min) === f(max) ? `$${f(min)}` : `$${f(min)}–${f(max)}`;
 }
 
@@ -237,4 +238,4 @@ const EN: CitizenshipTexts = {
   ],
 };
 
-export const CITIZENSHIP: Record<Lang, CitizenshipTexts> = { ru: RU, en: EN, fa: CITIZENSHIP_FA };
+export const CITIZENSHIP: Record<Lang, CitizenshipTexts> = { ru: RU, en: EN, fa: CITIZENSHIP_FA, de: CITIZENSHIP_DE };

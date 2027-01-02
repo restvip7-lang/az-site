@@ -14,6 +14,7 @@ const LABEL: Record<Lang, { short: string; name: string }> = {
   ru: { short: "RU", name: "Русский" },
   en: { short: "EN", name: "English" },
   fa: { short: "FA", name: "فارسی" },
+  de: { short: "DE", name: "Deutsch" },
 };
 
 /**

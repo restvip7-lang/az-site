@@ -1,5 +1,5 @@
-// Takes from src/lib/words/fa.json the texts that the browser needs (string literals of the modules reachable from
-// client components) and writes src/lib/words/fa-client.json. Run after editing fa.json: node scripts/words.mjs
+// Takes from src/lib/words/<lang>.json the texts that the browser needs (string literals of the modules reachable from
+// client components) and writes src/lib/words/<lang>-client.json. Run after editing them: node scripts/words.mjs
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -9,8 +9,8 @@ const SRC = resolve(import.meta.dirname, "../src");
 const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : /\.tsx?$/.test(n) ? [p] : []; });
 const find = (p) => [p, `${p}.ts`, `${p}.tsx`, join(p, "index.ts"), join(p, "index.tsx")].find((f) => existsSync(f) && statSync(f).isFile());
 
-export function clientWords() {
-  const all = JSON.parse(readFileSync(join(SRC, "lib/words/fa.json"), "utf8"));
+export function clientWords(lang) {
+  const all = JSON.parse(readFileSync(join(SRC, `lib/words/${lang}.json`), "utf8"));
   const used = new Set();
   const seen = new Set();
   const queue = walk(SRC).filter((f) => !/[\\/]admin[\\/]/.test(f) && /^\s*(\/\/.*\n|\/\*[\s\S]*?\*\/\s*)*["']use client["']/.test(readFileSync(f, "utf8")));
@@ -35,4 +35,4 @@ export function clientWords() {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href)
-  writeFileSync(join(SRC, "lib/words/fa-client.json"), JSON.stringify(clientWords(), null, 0).replace(/","/g, '",\n"') + "\n");
+  for (const lang of ["fa", "de"]) writeFileSync(join(SRC, `lib/words/${lang}-client.json`), JSON.stringify(clientWords(lang), null, 0).replace(/","/g, '",\n"') + "\n");

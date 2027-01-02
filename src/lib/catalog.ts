@@ -11,6 +11,7 @@ import { curLang, tr, type Lang } from "./lang";
 import { landingOf } from "./landings";
 import { CATALOG_EN } from "./catalog-en";
 import { CATALOG_FA, FEATURE_FA, TYPE_FA } from "./fa/catalog";
+import { CATALOG_DE, FEATURE_DE, TYPE_DE } from "./de/catalog";
 export { cardPath } from "./paths";
 export const PAGE_SIZE = 24;
 /** Landing pages with fewer objects stay reachable but are noindex and left out of the sitemap (audit 22.12: from 5). */
@@ -61,10 +62,10 @@ const TYPES_RU: TypeDef[] = [
   },
 ];
 /** A dictionary entry whose texts follow the language of the page (the Russian ones are the default). */
-function localized<T extends object>(ru: T, en: Partial<T> = {}, fa: Partial<T> = {}): T {
+function localized<T extends object>(ru: T, en: Partial<T> = {}, fa: Partial<T> = {}, de: Partial<T> = {}): T {
   const o = {} as T;
-  const texts: Record<Lang, Partial<T>> = { ru, en, fa };
-  const keys = new Set([...Object.keys(ru), ...Object.keys(en), ...Object.keys(fa)]) as Set<keyof T>;
+  const texts: Record<Lang, Partial<T>> = { ru, en, fa, de };
+  const keys = new Set([...Object.keys(ru), ...Object.keys(en), ...Object.keys(fa), ...Object.keys(de)]) as Set<keyof T>;
   // A key the English entry names wins, even when it is undefined there ("resale" has a prefix in English, a suffix in Russian).
   for (const k of keys) Object.defineProperty(o, k, { enumerable: true, get: () => { const own = texts[curLang()]; return k in own ? own[k] : ru[k]; } });
   return o;
@@ -98,7 +99,7 @@ const TYPE_EN: Record<string, Partial<TypeDef>> = {
   },
 };
 
-export const TYPES: TypeDef[] = TYPES_RU.map((t) => localized(t, TYPE_EN[t.slug], TYPE_FA[t.slug]));
+export const TYPES: TypeDef[] = TYPES_RU.map((t) => localized(t, TYPE_EN[t.slug], TYPE_FA[t.slug], TYPE_DE[t.slug]));
 export const TYPE_BY_SLUG = Object.fromEntries(TYPES.map((t) => [t.slug, t]));
 
 export interface FeatureDef {
@@ -210,7 +211,7 @@ const FEATURE_EN: Record<string, Partial<FeatureDef>> = {
   }])),
 };
 
-export const FEATURES: FeatureDef[] = FEATURES_RU.map((f) => localized(f, FEATURE_EN[f.slug], FEATURE_FA[f.slug]));
+export const FEATURES: FeatureDef[] = FEATURES_RU.map((f) => localized(f, FEATURE_EN[f.slug], FEATURE_FA[f.slug], FEATURE_DE[f.slug]));
 export const FEATURE_BY_SLUG = Object.fromEntries(FEATURES.map((f) => [f.slug, f]));
 /** Features that make "Квартиры …" landings, filters and chips. */
 export const TYPED_FEATURES = FEATURES.filter((f) => !f.onlyTypeless);
@@ -410,7 +411,7 @@ export function geoOf(q: Query, geo?: GeoIndex) {
 }
 
 /** The texts in the other languages (catalog-en.ts, fa/catalog.ts); null for Russian, written here. */
-const textsHere = () => ({ ru: null, en: CATALOG_EN, fa: CATALOG_FA })[curLang()];
+const textsHere = () => ({ ru: null, en: CATALOG_EN, fa: CATALOG_FA, de: CATALOG_DE })[curLang()];
 
 /** Noun phrase without "на продажу": "Элитные квартиры в Алании", "Квартиры 2+1 в Махмутларе". */
 export function phrase(q: Query, geo?: GeoIndex) {

@@ -12,7 +12,7 @@ export interface AlertWhat {
 
 /** Reads a catalogue address (/ru/turkey/alanya/sale/apartments/) and its filters. The keys always go in the same order. */
 export function readWhat(path: string, params: URLSearchParams, geo: GeoIndex): AlertWhat | null {
-  const m = path.match(/^\/(?:ru|en|fa)\/turkey\/([\w/-]*)$/);
+  const m = path.match(/^\/(?:ru|en|fa|de)\/turkey\/([\w/-]*)$/);
   const parsed = m && parseSegments(m[1].split("/").filter(Boolean), geo);
   if (!parsed || parsed.kind !== "listing") return null;
   const { city, district, type, complexes, feature } = parsed.q;

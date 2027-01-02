@@ -3,6 +3,7 @@
 
 import { curLang } from "./lang";
 import { LEADER_FA } from "./fa/leader";
+import { LEADER_DE } from "./de/leader";
 
 export const LEADER_SLUG = "rasul-chechen";
 
@@ -71,4 +72,4 @@ export const EN: Leader = {
   ],
 };
 
-export const leader = (): Leader => ({ ru: RU, en: EN, fa: LEADER_FA })[curLang()];
+export const leader = (): Leader => ({ ru: RU, en: EN, fa: LEADER_FA, de: LEADER_DE })[curLang()];

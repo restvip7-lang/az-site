@@ -291,12 +291,12 @@ export async function saveObjectAction(_: FormState, fd: FormData): Promise<Form
       const soldAt = sold ? (before.sold_at ?? new Date()) : null;
       // Another map link: its place is read again (a short link by the cron, within a few minutes).
       const place = mapUrl === before.map_url ? {} : placeOf(mapUrl);
-      const texts = sql.json(farsi(fd, OBJECT_TEXTS, before.texts) as never);
+      const texts = sql.json(otherTexts(fd, OBJECT_TEXTS, before.texts) as never);
       await sql`update objects set ${sql({ ...row, ...listings, ...place, sold_at: soldAt, texts })}, updated_at = now() where id = ${before.id}`;
       savedId = before.id;
       await dropPhotos(before.photos.filter((u) => !photos.includes(u)));
     } else {
-      const [r] = await sql`insert into objects ${sql({ ...row, ...listings, ...placeOf(mapUrl), sold_at: sold ? new Date() : null, texts: sql.json(farsi(fd, OBJECT_TEXTS) as never) })} returning id`;
+      const [r] = await sql`insert into objects ${sql({ ...row, ...listings, ...placeOf(mapUrl), sold_at: sold ? new Date() : null, texts: sql.json(otherTexts(fd, OBJECT_TEXTS) as never) })} returning id`;
       savedId = r.id;
     }
   } catch (err) {
@@ -332,12 +332,14 @@ export async function deleteObjectAction(fd: FormData) {
 
 const OBJECT_TEXTS = ["title", "description"];
 const ARTICLE_TEXTS = ["title", "excerpt", "body", "seo_title", "seo_description"];
-/** The Farsi fields of a form on top of the texts the row already has. A form without them (an old open tab) changes nothing. */
-function farsi(fd: FormData, keys: string[], before: Record<string, object | undefined> = {}) {
-  if (!fd.has("title_fa")) return before;
-  const all = { ...before.fa, ...Object.fromEntries(keys.map((k) => [k, opt(fd, `${k}_fa`)?.replace(/\r\n?/g, "\n")])) };
-  const fa = Object.fromEntries(Object.entries(all).filter(([, v]) => v));
-  return { ...before, fa };
+/** The Farsi and German fields of a form on top of the texts the row already has. A form without them (an old open tab) changes nothing. */
+function otherTexts(fd: FormData, keys: string[], before: Record<string, object | undefined> = {}) {
+  const out = { ...before };
+  for (const l of ["fa", "de"].filter((l) => fd.has(`title_${l}`))) {
+    const all = { ...before[l], ...Object.fromEntries(keys.map((k) => [k, opt(fd, `${k}_${l}`)?.replace(/\r\n?/g, "\n")])) };
+    out[l] = Object.fromEntries(Object.entries(all).filter(([, v]) => v));
+  }
+  return out;
 }
 
 export async function saveArticleAction(_: FormState, fd: FormData): Promise<FormState> {
@@ -384,7 +386,7 @@ export async function saveArticleAction(_: FormState, fd: FormData): Promise<For
       if (!before) return { error: t("Статья не найдена: возможно, её уже удалили.") };
       // An unchanged date keeps its exact time, so the order of the list doesn't move on every save.
       if (before.published_at && dateRaw === before.published_at.toISOString().slice(0, 10)) row.published_at = before.published_at;
-      await sql`update articles set ${sql({ ...row, texts: sql.json(farsi(fd, ARTICLE_TEXTS, before.texts) as never) })}, updated_at = now() where id = ${id}`;
+      await sql`update articles set ${sql({ ...row, texts: sql.json(otherTexts(fd, ARTICLE_TEXTS, before.texts) as never) })}, updated_at = now() where id = ${id}`;
       // The old address keeps working after a change of section or slug.
       if (before.published && (before.category !== category || before.slug !== slug)) {
         const from = `/ru/blog/${before.category}/${before.slug}/`;
@@ -393,7 +395,7 @@ export async function saveArticleAction(_: FormState, fd: FormData): Promise<For
         revalidateTag("redirects");
       }
     } else {
-      const [r] = await sql`insert into articles ${sql({ ...row, texts: sql.json(farsi(fd, ARTICLE_TEXTS) as never) })} returning id`;
+      const [r] = await sql`insert into articles ${sql({ ...row, texts: sql.json(otherTexts(fd, ARTICLE_TEXTS) as never) })} returning id`;
       savedId = r.id;
     }
   } catch (err) {

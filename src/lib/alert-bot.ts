@@ -21,7 +21,7 @@ export function readStart(text: string): { id: number; key: string } | null {
 }
 
 /** People who write to the bot by themselves: Russian for those whose Telegram speaks a language of our Russian readers. */
-const langOf = (code?: string): Lang => code?.startsWith("fa") ? "fa" : (!code || /^(ru|uk|be|kk|ky|uz|tg|hy|az|ka)/.test(code) ? "ru" : "en");
+const langOf = (code?: string): Lang => code?.startsWith("fa") ? "fa" : code?.startsWith("de") ? "de" : (!code || /^(ru|uk|be|kk|ky|uz|tg|hy|az|ka)/.test(code) ? "ru" : "en");
 
 async function answer(u: BotUpdate): Promise<{ chat: string; message: BotMessage } | null> {
   const gone = u.my_chat_member;
