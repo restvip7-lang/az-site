@@ -2,19 +2,19 @@
 // Homes sold to foreigners by year (TÜİK): all of Turkey, the province of Antalya and Alanya.
 import { useState } from "react";
 import { num } from "@/lib/format";
-import { trIn } from "@/lib/lang";
+import { trIn, type More, locale } from "@/lib/lang";
 import { FOREIGN_PART, FOREIGN_SALES, partChange, type MarketPlace } from "@/lib/prices/market";
 import { useLang } from "@/lib/use-lang";
 
 export default function ForeignSales({ start }: { start: MarketPlace }) {
   const lang = useLang();
-  const t = (ru: string, en: string) => trIn(lang, ru, en);
+  const t = (ru: string, en: string, more?: More) => trIn(lang, ru, en, more);
   const [place, setPlace] = useState(start);
   const names: [MarketPlace, string][] = [["turkey", t("Вся Турция", "All of Turkey")], ["antalya", t("Провинция Анталья", "Antalya province")], ["alanya", t("Алания", "Alanya")]];
   const years = [...FOREIGN_SALES[place].map(([year, n]) => ({ year, n, part: false })), { year: FOREIGN_PART.year, n: FOREIGN_PART.now[place], part: true }];
   const max = Math.max(...years.map((y) => y.n));
   const change = partChange(place);
-  const pct = `${change > 0 ? "+" : "−"}${Math.abs(change).toLocaleString(lang === "en" ? "en-US" : "ru-RU")}%`;
+  const pct = `${change > 0 ? "+" : "−"}${Math.abs(change).toLocaleString(locale(lang))}%`;
   return (
     <figure>
       <figcaption className="text-lg font-bold leading-snug text-ink sm:text-xl">{t("Сколько жилья покупают иностранцы", "How many homes foreigners buy")}</figcaption>
@@ -28,14 +28,14 @@ export default function ForeignSales({ start }: { start: MarketPlace }) {
               <span className="absolute left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap text-[11px] font-bold tabular-nums text-ink transition-[bottom] duration-500 ease-out sm:text-sm" style={{ bottom: `${(y.n / max) * 100}%` }}>{num(y.n, lang)}</span>
               <span aria-hidden className={`absolute inset-x-0 bottom-0 rounded-t-[4px] transition-[height] duration-500 ease-out ${y.part ? "bg-[repeating-linear-gradient(135deg,var(--color-brand-500)_0_5px,var(--color-brand-200)_5px_9px)]" : "bg-brand-500"}`} style={{ height: `${(y.n / max) * 100}%` }} />
             </span>
-            <span className="w-full border-t border-line pt-1.5 text-center text-xs tabular-nums text-ink/75 sm:text-sm">{y.year}{y.part && <span className="block text-[10px] leading-tight sm:text-xs">{t(`${FOREIGN_PART.months} мес.`, `${FOREIGN_PART.months} months`)}</span>}</span>
+            <span className="w-full border-t border-line pt-1.5 text-center text-xs tabular-nums text-ink/75 sm:text-sm">{y.year}{y.part && <span className="block text-[10px] leading-tight sm:text-xs">{t(`${FOREIGN_PART.months} мес.`, `${FOREIGN_PART.months} months`, { fa: `${FOREIGN_PART.months} ماه` })}</span>}</span>
           </li>
         ))}
       </ol>
       <p className="mt-4 text-pretty text-sm leading-relaxed text-ink/70">
         {t(
           `Жильё, проданное иностранцам, по годам. За ${FOREIGN_PART.months} месяцев ${FOREIGN_PART.year} года ${num(FOREIGN_PART.now[place], lang)}: ${pct} к тем же месяцам ${FOREIGN_PART.year - 1} года (${num(FOREIGN_PART.before[place], lang)}). Данные TÜİK.`,
-          `Homes sold to foreigners, by year. In the first ${FOREIGN_PART.months} months of ${FOREIGN_PART.year}: ${num(FOREIGN_PART.now[place], lang)}, ${pct} against the same months of ${FOREIGN_PART.year - 1} (${num(FOREIGN_PART.before[place], lang)}). TÜİK data.`,
+          `Homes sold to foreigners, by year. In the first ${FOREIGN_PART.months} months of ${FOREIGN_PART.year}: ${num(FOREIGN_PART.now[place], lang)}, ${pct} against the same months of ${FOREIGN_PART.year - 1} (${num(FOREIGN_PART.before[place], lang)}). TÜİK data.`, { fa: `خانه‌های فروخته‌شده به خارجی‌ها به تفکیک سال. در ${FOREIGN_PART.months} ماه نخست ${FOREIGN_PART.year}: ${num(FOREIGN_PART.now[place], lang)}، یعنی ${pct} نسبت به دورهٔ مشابه سال ${FOREIGN_PART.year - 1} (${num(FOREIGN_PART.before[place], lang)}). داده‌های TÜİK (مرکز آمار ترکیه).` },
         )}
       </p>
     </figure>

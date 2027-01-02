@@ -7,9 +7,10 @@ import { formatPrice, objects, plural } from "./format";
 import { cityPage, hasCityPage } from "./city-pages";
 import { CITIES, cityIn, cityName, districtName, geoIn, neighbours } from "./geo";
 
-import { curLang, isEn, tr, type Lang } from "./lang";
+import { curLang, tr, type Lang } from "./lang";
 import { landingOf } from "./landings";
-import { faqEn, geoAboutEn, h1En, leadEn, metaDescriptionEn, metaTitleEn, phraseEn, popularLabelsEn, seoTextEn } from "./catalog-en";
+import { CATALOG_EN } from "./catalog-en";
+import { CATALOG_FA, FEATURE_FA, TYPE_FA } from "./fa/catalog";
 export { cardPath } from "./paths";
 export const PAGE_SIZE = 24;
 /** Landing pages with fewer objects stay reachable but are noindex and left out of the sitemap (audit 22.12: from 5). */
@@ -60,11 +61,12 @@ const TYPES_RU: TypeDef[] = [
   },
 ];
 /** A dictionary entry whose texts follow the language of the page (the Russian ones are the default). */
-function localized<T extends object>(ru: T, en: Partial<T> | undefined): T {
+function localized<T extends object>(ru: T, en: Partial<T> = {}, fa: Partial<T> = {}): T {
   const o = {} as T;
-  const keys = new Set([...Object.keys(ru), ...Object.keys(en ?? {})]) as Set<keyof T>;
+  const texts: Record<Lang, Partial<T>> = { ru, en, fa };
+  const keys = new Set([...Object.keys(ru), ...Object.keys(en), ...Object.keys(fa)]) as Set<keyof T>;
   // A key the English entry names wins, even when it is undefined there ("resale" has a prefix in English, a suffix in Russian).
-  for (const k of keys) Object.defineProperty(o, k, { enumerable: true, get: () => (isEn() && en && k in en ? en[k] : ru[k]) });
+  for (const k of keys) Object.defineProperty(o, k, { enumerable: true, get: () => { const own = texts[curLang()]; return k in own ? own[k] : ru[k]; } });
   return o;
 }
 
@@ -96,7 +98,7 @@ const TYPE_EN: Record<string, Partial<TypeDef>> = {
   },
 };
 
-export const TYPES: TypeDef[] = TYPES_RU.map((t) => localized(t, TYPE_EN[t.slug]));
+export const TYPES: TypeDef[] = TYPES_RU.map((t) => localized(t, TYPE_EN[t.slug], TYPE_FA[t.slug]));
 export const TYPE_BY_SLUG = Object.fromEntries(TYPES.map((t) => [t.slug, t]));
 
 export interface FeatureDef {
@@ -208,7 +210,7 @@ const FEATURE_EN: Record<string, Partial<FeatureDef>> = {
   }])),
 };
 
-export const FEATURES: FeatureDef[] = FEATURES_RU.map((f) => localized(f, FEATURE_EN[f.slug]));
+export const FEATURES: FeatureDef[] = FEATURES_RU.map((f) => localized(f, FEATURE_EN[f.slug], FEATURE_FA[f.slug]));
 export const FEATURE_BY_SLUG = Object.fromEntries(FEATURES.map((f) => [f.slug, f]));
 /** Features that make "Квартиры …" landings, filters and chips. */
 export const TYPED_FEATURES = FEATURES.filter((f) => !f.onlyTypeless);
@@ -407,9 +409,13 @@ export function geoOf(q: Query, geo?: GeoIndex) {
   };
 }
 
+/** The texts in the other languages (catalog-en.ts, fa/catalog.ts); null for Russian, written here. */
+const textsHere = () => ({ ru: null, en: CATALOG_EN, fa: CATALOG_FA })[curLang()];
+
 /** Noun phrase without "на продажу": "Элитные квартиры в Алании", "Квартиры 2+1 в Махмутларе". */
 export function phrase(q: Query, geo?: GeoIndex) {
-  if (isEn()) return phraseEn(q, geo);
+  const other = textsHere();
+  if (other) return other.phrase(q, geo);
   const g = geoOf(q, geo).in;
   if (q.complexes) return `Новостройки от застройщиков ${g}`;
   const t = q.type ? TYPE_BY_SLUG[q.type] : null;
@@ -422,7 +428,8 @@ export function phrase(q: Query, geo?: GeoIndex) {
 export function h1(q: Query, geo?: GeoIndex) {
   const own = cityPage(q)?.h1;
   if (own) return own;
-  if (isEn()) return h1En(q, geo);
+  const other = textsHere();
+  if (other) return other.h1(q, geo);
   const k = kindOf(q);
   const g = geoOf(q, geo).in;
   if (isHub(k)) return `Недвижимость ${g}`;
@@ -433,8 +440,9 @@ export function h1(q: Query, geo?: GeoIndex) {
 
 export function metaTitle(q: Query, st: Stats, geo?: GeoIndex) {
   const own = st.n ? cityPage(q) : null;
-  if (own) return `${own.title(st)}${q.page > 1 ? tr(` — страница ${q.page}`, `, page ${q.page}`) : ""}`;
-  if (isEn()) return metaTitleEn(q, st, geo);
+  if (own) return `${own.title(st)}${q.page > 1 ? tr(` — страница ${q.page}`, `, page ${q.page}`, { fa: `، صفحهٔ ${q.page}` }) : ""}`;
+  const other = textsHere();
+  if (other) return other.metaTitle(q, st, geo);
   const k = kindOf(q);
   const g = geoOf(q, geo);
   const year = new Date().getFullYear();
@@ -473,8 +481,9 @@ export function metaDescription(q: Query, st: Stats, geo?: GeoIndex) {
   if (own) return clip(own.description(st));
   const l = landingOf(q);
   if (!st.n && l?.empty) return l.empty;
-  if (l?.description) return clip(l.description(objects(st.n), st.min ? tr(` от ${priceOf(st.min)}`, ` from ${priceOf(st.min)}`) : ""));
-  if (isEn()) return clip(metaDescriptionEn(q, st, geo));
+  if (l?.description) return clip(l.description(objects(st.n), st.min ? tr(` от ${priceOf(st.min)}`, ` from ${priceOf(st.min)}`, { fa: ` از ${priceOf(st.min)}` }) : ""));
+  const other = textsHere();
+  if (other) return clip(other.metaDescription(q, st, geo));
   const k = kindOf(q);
   const g = geoOf(q, geo).in;
   const min = st.min ? ` от ${priceOf(st.min)}` : "";
@@ -494,8 +503,9 @@ export function metaDescription(q: Query, st: Stats, geo?: GeoIndex) {
 export function lead(q: Query, st: Stats, geo?: GeoIndex, layouts: LayoutRow[] = []) {
   const own = landingOf(q);
   if (!st.n && own?.empty) return own.empty;
-  if (own?.lead) return own.lead(objects(st.n), st.min ? tr(` от ${priceOf(st.min)}`, ` from ${priceOf(st.min)}`) : "");
-  if (isEn()) return leadEn(q, st, geo, layouts);
+  if (own?.lead) return own.lead(objects(st.n), st.min ? tr(` от ${priceOf(st.min)}`, ` from ${priceOf(st.min)}`, { fa: ` از ${priceOf(st.min)}` }) : "");
+  const other = textsHere();
+  if (other) return other.lead(q, st, geo, layouts);
   const k = kindOf(q);
   const g = geoOf(q, geo).in;
   if (!st.n) return `Сейчас в этой подборке нет объектов. Ниже похожие варианты, а специалист AZPO подберёт объект под ваш запрос.`;
@@ -543,7 +553,8 @@ const DISTRICT_ABOUT: Record<string, string> = {
 };
 
 export function geoAbout(q: Query, geo?: GeoIndex) {
-  if (isEn()) return geoAboutEn(q, geo);
+  const other = textsHere();
+  if (other) return other.geoAbout(q, geo);
   if (q.city && q.district) {
     const raw = geo?.cities.get(q.city)?.districts.get(q.district)?.name;
     return DISTRICT_ABOUT[`${q.city}/${q.district}`] ?? `${districtName(q.district, raw)} — район ${cityIn(q.city) === CITIES[q.city]?.in ? `города ${cityName(q.city)}` : cityName(q.city)}, где AZPO подбирает квартиры, виллы и проекты застройщиков.`;
@@ -556,7 +567,8 @@ export interface SeoBlock { h: string; p: string[] }
 
 /** SEO text under the listing: geo, prices from the catalogue, the segment, and how AZPO helps. */
 export function seoText(q: Query, items: Property[], st: Stats, geo?: GeoIndex): SeoBlock[] {
-  if (isEn()) return seoTextEn(q, items, st, geo);
+  const other = textsHere();
+  if (other) return other.seoText(q, items, st, geo);
   const k = kindOf(q);
   const g = geoOf(q, geo);
   const t = q.type ? TYPE_BY_SLUG[q.type] : null;
@@ -646,7 +658,8 @@ const COSTS = {
 
 /** 2–3 questions: the price here, what this landing is about (its own numbers), one practical question. */
 export function faq(q: Query, st: Stats, geo?: GeoIndex): { q: string; a: string }[] {
-  if (isEn()) return faqEn(q, st, geo);
+  const other = textsHere();
+  if (other) return other.faq(q, st, geo);
   const g = geoOf(q, geo).in;
   const t = q.type ? TYPE_BY_SLUG[q.type] : null;
   const what = q.complexes ? "квартира в новостройке" : t ? t.sg.toLowerCase() : "недвижимость";
@@ -707,8 +720,8 @@ export function popular(all: Property[], q: Query, geo: GeoIndex): LinkItem[] {
     [{ ...base, deal: "sale", type: "penthouses" }, `Пентхаусы ${g}`],
     [{ ...base, deal: "sale", type: "duplexes" }, `Дуплексы ${g}`],
   ];
-  const en = isEn() ? popularLabelsEn(g) : null;
-  return cand.map(([qq, l], i) => withCount(all, qq, en ? en[i] : l)).filter(indexable).slice(0, 10);
+  const labels = textsHere()?.popular(g);
+  return cand.map(([qq, l], i) => withCount(all, qq, labels?.[i] ?? l)).filter(indexable).slice(0, 10);
 }
 
 /** "Уточнить запрос": feature landings of this type in this geo; for deal pages — types. */
@@ -717,7 +730,7 @@ export function refine(all: Property[], q: Query): LinkItem[] {
   const f = !q.type && q.feature ? FEATURE_BY_SLUG[q.feature] : null;
   if (f && !f.onlyTypeless)
     return TYPES.filter((t) => t.residential)
-      .map((t) => withCount(all, { ...base, deal: "sale", type: t.slug, feature: f.slug }, phrase({ ...base, deal: "sale", type: t.slug, feature: f.slug, page: 1 }).replace(/ (в|на|in) .*$/, "")))
+      .map((t) => withCount(all, { ...base, deal: "sale", type: t.slug, feature: f.slug }, phrase({ ...base, deal: "sale", type: t.slug, feature: f.slug, page: 1 }).replace(/ (в|на|in|در) .*$/, "")))
       .filter(indexable);
   if (f)
     return TYPELESS_FEATURES.filter((x) => x.slug !== f.slug)

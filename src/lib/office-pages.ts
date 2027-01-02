@@ -1,8 +1,8 @@
 // What the pages of the two offices say (/contacts/alanya/, /contacts/antalya/).
 // Distances and driving times: Google Maps, 28.12.2026, without traffic jams.
-import { CONTACTS, OFFICE_HOURS } from "./contacts";
+import { CONTACTS, FA_LINE, OFFICE_HOURS } from "./contacts";
 import { OFFICE_GEO } from "./site";
-import { isEn, tr } from "./lang";
+import { comma, curLang, isEn, tr } from "./lang";
 import type { Office } from "./offices";
 
 export interface OfficePage {
@@ -86,7 +86,7 @@ export function officePage(id: Office): OfficePage {
 
 const time = (s: string) => s.replace(/^0/, "");
 /** "Пн–Пт 9:00–18:00, Сб 9:00–15:00". */
-export const hoursLine = () => OFFICE_HOURS.map((h) => `${tr(h.ru, h.en)} ${time(h.opens)}–${time(h.closes)}`).join(", ");
+export const hoursLine = () => OFFICE_HOURS.map((h) => `${tr(h.ru, h.en)} ${time(h.opens)}–${time(h.closes)}`).join(comma(curLang()));
 
 export function officeFaq(p: OfficePage): { q: string; a: string }[] {
   const { office: o, where } = p;
@@ -94,12 +94,12 @@ export function officeFaq(p: OfficePage): { q: string; a: string }[] {
     ? tr("Офис стоит на бульваре Кейкубат, через дорогу от торгового центра Alanyum.", "It is on Keykubat Boulevard, across the road from the Alanyum shopping centre.")
     : tr("Офис стоит на бульваре Бюлента Эджевита, в 9 минутах пешком от торгового центра TerraCity.", "It is on Bülent Ecevit Boulevard, a 9-minute walk from the TerraCity shopping centre.");
   return [
-    { q: tr(`Где находится агентство AZPO Estate ${where}?`, `Where is the AZPO Estate agency ${where}?`), a: tr(`Адрес: ${o.addressRu}. ${place}`, `Address: ${o.address}. ${place}`) },
+    { q: tr(`Где находится агентство AZPO Estate ${where}?`, `Where is the AZPO Estate agency ${where}?`, { fa: `آژانس املاک AZPO Estate ${where} کجاست؟` }), a: tr(`Адрес: ${o.addressRu}. ${place}`, `Address: ${o.address}. ${place}`, { fa: `آدرس: ${o.address}. ${place}` }) },
     {
       q: tr("Когда можно прийти в офис?", "When can I visit the office?"),
       a: tr("С понедельника по пятницу с 9:00 до 18:00, в субботу с 9:00 до 15:00, воскресенье выходной. Лучше написать заранее, чтобы эксперт был в офисе, а не на показе.", "Monday to Friday from 9:00 to 18:00, Saturday from 9:00 to 15:00, closed on Sunday. It is better to write in advance, so that an expert is in the office and not at a viewing."),
     },
-    { q: tr("На каких языках говорят в офисе?", "What languages do you speak?"), a: tr("На русском, английском и турецком.", "Russian, English and Turkish.") },
+    { q: tr("На каких языках говорят в офисе?", "What languages do you speak?"), a: tr("На русском, английском и турецком.", "Russian, English and Turkish.", { fa: `فارسی، روسی، انگلیسی و ترکی. برای گفت‌وگو به فارسی تماس بگیرید یا در واتساپ پیام دهید: ${FA_LINE.name}، کارشناس فارسی‌زبان ما، پاسخ می‌دهد.` }) },
     {
       q: tr("Есть ли у агентства лицензия?", "Is the agency licensed?"),
       a: tr("Да. У AZPO Estate лицензия на торговлю недвижимостью № 0703734 (Taşınmaz Ticareti Yetki Belgesi) Министерства торговли Турции. Компания работает с 2003 года.", "Yes. AZPO Estate holds real estate trade licence no. 0703734 (Taşınmaz Ticareti Yetki Belgesi) of the Turkish Ministry of Trade. The company has worked since 2003."),
@@ -109,8 +109,8 @@ export function officeFaq(p: OfficePage): { q: string; a: string }[] {
       a: tr("Да. У AZPO свои машины: водитель встретит в аэропорту с табличкой и привезёт в офис, в отель или сразу на просмотр. Заявка оформляется на странице трансфера.", "Yes. AZPO has its own cars: the driver meets you at the airport with a name sign and takes you to the office, your hotel or straight to a viewing. Book it on the transfer page."),
     },
     ...(isEn() ? [] : [{
-      q: "Можно ли посмотреть квартиру, не приезжая в Турцию?",
-      a: "Да. Эксперт приезжает на объект и показывает его по видеосвязи в WhatsApp или Telegram, а сделку можно провести по доверенности.",
+      q: tr("Можно ли посмотреть квартиру, не приезжая в Турцию?", "Can I see a flat without coming to Turkey?"),
+      a: tr("Да. Эксперт приезжает на объект и показывает его по видеосвязи в WhatsApp или Telegram, а сделку можно провести по доверенности.", "Yes. An expert goes to the property and shows it by video call on WhatsApp or Telegram, and the deal can be done by power of attorney."),
     }]),
   ];
 }

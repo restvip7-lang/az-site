@@ -1,5 +1,6 @@
 // Hero search on the home page: the classic form's catalogue address and its link with the AI search.
 import type { AiResult } from "./ai-search";
+import { onlyDigits } from "./digits";
 import type { Lang } from "./lang";
 
 /** complexes: "1" for the "Новостройки" tab (developers' projects), "" otherwise. */
@@ -8,11 +9,12 @@ export const EMPTY: Classic = { city: "", district: "", type: "", feature: "", r
 const LANDING_BUDGETS = [100_000, 150_000, 200_000];
 /** Features with a landing across all property types (catalog TYPELESS_FEATURES). */
 const TYPELESS = ["citizenship", "residence-permit", "investment", "exclusive"];
-export const digits = (v: string) => Number(v.replace(/\D/g, "")) || 0;
+export const digits = (v: string) => Number(onlyDigits(v)) || 0;
 
 /**
  * Catalogue address of the classic form: the clean landing URL where one exists
  * (/ru/turkey/alanya/sale/apartments/2-bedrooms/), GET parameters only for the rest.
+ * Without a type or a feature it is the hub: /alanya/sale/ redirects to /alanya/ and loses the parameters.
  */
 export function classicHref(s: Classic, types: { value: string; residential: boolean }[], lang: Lang) {
   const params = new URLSearchParams();
@@ -39,7 +41,7 @@ export function classicHref(s: Classic, types: { value: string; residential: boo
     if (minN) params.set("price_from", String(minN));
     if (maxN) params.set("price_to", String(maxN));
   }
-  const parts = [s.city, s.city && s.district, (ty || all || params.size) && "sale", ty?.value, (ty || all) && feat].filter(Boolean);
+  const parts = [s.city, s.city && s.district, (ty || all) && "sale", ty?.value, (ty || all) && feat].filter(Boolean);
   const path = `/${lang}/turkey/${parts.map((p) => `${p}/`).join("")}`;
   return params.size ? `${path}?${params}` : path;
 }

@@ -27,8 +27,8 @@ describe("classicHref", () => {
   it("a feature without a type lands under apartments, rooms then go to a parameter", () => {
     expect(classicHref({ ...EMPTY, city: "antalya", feature: "sea-view", rooms: "3" }, types, "en")).toBe("/en/turkey/antalya/sale/apartments/sea-view/?rooms=3");
   });
-  it("rooms without a type stay a parameter of the sale list", () => {
-    expect(classicHref({ ...EMPTY, rooms: "0", min: "50000" }, types, "ru")).toBe("/ru/turkey/sale/?rooms=0&price_from=50000");
+  it("rooms without a type stay a parameter of the hub, which does not redirect", () => {
+    expect(classicHref({ ...EMPTY, rooms: "0", min: "50000" }, types, "ru")).toBe("/ru/turkey/?rooms=0&price_from=50000");
   });
 });
 

@@ -1,8 +1,9 @@
 // Landings across all property types: /turkey[/city]/sale/<feature>/ ("Недвижимость под гражданство").
 // Terms and answers come from the citizenship page and the residence-permit service; for Direct ads.
 
-import { isEn } from "./lang";
+import { curLang } from "./lang";
 import type { Query } from "./catalog";
+import { LANDINGS_FA } from "./fa/landings";
 import { CITIZEN_RULES_EN, CITIZEN_RULES_RU, CITIZEN_SEVERAL_EN, CITIZEN_SEVERAL_RU, CITIZEN_TERM_EN, CITIZEN_TERM_RU, CITIZEN_VALUE_EN, CITIZEN_VALUE_RU, RESIDENCE_CLOSED_EN, RESIDENCE_CLOSED_RU, RESIDENCE_FAMILY_EN, RESIDENCE_FAMILY_RU, RESIDENCE_PRICE_EN, RESIDENCE_PRICE_RU } from "./legal";
 
 export interface Landing {
@@ -129,7 +130,7 @@ const RU: Record<string, Landing> = {
   },
 };
 
-const EN: Record<string, Landing> = {
+export const EN: Record<string, Landing> = {
   exclusive: {
     title: "Why only AZPO has these properties",
     lead: (n, from) => `Only at AZPO: ${n}${from}. We sell under a contract with the owner or as the owner. Where there is something to compare with, the prices of similar homes in the same complex are shown next to ours.`,
@@ -234,5 +235,8 @@ const EN: Record<string, Landing> = {
 /** The landing block of a page across all types, or null for other pages. */
 export function landingOf(q: Pick<Query, "feature" | "type" | "complexes">): Landing | null {
   if (!q.feature || q.type || q.complexes) return null;
-  return (isEn() ? EN : RU)[q.feature] ?? null;
+  return { ru: RU, en: EN, fa: LANDINGS_FA }[curLang()][q.feature] ?? null;
 }
+
+/** Questions of a landing in Russian, in the same order as in the other languages (lib/faq finds them by their text). */
+export const landingFaqRu = (feature: string) => RU[feature]?.faq ?? [];

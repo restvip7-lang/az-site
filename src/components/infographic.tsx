@@ -3,12 +3,12 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { glue } from "@/lib/guide";
-import { tr } from "@/lib/lang";
+import { tr, type More } from "@/lib/lang";
 import { R } from "@/lib/routes";
 import { Art, PersonArt, type ArtName } from "./art";
 import { ArrowDot, Check } from "./ui";
 
-const g = (ru: string, en: string) => glue(tr(ru, en));
+const g = (ru: string, en: string, more?: More) => glue(tr(ru, en, more));
 const box = "rounded-[28px] bg-white p-4 ring-1 ring-brand-500/8 sm:rounded-[40px] sm:p-8 lg:p-10";
 const link = "font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500";
 const vars = (v: Record<`--${string}`, string>) => v as CSSProperties;
@@ -75,7 +75,7 @@ export function FitTiles({ yes, no, short = false }: { yes: Tile[]; no: Tile[]; 
     <ul className={`grid gap-2 sm:gap-4 ${c}`}>
       {items.map((x) => (
         <li key={x.t} className={`reveal relative rounded-[20px] p-3 text-center sm:rounded-[28px] sm:p-6 ${ok ? "bg-white ring-2 ring-permit/25" : "bg-white/60"}`}>
-          <Mark ok={ok} className="absolute right-2 top-2 sm:right-4 sm:top-4" />
+          <Mark ok={ok} className="absolute end-2 top-2 sm:end-4 sm:top-4" />
           <Art name={x.art} className={`mx-auto h-16 w-16 sm:h-24 sm:w-24 ${ok ? "" : "opacity-55 grayscale"}`} />
           <h4 className="mt-2 text-[15px] font-bold leading-tight text-ink sm:mt-4 sm:text-lg">{x.t}</h4>
           {x.d && <p className="mt-1 text-pretty text-[13px] leading-snug text-ink/70 sm:text-[15px]">{x.d}</p>}
@@ -103,7 +103,7 @@ function Deed({ owners }: { owners: [name: string, share: string, child?: boolea
       <p className="flex items-center gap-1.5 border-b-2 border-brand-500 pb-2 text-sm font-bold tracking-wide text-brand-500 sm:text-base"><Art name="deed" size={26} />{tr("ТАПУ", "TAPU")}</p>
       <ul className="mt-2 grid gap-1.5">
         {owners.map(([n, s, child]) => (
-          <li key={n} className="flex items-center gap-1.5 text-[13px] font-bold text-ink sm:text-sm"><PersonArt child={child} className="h-5 w-5 sm:h-6 sm:w-6" />{n}{s && <span className="ml-auto tabular-nums text-ink/60">{s}</span>}</li>
+          <li key={n} className="flex items-center gap-1.5 text-[13px] font-bold text-ink sm:text-sm"><PersonArt child={child} className="h-5 w-5 sm:h-6 sm:w-6" />{n}{s && <span className="ms-auto tabular-nums text-ink/60">{s}</span>}</li>
         ))}
       </ul>
     </div>
@@ -181,14 +181,14 @@ export function PermitTerms() {
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <span aria-hidden className={`draw-x h-6 shrink-0 rounded-r-[4px] ${r.main ? "bg-brand-500" : "bg-brand-200"}`} style={{ width: `${r.years * 15.4}%`, ...vars({ "--g": `${120 + i * 120}ms` }) }} />
+              <span aria-hidden className={`draw-x h-6 shrink-0 rounded-e-[4px] ${r.main ? "bg-brand-500" : "bg-brand-200"}`} style={{ width: `${r.years * 15.4}%`, ...vars({ "--g": `${120 + i * 120}ms` }) }} />
               <b className="text-[15px] leading-tight text-ink sm:text-lg">{r.label}</b>
             </div>
           </li>
         ))}
       </ul>
       <div className="mt-6 flex items-center gap-3 rounded-[20px] bg-sand p-4 sm:mt-8 sm:gap-5 sm:px-6">
-        <span className="relative shrink-0"><Art name="villa" className="h-14 w-14 opacity-55 grayscale sm:h-16 sm:w-16" /><Mark ok={false} className="absolute -bottom-1 -right-1" /></span>
+        <span className="relative shrink-0"><Art name="villa" className="h-14 w-14 opacity-55 grayscale sm:h-16 sm:w-16" /><Mark ok={false} className="absolute -bottom-1 -end-1" /></span>
         <p className="text-pretty text-[15px] leading-snug text-ink/80 sm:text-base">
           <b className="text-ink">{tr("ВНЖ сразу на 3 года или на 5 лет за квартиру не дают.", "An apartment does not give a permit for 3 or 5 years at once.")}</b>{" "}
           {g("Новое решение № 11994 действует с 18 ноября 2026 года, и недвижимости в нём нет.", "The new Decision No. 11994 has been in force since 18 November 2026, and property is not on its list.")}
@@ -241,7 +241,7 @@ export function CitizenPath() {
     <div className={`reveal ${box}`}>
       <ol className="grid gap-4 sm:relative sm:mb-4 sm:h-[205px] sm:gap-0">
         {marks.map((k, i) => (
-          <li key={k.art} className="flex items-center gap-4 sm:absolute sm:inset-y-0 sm:left-[var(--x)] sm:block sm:w-[var(--w)] sm:border-l-2 sm:border-brand-500/25 sm:pl-3" style={vars({ "--x": at(k.m), "--w": ["17%", "34%", "18%"][i] })}>
+          <li key={k.art} className="flex items-center gap-4 sm:absolute sm:inset-y-0 sm:left-[var(--x)] sm:block sm:w-[var(--w)] sm:border-s-2 sm:border-brand-500/25 sm:ps-3" style={vars({ "--x": at(k.m), "--w": ["17%", "34%", "18%"][i] })}>
             <Art name={k.art} className="h-14 w-14 sm:h-20 sm:w-20" />
             <div>
               <h3 className="text-lg font-bold leading-tight text-ink sm:mt-2">{k.h}</h3>
@@ -255,13 +255,13 @@ export function CitizenPath() {
           <p className={name}>{tr("Вы и семья", "You and the family")}</p>
           <div className={lane}>
             <span className="draw-x flex items-center bg-brand-200" style={{ width: at(8) }} />
-            <span className="draw-x flex flex-1 items-center overflow-hidden bg-alert pl-3 text-[13px] font-bold text-white sm:text-[15px]" style={vars({ "--g": "420ms" })}>{tr("граждане Турции", "citizens of Turkey")}</span>
+            <span className="draw-x flex flex-1 items-center overflow-hidden bg-alert ps-3 text-[13px] font-bold text-white sm:text-[15px]" style={vars({ "--g": "420ms" })}>{tr("граждане Турции", "citizens of Turkey")}</span>
           </div>
         </div>
         <div>
           <p className={name}>{tr("Квартира", "The apartment")}</p>
           <div className={lane}>
-            <span className="draw-x flex items-center gap-2 bg-brand-500 pl-3 text-[13px] font-bold text-white sm:text-[15px]" style={{ width: at(36) }}>
+            <span className="draw-x flex items-center gap-2 bg-brand-500 ps-3 text-[13px] font-bold text-white sm:text-[15px]" style={{ width: at(36) }}>
               <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden><path d="M7 10V8a5 5 0 0 1 10 0v2h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm2.5 0h5V8a2.5 2.5 0 0 0-5 0z" /></svg>
               {tr("не продаёте", "not for sale")}
             </span>
@@ -269,9 +269,9 @@ export function CitizenPath() {
           </div>
         </div>
         <div aria-hidden className="relative h-5 text-[13px] tabular-nums text-ink/60">
-          <span className="absolute left-0">{tr("покупка", "purchase")}</span>
-          <span className="absolute" style={{ left: at(8) }}>{tr("8 мес.", "8 mo.")}</span>
-          <span className="absolute" style={{ left: at(36) }}>{tr("3 года", "3 years")}</span>
+          <span className="absolute start-0">{tr("покупка", "purchase")}</span>
+          <span className="absolute" style={{ insetInlineStart: at(8) }}>{tr("8 мес.", "8 mo.")}</span>
+          <span className="absolute" style={{ insetInlineStart: at(36) }}>{tr("3 года", "3 years")}</span>
         </div>
       </div>
       <p className="mt-3 flex items-start gap-2 text-pretty text-sm leading-relaxed text-ink/70"><span aria-hidden className="mt-1 h-3 w-3 shrink-0 rounded-[3px] bg-brand-200" />{tr("Пока паспорт оформляют, вы живёте с ВНЖ инвестора. Точного срока закон не задаёт.", "While the passport is being processed you live on an investor's residence permit. The law sets no exact term.")}</p>
@@ -291,7 +291,7 @@ export function ProofSum() {
     <ul className={`reveal mb-6 grid grid-cols-3 gap-x-4 gap-y-9 sm:mb-8 sm:grid-cols-4 sm:gap-x-6 ${box}`}>
       {items.map((x, i) => (
         <li key={x.t} className={`relative ${i === 3 ? "flex items-center justify-center gap-4 rounded-[20px] bg-sand p-4 max-sm:col-span-3 sm:block sm:bg-transparent sm:p-0 sm:text-center" : "text-center"}`}>
-          {i > 0 && <span aria-hidden className={`absolute -translate-x-1/2 -translate-y-1/2 text-3xl font-bold leading-none text-sky sm:-left-3 sm:top-12 sm:text-5xl ${i === 3 ? "-top-[18px] left-1/2" : "-left-2 top-7"}`}>{i === 3 ? "=" : "+"}</span>}
+          {i > 0 && <span aria-hidden className={`absolute -translate-x-1/2 -translate-y-1/2 text-3xl font-bold leading-none text-sky sm:-start-3 sm:top-12 sm:text-5xl ${i === 3 ? "-top-[18px] left-1/2 sm:left-auto sm:rtl:translate-x-1/2" : "-start-2 top-7 rtl:translate-x-1/2"}`}>{i === 3 ? "=" : "+"}</span>}
           <Art name={x.art} className={`h-14 w-14 sm:mx-auto sm:h-24 sm:w-24 ${i === 3 ? "" : "mx-auto"}`} />
           <div>
             <h3 className={`text-sm font-bold leading-tight text-ink sm:mt-3 sm:text-lg ${i === 3 ? "max-sm:text-base" : "mt-2"}`}>{x.t}</h3>
@@ -308,7 +308,7 @@ export function Route({ steps, art, finish, four = false }: { steps: [string, st
   const n = four ? 4 : 3;
   const next = (i: number, last: boolean) =>
     !last && (i + 1) % n !== 0 && (
-      <span aria-hidden className="absolute -right-[23px] top-[62px] z-10 hidden h-[30px] w-[30px] items-center justify-center rounded-full bg-sky text-white lg:flex"><ArrowDot size={17} /></span>
+      <span aria-hidden className="absolute -end-[23px] top-[62px] z-10 hidden h-[30px] w-[30px] items-center justify-center rounded-full bg-sky text-white lg:flex"><ArrowDot size={17} /></span>
     );
   const cell = "reveal relative flex gap-4 rounded-[24px] p-4 sm:block sm:rounded-[28px] sm:p-6";
   return (
@@ -319,7 +319,7 @@ export function Route({ steps, art, finish, four = false }: { steps: [string, st
             <Art name={art[i]} className="h-14 w-14 sm:h-20 sm:w-20" />
           </span>
           <div>
-            <h3 className="text-lg font-bold leading-snug text-ink sm:mt-4"><span className="mr-2 tabular-nums text-sky">{i + 1}</span>{h}</h3>
+            <h3 className="text-lg font-bold leading-snug text-ink sm:mt-4"><span className="me-2 tabular-nums text-sky">{i + 1}</span>{h}</h3>
             <p className="mt-1 text-pretty text-[15px] leading-relaxed text-ink/70">{d}</p>
           </div>
           {next(i, i === steps.length - 1 && !finish)}
@@ -365,7 +365,7 @@ export function WaitBars({ ways }: { ways: { h: string; d?: string; months?: num
           <h4 className="font-bold leading-snug text-ink">{w.h}</h4>
           {w.months && (
             <div className="mt-1.5 flex items-center gap-3">
-              <span aria-hidden className={`draw-x h-5 shrink-0 rounded-r-[4px] ${i === 0 ? "bg-brand-500" : "bg-brand-200"}`} style={{ width: `${(w.months / 60) * 70}%`, ...vars({ "--g": `${120 + i * 120}ms` }) }} />
+              <span aria-hidden className={`draw-x h-5 shrink-0 rounded-e-[4px] ${i === 0 ? "bg-brand-500" : "bg-brand-200"}`} style={{ width: `${(w.months / 60) * 70}%`, ...vars({ "--g": `${120 + i * 120}ms` }) }} />
               <b className="text-[15px] leading-tight text-ink">{w.label}</b>
             </div>
           )}
@@ -389,7 +389,7 @@ export function CostPicture({ price, priceText, extra, extraText, rows }: { pric
             <p className="mt-1.5 text-[15px] leading-tight text-ink/70">{tr("остаются в вашей квартире", "stay in your apartment")}</p>
           </div>
         </div>
-        <div className="text-right">
+        <div className="text-end">
           <p className="whitespace-nowrap text-base font-bold tabular-nums leading-tight text-ink sm:text-2xl">{extraText}</p>
           <p className="mt-1 text-[15px] leading-tight text-ink/70">{tr("сверх цены", "on top")}</p>
         </div>
@@ -407,8 +407,8 @@ export function CostPicture({ price, priceText, extra, extraText, rows }: { pric
               <b className="whitespace-nowrap tabular-nums text-ink">{r.text}</b>
             </div>
             <div aria-hidden className="draw-x mt-1.5 flex h-4 gap-0.5" style={vars({ "--g": `${200 + i * 90}ms` })}>
-              <span className="min-w-[3px] rounded-r-[4px] bg-sky" style={{ width: `${(r.min / top) * 100}%` }} />
-              {r.max > r.min * 1.02 && <span className="rounded-r-[4px] bg-sky/35" style={{ width: `${((r.max - r.min) / top) * 100}%` }} />}
+              <span className="min-w-[3px] rounded-e-[4px] bg-sky" style={{ width: `${(r.min / top) * 100}%` }} />
+              {r.max > r.min * 1.02 && <span className="rounded-e-[4px] bg-sky/35" style={{ width: `${((r.max - r.min) / top) * 100}%` }} />}
             </div>
           </li>
         ))}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Property } from "@/lib/api";
 import { CONTACTS, nearLabel, toCard, type Near } from "@/lib/api";
+import { lineOf } from "@/lib/contacts";
 import type { MapPoint } from "@/lib/map-point";
 import {
   INDEX_MIN, TYPED_FEATURES, TYPES, crumbs, listingPath, select, type GeoIndex, type Query,
@@ -12,7 +13,7 @@ import { cityIn, cityName, districtName } from "@/lib/geo";
 import { objectName, roomsLabel } from "@/lib/paths";
 import { R } from "@/lib/routes";
 import { JsonLd, SITE_URL, absUrl } from "@/lib/site";
-import { curLang, isEn, tr } from "@/lib/lang";
+import { comma, curLang, tr, type Lang } from "@/lib/lang";
 import { sayWhat, whatPath, type AlertWhat } from "@/lib/alert-query";
 import AlertButton from "./AlertButton";
 import Gallery from "./Gallery";
@@ -32,7 +33,7 @@ import ObjectMap from "./ObjectMap";
 import TrackView from "./TrackView";
 import JivoChatButton from "./JivoChatButton";
 import PriceCompare from "./PriceCompare";
-import { SectionHead } from "./ui";
+import { SectionHead, mark } from "./ui";
 
 /** Speech bubble, the same as the dock's «Написать». */
 const ChatIcon = () => (
@@ -51,8 +52,9 @@ export type Details = {
   near: Near[];
   /** Monthly fee of the building, lira. */
   aidat: number | null;
-  hasEn: boolean;
-  titleEn: string | null;
+  /** Languages with a description. */
+  langs: Lang[];
+  title: string | null;
   /** Sold: the page stays (spec 3.3) with a banner, no price and similar objects first. */
   sold: Date | null;
   exclusiveWhy: string | null;
@@ -66,7 +68,7 @@ export const typeOf = (p: Property) => TYPES.find((t) => p.types.includes(t.api)
 /** "Квартира 2+1, 110 м², Махмутлар" — H1 template from the spec. */
 export function objectH1(p: Property) {
   const where = p.districtSlug ? districtName(p.districtSlug, p.district) : cityName(p.city);
-  return [objectName(p, { where: false }).replace(/, \d+ (м²|m²)$/, ""), p.area ? `${p.area} ${tr("м²", "m²")}` : null, where].filter(Boolean).join(", ");
+  return [objectName(p, { where: false }).replace(/[,،] \d+ (м²|m²|متر مربع)$/, ""), p.area ? `${p.area} ${tr("м²", "m²")}` : null, where].filter(Boolean).join(comma(curLang()));
 }
 
 /** Similar objects: same district and type within ±20% of the price, then the same city. */
@@ -86,13 +88,13 @@ function similar(all: Property[], p: Property) {
 function factIcon(label: string): FactIconName {
   const l = label.toLowerCase();
   if (l === "id") return "id";
-  if (/город|район|city|district|локац/.test(l)) return "pin";
-  if (/планиров|спальн|layout|bedroom/.test(l)) return "bed";
-  if (/площад|area|m²|м²/.test(l)) return "area";
-  if (/сануз|ванн|bath/.test(l)) return "bath";
-  if (/этаж|floor/.test(l)) return "floor";
-  if (/год|year|сдач/.test(l)) return "year";
-  if (/мор|sea|пляж|beach/.test(l)) return "sea";
+  if (/город|район|city|district|локац|شهر|محله/.test(l)) return "pin";
+  if (/планиров|спальн|layout|bedroom|پلان|اتاق/.test(l)) return "bed";
+  if (/площад|area|m²|м²|متراژ/.test(l)) return "area";
+  if (/сануз|ванн|bath|سرویس/.test(l)) return "bath";
+  if (/этаж|floor|طبقه/.test(l)) return "floor";
+  if (/год|year|сдач|سال/.test(l)) return "year";
+  if (/мор|sea|пляж|beach|دریا|ساحل/.test(l)) return "sea";
   return "type";
 }
 
@@ -102,13 +104,13 @@ const walk = (metres: number) => Math.max(1, Math.round(metres / 80));
 
 /** "≈ 14,3 млн ₽ · 85,2 млн ₸ · 165 000 $": the price in the buyers' own currencies (Bank of Russia rates). */
 function converted(price: number, currency: "USD" | "EUR", r: RubRates) {
-  const en = isEn();
+  const ru = curLang() === "ru";
   const rub = price * r[currency];
-  const big = (n: number, sign: string) => en
+  const big = (n: number, sign: string) => !ru
     ? `${sign} ${(n / 1e6).toLocaleString("en-US", { maximumFractionDigits: 1 })}m`
     : `${(n / 1e6).toLocaleString("ru-RU", { maximumFractionDigits: 1 })} млн ${sign}`;
   const other = currency === "EUR" ? formatPrice(Math.round(rub / r.USD / 1000) * 1000, "USD") : formatPrice(Math.round(rub / r.EUR / 1000) * 1000, "EUR");
-  return [big(rub, en ? "RUB" : "₽"), big(rub / r.KZT, en ? "KZT" : "₸"), other];
+  return [big(rub, ru ? "₽" : "RUB"), big(rub / r.KZT, ru ? "₸" : "KZT"), other];
 }
 
 export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: { d: Details; all: Property[]; geo: GeoIndex; rates?: RubRates | null; tryPerEur: number; experts: Expert[] }) {
@@ -192,7 +194,7 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
   // An exclusive is sold by its owner or by AZPO: no developer's instalment plan, even in a new building.
   const instalments = !sold && !!p.price && !p.exclusive && (p.isProject || TYPED_FEATURES.some((f) => (f.slug === "from-developer" || f.slug === "new") && f.test(p)));
   const layouts = p.isProject ? (d.facts.find(([k]) => k === tr("Планировки", "Layouts"))?.[1]?.split(", ").filter(Boolean) ?? []) : [];
-  const waText = tr(`Здравствуйте! Интересует объект ID ${p.id}`, `Hello! I am interested in property ID ${p.id}`);
+  const waText = tr(`Здравствуйте! Интересует объект ID ${p.id}`, `Hello! I am interested in property ID ${p.id}`, { fa: `سلام! دربارهٔ ملک ID ${p.id} اطلاعات بیشتری می‌خواهم` });
   /** What the manager sees in a request from this page. */
   const askAbout = sold ? `похожий на проданный объект ID ${p.id} — ${p.title}` : `просмотр объекта ID ${p.id} — ${p.title}`;
   const h2 = "mb-4 text-xl font-bold text-ink";
@@ -208,7 +210,7 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
   const tiles = ([
     [roomsLabel(p) || null, tr("планировка", "layout")],
     [p.area ? `${p.areaMax ? `${p.area}–${p.areaMax}` : p.area} ${tr("м²", "m²")}` : null, tr("площадь", "area")],
-    [floor ? (floors ? tr(`${floor} из ${floors}`, `${floor} of ${floors}`) : floor) : null, tr("этаж", "floor")],
+    [floor ? (floors ? tr(`${floor} из ${floors}`, `${floor} of ${floors}`, { fa: `${floor} از ${floors}` }) : floor) : null, tr("этаж", "floor")],
     [fact("До моря", "To the sea"), tr("до моря", "to the sea")],
     [year?.[1] ?? null, year ? year[0].toLowerCase() : ""],
     [p.bathrooms ? (p.bathroomsMax ? `${p.bathrooms}–${p.bathroomsMax}` : String(p.bathrooms)) : null, tr("санузлы", "bathrooms")],
@@ -247,7 +249,7 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
 
   const similarBlock = sim.length > 0 && (
     <section id="similar" className={`scroll-mt-36 ${sold ? "mb-12" : "mt-20"}`} aria-label={tr("Похожие объекты", "Similar properties")}>
-      <SectionHead title={isEn() ? <>Similar <span className="slant">properties</span></> : <>Похожие <span className="slant">объекты</span></>} action={t && q.city ? <Link href={listingPath({ city: p.city, deal: "sale", type: t.slug })} className="btn btn-ghost">{tr(`Все ${t.lower} в ${cityIn(p.city)}`, `All ${t.lower} in ${cityIn(p.city)}`)}</Link> : undefined} />
+      <SectionHead title={mark(tr("Похожие *объекты*", "Similar *properties*"))} action={t && q.city ? <Link href={listingPath({ city: p.city, deal: "sale", type: t.slug })} className="btn btn-ghost">{tr(`Все ${t.lower} в ${cityIn(p.city)}`, `All ${t.lower} in ${cityIn(p.city)}`, { fa: `همهٔ املاک از نوع ${t.lower} در ${cityIn(p.city)}` })}</Link> : undefined} />
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{sim.map((s) => <li key={s.id}><PropertyCard p={s} /></li>)}</ul>
     </section>
   );
@@ -277,19 +279,19 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
 
       {/* Title row: H1, where and ID, the staff's own title; favourites and sharing on the right. */}
       <div className="mt-3 flex flex-wrap items-end gap-x-6 gap-y-3">
-        <div className="mr-auto min-w-0">
-          {!sold && marks.length > 0 && <div className="mb-3 flex flex-wrap gap-1.5">{marks.map((b, i) => <Badge key={b.key} b={b} lang={isEn() ? "en" : "ru"} size="md" accent={i === 0} />)}</div>}
-          <h1 className="text-balance text-[26px] font-bold leading-tight text-ink sm:text-[32px]">{objectH1(p).replace(/ (?=м²|m²)/, "\u00a0")}</h1>
+        <div className="me-auto min-w-0">
+          {!sold && marks.length > 0 && <div className="mb-3 flex flex-wrap gap-1.5">{marks.map((b, i) => <Badge key={b.key} b={b} lang={curLang()} size="md" accent={i === 0} />)}</div>}
+          <h1 className="text-balance text-[26px] font-bold leading-tight text-ink sm:text-[32px]">{objectH1(p).replace(/ (?=м²|m²|متر مربع)/, "\u00a0")}</h1>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[15px] text-slate-600">
             <FactIcon name="pin" size={16} className="text-brand-500" />
             {/* District and city lead to their catalogue pages. */}
             <span>
-              {p.districtSlug && <><Link href={listingPath(geoQ)} className={placeLink}>{where}</Link>, </>}
+              {p.districtSlug && <><Link href={listingPath(geoQ)} className={placeLink}>{where}</Link>{comma(curLang())}</>}
               <Link href={listingPath({ city: p.city })} className={placeLink}>{cityName(p.city)}</Link>
             </span>
             <span className="tabular-nums">· ID {p.id}</span>
           </p>
-          {(isEn() ? d.titleEn : p.title) && <p className="mt-1 text-pretty text-[15px] text-ink/70">{isEn() ? d.titleEn : p.title}</p>}
+          {d.title && <p className="mt-1 text-pretty text-[15px] text-ink/70">{d.title}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           {!sold && <FavButton id={p.id} variant="page" />}
@@ -311,7 +313,7 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
             instalments={instalments}
             saving={compare ? p.saving : null}
             experts={experts}
-            waText={sold ? tr(`Здравствуйте! Ищу объект, похожий на проданный ID ${p.id}`, `Hello! I am looking for a property similar to the sold ID ${p.id}`) : waText}
+            waText={sold ? tr(`Здравствуйте! Ищу объект, похожий на проданный ID ${p.id}`, `Hello! I am looking for a property similar to the sold ID ${p.id}`, { fa: `سلام! به دنبال ملکی مشابه ملک فروخته‌شدهٔ ID ${p.id} هستم` }) : waText}
             context={askAbout}
           />
         </div>
@@ -351,9 +353,9 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
               <h2 id="facts-h" className={h2}>{tr("Характеристики", "Details")}</h2>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
                 {facts.filter(([, v]) => v).map(([k, v]) => (
-                  <div key={k} className="relative min-h-10 min-w-0 pl-[3.25rem]">
+                  <div key={k} className="relative min-h-10 min-w-0 ps-[3.25rem]">
                     <dt className="text-sm font-bold text-ink">
-                      <span aria-hidden className="absolute left-0 top-0 flex h-10 w-10 items-center justify-center rounded-[12px] bg-sand text-brand-500"><FactIcon name={factIcon(k)} /></span>
+                      <span aria-hidden className="absolute start-0 top-0 flex h-10 w-10 items-center justify-center rounded-[12px] bg-sand text-brand-500"><FactIcon name={factIcon(k)} /></span>
                       {k}
                     </dt>
                     <dd className="mt-0.5 text-sm tabular-nums text-slate-600">{v}</dd>
@@ -368,13 +370,13 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
                   {layouts.map((l) => (
                     <li key={l}>
                       <a
-                        href={`${CONTACTS.whatsapp}?text=${encodeURIComponent(tr(`Здравствуйте! Пришлите планировку ${l} и цены в комплексе ID ${p.id}`, `Hello! Please send the ${l} layout and prices for complex ID ${p.id}`))}`}
+                        href={`${lineOf(curLang()).whatsapp}?text=${encodeURIComponent(tr(`Здравствуйте! Пришлите планировку ${l} и цены в комплексе ID ${p.id}`, `Hello! Please send the ${l} layout and prices for complex ID ${p.id}`, { fa: `سلام! لطفاً پلان ${l} و قیمت‌های مجتمع ID ${p.id} را بفرستید` }))}`}
                         target="_blank"
                         rel="noopener"
                         className="group flex h-full flex-col rounded-[20px] border border-line p-4 transition-colors hover:border-brand-500"
                       >
                         <span className="text-2xl font-bold tabular-nums text-brand-500">{l}</span>
-                        <span className="mt-1 text-[13px] text-slate-600">{/^0\+1|студ/i.test(l) ? tr("студия", "studio") : tr(`${l.split("+")[0]} спальн. и гостиная`, `${l.split("+")[0]} bed + living room`)}</span>
+                        <span className="mt-1 text-[13px] text-slate-600">{/^0\+1|студ/i.test(l) ? tr("студия", "studio") : tr(`${l.split("+")[0]} спальн. и гостиная`, `${l.split("+")[0]} bed + living room`, { fa: `${l.split("+")[0]} اتاق خواب + پذیرایی` })}</span>
                         <span className="mt-3 text-[13px] font-bold text-[#0f7f43] group-hover:underline">{tr("Планировка и цена в WhatsApp", "Layout and price on WhatsApp")}</span>
                       </a>
                     </li>
@@ -420,13 +422,13 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
                         <FactIcon name={NEAR_ICON[n.key]} size={22} className="text-brand-500" />
                         <b className="mt-2 block text-[19px] leading-tight tabular-nums text-ink">{n.text}</b>
                         <span className="mt-0.5 block text-[13px] leading-snug text-slate-600">{nearLabel(n.key).toLowerCase()}</span>
-                        {n.metres <= 1500 && <span className="block text-[13px] leading-snug text-slate-600">{tr(`≈ ${walk(n.metres)} мин пешком`, `≈ ${walk(n.metres)} min on foot`)}</span>}
+                        {n.metres <= 1500 && <span className="block text-[13px] leading-snug text-slate-600">{tr(`≈ ${walk(n.metres)} мин пешком`, `≈ ${walk(n.metres)} min on foot`, { fa: `≈ ${walk(n.metres)} دقیقه پیاده` })}</span>}
                       </li>
                     ))}
                   </ul>
                 )}
-                {d.point && <ObjectMap point={d.point} title={tr(`Карта: ${where}`, `Map: ${where}`)} />}
-                <p className={`${d.point ? "mt-3" : ""} text-pretty text-[15px] text-ink/80`}>{where}{p.districtSlug ? `, ${cityName(p.city)}` : ""}. {d.point ? tr("Точка на карте может стоять рядом с домом: точный адрес эксперт назовёт перед просмотром.", "The pin may stand next to the building: the expert gives the exact address before the viewing.") : tr("Точный адрес эксперт назовёт перед просмотром.", "The expert gives the exact address before the viewing.")}</p>
+                {d.point && <ObjectMap point={d.point} title={tr(`Карта: ${where}`, `Map: ${where}`, { fa: `نقشه: ${where}` })} />}
+                <p className={`${d.point ? "mt-3" : ""} text-pretty text-[15px] text-ink/80`}>{where}{p.districtSlug ? `${comma(curLang())}${cityName(p.city)}` : ""}. {d.point ? tr("Точка на карте может стоять рядом с домом: точный адрес эксперт назовёт перед просмотром.", "The pin may stand next to the building: the expert gives the exact address before the viewing.") : tr("Точный адрес эксперт назовёт перед просмотром.", "The expert gives the exact address before the viewing.")}</p>
                 <div className="mt-4 flex flex-wrap gap-3">
                   {d.map && <a href={d.map} target="_blank" rel="noopener" className={`btn ${d.point ? "btn-ghost" : "btn-primary"}`}>{/yandex\./.test(d.map) ? tr("Открыть в Яндекс Картах", "Open in Yandex Maps") : tr("Открыть в Google Картах", "Open in Google Maps")}</a>}
                   {p.districtSlug && <Link href={listingPath(geoQ)} className="btn btn-ghost">{tr("Все объекты района", "All properties in the area")}</Link>}
@@ -449,14 +451,14 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
       {/* Phone: a bar about this object over the site-wide one, with its price and the ways to ask about it. */}
       {!sold && (
         <nav data-own-bar aria-label={tr("Связаться по объекту", "Ask about this property")} className="fixed inset-x-0 bottom-0 z-50 flex items-center gap-2 border-t border-black/5 bg-white px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-16px_rgb(22_52_87/0.5)] lg:hidden">
-          <AskButton title={tr("Запись на просмотр", "Book a viewing")} context={askAbout} className="min-w-0 flex-1 text-left">
+          <AskButton title={tr("Запись на просмотр", "Book a viewing")} context={askAbout} className="min-w-0 flex-1 text-start">
             <span className="block truncate text-lg font-bold leading-tight tabular-nums text-brand-500">{p.priceMax ? tr("от ", "from ") : ""}<Price value={p.price} currency={p.currency} /></span>
             <span className="block text-xs text-slate-500">ID {p.id} · {tr("записаться на просмотр", "book a viewing")}</span>
           </AskButton>
           <JivoChatButton label={tr("Онлайн-чат", "Live chat")} className="h-11 w-11 items-center justify-center rounded-full bg-sand text-brand-500"><ChatIcon /></JivoChatButton>
-          <a href={`${CONTACTS.whatsapp}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener" aria-label="WhatsApp" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white"><MessengerIcon name="whatsapp" /></a>
+          <a href={`${lineOf(curLang()).whatsapp}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener" aria-label="WhatsApp" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white"><MessengerIcon name="whatsapp" /></a>
           <a href={CONTACTS.telegram} target="_blank" rel="noopener" aria-label="Telegram" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#2AABEE] text-white"><MessengerIcon name="telegram" /></a>
-          <a href={CONTACTS.phoneHref} aria-label={tr("Позвонить", "Call")} className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-500 text-white"><MessengerIcon name="phone" size={19} /></a>
+          <a href={lineOf(curLang()).phoneHref} aria-label={tr("Позвонить", "Call")} className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-500 text-white"><MessengerIcon name="phone" size={19} /></a>
         </nav>
       )}
     </div>

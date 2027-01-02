@@ -3,11 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { getAllProperties, getPropertyDetails, toCard, type Property } from "@/lib/api";
 import { listingPath } from "@/lib/catalog";
-import { objects } from "@/lib/format";
+import { objects, money } from "@/lib/format";
 import { cityName, districtName } from "@/lib/geo";
 import { cardPath, objectName, roomsLabel } from "@/lib/paths";
 import { R } from "@/lib/routes";
-import { isEn, setLang, tr } from "@/lib/lang";
+import { comma, setLang, tr, curLang, locale } from "@/lib/lang";
 import { TAG_EN } from "@/lib/vocab-en";
 import PropertyCard from "@/components/PropertyCard";
 import Price from "@/components/Price";
@@ -46,7 +46,7 @@ function metres(v: string | null) {
 const rows = (): { label: string; best?: "min" | "max" }[] => [
   { label: tr("Цена", "Price"), best: "min" },
   { label: tr("Цена за м²", "Price per m²"), best: "min" },
-  { label: tr("Район", "Area") },
+  { label: tr("Район", "Area", { fa: "محله" }) },
   { label: tr("Тип", "Type") },
   { label: tr("Планировка", "Layout") },
   { label: tr("Площадь", "Size"), best: "max" },
@@ -61,7 +61,6 @@ const rows = (): { label: string; best?: "min" | "max" }[] => [
 
 export default async function Favorites({ params, searchParams }: Props) {
   setLang((await params).lang);
-  const en = isEn();
   const ROWS = rows();
   const sp = await searchParams;
   const ids = parseIds(sp.ids);
@@ -110,27 +109,27 @@ export default async function Favorites({ params, searchParams }: Props) {
     const fact = (label: string) => d?.facts.find(([k]) => k === label)?.[1] ?? null;
     const pm = p.priceEur && p.area && !p.priceMax ? Math.round(p.priceEur / p.area) : null;
     const where = p.districtSlug ? districtName(p.districtSlug, p.district) : cityName(p.city);
-    const tags = FEATURE_TAGS.filter(([t]) => p.tags.includes(t)).map(([t, l]) => (en ? TAG_EN[t] ?? l : l));
+    const tags = FEATURE_TAGS.filter(([t]) => p.tags.includes(t)).map(([t, l]) => (TAG_EN[t] ? tr(l, TAG_EN[t]) : l));
     const sea = fact(tr("До моря", "To the sea")), air = fact(tr("До аэропорта", "To the airport"));
     return {
       id: p.id,
-      chip: `ID ${p.id} · ${[roomsLabel(p), where].filter(Boolean).join(", ")}`,
+      chip: `ID ${p.id} · ${[roomsLabel(p), where].filter(Boolean).join(comma(curLang()))}`,
       head: (
         <>
           <Link href={cardPath(p)} className="group block">
             <span className="relative block aspect-[4/3] overflow-hidden rounded-[20px] bg-brand-100">
               {p.images[0] && <Image src={p.images[0]} alt="" fill sizes="240px" className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />}
             </span>
-            <span className="mt-3 line-clamp-2 block text-pretty font-bold leading-snug text-ink group-hover:text-brand-500">{p.title}</span>
+            <span className="mt-3 line-clamp-2 block text-pretty font-bold leading-snug text-ink group-hover:text-brand-500">{toCard(p).title}</span>
           </Link>
           <span className="mt-1 block text-xs font-bold tabular-nums text-slate-500">ID {p.id}</span>
         </>
       ),
       cells: [
         <>{p.priceMax ? tr("от ", "from ") : ""}<Price value={p.price} currency={p.currency} /></>,
-        pm ? `${pm.toLocaleString(en ? "en-GB" : "ru-RU")} €` : "—",
+        pm ? (curLang() === "fa" ? money(pm) : `${pm.toLocaleString(locale())} €`) : "—",
         <Link key="d" href={listingPath({ city: p.city, district: p.districtSlug ?? undefined })} className="font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500">
-          {p.districtSlug ? `${where}, ${cityName(p.city)}` : where}
+          {p.districtSlug ? `${where}${comma(curLang())}${cityName(p.city)}` : where}
         </Link>,
         toCard(p).badge ?? "—",
         roomsLabel(p) || "—",
@@ -141,7 +140,7 @@ export default async function Favorites({ params, searchParams }: Props) {
         sea ?? "—",
         air ?? "—",
         fact(tr("Мебель", "Furniture")) ?? "—",
-        tags.length ? tags.join(", ") : "—",
+        tags.length ? tags.join(comma(curLang())) : "—",
       ],
       vals: [p.priceEur, pm, null, null, null, p.priceMax ? null : p.area, null, null, null, metres(sea), metres(air), null, null],
     };
@@ -160,7 +159,7 @@ export default async function Favorites({ params, searchParams }: Props) {
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <FavActions items={list.map((p) => ({ id: p.id, name: objectName(p), href: cardPath(p) }))} shared={shared} />
-        {gone > 0 && <p className="text-sm text-slate-500">{gone === 1 ? tr("Один объект уже снят с продажи.", "One property is no longer for sale.") : tr(`Объектов снято с продажи: ${gone}.`, `Properties no longer for sale: ${gone}.`)}</p>}
+        {gone > 0 && <p className="text-sm text-slate-500">{gone === 1 ? tr("Один объект уже снят с продажи.", "One property is no longer for sale.") : tr(`Объектов снято с продажи: ${gone}.`, `Properties no longer for sale: ${gone}.`, { fa: `املاکی که دیگر برای فروش عرضه نمی‌شوند: ${gone}.` })}</p>}
       </div>
 
       {items.length >= 2 && (

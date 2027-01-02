@@ -16,6 +16,7 @@ import { findFor, readWhat, sayWhat, whatPath, type AlertWhat } from "./alert-qu
 import { absUrl } from "./domains";
 import { withLang, type Lang } from "./lang";
 import { routes } from "./routes";
+import { langOr } from "@/lib/langs";
 
 /** The wording of the consent a subscriber ticks; a new wording gets a new date. */
 export const ALERTS_CONSENT = "2026-12-28";
@@ -56,7 +57,7 @@ export async function parseAlert(body: Record<string, unknown>): Promise<{ alert
   if (body.consent !== true || body.letters !== true) return { error: "Нужно согласие на рассылку и на обработку персональных данных." };
   const what = readWhat(String(body.path ?? ""), new URLSearchParams(String(body.filters ?? "")), geoIndex(await getAllProperties()));
   if (!what) return { error: "Не удалось понять запрос. Обновите страницу." };
-  return { alert: { channel, address, lang: body.lang === "en" ? "en" : "ru", what } };
+  return { alert: { channel, address, lang: langOr(typeof body.lang === "string" ? body.lang : null), what } };
 }
 
 /**

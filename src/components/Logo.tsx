@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Lang } from "@/lib/lang";
 import { ESTATE, ESTATE_TRANSFORM, MARK_BAR, MARK_BASE, WORD } from "@/lib/logo-paths";
+import { trIn } from "@/lib/lang";
 
 /** The AZPO sign alone: a blue slanted bar and a sky-blue base. */
 export function LogoMark({ light = false, className = "" }: { light?: boolean; className?: string }) {
@@ -29,7 +30,7 @@ export function LogoFull({ light = false, className = "" }: { light?: boolean; c
 
 export default function Logo({ light = false, lang = "ru" }: { light?: boolean; lang?: Lang }) {
   return (
-    <Link href={`/${lang}/`} className="flex select-none items-center" aria-label={lang === "en" ? "AZPO Estate home" : "AZPO Estate — на главную"}>
+    <Link href={`/${lang}/`} className="flex select-none items-center" aria-label={trIn(lang, "AZPO Estate — на главную", "AZPO Estate home")}>
       <LogoFull light={light} className="h-[30px] lg:h-[36px]" />
     </Link>
   );

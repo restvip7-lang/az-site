@@ -13,6 +13,7 @@ import { channel, type LeadSource } from "@/lib/lead-source";
 import { bitrixSettings, notifySettings } from "@/lib/admin/settings";
 import { recipientsFor } from "@/lib/notify/send";
 import Link from "next/link";
+import { langOr } from "@/lib/langs";
 
 /** Where the person came from: the latest source, its campaign and search words, and the first one if different. */
 function Source({ s, t }: { s?: LeadSource | null; t: T }) {
@@ -33,7 +34,7 @@ function Source({ s, t }: { s?: LeadSource | null; t: T }) {
 function ConfirmBooking({ r, t }: { r: LeadRow; t: T }) {
   const booking = r.status === "spam" ? null : readBooking(r);
   if (!booking) return null;
-  const text = confirmText(r.name, booking, r.lang?.slice(0, 2) === "en");
+  const text = confirmText(r.name, booking, langOr(r.lang));
   return <a href={`https://wa.me/${r.phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener" className="adm-btn adm-btn-ghost mt-2 px-3 py-1.5 text-xs">{t("Подтвердить бронь в WhatsApp")}</a>;
 }
 

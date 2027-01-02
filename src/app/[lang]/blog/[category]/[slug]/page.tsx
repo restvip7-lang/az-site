@@ -1,18 +1,19 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { notFound, permanentRedirect } from "next/navigation";
-import { publishedArticles, type ArticleRow } from "@/lib/admin/articles";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
+import { articleLangs, articlesHere, publishedArticles, type ArticleRow } from "@/lib/admin/articles";
 import { getAllProperties, toCard } from "@/lib/api";
 import { listingPath } from "@/lib/catalog";
 import { alanyaFlatPrices, eur, priceNote } from "@/lib/district-prices";
-import { ALANYA_SCORES, SCORE_LABELS, scoreFor, type ScoreKey } from "@/lib/district-scores";
+import { ALANYA_SCORES, SCORE_KEYS, scoreFor, scoreLabel } from "@/lib/district-scores";
 import { CITIES, geoIn } from "@/lib/geo";
+import { kmText } from "@/lib/format";
 import { redirectFor, seoFor, withSeo } from "@/lib/admin/seo";
 import { isArea, isAreaPage } from "@/lib/areas/slugs";
-import { CATEGORY_BY_SLUG, blogPath, readingMinutes } from "@/lib/blog";
-import { CONTACTS } from "@/lib/contacts";
-import { alternates } from "@/lib/i18n";
-import { setLang } from "@/lib/lang";
+import { CATEGORY_BY_SLUG, blogPath } from "@/lib/blog";
+import { lineOf } from "@/lib/contacts";
+import { OG_LOCALE, alternates } from "@/lib/i18n";
+import { curLang, setLang, tr } from "@/lib/lang";
 import { photoOg } from "@/lib/og-default";
 import { Markdown, outline, parseBlocks, plainText } from "@/lib/markdown";
 import { R } from "@/lib/routes";
@@ -21,7 +22,7 @@ import LeadForm from "@/components/LeadForm";
 import PropertyCard from "@/components/PropertyCard";
 import ScoreDots from "@/components/ScoreDots";
 import AreaGuidePage, { AreasPage, areaMetadata } from "@/components/area-page";
-import { ArticleCard, Cover, articleDate } from "@/components/blog";
+import { ArticleCard, Cover, articleDate, readingTime } from "@/components/blog";
 import { Breadcrumbs } from "@/components/catalog-blocks";
 import { Arrow } from "@/components/ui";
 
@@ -33,7 +34,7 @@ export function generateStaticParams() {
 type Props = { params: Promise<{ lang: string; category: string; slug: string }> };
 
 async function find(category: string, slug: string) {
-  return (await publishedArticles()).find((a) => a.category === category && a.slug === slug) ?? null;
+  return (await articlesHere()).find((a) => a.category === category && a.slug === slug) ?? null;
 }
 
 /** "alanya/mahmutlar" → { city, district }, only for places the catalogue knows. */
@@ -75,9 +76,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return withSeo({
     title: { absolute: title.length > 55 ? title : `${title} | AZPO Estate` },
     description,
-    alternates: alternates(url, ["ru"]),
+    alternates: alternates(url, articleLangs(a)),
     openGraph: {
-      type: "article", title, description, url, siteName: "AZPO Estate", locale: "ru_RU",
+      type: "article", title, description, url, siteName: "AZPO Estate", locale: OG_LOCALE[curLang()],
       publishedTime: a.published_at?.toISOString(), modifiedTime: a.updated_at.toISOString(),
       images: a.cover ? [{ url: photoOg(a.cover) }] : undefined,
     },
@@ -93,6 +94,8 @@ export default async function ArticlePage({ params }: Props) {
   if (!a) {
     const to = await redirectFor(blogPath(category, slug));
     if (to) permanentRedirect(to);
+    // Not translated yet: the section in this language instead of an error.
+    if ((await publishedArticles()).some((x) => x.category === category && x.slug === slug)) redirect(blogPath(category));
     notFound();
   }
   const c = CATEGORY_BY_SLUG[a.category];
@@ -105,7 +108,7 @@ export default async function ArticlePage({ params }: Props) {
   const first = blocks.find((b) => b.t === "p");
   const squash = (t: string) => plainText(t).replace(/…$/, "").replace(/\s+/g, " ").trim();
   const lead = a.excerpt && !(first?.t === "p" && squash(first.text).startsWith(squash(a.excerpt))) ? a.excerpt : null;
-  const related = relatedTo(a, await publishedArticles());
+  const related = relatedTo(a, await articlesHere());
 
   // Objects of the place the article is about: the guide ends with what can be bought there.
   const place = placeOf(a);
@@ -128,12 +131,12 @@ export default async function ArticlePage({ params }: Props) {
     author: { "@type": "Organization", name: a.author || "AZPO Estate", url: SITE_URL },
     publisher: { "@id": `${SITE_URL}/#organization` },
     mainEntityOfPage: absUrl(url),
-    inLanguage: "ru",
+    inLanguage: curLang(),
   };
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6">
-      <Breadcrumbs items={[{ name: "Главная", href: R.home }, { name: "Блог", href: blogPath() }, { name: c.name, href: blogPath(c.slug) }, { name: a.title, href: url }]} />
+      <Breadcrumbs items={[{ name: tr("Главная", "Home"), href: R.home }, { name: tr("Блог", "Blog"), href: blogPath() }, { name: c.name, href: blogPath(c.slug) }, { name: a.title, href: url }]} />
       <JsonLd data={ld} />
 
       <article>
@@ -142,7 +145,7 @@ export default async function ArticlePage({ params }: Props) {
           <h1 className="mt-4 animate-rise text-balance text-[2rem] font-bold leading-[1.05] tracking-[-0.035em] text-ink [animation-delay:60ms] sm:text-5xl">{a.title}</h1>
           <p className="mt-5 animate-rise text-sm font-bold text-slate-500 [animation-delay:120ms]">
             <time dateTime={a.published_at?.toISOString()}>{articleDate(a.published_at)}</time>
-            {updated && <> · обновлено <time dateTime={a.updated_at.toISOString()}>{articleDate(a.updated_at)}</time></>} · {readingMinutes(a.body)} мин чтения{a.author ? ` · ${a.author}` : ""}
+            {updated && <> · {tr("обновлено", "updated")} <time dateTime={a.updated_at.toISOString()}>{articleDate(a.updated_at)}</time></>} · {readingTime(a.body)}{a.author ? ` · ${a.author}` : ""}
           </p>
         </header>
 
@@ -159,8 +162,8 @@ export default async function ArticlePage({ params }: Props) {
           </div>
           <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
             {toc.length >= 3 && (
-              <nav aria-label="Содержание" className="rounded-[20px] bg-white p-6">
-                <p className="eyebrow text-brand-500">Содержание</p>
+              <nav aria-label={tr("Содержание", "Contents")} className="rounded-[20px] bg-white p-6">
+                <p className="eyebrow text-brand-500">{tr("Содержание", "Contents")}</p>
                 <ol className="mt-4 space-y-2.5 text-sm">
                   {toc.map((h) => <li key={h.id}><a href={`#${h.id}`} className="font-bold text-ink/80 transition-colors duration-150 hover:text-brand-500">{h.text}</a></li>)}
                 </ol>
@@ -168,35 +171,35 @@ export default async function ArticlePage({ params }: Props) {
             )}
             {score && (
               <div className="rounded-[20px] bg-white p-6">
-                <p className="eyebrow text-brand-500">Оценка района</p>
+                <p className="eyebrow text-brand-500">{tr("Оценка района", "Area rating")}</p>
                 <dl className="mt-4 space-y-3 text-sm">
-                  {(Object.keys(SCORE_LABELS) as ScoreKey[]).map((k) => (
+                  {SCORE_KEYS.map((k) => (
                     <div key={k} className="flex items-center justify-between gap-3">
-                      <dt className="font-bold text-ink/80">{SCORE_LABELS[k]}</dt>
-                      <dd><ScoreDots n={score.scores[k]} label={SCORE_LABELS[k]} /></dd>
+                      <dt className="font-bold text-ink/80">{scoreLabel(k)}</dt>
+                      <dd><ScoreDots lang={curLang()} n={score.scores[k]} label={scoreLabel(k)} /></dd>
                     </div>
                   ))}
                   <div className="flex items-center justify-between gap-3 border-t border-brand-500/10 pt-3">
-                    <dt className="font-bold text-ink/80">До центра</dt>
-                    <dd className="font-bold tabular-nums text-ink">{score.toCenter ? `${String(score.toCenter).replace(".", ",")} км` : "в центре"}</dd>
+                    <dt className="font-bold text-ink/80">{tr("До центра", "To the centre")}</dt>
+                    <dd className="font-bold tabular-nums text-ink">{score.toCenter ? kmText(score.toCenter) : tr("в центре", "in the centre")}</dd>
                   </div>
                   {pm != null && (
                     <div>
                       <div className="flex items-center justify-between gap-3">
-                        <dt className="font-bold text-ink/80">Цена м² квартир</dt>
+                        <dt className="font-bold text-ink/80">{tr("Цена м² квартир", "Price per m² of flats")}</dt>
                         <dd className="font-bold tabular-nums text-ink">{eur(pm)}</dd>
                       </div>
-                      {pmNote && <p className="mt-1 text-right text-xs font-bold text-brand-500">{pmNote}</p>}
+                      {pmNote && <p className="mt-1 text-end text-xs font-bold text-brand-500">{pmNote}</p>}
                     </div>
                   )}
                 </dl>
-                <Link href={`${blogPath("area-guides")}#compare`} className="mt-5 inline-flex text-sm font-bold text-brand-500 hover:underline">Сравнить с {ALANYA_SCORES.length - 1} другими районами →</Link>
+                <Link href={`${blogPath("area-guides")}#compare`} className="mt-5 inline-flex text-sm font-bold text-brand-500 hover:underline">{tr(`Сравнить с ${ALANYA_SCORES.length - 1} другими районами →`, `Compare with ${ALANYA_SCORES.length - 1} other areas →`, { fa: `مقایسه با ${ALANYA_SCORES.length - 1} محلهٔ دیگر ←` })}</Link>
               </div>
             )}
             <div className="hatch-light rounded-[20px] bg-brand-500 p-6 text-white">
-              <p className="text-xl font-bold leading-tight">Нужна консультация по вашей ситуации?</p>
-              <p className="mt-2 text-sm text-white/80">Специалист AZPO ответит в WhatsApp или Telegram.</p>
-              <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="btn btn-sky mt-5 w-full">Написать в WhatsApp <Arrow /></a>
+              <p className="text-xl font-bold leading-tight">{tr("Нужна консультация по вашей ситуации?", "Need advice on your situation?")}</p>
+              <p className="mt-2 text-sm text-white/80">{tr("Специалист AZPO ответит в WhatsApp или Telegram.", "An AZPO specialist will answer in WhatsApp or Telegram.")}</p>
+              <a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" className="btn btn-sky mt-5 w-full">{tr("Написать в WhatsApp", "Write on WhatsApp")} <Arrow /></a>
             </div>
           </aside>
         </div>
@@ -206,9 +209,9 @@ export default async function ArticlePage({ params }: Props) {
         <section aria-labelledby="here-h" className="mt-16">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <h2 id="here-h" className="flex items-center gap-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-              Недвижимость {where}
+              {tr(`Недвижимость ${where}`, `Property ${where}`, { fa: `املاک ${where}` })}
             </h2>
-            <Link href={listingPath(place)} className="btn btn-ghost">Все объекты: {here.length} <Arrow /></Link>
+            <Link href={listingPath(place)} className="btn btn-ghost">{tr("Все объекты", "All properties")}: {here.length} <Arrow /></Link>
           </div>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{picks.map((p) => <PropertyCard key={p.id} p={p} />)}</div>
         </section>
@@ -216,8 +219,8 @@ export default async function ArticlePage({ params }: Props) {
 
       <section id="article-form" aria-labelledby="form-h" className="mt-16 grid scroll-mt-24 overflow-hidden rounded-[40px] bg-brand-500 text-white lg:grid-cols-[1.2fr_1fr]">
         <div className="hatch-light p-6 sm:p-10">
-          <h2 id="form-h" className="text-balance text-2xl font-bold tracking-tight sm:text-4xl">Подберём объект и проверим документы</h2>
-          <p className="mt-3 max-w-lg text-pretty text-white/80">Расскажите о задаче: специалист AZPO пришлёт подборку и ответит на вопросы о покупке.</p>
+          <h2 id="form-h" className="text-balance text-2xl font-bold tracking-tight sm:text-4xl">{tr("Подберём объект и проверим документы", "We will find a property and check its documents")}</h2>
+          <p className="mt-3 max-w-lg text-pretty text-white/80">{tr("Расскажите о задаче: специалист AZPO пришлёт подборку и ответит на вопросы о покупке.", "Tell us what you need: an AZPO specialist will send a selection and answer your questions about buying.")}</p>
         </div>
         <div className="bg-brand-700/40 p-6 sm:p-10"><LeadForm form="article" dark context={a.title} /></div>
       </section>
@@ -225,7 +228,7 @@ export default async function ArticlePage({ params }: Props) {
       {related.length > 0 && (
         <section aria-labelledby="related-h" className="mt-16">
           <h2 id="related-h" className="mb-6 flex items-center gap-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            Читайте также
+            {tr("Читайте также", "Read also")}
           </h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{related.map((r) => <ArticleCard key={r.id} a={r} />)}</div>
         </section>

@@ -1,6 +1,6 @@
 // The transfer page: where the airports are and what each ride costs, drawn as the coast; the price table; how a booking is confirmed.
 import type { ReactNode } from "react";
-import { tr } from "@/lib/lang";
+import { comma, curLang, tr } from "@/lib/lang";
 import { ALANYA, AYT, GZP, PLACES, routePrice } from "@/lib/transfer-booking";
 import { PersonArt } from "./art";
 import Price from "./Price";
@@ -46,7 +46,7 @@ export function CoastLine() {
     </div>
   );
   return (
-    <figure className="reveal overflow-hidden rounded-[28px] bg-white ring-1 ring-brand-500/8 sm:rounded-[40px]">
+    <figure dir="ltr" className="reveal overflow-hidden rounded-[28px] bg-white ring-1 ring-brand-500/8 sm:rounded-[40px]">
       <div className="relative h-[190px] sm:h-[270px]">
         <Ride x={ayt} w={alanya - ayt} h="h-[128px] sm:h-[190px]" price={routePrice(AYT, ALANYA)!} time={tr("2 часа", "2 hours")} />
         <Ride x={alanya} w={gzp - alanya} h="h-[70px] sm:h-[110px]" price={routePrice(GZP, ALANYA)!} time={tr("40 мин", "40 min")} />
@@ -78,7 +78,7 @@ export function CoastLine() {
 export function TransferPrices() {
   return (
     <div className="mt-3 overflow-hidden rounded-[28px] bg-white ring-1 ring-brand-500/8 sm:mt-4 sm:rounded-[40px]">
-      <table className="w-full text-left">
+      <table className="w-full text-start">
         <thead className="sr-only">
           <tr><th>{tr("Маршрут", "Route")}</th><th>{tr("Цена за машину", "Price for the car")}</th><th>{tr("Бронь", "Booking")}</th></tr>
         </thead>
@@ -87,16 +87,16 @@ export function TransferPrices() {
             const price = routePrice(r.from, r.to);
             return (
               <tr key={`${r.from}-${r.to}`} className="border-b border-line last:border-0">
-                <th scope="row" className="py-4 pl-5 pr-2 font-normal sm:py-5 sm:pl-9">
-                  <span className="block text-pretty leading-snug text-ink sm:text-lg sm:font-bold"><span className="max-sm:block max-sm:text-[13px]">{name(r.from)} </span><span className="max-sm:text-[17px] max-sm:font-bold">→ {name(r.to)}</span></span>
-                  <span className="mt-0.5 block text-[13px] leading-snug text-ink/70 sm:text-[15px]">{r.km} {tr("км", "km")}, {r.time}</span>
+                <th scope="row" className="py-4 ps-5 pe-2 font-normal sm:py-5 sm:ps-9">
+                  <span className="block text-pretty leading-snug text-ink sm:text-lg sm:font-bold"><span className="max-sm:block max-sm:text-[13px]">{name(r.from)} </span><span className="max-sm:text-[17px] max-sm:font-bold">{curLang() === "fa" ? "←" : "→"} {name(r.to)}</span></span>
+                  <span className="mt-0.5 block text-[13px] leading-snug text-ink/70 sm:text-[15px]">{r.km} {tr("км", "km")}{comma(curLang())}{r.time}</span>
                 </th>
-                <td className="px-2 text-right">
+                <td className="px-2 text-end">
                   {price
                     ? <span className="whitespace-nowrap text-xl font-bold tabular-nums tracking-tight text-ink sm:text-3xl"><Price value={price} currency="EUR" /></span>
                     : <span className="block text-[13px] leading-snug text-ink/70 sm:text-[15px]">{tr("цену назовёт менеджер", "the manager names the price")}</span>}
                 </td>
-                <td className="w-px py-3 pl-2 pr-4 text-right sm:pr-9">
+                <td className="w-px py-3 ps-2 pe-4 text-end sm:pe-9">
                   <RoutePick from={r.from} to={r.to} label={tr("Выбрать", "Choose")} className="btn h-11 px-4 text-sm text-brand-500 ring-1 ring-brand-500/25 hover:bg-brand-500 hover:text-white sm:px-6" />
                 </td>
               </tr>
@@ -134,8 +134,8 @@ export function BookingSteps() {
       </Step>
       <Step n={2} h={tr("Менеджер подтверждает", "The manager confirms")} d={tr("Отвечает в WhatsApp, Telegram или по телефону: цена, имя водителя и номер машины.", "They answer on WhatsApp, Telegram or by phone with the price, the driver's name and the car number.")}>
         <div className="w-full max-w-[262px]">
-          <div className="rounded-[20px] rounded-bl-[4px] bg-[#d9fdd3] p-4 text-[15px] leading-snug text-ink shadow-[0_18px_36px_-22px_rgb(22_52_87/0.6)]">
-            <p className="font-bold">{tr(`${client}, бронь подтверждена`, `${client}, your booking is confirmed`)}</p>
+          <div className="rounded-[20px] rounded-es-[4px] bg-[#d9fdd3] p-4 text-[15px] leading-snug text-ink shadow-[0_18px_36px_-22px_rgb(22_52_87/0.6)]">
+            <p className="font-bold">{tr(`${client}, бронь подтверждена`, `${client}, your booking is confirmed`, { fa: `${client}، رزرو شما تأیید شد` })}</p>
             <ul className="mt-2 grid gap-1.5">
               {[tr("Цена поездки", "Price of the trip"), tr("Имя и телефон водителя", "Driver's name and phone"), tr("Номер машины", "Car number")].map((x) => (
                 <li key={x} className="flex items-center gap-2"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-permit text-white"><Check className="h-3 w-3" /></span>{x}</li>

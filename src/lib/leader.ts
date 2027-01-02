@@ -1,7 +1,8 @@
 // The head of AZPO: his page /team/rasul-chechen/ and the card in "Почему нам доверяют" on the home page.
 // Draft text for the owner to check (21.12.2026); facts so far: owner, languages.
 
-import { isEn } from "./lang";
+import { curLang } from "./lang";
+import { LEADER_FA } from "./fa/leader";
 
 export const LEADER_SLUG = "rasul-chechen";
 
@@ -48,7 +49,7 @@ const RU: Leader = {
   ],
 };
 
-const EN: Leader = {
+export const EN: Leader = {
   name: "Resul Çeçen",
   role: "Owner of AZPO Estate",
   photo: "/img/about/team/resul.webp",
@@ -70,4 +71,4 @@ const EN: Leader = {
   ],
 };
 
-export const leader = (): Leader => (isEn() ? EN : RU);
+export const leader = (): Leader => ({ ru: RU, en: EN, fa: LEADER_FA })[curLang()];

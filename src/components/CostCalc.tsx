@@ -3,10 +3,12 @@ import Link from "next/link";
 import { useId, useMemo, useRef, useState } from "react";
 import { CITIZENSHIP_USD, RESIDENCE_USD, purchaseCosts, roundEstimate, type CalcCur, type PerEur } from "@/lib/guide/costs";
 import { COST_NAMES } from "@/lib/guide/cost-names";
-import { trIn } from "@/lib/lang";
+import { trIn, type More, locale } from "@/lib/lang";
 import { routes } from "@/lib/routes";
 import { track } from "@/lib/track";
 import { useLang } from "@/lib/use-lang";
+import { withCur } from "@/lib/format";
+import { onlyDigits } from "@/lib/digits";
 
 const CURS: [CalcCur, string][] = [["EUR", "€"], ["USD", "$"], ["RUB", "₽"], ["TRY", "₺"]];
 const MIN_EUR = 30_000;
@@ -16,7 +18,7 @@ function Toggle({ checked, onChange, title, hint }: { checked: boolean; onChange
   return (
     <label className="flex cursor-pointer items-start gap-3 rounded-[16px] bg-sand p-3.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
-      <span aria-hidden className="relative mt-0.5 h-6 w-10 shrink-0 rounded-full bg-slate-300 transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:bg-brand-500 peer-checked:after:translate-x-4" />
+      <span aria-hidden className="relative mt-0.5 h-6 w-10 shrink-0 rounded-full bg-slate-300 transition-colors after:absolute after:start-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:bg-brand-500 peer-checked:after:translate-x-4 rtl:peer-checked:after:-translate-x-4" />
       <span>
         <span className="block text-[15px] font-bold leading-snug text-ink">{title}</span>
         <span className="mt-0.5 block text-[13px] leading-snug text-slate-600">{hint}</span>
@@ -32,7 +34,7 @@ function Toggle({ checked, onChange, title, hint }: { checked: boolean; onChange
 export default function CostCalc({ perEur, rateNote }: { perEur: PerEur; rateNote: string }) {
   const lang = useLang();
   const en = lang === "en";
-  const t = (ru: string, enText: string) => trIn(lang, ru, enText);
+  const t = (ru: string, enText: string, more?: More) => trIn(lang, ru, enText, more);
   const R = routes(lang);
   const uid = useId();
   const [cur, setCur] = useState<CalcCur>("EUR");
@@ -56,13 +58,13 @@ export default function CostCalc({ perEur, rateNote }: { perEur: PerEur; rateNot
     [eur, area, isNew, wholeFee, remote, citizenship, perEur.TRY],
   );
   const sign = CURS.find(([c]) => c === cur)![1];
-  const num = (v: number) => v.toLocaleString(en ? "en-US" : "ru-RU");
+  const num = (v: number) => v.toLocaleString(locale(lang));
   const money = (a: number, b = a) => {
     const [x, y] = [roundEstimate(a * perEur[cur]), roundEstimate(b * perEur[cur])];
     const text = x === y ? num(x) : `${num(x)}–${num(y)}`;
-    return en ? `${sign}${text}` : `${text} ${sign}`;
+    return lang === "fa" ? withCur(text, cur, lang) : en ? `${sign}${text}` : `${text} ${sign}`;
   };
-  const pct = (v: number) => (eur ? (v / eur) * 100 : 0).toLocaleString(en ? "en-US" : "ru-RU", { maximumFractionDigits: 1 });
+  const pct = (v: number) => (eur ? (v / eur) * 100 : 0).toLocaleString(locale(lang), { maximumFractionDigits: 1 });
 
   function changeCur(c: CalcCur) {
     touch();
@@ -91,7 +93,7 @@ export default function CostCalc({ perEur, rateNote }: { perEur: PerEur; rateNot
               inputMode="numeric"
               autoComplete="off"
               value={price ? num(price) : ""}
-              onChange={(e) => { touch(); setPrice(Number(e.target.value.replace(/\D/g, "").slice(0, 10))); }}
+              onChange={(e) => { touch(); setPrice(Number(onlyDigits(e.target.value).slice(0, 10))); }}
               className="mt-2 h-14 w-full rounded-[16px] bg-sand px-4 text-2xl font-bold tabular-nums text-ink outline-none focus:ring-2 focus:ring-brand-500"
             />
             <input
@@ -138,16 +140,16 @@ export default function CostCalc({ perEur, rateNote }: { perEur: PerEur; rateNot
           <div aria-live="polite">
             <p className="text-sm text-white/75">{t("Расходы сверх цены", "Costs on top of the price")}</p>
             <p className="mt-1 text-[1.9rem] font-bold leading-tight tracking-tight tabular-nums sm:text-[2.6rem]">{eur ? money(min, max) : "0"}</p>
-            <p className="mt-1 text-[15px] text-white/80">{eur ? t(`Это ${pct(min)}–${pct(max)}% от цены. Всего с квартирой ${money(eur + min, eur + max)}.`, `That is ${pct(min)}–${pct(max)}% of the price. With the flat it comes to ${money(eur + min, eur + max)}.`) : t("Введите цену квартиры.", "Enter the price of the flat.")}</p>
+            <p className="mt-1 text-[15px] text-white/80">{eur ? t(`Это ${pct(min)}–${pct(max)}% от цены. Всего с квартирой ${money(eur + min, eur + max)}.`, `That is ${pct(min)}–${pct(max)}% of the price. With the flat it comes to ${money(eur + min, eur + max)}.`, { fa: `معادل ${pct(min)} تا ${pct(max)} درصد قیمت ملک. مجموع با قیمت آپارتمان: ${money(eur + min, eur + max)}.` }) : t("Введите цену квартиры.", "Enter the price of the flat.")}</p>
           </div>
           <dl className="mt-5 divide-y divide-white/12 border-y border-white/12">
             {rows.map((r) => (
               <div key={r.key} className="flex items-baseline justify-between gap-4 py-2.5">
                 <dt className="min-w-0">
-                  <span className="block text-[15px] font-bold leading-snug">{COST_NAMES[r.key].name[en ? 1 : 0]}</span>
-                  <span className="block text-[13px] leading-snug text-white/65">{r.key === "deed" ? `${wholeFee ? 4 : 2}% ` : ""}{COST_NAMES[r.key].note[en ? 1 : 0]}</span>
+                  <span className="block text-[15px] font-bold leading-snug">{trIn(lang, ...COST_NAMES[r.key].name)}</span>
+                  <span className="block text-[13px] leading-snug text-white/65">{r.key === "deed" ? `${wholeFee ? 4 : 2}% ` : ""}{trIn(lang, ...COST_NAMES[r.key].note)}</span>
                 </dt>
-                <dd className="shrink-0 whitespace-nowrap text-right text-[15px] font-bold tabular-nums">{money(r.min, r.max)}</dd>
+                <dd className="shrink-0 whitespace-nowrap text-end text-[15px] font-bold tabular-nums">{money(r.min, r.max)}</dd>
               </div>
             ))}
           </dl>

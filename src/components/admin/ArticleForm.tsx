@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { BLOG_CATEGORIES, slugFromTitle } from "@/lib/blog";
 import type { FormState } from "@/lib/admin/forms";
 import { Markdown, parseBlocks } from "@/lib/markdown";
-import { ActionForm, PhotoField, Submit } from "./AdminUI";
+import { ActionForm, Fold, PhotoField, Submit } from "./AdminUI";
 import { useT } from "@/lib/admin/i18n/client";
 
 export interface ArticleValues {
@@ -21,6 +21,7 @@ export interface ArticleValues {
   published: boolean;
   published_at: string; // yyyy-mm-dd
   geo: string; // "alanya/mahmutlar", "alanya" or ""
+  fa: Partial<Record<"title" | "excerpt" | "body" | "seo_title" | "seo_description", string | null>>;
   url?: string; // public URL when published
 }
 
@@ -124,6 +125,20 @@ export default function ArticleForm({ action, values, places }: { action: (s: Fo
             <span className="adm-label">Description <span className={`tabular-nums ${seoDesc.length > 160 ? "text-red-600" : "text-slate-400"}`}>{seoDesc.length}/160</span></span>
             <textarea name="seo_description" rows={3} value={seoDesc} onChange={(e) => setSeoDesc(e.target.value)} placeholder={t("Если пусто — берётся анонс")} className="adm-input" />
           </label>
+        </section>
+
+        <section className="adm-card">
+          <Fold summary={t("Версия на фарси")} open={Boolean(values.fa.title)}>
+            <div className="space-y-4">
+              <p className="adm-hint">{t("Статья появится на /fa/, когда заполнены заголовок и текст на фарси.")}</p>
+              {([["title", t("Заголовок (H1) *").replace(" *", ""), 1], ["excerpt", t("Анонс"), 2], ["body", t("Текст"), 16], ["seo_title", "Title", 1], ["seo_description", "Description", 3]] as const).map(([k, l, rows]) => (
+                <label key={k} className="block">
+                  <span className="adm-label">{l}</span>
+                  <textarea name={`${k}_fa`} dir="rtl" lang="fa" rows={rows} defaultValue={values.fa[k] ?? ""} className="adm-input leading-relaxed" />
+                </label>
+              ))}
+            </div>
+          </Fold>
         </section>
       </div>
 

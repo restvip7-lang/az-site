@@ -2,9 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Crumb, LayoutRow, LinkItem, SeoBlock } from "@/lib/catalog";
-import { formatPrice, objects } from "@/lib/format";
+import { formatPrice, objects, money } from "@/lib/format";
 import { JsonLd, absUrl } from "@/lib/site";
-import { isEn, tr } from "@/lib/lang";
+import { tr, dayLocale } from "@/lib/lang";
 import type { Source } from "@/lib/legal";
 import Collapsible from "./Collapsible";
 
@@ -154,12 +154,12 @@ export function Faq({ items, title = tr("Частые вопросы", "Frequent
  */
 export function InfoTable({ id, title, head, rows, total, note, sums = false, className = "" }: { id?: string; title?: string; head?: string[]; rows: ReactNode[][]; total?: ReactNode[]; note?: ReactNode; sums?: boolean; className?: string }) {
   const wide = !!head && head.length > 2;
-  const value = sums ? "whitespace-nowrap text-right font-bold text-ink" : "text-ink/80";
+  const value = sums ? "whitespace-nowrap text-end font-bold text-ink" : "text-ink/80";
   return (
     <section id={id} aria-labelledby={title && `${id}-h`} className={`scroll-mt-28 ${className}`}>
       {title && <h2 id={`${id}-h`} className="mb-4 text-balance text-xl font-bold tracking-tight text-ink sm:text-2xl">{title}</h2>}
       <div className="overflow-hidden rounded-[20px] bg-white ring-1 ring-brand-500/8">
-        <table className={`w-full text-left text-[15px] leading-snug ${wide ? "max-sm:block" : ""}`}>
+        <table className={`w-full text-start text-[15px] leading-snug ${wide ? "max-sm:block" : ""}`}>
           {head && (
             <thead className={`bg-sand text-xs uppercase tracking-wider text-brand-700 ${wide ? "max-sm:sr-only" : ""}`}>
               <tr>{head.map((h, i) => (h ? <th key={h} scope="col" className="px-4 py-3 sm:px-5">{h}</th> : <td key={i} />))}</tr>
@@ -193,8 +193,8 @@ export function InfoTable({ id, title, head, rows, total, note, sums = false, cl
 /** When the legal rules (or the market statistics) on a page were checked and the official sources they come from. */
 export function RulesSources({ sources, checked, kind = "rules", className = "mt-8" }: { sources: Source[]; checked: string; kind?: "rules" | "market"; className?: string }) {
   const [title, text] = kind === "rules"
-    ? [tr(`Правила проверены: ${checked}`, `Rules checked: ${checked}`), tr("Правила меняются, поэтому перед вашей сделкой мы сверяем их ещё раз. Источники:", "Rules change, so we check them again before your purchase. Sources:")]
-    : [tr(`Статистика рынка проверена: ${checked}`, `Market statistics checked: ${checked}`), tr("Цены по городам и районам считаются по каталогу AZPO и меняются вместе с ним. Источники обзора рынка:", "Prices by city and district are counted from the AZPO catalogue and change with it. Sources of the market review:")];
+    ? [tr(`Правила проверены: ${checked}`, `Rules checked: ${checked}`, { fa: `تاریخ بررسی مقررات: ${checked}` }), tr("Правила меняются, поэтому перед вашей сделкой мы сверяем их ещё раз. Источники:", "Rules change, so we check them again before your purchase. Sources:")]
+    : [tr(`Статистика рынка проверена: ${checked}`, `Market statistics checked: ${checked}`, { fa: `تاریخ بررسی آمار بازار: ${checked}` }), tr("Цены по городам и районам считаются по каталогу AZPO и меняются вместе с ним. Источники обзора рынка:", "Prices by city and district are counted from the AZPO catalogue and change with it. Sources of the market review:")];
   return (
     <aside className={`rounded-[20px] bg-white p-5 text-sm leading-relaxed text-ink/75 ring-1 ring-brand-500/8 sm:p-6 ${className}`}>
       <p className="font-bold text-ink">{title}</p>
@@ -213,13 +213,13 @@ export function RulesSources({ sources, checked, kind = "rules", className = "mt
 
 /** Apartment prices by layout for city and district pages (catalog.ts layoutRows), with the date they were taken. */
 export function LayoutPrices({ rows, title }: { rows: LayoutRow[]; title: string }) {
-  const loc = isEn() ? "en-GB" : "ru-RU";
-  const eur = (n: number) => (isEn() ? `€${n.toLocaleString("en-GB")}` : `${n.toLocaleString("ru-RU")} €`);
+  const loc = dayLocale();
+  const eur = (n: number) => money(n);
   return (
     <section id="layouts" aria-labelledby="layouts-h" className="mt-10 scroll-mt-28">
       <h2 id="layouts-h" className="mb-4 text-balance text-xl font-bold tracking-tight text-ink sm:text-2xl">{title}</h2>
       <div className="overflow-x-auto rounded-[20px] bg-white ring-1 ring-brand-500/8">
-        <table className="w-full min-w-[520px] text-left text-sm">
+        <table className="w-full min-w-[520px] text-start text-sm">
           <thead className="bg-sand text-xs uppercase tracking-wider text-brand-700">
             <tr>
               <th scope="col" className="px-5 py-3">{tr("Планировка", "Layout")}</th>
@@ -242,9 +242,7 @@ export function LayoutPrices({ rows, title }: { rows: LayoutRow[]; title: string
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-slate-600">{isEn()
-        ? `Updated ${new Date().toLocaleDateString(loc)} from the AZPO catalogue: flats with one layout and one price; the typical price is the middle of the range. Dollar prices are converted to euros at the ECB rate.`
-        : `Обновлено ${new Date().toLocaleDateString(loc)} по каталогу AZPO: квартиры с одной планировкой и одной ценой; обычная цена — середина ряда цен. Цены в долларах пересчитаны в евро по курсу ЕЦБ.`}</p>
+      <p className="mt-2 text-xs text-slate-600">{tr(`Обновлено ${new Date().toLocaleDateString(loc)} по каталогу AZPO: квартиры с одной планировкой и одной ценой; обычная цена — середина ряда цен. Цены в долларах пересчитаны в евро по курсу ЕЦБ.`, `Updated ${new Date().toLocaleDateString(loc)} from the AZPO catalogue: flats with one layout and one price; the typical price is the middle of the range. Dollar prices are converted to euros at the ECB rate.`, { fa: `به‌روزشده در ${new Date().toLocaleDateString(loc)} بر اساس فهرست املاک AZPO: آپارتمان‌هایی با یک نوع واحد و یک قیمت؛ قیمت معمول یعنی میانهٔ قیمت‌ها. قیمت‌های دلاری با نرخ بانک مرکزی اروپا به یورو تبدیل شده‌اند.` })}</p>
     </section>
   );
 }
@@ -256,7 +254,7 @@ export function PriceStats({ rows, title }: { rows: { label: string; n: number; 
     <section aria-labelledby="stats-h" className="mt-12">
       <h2 id="stats-h" className="mb-4 text-balance text-xl font-bold tracking-tight text-ink sm:text-2xl">{title}</h2>
       <div className="overflow-x-auto rounded-[20px] bg-white ring-1 ring-brand-500/8">
-        <table className="w-full min-w-[480px] text-left text-sm">
+        <table className="w-full min-w-[480px] text-start text-sm">
           <thead className="bg-sand text-xs uppercase tracking-wider text-brand-700">
             <tr>
               <th scope="col" className="px-5 py-3">{tr("Тип", "Type")}</th>
@@ -271,15 +269,13 @@ export function PriceStats({ rows, title }: { rows: { label: string; n: number; 
                 <th scope="row" className="px-5 py-3 font-bold text-ink">{r.label}</th>
                 <td className="px-5 py-3">{r.n}</td>
                 <td className="px-5 py-3">{r.from}</td>
-                <td className="px-5 py-3">{r.avgM2 ? (isEn() ? `≈ €${r.avgM2.toLocaleString("en-GB")}` : `≈ ${r.avgM2.toLocaleString("ru-RU")} €`) : "—"}</td>
+                <td className="px-5 py-3">{r.avgM2 ? `≈ ${money(r.avgM2)}` : "—"}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-slate-600">{isEn()
-        ? `AZPO catalogue data as of ${new Date().toLocaleDateString("en-GB")}. Dollar prices are converted to euros at the ECB rate; the average price per m² is for ready properties with a single price.`
-        : `По данным каталога AZPO на ${new Date().toLocaleDateString("ru-RU")}. Цены в долларах пересчитаны в евро по курсу ЕЦБ; средняя цена м² — по готовым объектам с одной ценой.`}</p>
+      <p className="mt-2 text-xs text-slate-600">{tr(`По данным каталога AZPO на ${new Date().toLocaleDateString(dayLocale())}. Цены в долларах пересчитаны в евро по курсу ЕЦБ; средняя цена м² — по готовым объектам с одной ценой.`, `AZPO catalogue data as of ${new Date().toLocaleDateString(dayLocale())}. Dollar prices are converted to euros at the ECB rate; the average price per m² is for ready properties with a single price.`, { fa: `بر اساس فهرست املاک AZPO در ${new Date().toLocaleDateString(dayLocale())}. قیمت‌های دلاری با نرخ بانک مرکزی اروپا به یورو تبدیل شده‌اند؛ میانگین قیمت هر متر مربع فقط برای املاک آماده‌ای محاسبه شده که یک قیمت مشخص دارند.` })}</p>
     </section>
   );
 }

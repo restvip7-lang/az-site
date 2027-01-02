@@ -38,12 +38,12 @@ describe("transfer bookings", () => {
   });
 
   it("gives the manager an answer in the client's language", () => {
-    expect(confirmText("Анна", full, false)).toBe([
+    expect(confirmText("Анна", full, "ru")).toBe([
       "Здравствуйте, Анна! Это AZPO Transfer. Ваша бронь подтверждена.", "",
       "Аэропорт Анталии (AYT) → Алания", "5 января, 14:30, рейс TK 2414", "Обратно: 12 января, 09:00", "Пассажиров: 3, детское кресло", `Цена: ${bookingPrice(full)} € за машину`, "",
       "Водитель, номер машины и телефон: ",
     ].join("\n"));
-    const en = confirmText("Ann", { ...full, to: 6 }, true);
+    const en = confirmText("Ann", { ...full, to: 6 }, "en");
     expect(en).toContain("Antalya Airport (AYT) → Kemer\n5 January, 14:30, flight TK 2414");
     expect(en).toMatch(/\nPrice: \n/);
     expect(en).not.toMatch(/[А-Яа-я]/);

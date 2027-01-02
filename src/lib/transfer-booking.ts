@@ -1,3 +1,5 @@
+import { comma, type Lang, dayLocale, type More, trIn } from "@/lib/lang";
+import { money } from "@/lib/format";
 // Transfer routes, prices and bookings. A booking travels as an ordinary lead: its words are written here and read back
 // here for the manager's confirmation, so both sides of a change go together.
 
@@ -48,7 +50,7 @@ export function bookingPrice(b: Pick<Booking, "from" | "to" | "pax" | "back">): 
 }
 
 /** As prices are written on the site: 80 € in Russian, €80 in English. */
-const eur = (v: number, en: boolean) => (en ? `€${v}` : `${v} €`);
+const eur = (v: number, lang: Lang) => (lang === "ru" ? `${v} €` : money(v, "EUR", lang));
 const dmy = (iso: string) => iso.split("-").reverse().join(".");
 const iso = (dmyDate: string) => dmyDate.split(".").reverse().join("-");
 const tidy = (v?: string) => v?.replace(/\s*;\s*/g, ", ").replace(/\s+/g, " ").trim() ?? "";
@@ -63,7 +65,7 @@ export function writeBooking(b: Booking): { context: string; message: string } {
       `пассажиров ${b.pax}`,
       b.back && ["обратно", b.back.date && dmy(b.back.date), b.back.time].filter(Boolean).join(" "),
       b.child && "детское кресло",
-      price ? `цена на сайте ${eur(price, false)}` : "цену назвать клиенту",
+      price ? `цена на сайте ${eur(price, "ru")}` : "цену назвать клиенту",
       `ответить: ${b.via ?? VIA[0]}`,
       tidy(b.note),
     ].filter(Boolean).join("; "),
@@ -91,32 +93,35 @@ export function readBooking(lead: { context?: string | null; message?: string | 
   };
 }
 
-const day = (d: string, en: boolean) => new Date(`${d}T12:00:00Z`).toLocaleDateString(en ? "en-GB" : "ru-RU", { day: "numeric", month: "long", timeZone: "UTC" });
+const day = (d: string, lang: Lang) => new Date(`${d}T12:00:00Z`).toLocaleDateString(dayLocale(lang), { day: "numeric", month: "long", timeZone: "UTC" });
 
 /** The trip line by line, in the client's language. */
-export function tripLines(b: Booking, en: boolean): string[] {
+export function tripLines(b: Booking, lang: Lang): string[] {
   const price = bookingPrice(b);
-  const name = (i: number) => (en ? PLACES[i].en : PLACES[i].ru);
+  const t = (ru: string, en: string, more?: More) => trIn(lang, ru, en, more);
+  const name = (i: number) => t(PLACES[i].ru, PLACES[i].en);
+  const to = lang === "fa" ? "←" : "→";
   return [
-    `${name(b.from)} → ${name(b.to)}`,
-    [`${day(b.date, en)}, ${b.time}`, b.flight && `${en ? "flight" : "рейс"} ${b.flight.toUpperCase()}`].filter(Boolean).join(", "),
-    b.back && [en ? "Return" : "Обратно", [b.back.date && day(b.back.date, en), b.back.time].filter(Boolean).join(", ")].filter(Boolean).join(": "),
-    `${en ? "Passengers" : "Пассажиров"}: ${b.pax}${b.child ? (en ? ", child seat" : ", детское кресло") : ""}`,
-    price && (en ? `Price: ${eur(price, en)} for the car` : `Цена: ${eur(price, en)} за машину`),
+    `${name(b.from)} ${to} ${name(b.to)}`,
+    [`${day(b.date, lang)}${comma(lang)}${b.time}`, b.flight && `${t("рейс", "flight")} ${b.flight.toUpperCase()}`].filter(Boolean).join(comma(lang)),
+    b.back && [t("Обратно", "Return"), [b.back.date && day(b.back.date, lang), b.back.time].filter(Boolean).join(comma(lang))].filter(Boolean).join(": "),
+    `${t("Пассажиров", "Passengers")}: ${b.pax}${b.child ? t(", детское кресло", ", child seat") : ""}`,
+    price && t(`Цена: ${eur(price, lang)} за машину`, `Price: ${eur(price, lang)} for the car`, { fa: `قیمت: ${eur(price, lang)} برای هر خودرو` }),
   ].filter(Boolean) as string[];
 }
 
 /** The manager's answer, ready to send: only the driver is left to fill in. */
-export function confirmText(name: string, b: Booking, en: boolean): string {
-  const lines = tripLines(b, en);
-  if (!bookingPrice(b)) lines.push(en ? "Price: " : "Цена: ");
+export function confirmText(name: string, b: Booking, lang: Lang): string {
+  const t = (ru: string, en: string, more?: More) => trIn(lang, ru, en, more);
+  const lines = tripLines(b, lang);
+  if (!bookingPrice(b)) lines.push(t("Цена: ", "Price: "));
   return [
-    en ? `Hello, ${name}! This is AZPO Transfer. Your booking is confirmed.` : `Здравствуйте, ${name}! Это AZPO Transfer. Ваша бронь подтверждена.`,
+    t(`Здравствуйте, ${name}! Это AZPO Transfer. Ваша бронь подтверждена.`, `Hello, ${name}! This is AZPO Transfer. Your booking is confirmed.`, { fa: `سلام ${name}! از AZPO Transfer پیام می‌دهیم. رزرو شما تأیید شد.` }),
     "", ...lines, "",
-    en ? "Driver, car number and phone: " : "Водитель, номер машины и телефон: ",
+    t("Водитель, номер машины и телефон: ", "Driver, car number and phone: "),
   ].join("\n");
 }
 
 /** What the client writes in WhatsApp after booking. */
-export const askText = (b: Booking, en: boolean) =>
-  [en ? "Hello! I am writing about my transfer booking on the website. Please confirm it:" : "Здравствуйте! Пишу по брони трансфера с сайта. Подтвердите, пожалуйста:", ...tripLines(b, en)].join("\n");
+export const askText = (b: Booking, lang: Lang) =>
+  [trIn(lang, "Здравствуйте! Пишу по брони трансфера с сайта. Подтвердите, пожалуйста:", "Hello! I am writing about my transfer booking on the website. Please confirm it:"), ...tripLines(b, lang)].join("\n");

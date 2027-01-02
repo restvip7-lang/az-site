@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { FORM_MIN_MS } from "@/lib/form-token-time";
-import { trIn } from "@/lib/lang";
+import { trIn, type More } from "@/lib/lang";
 import { routes } from "@/lib/routes";
 import { track } from "@/lib/track";
 import { useLang } from "@/lib/use-lang";
@@ -18,7 +18,7 @@ export interface Search { path: string; filters: string }
 export default function AlertForm({ path, filters, place }: Search & { place: string }) {
   const uid = useId();
   const lang = useLang();
-  const t = (ru: string, en: string) => trIn(lang, ru, en);
+  const t = (ru: string, en: string, more?: More) => trIn(lang, ru, en, more);
   const [picked, setPicked] = useState<"telegram" | "email" | null>(null);
   const [email, setEmail] = useState("");
   const [letters, setLetters] = useState(false);
@@ -69,7 +69,7 @@ export default function AlertForm({ path, filters, place }: Search & { place: st
       if (early > 0) await new Promise((r) => setTimeout(r, early));
       const res = await send((token) => fetch("/api/alerts/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ channel, email, letters, consent, website, path, filters, lang, token }) }));
       const j = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; url?: string; bot?: string; t?: string };
-      if (!res.ok || !j.ok) throw new Error(lang === "en" ? failed : j.error || failed);
+      if (!res.ok || !j.ok) throw new Error(lang !== "ru" ? failed : j.error || failed);
       track("alert_subscribe", { place, channel });
       setState(j.url && j.bot && j.t ? { kind: "bot", url: j.url, bot: j.bot, t: j.t } : { kind: "sent" });
     } catch (err) {
@@ -81,7 +81,7 @@ export default function AlertForm({ path, filters, place }: Search & { place: st
     return (
       <div role="status" className="rounded-[24px] bg-sand p-6">
         <p className="text-xl font-bold text-ink">{t("Проверьте почту", "Check your mailbox")}</p>
-        <p className="mt-2 text-pretty text-[15px] leading-relaxed text-ink/80">{t(`Мы отправили письмо на ${email}. Нажмите в нём «Подтвердить подписку», и новые объекты начнут приходить.`, `We have sent a letter to ${email}. Press “Confirm the subscription” in it, and new properties will start to arrive.`)}</p>
+        <p className="mt-2 text-pretty text-[15px] leading-relaxed text-ink/80">{t(`Мы отправили письмо на ${email}. Нажмите в нём «Подтвердить подписку», и новые объекты начнут приходить.`, `We have sent a letter to ${email}. Press “Confirm the subscription” in it, and new properties will start to arrive.`, { fa: `ایمیلی به ${email} فرستادیم. برای دریافت املاک جدید، در آن روی «تأیید اشتراک» بزنید.` })}</p>
         <p className="mt-2 text-sm text-slate-600">{t("Письма нет? Загляните в папку «Спам».", "No letter? Look in the spam folder.")}</p>
       </div>
     );
@@ -93,7 +93,7 @@ export default function AlertForm({ path, filters, place }: Search & { place: st
         <p className="text-xl font-bold text-ink">{on ? t("Готово, вы подписаны", "Done, you are subscribed") : t("Остался один шаг", "One step left")}</p>
         <p className="mt-2 text-pretty text-[15px] leading-relaxed text-ink/80">
           {on ? t("Новые объекты придут в Telegram. Отписаться можно там же, кнопкой под сообщением.", "New properties will arrive on Telegram. You can unsubscribe there, with the button under a message.")
-            : t(`Откройте бота @${state.bot} и нажмите в нём «Старт». После этого подписка заработает.`, `Open the bot @${state.bot} and press “Start” in it. The subscription will work after that.`)}
+            : t(`Откройте бота @${state.bot} и нажмите в нём «Старт». После этого подписка заработает.`, `Open the bot @${state.bot} and press “Start” in it. The subscription will work after that.`, { fa: `ربات @${state.bot} را باز کنید و «Start» را بزنید. پس از آن اشتراک شما فعال می‌شود.` })}
         </p>
         {!on && (
           <>
@@ -110,7 +110,7 @@ export default function AlertForm({ path, filters, place }: Search & { place: st
       <div className="min-h-[76px] rounded-[20px] bg-sand px-5 py-4" aria-live="polite">
         <p className="text-[13px] text-slate-600">{t("Ваш запрос", "Your search")}</p>
         <p className="mt-0.5 text-pretty font-bold leading-snug text-ink">{now?.say ?? "…"}</p>
-        {now && <p className="mt-0.5 text-[13px] text-slate-600">{now.total ? t(`Сейчас подходит: ${now.total}`, `Matching now: ${now.total}`) : t("Сейчас таких объектов нет: напишем, как только появится.", "None at the moment: we will write as soon as one appears.")}</p>}
+        {now && <p className="mt-0.5 text-[13px] text-slate-600">{now.total ? t(`Сейчас подходит: ${now.total}`, `Matching now: ${now.total}`, { fa: `املاک مناسب شما هم‌اکنون: ${now.total}` }) : t("Сейчас таких объектов нет: напишем, как только появится.", "None at the moment: we will write as soon as one appears.")}</p>}
       </div>
       {telegram && (
         <fieldset>
@@ -127,7 +127,7 @@ export default function AlertForm({ path, filters, place }: Search & { place: st
       {channel === "email" && <FieldBox id={`${uid}-e`} label={t("Почта", "E-mail")} ok={/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)}>
         <input id={`${uid}-e`} type="email" required maxLength={200} autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} className="field" />
       </FieldBox>}
-      <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
+      <div aria-hidden className="absolute -start-[9999px] h-px w-px overflow-hidden">
         <label htmlFor={`${uid}-w`}>Website</label>
         <input id={`${uid}-w`} tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
       </div>

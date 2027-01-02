@@ -45,7 +45,7 @@ export default function NotFoundExclusives({ exclusive, catalog }: { exclusive: 
   if (found && !found.cards.length) return null;
   const own = found?.own ?? N;
   return (
-    <section aria-labelledby="nf-exclusive" className="mx-auto mt-10 max-w-6xl text-left sm:mt-12">
+    <section aria-labelledby="nf-exclusive" className="mx-auto mt-10 max-w-6xl text-start sm:mt-12">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-1 sm:mb-5">
         <div>
           <h2 id="nf-exclusive" className="text-xl font-bold tracking-tight text-ink sm:text-2xl">

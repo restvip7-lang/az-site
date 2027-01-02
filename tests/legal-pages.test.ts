@@ -9,7 +9,7 @@ describe("citizenship example", () => {
   const e = citizenshipExample(PER_EUR_FALLBACK);
   it("takes 2–4% of $400,000 as the deed fee", () => {
     const deed = e.rows.find((r) => r.key === "deed")!;
-    expect(usdRange(deed.min, deed.max, true)).toBe("$8,000–16,000");
+    expect(usdRange(deed.min, deed.max, "en")).toBe("$8,000–16,000");
   });
   it("adds up its rows", () => {
     expect(e.min).toBeCloseTo(e.rows.reduce((s, r) => s + r.min, 0));

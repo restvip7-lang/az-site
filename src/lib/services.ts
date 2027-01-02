@@ -3,8 +3,9 @@
 // checked by AZPO before launch.
 
 import { SITE_URL, absUrl } from "./site";
-import { isEn } from "./lang";
+import { curLang, isEn, tr } from "./lang";
 import { SERVICES_EN } from "./services-en";
+import { SERVICES_FA } from "./fa/services";
 import { RESIDENCE_CLOSED_RU, RESIDENCE_FAMILY_RU, RESIDENCE_INVESTOR_RU, RESIDENCE_PRICE_RU, RESIDENCE_TERM_RU } from "./legal";
 
 export interface ServiceDef {
@@ -37,7 +38,7 @@ export interface ServiceDef {
   tables?: { id: string; h: string; head?: string[]; rows: string[][]; note?: string; link?: [label: string, slug: string] }[];
   /** Papers to collect: [paper, detail]. */
   docs?: { h: string; items: [string, string][]; note: string };
-  /** No English text yet: the page exists in Russian only. */
+  /** No English text yet. */
   ruOnly?: boolean;
 }
 
@@ -452,12 +453,12 @@ const SERVICES_RU: ServiceDef[] = [
   },
 ];
 
-/** Each text field follows the language of the page (English from services-en.ts, where it has one). */
+/** Each text field follows the language of the page (services-en.ts, fa/services.ts). */
 function localized(ru: ServiceDef): ServiceDef {
-  const en = SERVICES_EN[ru.slug] ?? {};
+  const texts = { ru: {}, en: SERVICES_EN[ru.slug] ?? {}, fa: SERVICES_FA[ru.slug] ?? {} };
   const o = {} as ServiceDef;
   for (const k of Object.keys(ru) as (keyof ServiceDef)[]) {
-    Object.defineProperty(o, k, { enumerable: true, get: () => (isEn() && k in en ? en[k] : ru[k]) });
+    Object.defineProperty(o, k, { enumerable: true, get: () => { const own: Partial<ServiceDef> = texts[curLang()]; return k in own ? own[k] : ru[k]; } });
   }
   return o;
 }
@@ -466,6 +467,9 @@ const ORDER = ["viewing-tour", "online-viewing", "due-diligence", "legal-consult
 
 export const SERVICES: ServiceDef[] = ORDER.map((slug) => SERVICES_RU.find((x) => x.slug === slug)!).map(localized);
 export const SERVICE_BY_SLUG = Object.fromEntries(SERVICES.map((s) => [s.slug, s]));
+
+/** Questions of a service in Russian, in the same order as in the other languages (lib/faq finds them by their text). */
+export const faqRu = (slug: string) => SERVICES_RU.find((s) => s.slug === slug)?.faq ?? [];
 
 /** Services with their own pages outside the services template. */
 export const OWN_PAGE = new Set(["citizenship", "transfer"]);
@@ -485,7 +489,7 @@ export function serviceLd(s: ServiceDef, url: string) {
     serviceType: s.name,
     description: s.description || s.short,
     url: absUrl(url),
-    areaServed: { "@type": "Country", name: isEn() ? "Turkey" : "Турция" },
+    areaServed: { "@type": "Country", name: tr("Турция", "Turkey") },
     provider: { "@id": `${SITE_URL}/#organization` },
   };
 }

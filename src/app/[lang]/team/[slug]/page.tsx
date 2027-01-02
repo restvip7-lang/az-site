@@ -5,11 +5,11 @@ import { notFound } from "next/navigation";
 import { getAllProperties } from "@/lib/api";
 import { CONTACTS } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
-import { isEn, setLang, tr } from "@/lib/lang";
+import { setLang, tr } from "@/lib/lang";
 import { LEADER_CONTACTS, LEADER_SLUG, leader } from "@/lib/leader";
 import { R } from "@/lib/routes";
 import { JsonLd, SITE_URL, absUrl } from "@/lib/site";
-import { publishedArticles } from "@/lib/admin/articles";
+import { articlesHere } from "@/lib/admin/articles";
 import { ArticleCard } from "@/components/blog";
 import { Breadcrumbs } from "@/components/catalog-blocks";
 import { MessengerIcon } from "@/components/icons";
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   setLang(lang);
   if (slug !== LEADER_SLUG) return {};
   const l = leader();
-  const title = tr(`${l.name} — владелец AZPO Estate`, `${l.name}, owner of AZPO Estate`);
+  const title = tr(`${l.name} — владелец AZPO Estate`, `${l.name}, owner of AZPO Estate`, { fa: `${l.name}، مالک AZPO Estate` });
   return {
     title: { absolute: title },
     description: l.lead,
@@ -47,9 +47,8 @@ export default async function Member({ params }: Props) {
   setLang(lang);
   if (slug !== LEADER_SLUG) notFound();
   const l = leader();
-  const en = isEn();
   const total = (await getAllProperties()).length || 900;
-  const posts = en ? [] : (await publishedArticles().catch(() => [])).filter((a) => a.cover).slice(0, 3);
+  const posts = (await articlesHere().catch(() => [])).filter((a) => a.cover).slice(0, 3);
   const person = {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -169,7 +168,7 @@ export default async function Member({ params }: Props) {
             </div>
             <div>
               <h2 id="write-h" className="text-balance text-2xl font-bold tracking-tight sm:text-4xl">{tr("Написать руководителю", "Write to the owner")}</h2>
-              <p className="mt-3 max-w-lg text-pretty text-white/80">{tr(`Вопрос, предложение или замечание по работе компании? Пишите ${l.name.split(" ")[0]}у напрямую или оставьте сообщение в форме.`, `A question, a proposal or a comment about the company's work? Write to ${l.name.split(" ")[0]} directly or leave a message in the form.`)}</p>
+              <p className="mt-3 max-w-lg text-pretty text-white/80">{tr(`Вопрос, предложение или замечание по работе компании? Пишите ${l.name.split(" ")[0]}у напрямую или оставьте сообщение в форме.`, `A question, a proposal or a comment about the company's work? Write to ${l.name.split(" ")[0]} directly or leave a message in the form.`, { fa: `پرسش، پیشنهاد یا نظری دربارهٔ کار شرکت دارید؟ مستقیماً به ${l.name.split(" ")[0]} پیام دهید یا پیام خود را در فرم بنویسید.` })}</p>
               <ul className="mt-6 flex flex-wrap gap-3">
                 {direct.map((c) => (
                   <li key={c.icon}>

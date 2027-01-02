@@ -19,7 +19,7 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
 const maxPrice = (st: Stats) => (st.max && st.max !== st.min ? formatPrice(st.max.priceMax ?? st.max.price, st.max.currency) : "");
 
-export function phraseEn(q: Query, geo?: GeoIndex) {
+function phraseEn(q: Query, geo?: GeoIndex) {
   const g = geoOf(q, geo).in;
   if (q.complexes) return `New-build projects ${g}`;
   const t = q.type ? TYPE_BY_SLUG[q.type] : null;
@@ -29,7 +29,7 @@ export function phraseEn(q: Query, geo?: GeoIndex) {
   return `${t.name}${f?.suffix ? ` ${f.suffix}` : ""} ${g}`;
 }
 
-export function h1En(q: Query, geo?: GeoIndex) {
+function h1En(q: Query, geo?: GeoIndex) {
   const k = kindOf(q);
   const g = geoOf(q, geo).in;
   if (isHub(k)) return hasCityPage(q) ? `Property for sale ${g}` : `Property ${g}`;
@@ -38,7 +38,7 @@ export function h1En(q: Query, geo?: GeoIndex) {
   return phrase(q, geo);
 }
 
-export function metaTitleEn(q: Query, st: Stats, geo?: GeoIndex) {
+function metaTitleEn(q: Query, st: Stats, geo?: GeoIndex) {
   const k = kindOf(q);
   const g = geoOf(q, geo);
   const year = new Date().getFullYear();
@@ -56,7 +56,7 @@ export function metaTitleEn(q: Query, st: Stats, geo?: GeoIndex) {
   return q.page > 1 ? `${title}, page ${q.page}` : title;
 }
 
-export function metaDescriptionEn(q: Query, st: Stats, geo?: GeoIndex) {
+function metaDescriptionEn(q: Query, st: Stats, geo?: GeoIndex) {
   const k = kindOf(q);
   const g = geoOf(q, geo).in;
   const min = priceOf(st.min);
@@ -71,7 +71,7 @@ export function metaDescriptionEn(q: Query, st: Stats, geo?: GeoIndex) {
   return `${phraseEn(q, geo)}: ${offers(st.n)} from ${min}. Photos, prices, layouts, document checks and purchase support from AZPO Estate.`;
 }
 
-export function leadEn(q: Query, st: Stats, geo?: GeoIndex, layouts: LayoutRow[] = []) {
+function leadEn(q: Query, st: Stats, geo?: GeoIndex, layouts: LayoutRow[] = []) {
   const k = kindOf(q);
   const g = geoOf(q, geo).in;
   if (!st.n) return "There are no properties in this selection right now. Similar options are below, and an AZPO specialist will find a property for your request.";
@@ -118,7 +118,7 @@ const DISTRICT_ABOUT: Record<string, string> = {
   "antalya/kemer": "Kemer is a resort district south-west of Antalya between the mountains and the sea.",
 };
 
-export function geoAboutEn(q: Query, geo?: GeoIndex) {
+function geoAboutEn(q: Query, geo?: GeoIndex) {
   if (q.city && q.district) {
     const raw = geo?.cities.get(q.city)?.districts.get(q.district)?.name;
     return DISTRICT_ABOUT[`${q.city}/${q.district}`] ?? `${districtName(q.district, raw)} is a district of ${cityName(q.city)} where AZPO selects apartments, villas and developer projects.`;
@@ -127,7 +127,7 @@ export function geoAboutEn(q: Query, geo?: GeoIndex) {
   return "Turkey is one of the most accessible seaside property markets for foreigners: citizens of most countries can buy without restrictions, the title deed (TAPU) is issued within a few weeks, ownership can lead to a residence permit, and a purchase from $400,000 to citizenship.";
 }
 
-export function seoTextEn(q: Query, items: Property[], st: Stats, geo?: GeoIndex): SeoBlock[] {
+function seoTextEn(q: Query, items: Property[], st: Stats, geo?: GeoIndex): SeoBlock[] {
   const k = kindOf(q);
   const g = geoOf(q, geo);
   const t = q.type ? TYPE_BY_SLUG[q.type] : null;
@@ -174,7 +174,7 @@ export function seoTextEn(q: Query, items: Property[], st: Stats, geo?: GeoIndex
   return out;
 }
 
-export function faqEn(q: Query, st: Stats, geo?: GeoIndex): { q: string; a: string }[] {
+function faqEn(q: Query, st: Stats, geo?: GeoIndex): { q: string; a: string }[] {
   const g = geoOf(q, geo).in;
   const t = q.type ? TYPE_BY_SLUG[q.type] : null;
   const what = q.complexes ? "an apartment in a new build" : t ? t.acc : "property";
@@ -207,9 +207,13 @@ export function faqEn(q: Query, st: Stats, geo?: GeoIndex): { q: string; a: stri
 }
 
 /** Labels of the "Popular" block, in the order of catalog.ts popular(). */
-export const popularLabelsEn = (g: string) => [
+const popularLabelsEn = (g: string) => [
   `Apartments ${g}`, `Villas ${g}`, "Apartments with sea view", "Beachfront apartments", "Affordable apartments", "Luxury apartments",
   "Apartments from the developer", "Resale homes", "For citizenship", "New builds from developers", `Penthouses ${g}`, `Duplexes ${g}`,
 ];
 
 export const cityExists = (key: string) => Boolean(CITIES[key]);
+
+export const CATALOG_EN = {
+  phrase: phraseEn, h1: h1En, metaTitle: metaTitleEn, metaDescription: metaDescriptionEn, lead: leadEn, geoAbout: geoAboutEn, seoText: seoTextEn, faq: faqEn, popular: popularLabelsEn,
+};

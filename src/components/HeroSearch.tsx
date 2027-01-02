@@ -6,10 +6,11 @@ import AiPanel from "@/components/home/AiSearch";
 import { parseRequest, requestHref, withoutChips, type AiVocab, type ChipKey } from "@/lib/ai-search";
 import { EMPTY, classicHref, digits, fromAi, type Classic } from "@/lib/hero-search";
 import { objects } from "@/lib/format";
-import { trIn } from "@/lib/lang";
+import { trIn, type More, locale } from "@/lib/lang";
 import { track } from "@/lib/track";
 import { useLang } from "@/lib/use-lang";
 import { useTick } from "@/lib/use-tick";
+import { onlyDigits } from "@/lib/digits";
 
 export interface HeroOptions {
   cities: { value: string; label: string }[];
@@ -66,7 +67,7 @@ const ROOMS: [string, string, string][] = [["0", "Студия", "Studio"], ["1"
 export default function HeroSearch({ options, vocab }: { options: HeroOptions; vocab: AiVocab }) {
   const router = useRouter();
   const lang = useLang();
-  const t = (ru: string, en: string) => trIn(lang, ru, en);
+  const t = (ru: string, en: string, more?: More) => trIn(lang, ru, en, more);
   const uid = useId();
   const aiInput = useRef<HTMLInputElement>(null);
 
@@ -85,7 +86,7 @@ export default function HeroSearch({ options, vocab }: { options: HeroOptions; v
   const parsed = useMemo(() => parseRequest(text, vocab, lang), [text, vocab, lang]);
   const result = useMemo(() => withoutChips(parsed, off), [parsed, off]);
 
-  const id = s.id.replace(/\D/g, "");
+  const id = onlyDigits(s.id);
   const href = mode === "classic" ? (id ? null : classicHref(s, options.types, lang)) : result.chips.length ? requestHref(result, vocab, lang) : null;
   const n = useCount(href);
   const districts = s.city ? options.districts[s.city] ?? [] : [];
@@ -125,15 +126,15 @@ export default function HeroSearch({ options, vocab }: { options: HeroOptions; v
   };
 
   const label = "mb-1.5 block text-[13px] font-bold text-ink";
-  const sel = "field select-chevron cursor-pointer pr-9 disabled:cursor-not-allowed disabled:bg-[#eef2f6] disabled:text-muted-ink";
-  const money = (v: string) => (v ? digits(v).toLocaleString(lang === "en" ? "en-GB" : "ru-RU") : "");
+  const sel = "field select-chevron cursor-pointer pe-9 disabled:cursor-not-allowed disabled:bg-[#eef2f6] disabled:text-muted-ink";
+  const money = (v: string) => (v ? digits(v).toLocaleString(locale(lang)) : "");
   // On a phone the button is half the width: the number alone, without "объектов".
   const [go, goShort] = id
-    ? [t(`Открыть ID ${id}`, `Open ID ${id}`), t(`Открыть ID ${id}`, `Open ID ${id}`)]
+    ? [t(`Открыть ID ${id}`, `Open ID ${id}`, { fa: `مشاهدهٔ ملک ID ${id}` }), t(`Открыть ID ${id}`, `Open ID ${id}`, { fa: `مشاهدهٔ ID ${id}` })]
     : mode === "ai" && !href ? [t("Найти", "Search"), t("Найти", "Search")]
     : n === null ? [t("Показать объекты", "Show properties"), t("Показать", "Show")]
     : n === 0 ? [t("Нет объектов", "No properties"), t("Нет объектов", "None found")]
-    : [t(`Показать ${objects(n, lang)}`, `Show ${objects(n, lang)}`), t(`Показать ${n}`, `Show ${n}`)];
+    : [t(`Показать ${objects(n, lang)}`, `Show ${objects(n, lang)}`, { fa: `نمایش ${objects(n, lang)}` }), t(`Показать ${n}`, `Show ${n}`, { fa: `نمایش ${n}` })];
 
   const tick = useTick(go);
 
@@ -152,7 +153,7 @@ export default function HeroSearch({ options, vocab }: { options: HeroOptions; v
   );
 
   return (
-    <form onSubmit={submit} role="search" aria-label={t("Поиск недвижимости", "Property search")} className="text-left">
+    <form onSubmit={submit} role="search" aria-label={t("Поиск недвижимости", "Property search")} className="text-start">
       <div className="no-scrollbar -mx-3 mb-3 overflow-x-auto px-3 sm:mx-0 sm:px-0">
         <div role="group" aria-label={t("Что ищете", "What are you looking for")} className="inline-flex gap-1 rounded-full bg-[rgb(14_32_56/0.45)] p-1 ring-1 ring-white/25 backdrop-blur-md">
           {TABS.map(([v, ru, en, ruShort, enShort]) => (
@@ -188,7 +189,7 @@ export default function HeroSearch({ options, vocab }: { options: HeroOptions; v
                   </select>
                 </label>
                 <label className="block min-w-0">
-                  <span className={label}>{t("Район", "Area")}</span>
+                  <span className={label}>{t("Район", "Area", { fa: "محله" })}</span>
                   <select value={s.district} onChange={(e) => set({ district: e.target.value })} disabled={!districts.length} className={sel}>
                     <option value="">{t("Все районы", "All areas")}</option>
                     {districts.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
@@ -276,7 +277,7 @@ export default function HeroSearch({ options, vocab }: { options: HeroOptions; v
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
                 {result.chips.length ? t("Перенести в обычный поиск", "Move to the filters") : t("Обычный поиск", "Filters")}
               </button>
-              <div className="flex w-full sm:ml-auto sm:w-auto">{submitBtn}</div>
+              <div className="flex w-full sm:ms-auto sm:w-auto">{submitBtn}</div>
             </div>
           </>
         )}

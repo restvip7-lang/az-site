@@ -2,7 +2,7 @@
 import Link from "next/link";
 import type { RefObject } from "react";
 import type { AiResult, ChipKey } from "@/lib/ai-search";
-import { trIn, type Lang } from "@/lib/lang";
+import { trIn, type Lang, type More } from "@/lib/lang";
 
 const EXAMPLES_RU = ["Двушка в Алании до 150 000 € с видом на море", "Вилла под гражданство в Анталии", "Квартира 1+1 у моря для сдачи в аренду"];
 const EXAMPLES_EN = ["2+1 in Alanya up to €150,000 with sea view", "Villa for citizenship in Antalya", "1+1 by the sea to rent out"];
@@ -22,8 +22,8 @@ export default function AiPanel({ lang, inputId, inputRef, text, onText, result,
   tried: boolean;
   near: { label: string; href: string; n: number }[] | null;
 }) {
-  const t = (ru: string, en: string) => trIn(lang, ru, en);
-  const examples = lang === "en" ? EXAMPLES_EN : EXAMPLES_RU;
+  const t = (ru: string, en: string, more?: More) => trIn(lang, ru, en, more);
+  const examples = EXAMPLES_RU.map((ru, i) => t(ru, EXAMPLES_EN[i]));
 
   return (
     <div>
@@ -47,13 +47,13 @@ export default function AiPanel({ lang, inputId, inputRef, text, onText, result,
       <div aria-live="polite" className="mt-3 min-h-8">
         {result.chips.length > 0 ? (
           <ul className="flex flex-wrap items-center gap-1.5" aria-label={t("Что я понял", "What I understood")}>
-            <li className="mr-1 text-xs font-bold text-muted-ink">{t("Понял:", "Understood:")}</li>
+            <li className="me-1 text-xs font-bold text-muted-ink">{t("Понял:", "Understood:")}</li>
             {result.chips.map((c) => (
               <li key={c.key}>
                 <button
                   type="button"
                   onClick={() => onRemove(c.key)}
-                  aria-label={t(`Убрать: ${c.label}`, `Remove: ${c.label}`)}
+                  aria-label={t(`Убрать: ${c.label}`, `Remove: ${c.label}`, { fa: `حذف: ${c.label}` })}
                   className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand-50 px-3 text-[13px] font-bold text-brand-500 ring-1 ring-inset ring-brand-100 transition-colors hover:bg-brand-100"
                 >
                   {c.label}<span aria-hidden className="text-muted-ink">×</span>
@@ -80,7 +80,7 @@ export default function AiPanel({ lang, inputId, inputRef, text, onText, result,
             <p className="font-bold">{t("Точных совпадений нет. Ближайшие варианты:", "No exact matches. The nearest options:")}</p>
             <ul className="mt-1.5 space-y-1">
               {near.map((o) => (
-                <li key={o.href}><Link href={o.href} className="font-bold text-brand-500 underline underline-offset-2">{t(`без «${o.label}»`, `without “${o.label}”`)}</Link> <span className="text-muted-ink">· {o.n}</span></li>
+                <li key={o.href}><Link href={o.href} className="font-bold text-brand-500 underline underline-offset-2">{t(`без «${o.label}»`, `without “${o.label}”`, { fa: `بدون «${o.label}»` })}</Link> <span className="text-muted-ink">· {o.n}</span></li>
               ))}
               <li><a href="#consult" className="font-bold text-brand-500 underline underline-offset-2">{t("или попросите эксперта подобрать вручную", "or ask an expert to pick by hand")}</a></li>
             </ul>

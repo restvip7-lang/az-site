@@ -36,7 +36,7 @@ export default async function EditArticle({ params, searchParams }: { params: Pr
         values={{
           id: a.id, category: a.category, slug: a.slug, title: a.title, excerpt: a.excerpt ?? "", body: a.body, cover: a.cover ?? "", author: a.author ?? "",
           seo_title: a.seo_title ?? "", seo_description: a.seo_description ?? "", published: a.published, published_at: day(a.published_at),
-          geo: a.geo ?? "", url: a.published ? url : undefined,
+          geo: a.geo ?? "", fa: a.texts?.fa ?? {}, url: a.published ? url : undefined,
         }}
       />
       <form action={deleteArticleAction} className="mt-10 border-t border-brand-500/10 pt-6">

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { listingPath } from "@/lib/catalog";
 import { R } from "@/lib/routes";
-import { isEn, tr } from "@/lib/lang";
-import { MarkShapes } from "@/components/ui";
+import { tr } from "@/lib/lang";
+import { MarkShapes, mark } from "@/components/ui";
 import NotFoundExclusives from "@/components/NotFoundExclusives";
 import { NotFoundGoals } from "@/components/NotFoundTrail";
 
@@ -25,7 +25,7 @@ export default function NotFound() {
       <NotFoundGoals />
       <MarkShapes className="mx-auto w-24 animate-fade sm:w-28" />
       <p className="eyebrow mt-6 text-brand-500">{tr("Ошибка 404", "Error 404")}</p>
-      <h1 className="mt-3 text-balance text-4xl font-bold tracking-tight text-ink sm:text-5xl">{isEn() ? <>Page <span className="slant">not found</span></> : <>Страница <span className="slant">не найдена</span></>}</h1>
+      <h1 className="mt-3 text-balance text-4xl font-bold tracking-tight text-ink sm:text-5xl">{mark(tr("Страница *не найдена*", "Page *not found*"))}</h1>
       <p className="mx-auto mt-4 max-w-2xl text-pretty text-slate-600">{tr("Возможно, объект уже продан или ссылка устарела. Найдите похожее в каталоге или по номеру объекта.", "The property may have been sold or the link is out of date. Find something similar in the listings or by property ID.")}</p>
 
       <form action={R.catalog} method="get" role="search" data-nf="search" className="mx-auto mt-6 flex max-w-md gap-2 rounded-full bg-white p-1.5 shadow-[0_10px_30px_-18px_rgb(22_52_87/0.5)] ring-1 ring-brand-500/10">

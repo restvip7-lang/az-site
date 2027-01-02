@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import LeadForm from "@/components/LeadForm";
-import { Arrow, SectionHead } from "@/components/ui";
+import { Arrow, SectionHead, mark } from "@/components/ui";
 import { listingPath } from "@/lib/catalog";
 import { alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
-import { isEn, setLang, tr } from "@/lib/lang";
+import { isEn, setLang, tr, dayLocale, curLang, locale } from "@/lib/lang";
 import { JsonLd } from "@/lib/site";
 import { SERVICE_BY_SLUG, serviceLd } from "@/lib/services";
 import { seoFor, withSeo } from "@/lib/admin/seo";
@@ -15,9 +15,11 @@ import { Art, type ArtName } from "@/components/art";
 import { CitizenPath, CostPicture, FamilyDeed, FitTiles, Folded, Papers, ProofSum, Route, WaitBars, type Tile } from "@/components/infographic";
 import { PageJumps } from "@/components/city-page";
 import { CITIZEN_TERM_EN, CITIZEN_TERM_RU, RULES_CHECKED, citizenshipSources } from "@/lib/legal";
+import { CITIZEN_TERM_FA } from "@/lib/fa/legal";
 import { CITIZENSHIP, EXAMPLE, citizenshipExample, usdRange } from "@/lib/citizenship";
 import { COSTS_CHECKED } from "@/lib/guide/costs";
 import { glue, glueAll, perEur } from "@/lib/guide";
+import { money } from "@/lib/format";
 
 // Photos and the first blocks come from the old azpo.ru citizenship page; the texts are in lib/citizenship.ts.
 // Links and texts depend on the language of the request, so they are built when the page renders.
@@ -68,7 +70,7 @@ const EXPERTS_EN: typeof EXPERTS_RU = [
   { n: "Natalya Yudakova", r: "Property expert", img: "/citizenship/natalya.webp", q: "My approach is built on honesty and personal attention. I am ready to support you at every stage so that your property investment is as profitable and long-term as possible" },
 ];
 
-const date = (iso: string) => new Date(iso).toLocaleDateString(isEn() ? "en-GB" : "ru-RU", { timeZone: "UTC" });
+const date = (iso: string) => new Date(iso).toLocaleDateString(dayLocale(), { timeZone: "UTC" });
 
 const faqLd = (faq: string[][]) => ({
   "@context": "https://schema.org",
@@ -79,11 +81,11 @@ const faqLd = (faq: string[][]) => ({
 export default async function Citizenship({ params }: Props) {
   setLang((await params).lang);
   const en = isEn();
-  const { EXPERT_POINTS, GIVES, WAYS, INVEST, FIT, STEPS, DOCS, COSTS, COST_GROUPS, FAQ } = glueAll(CITIZENSHIP[en ? "en" : "ru"]);
-  const EXPERTS = en ? EXPERTS_EN : EXPERTS_RU;
+  const { EXPERT_POINTS, GIVES, WAYS, INVEST, FIT, STEPS, DOCS, COSTS, COST_GROUPS, FAQ } = glueAll(CITIZENSHIP[curLang()]);
+  const EXPERTS = EXPERTS_RU.map((ru, i) => ({ ...ru, n: tr(ru.n, EXPERTS_EN[i].n), r: tr(ru.r, EXPERTS_EN[i].r), q: tr(ru.q, EXPERTS_EN[i].q) }));
   const { rates, live } = await perEur();
   const example = citizenshipExample(rates);
-  const usd = (r: { min: number; max: number }) => glue(`≈ ${usdRange(r.min, r.max, en)}`);
+  const usd = (r: { min: number; max: number }) => glue(`≈ ${usdRange(r.min, r.max, curLang())}`);
   const groups = COST_GROUPS.map(([h, keys]) => {
     const rows = example.rows.filter((r) => keys.includes(r.key));
     const [min, max] = [rows.reduce((n, r) => n + r.min, 0), rows.reduce((n, r) => n + r.max, 0)];
@@ -102,16 +104,16 @@ export default async function Citizenship({ params }: Props) {
       <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-10 pt-4 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:pt-8">
         <div className="order-2 lg:order-1">
           <h1 className="text-5xl font-bold leading-[0.95] tracking-[-0.045em] text-brand-500 sm:text-7xl lg:text-[5.6rem]">
-            <span className={en ? "slant" : "font-light"}>{tr("Гражданство", "Turkish")}</span>{" "}
+            <span className={en ? "slant" : "font-light"}>{tr("Гражданство", "Turkish", { fa: "شهروندی" })}</span>{" "}
             <br />
-            <span className={en ? "font-light" : "slant"}>{tr("Турции", "citizenship")}</span>{" "}
+            <span className={en ? "font-light" : "slant"}>{tr("Турции", "citizenship", { fa: "ترکیه" })}</span>{" "}
             <span className="mt-4 block text-2xl font-bold tracking-[-0.02em] sm:text-3xl">{tr("за инвестиции в недвижимость", "by investment in property")}</span>
           </h1>
           <p className="mt-8 max-w-xl text-xl font-bold leading-snug text-brand-500 sm:text-2xl">
             {tr("Обезопасьте свои инвестиции в недвижимость, получив гражданство Турции.", "Secure your property investment by getting Turkish citizenship.")}
           </p>
           <p className="mt-4 max-w-xl text-lg text-ink/75">
-            {tr(`Гражданство Турции дают за покупку недвижимости от $400 000 с запретом продажи на 3 года. На время оформления инвестор получает вид на жительство. ${CITIZEN_TERM_RU}`, `Turkey grants citizenship for buying property worth $400,000 or more with a 3-year ban on selling it. The investor gets a residence permit while the application is processed. ${CITIZEN_TERM_EN}`)}
+            {tr(`Гражданство Турции дают за покупку недвижимости от $400 000 с запретом продажи на 3 года. На время оформления инвестор получает вид на жительство. ${CITIZEN_TERM_RU}`, `Turkey grants citizenship for buying property worth $400,000 or more with a 3-year ban on selling it. The investor gets a residence permit while the application is processed. ${CITIZEN_TERM_EN}`, { fa: `با خرید ملک به ارزش حداقل 400,000 دلار و تعهد به نفروختن آن تا سه سال، می‌توان شهروندی ترکیه را دریافت کرد. سرمایه‌گذار در مدت بررسی پرونده اقامت می‌گیرد. ${CITIZEN_TERM_FA}` })}
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link href={FOR_CITIZENSHIP} className="btn btn-primary">{tr("Объекты недвижимости", "Properties")} <Arrow /></Link>
@@ -162,16 +164,16 @@ export default async function Citizenship({ params }: Props) {
       <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 pt-20 sm:px-6 lg:grid-cols-2 lg:pt-28" aria-labelledby="expert-selection">
         <div>
           <h2 id="expert-selection" className="text-[2rem] font-bold leading-[1.02] tracking-[-0.03em] text-brand-500 sm:text-5xl">
-            {en ? <>Expert selection of <span className="slant">property</span></> : <>Экспертный подбор <span className="slant">недвижимости</span></>}
+            {mark(tr("Экспертный подбор *недвижимости*", "Expert selection of *property*"))}
           </h2>
           <p className="mt-6 text-lg leading-relaxed text-ink/80">
             {tr("Для гражданства подходит не любая квартира за $400 000. Мало цены: важно, кто сейчас собственник, участвовал ли объект в программе раньше и что покажет оценка. Мы проверяем это до задатка и показываем только то, что пройдёт проверку кадастра и что потом можно продать.", "Not every $400,000 apartment works for citizenship. The price is not enough: it matters who owns the property now, whether it has been used in the programme before and what the valuation shows. We check this before the deposit and show only properties that will pass the land registry's check and can be resold later.")}
           </p>
           <hr className="my-8 border-brand-500/60" />
-          <ul className="relative space-y-4 pl-12">
-            <li aria-hidden className="absolute bottom-0 left-0 top-0 flex w-8 flex-col items-center gap-2">
+          <ul className="relative space-y-4 ps-12">
+            <li aria-hidden className="absolute bottom-0 start-0 top-0 flex w-8 flex-col items-center gap-2">
               <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-slate-400"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5" /></svg>
-              <span className="w-0 flex-1 border-l-2 border-dashed border-brand-500" />
+              <span className="w-0 flex-1 border-s-2 border-dashed border-brand-500" />
             </li>
             {EXPERT_POINTS.map((p) => (
               <li key={p} className="reveal text-lg font-bold text-brand-500 sm:text-xl">{p}</li>
@@ -186,8 +188,8 @@ export default async function Citizenship({ params }: Props) {
 
       {/* ───────────── What citizenship gives ───────────── */}
       <section className="mx-auto max-w-7xl px-4 pt-24 sm:px-6 lg:pt-32">
-        <h2 className="text-center text-[2rem] font-bold leading-[1.05] tracking-[-0.03em] text-brand-500 sm:text-5xl lg:text-right">
-          {en ? <>What Turkish <span className="slant">citizenship</span> gives you</> : <>Что даёт турецкое <span className="slant">гражданство</span></>}
+        <h2 className="text-center text-[2rem] font-bold leading-[1.05] tracking-[-0.03em] text-brand-500 sm:text-5xl lg:text-end">
+          {mark(tr("Что даёт турецкое *гражданство*", "What Turkish *citizenship* gives you"))}
         </h2>
         <div className="mt-12 grid items-center gap-4 lg:grid-cols-[1fr_1.15fr_1fr] lg:gap-6">
           <div className="order-2 grid gap-4 lg:order-1">
@@ -245,7 +247,7 @@ export default async function Citizenship({ params }: Props) {
 
       {/* ───────────── Steps and papers ───────────── */}
       <section id="steps" className="mx-auto max-w-7xl scroll-mt-28 px-4 pt-24 sm:px-6 lg:pt-32">
-        <SectionHead title={tr("Как получить гражданство Турции за недвижимость", "How to get Turkish citizenship by buying property")} sub={tr(CITIZEN_TERM_RU, CITIZEN_TERM_EN)} />
+        <SectionHead title={tr("Как получить гражданство Турции за недвижимость", "How to get Turkish citizenship by buying property")} sub={tr(CITIZEN_TERM_RU, CITIZEN_TERM_EN, { fa: CITIZEN_TERM_FA })} />
         <Route four steps={STEPS} art={STEPS_ART} finish={{ art: "passport", t: tr("Паспорт Турции", "Turkish passport"), d: tr("вам, супругу и детям до 18 лет", "for you, your spouse and children under 18") }} />
         <div id="documents" className="scroll-mt-28 pt-16 sm:pt-20">
           <SectionHead title={tr("Документы для гражданства", "Documents for citizenship")} />
@@ -256,12 +258,12 @@ export default async function Citizenship({ params }: Props) {
       {/* ───────────── Example of the costs ───────────── */}
       <section id="cost" className="mx-auto max-w-4xl scroll-mt-28 px-4 pt-24 sm:px-6 lg:pt-32">
         <SectionHead title={glue(tr("Сколько стоит гражданство Турции: пример на $400 000", "How much Turkish citizenship costs: an example for $400,000"))} />
-        <CostPicture price={EXAMPLE.price} priceText={`$${EXAMPLE.price.toLocaleString(en ? "en-US" : "ru-RU")}`} extra={example.max} extraText={usd(example)} rows={groups} />
+        <CostPicture price={EXAMPLE.price} priceText={(curLang() === "fa" ? money(EXAMPLE.price, "USD") : `$${EXAMPLE.price.toLocaleString(locale())}`)} extra={example.max} extraText={usd(example)} rows={groups} />
         <Folded open={tr("Все расходы таблицей", "All the costs in a table")}>
           <InfoTable
             sums
             rows={[
-              [<Cost key="p" t={tr("Квартира, цена в ТАПУ", "Apartment, the deed price")} d={tr("остаётся вашей собственностью", "it stays your property")} />, `$${EXAMPLE.price.toLocaleString(en ? "en-US" : "ru-RU")}`],
+              [<Cost key="p" t={tr("Квартира, цена в ТАПУ", "Apartment, the deed price")} d={tr("остаётся вашей собственностью", "it stays your property")} />, (curLang() === "fa" ? money(EXAMPLE.price, "USD") : `$${EXAMPLE.price.toLocaleString(locale())}`)],
               ...example.rows.map((r) => [<Cost key={r.key} t={COSTS[r.key][0]} d={COSTS[r.key][1]} />, usd(r)]),
             ]}
             total={[tr("Итого сверх цены", "Total on top of the price"), usd(example)]}
@@ -270,7 +272,7 @@ export default async function Citizenship({ params }: Props) {
         <p className="mt-4 text-pretty text-sm leading-relaxed text-slate-600">
           {tr(
             `Пример для готовой квартиры 100 м² и семьи из трёх человек. Тарифы 2026 года, лиры пересчитаны в доллары по курсу ${live ? "на сегодня" : `на ${date(COSTS_CHECKED)}`}. Сюда не входят пошлина за ВНЖ (она зависит от гражданства), перевод семейных документов и услуги агентства и юриста: эти суммы назовём до задатка. `,
-            `An example for a finished 100 m² apartment and a family of three. Tariffs of 2026, lira converted to dollars at ${live ? "today's rate" : `the rate of ${date(COSTS_CHECKED)}`}. It does not include the residence permit fee (it depends on your citizenship), translations of family documents and the services of the agency and a lawyer: we name these amounts before the deposit. `,
+            `An example for a finished 100 m² apartment and a family of three. Tariffs of 2026, lira converted to dollars at ${live ? "today's rate" : `the rate of ${date(COSTS_CHECKED)}`}. It does not include the residence permit fee (it depends on your citizenship), translations of family documents and the services of the agency and a lawyer: we name these amounts before the deposit. `, { fa: `نمونه برای آپارتمان آمادهٔ 100 متری و خانوادهٔ سه‌نفره. تعرفه‌های سال 2026؛ مبالغ لیری با ${live ? "نرخ امروز" : `نرخ ${date(COSTS_CHECKED)}`} به دلار تبدیل شده است. عوارض اقامت (به تابعیت شما بستگی دارد)، ترجمهٔ مدارک خانوادگی و دستمزد آژانس و وکیل در این محاسبه نیست: این مبالغ را پیش از پرداخت بیعانه اعلام می‌کنیم. ` },
           )}
           <Link href={R.guidePage("costs")} className="font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500">{tr("Посчитать расходы для своей цены", "Work out the costs for your price")}</Link>
         </p>
@@ -287,14 +289,14 @@ export default async function Citizenship({ params }: Props) {
                   <Image src={e.img} alt={e.n} fill sizes="240px" className="object-cover object-top" />
                 </div>
               </div>
-              <div className={`-mt-6 flex w-full flex-col gap-4 bg-gradient-to-r from-brand-200 to-sand p-6 sm:flex-row sm:items-center lg:mt-0 lg:py-8 ${i % 2 ? "rounded-[36px] lg:-mr-10 lg:rounded-r-none lg:bg-gradient-to-l lg:pl-10 lg:pr-16" : "rounded-[36px] lg:-ml-10 lg:rounded-l-none lg:pl-16"}`}>
+              <div className={`-mt-6 flex w-full flex-col gap-4 bg-gradient-to-r rtl:bg-gradient-to-l from-brand-200 to-sand p-6 sm:flex-row sm:items-center lg:mt-0 lg:py-8 ${i % 2 ? "rounded-[36px] lg:-me-10 lg:rounded-e-none lg:bg-gradient-to-l lg:rtl:bg-gradient-to-r lg:ps-10 lg:pe-16" : "rounded-[36px] lg:-ms-10 lg:rounded-s-none lg:ps-16"}`}>
                 <figcaption className="shrink-0 text-brand-500 sm:w-56">
                   <b className="block text-xl font-bold">{e.n}</b>
                   <span className="text-sm font-bold">{e.r}</span>
                 </figcaption>
                 <span aria-hidden className="hidden h-16 w-0.5 shrink-0 bg-brand-500 sm:block" />
                 <blockquote className="text-brand-500/90 sm:text-lg">
-                  <span aria-hidden className="mr-1 text-3xl font-bold leading-none text-brand-500">“</span>
+                  <span aria-hidden className="me-1 text-3xl font-bold leading-none text-brand-500">“</span>
                   {e.q}
                 </blockquote>
               </div>
@@ -332,8 +334,8 @@ export default async function Citizenship({ params }: Props) {
           </div>
           <div className="relative order-1 mx-auto aspect-square w-full max-w-[440px] lg:order-2">
             <Image src="/citizenship/form.webp" alt="" fill sizes="(max-width: 1024px) 90vw, 440px" className="object-contain" />
-            <p className="glass absolute left-0 top-6 rounded-full bg-white/75 px-4 py-2.5 text-sm font-bold text-ink ring-1 ring-white sm:text-base">{tr("Не нашли ответ на ваш вопрос?", "Didn't find an answer to your question?")}</p>
-            <p className="glass absolute right-0 top-1/2 max-w-[15rem] -translate-y-1/2 rounded-[22px] bg-white/75 px-4 py-2.5 text-sm font-bold text-ink ring-1 ring-white sm:text-base">{tr("Наши специалисты ответят на все ваши вопросы", "Our specialists will answer all your questions")}</p>
+            <p className="glass absolute start-0 top-6 rounded-full bg-white/75 px-4 py-2.5 text-sm font-bold text-ink ring-1 ring-white sm:text-base">{tr("Не нашли ответ на ваш вопрос?", "Didn't find an answer to your question?")}</p>
+            <p className="glass absolute end-0 top-1/2 max-w-[15rem] -translate-y-1/2 rounded-[22px] bg-white/75 px-4 py-2.5 text-sm font-bold text-ink ring-1 ring-white sm:text-base">{tr("Наши специалисты ответят на все ваши вопросы", "Our specialists will answer all your questions")}</p>
             <a href="#form-consul" className="absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-brand-500 px-5 py-2.5 text-sm font-bold text-white sm:text-base">{tr("Оставить заявку на консультацию", "Request a consultation")}</a>
           </div>
         </div>

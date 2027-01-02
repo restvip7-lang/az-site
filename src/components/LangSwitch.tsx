@@ -1,18 +1,19 @@
 "use client";
 // Language switcher: plain links to the same page in the other language (spec 4.4: an <a href>, not a script
-// that swaps texts in place). Pages that have no English version (the blog, FAQ, new services) lead to the other language's home.
+// that swaps texts in place). Pages that have no English version (the blog, FAQ, new services) lead to the English home.
 // With two domains the other language's link goes to its own domain (azpo.ru ↔ azpo.com).
 // The reader stays at the same place of the page: the scroll position goes along in sessionStorage.
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { hrefFor } from "@/lib/domains";
 import { langHref } from "@/lib/i18n";
-import { LANGS, type Lang } from "@/lib/lang";
+import { LANGS, type Lang, trIn } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 
 const LABEL: Record<Lang, { short: string; name: string }> = {
   ru: { short: "RU", name: "Русский" },
   en: { short: "EN", name: "English" },
+  fa: { short: "FA", name: "فارسی" },
 };
 
 /**
@@ -48,7 +49,7 @@ export default function LangSwitch({ className = "", dark = false }: { className
   const path = usePathname() ?? "/";
   useEffect(() => restoreScroll(path), [path]);
   return (
-    <nav aria-label={lang === "en" ? "Language" : "Язык"} className={`flex items-center rounded-full p-0.5 text-xs font-bold ${dark ? "ring-1 ring-white/30" : "bg-white"} ${className}`}>
+    <nav aria-label={trIn(lang, "Язык", "Language")} className={`flex items-center rounded-full p-0.5 text-xs font-bold ${dark ? "ring-1 ring-white/30" : "bg-white"} ${className}`}>
       {LANGS.map((l) => (
         <a
           key={l}

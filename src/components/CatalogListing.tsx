@@ -5,13 +5,14 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { PropertyCard as Card } from "@/lib/api";
 import { objects } from "@/lib/format";
-import { trIn, type Lang } from "@/lib/lang";
+import { trIn, type Lang, type More } from "@/lib/lang";
 import { useTick } from "@/lib/use-tick";
 import { useLang } from "@/lib/use-lang";
-import { FILTER_KEYS, SORTS, SORTS_EN, pageList } from "@/lib/listing";
+import { FILTER_KEYS, SORTS, SORTS_EN, pageList, type Sort } from "@/lib/listing";
 import AlertButton from "./AlertButton";
 import PropertyCard from "./PropertyCard";
 import ComplexCard from "./ComplexCard";
+import { onlyDigits } from "@/lib/digits";
 
 /** Tiles or a list: the visitor's choice, remembered in this browser. */
 type View = "grid" | "list";
@@ -75,7 +76,7 @@ export default function CatalogListing({
 }: { initial: Card[]; total: number; page: number; pages: number; basePath: string; nav: Nav; complexes?: boolean; exclusives?: boolean }) {
   const router = useRouter();
   const lang = useLang();
-  const t = (ru: string, en: string) => trIn(lang, ru, en);
+  const t = (ru: string, en: string, more?: More) => trIn(lang, ru, en, more);
   const [items, setItems] = useState(initial);
   const [count, setCount] = useState(total);
   const tick = useTick(count);
@@ -165,8 +166,8 @@ export default function CatalogListing({
     track("catalog_filter", { filter: "page" });
     router.push(href);
   };
-  const ctl = "field !h-11 pr-9 text-base sm:!text-sm";
-  const label = "mb-1.5 block pl-3 text-[13px] font-bold text-ink";
+  const ctl = "field !h-11 pe-9 text-base sm:!text-sm";
+  const label = "mb-1.5 block ps-3 text-[13px] font-bold text-ink";
 
   const select = (name: string, opts: Option[], value: string | undefined, any: string, disabled = false) => (
     <label className="block min-w-0">
@@ -188,8 +189,8 @@ export default function CatalogListing({
   const exclusiveSwitch = exclusives && (
     <button type="button" role="switch" aria-checked={onlyExclusive}
       onClick={() => (isExclusive ? go(nav.reset) : setParam("tags", (onlyExclusive ? tags.filter((x) => x !== "exclusive") : [...tags, "exclusive"]).join(",")))}
-      className="group inline-flex min-h-11 items-center gap-3 rounded-full bg-sand py-1.5 pl-1.5 pr-4 text-sm font-bold text-ink transition-colors aria-checked:bg-brand-900 aria-checked:text-white">
-      <span aria-hidden className="relative h-7 w-12 shrink-0 rounded-full bg-brand-200 transition-colors duration-200 group-aria-checked:bg-sky"><span className="absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 group-aria-checked:translate-x-5" /></span>
+      className="group inline-flex min-h-11 items-center gap-3 rounded-full bg-sand py-1.5 ps-1.5 pe-4 text-sm font-bold text-ink transition-colors aria-checked:bg-brand-900 aria-checked:text-white">
+      <span aria-hidden className="relative h-7 w-12 shrink-0 rounded-full bg-brand-200 transition-colors duration-200 group-aria-checked:bg-sky"><span className="absolute start-1 top-1 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 group-aria-checked:translate-x-5 rtl:group-aria-checked:-translate-x-5" /></span>
       <span className="inline-flex items-center gap-1.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="#c9a227" aria-hidden><path d="m12 2 3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L2 9.4l7-.8Z" /></svg>{t("Только эксклюзив AZPO", "AZPO exclusives only")}</span>
     </button>
   );
@@ -197,18 +198,18 @@ export default function CatalogListing({
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {exclusiveSwitch && <div className="sm:col-span-2 lg:hidden">{exclusiveSwitch}</div>}
       {select(t("Город", "City"), nav.cities, nav.current.city, t("Вся Турция", "All of Turkey"))}
-      {select(t("Район", "Area"), nav.districts, nav.current.district, nav.current.city ? t("Все районы", "All areas") : t("Сначала город", "Choose a city first"), !nav.current.city)}
+      {select(t("Район", "Area", { fa: "محله" }), nav.districts, nav.current.district, nav.current.city ? t("Все районы", "All areas") : t("Сначала город", "Choose a city first"), !nav.current.city)}
       {select(t("Тип", "Type"), nav.types, nav.current.type, t("Любой тип", "Any type"))}
       {select(t("Особенность", "Feature"), nav.features, nav.current.feature, nav.features.length ? t("Любая", "Any") : t("Сначала тип", "Choose a type first"), !nav.features.length)}
       <label className="block">
         <span className={label}>{t("Цена от, €", "Price from, €")}</span>
-        <input inputMode="numeric" className={`${ctl} !pr-4`} placeholder="0" defaultValue={params.price_from}
-          onBlur={(e) => e.target.value !== (params.price_from ?? "") && setParam("price_from", e.target.value.replace(/\D/g, ""))} />
+        <input inputMode="numeric" className={`${ctl} !pe-4`} placeholder="0" defaultValue={params.price_from}
+          onBlur={(e) => e.target.value !== (params.price_from ?? "") && setParam("price_from", onlyDigits(e.target.value))} />
       </label>
       <label className="block">
         <span className={label}>{t("Цена до, €", "Price up to, €")}</span>
-        <input inputMode="numeric" className={`${ctl} !pr-4`} placeholder={t("Без ограничений", "No limit")} defaultValue={params.price_to}
-          onBlur={(e) => e.target.value !== (params.price_to ?? "") && setParam("price_to", e.target.value.replace(/\D/g, ""))} />
+        <input inputMode="numeric" className={`${ctl} !pe-4`} placeholder={t("Без ограничений", "No limit")} defaultValue={params.price_to}
+          onBlur={(e) => e.target.value !== (params.price_to ?? "") && setParam("price_to", onlyDigits(e.target.value))} />
       </label>
       <label className="block">
         <span className={label}>{t("Спальни", "Bedrooms")}</span>
@@ -220,7 +221,7 @@ export default function CatalogListing({
       </label>
       <label className="block">
         <span className={label}>{t("Поиск", "Search")}</span>
-        <input type="search" className={`${ctl} !pr-4`} placeholder={t("ID или название", "ID or name")} defaultValue={params.q}
+        <input type="search" className={`${ctl} !pe-4`} placeholder={t("ID или название", "ID or name")} defaultValue={params.q}
           onKeyDown={(e) => e.key === "Enter" && setParam("q", (e.target as HTMLInputElement).value)}
           onBlur={(e) => e.target.value !== (params.q ?? "") && setParam("q", e.target.value)} />
       </label>
@@ -240,7 +241,7 @@ export default function CatalogListing({
         <div className="mt-3 flex items-center justify-between gap-3 lg:hidden">
           <p className="text-sm font-bold tabular-nums text-slate-600" aria-live="polite">
             {loading ? t("Загружаем…", "Loading…") : <span key={count} className={`${tick} inline-block`}>{objects(count, lang)}</span>}
-            {filtered && !loading && <button type="button" className="ml-3 text-brand-500 underline-offset-4 hover:underline" onClick={reset}>{t("Сбросить", "Reset")}</button>}
+            {filtered && !loading && <button type="button" className="ms-3 text-brand-500 underline-offset-4 hover:underline" onClick={reset}>{t("Сбросить", "Reset")}</button>}
           </p>
           <SortSelect lang={lang} value={params.sort} onChange={(v) => setParam("sort", v)} />
         </div>
@@ -248,7 +249,7 @@ export default function CatalogListing({
           <ul className="mt-3 flex flex-wrap gap-2 lg:order-last" aria-label={t("Дополнительные условия", "Extra conditions")}>
             {tags.filter((x) => x !== "exclusive").map((tag) => (
               <li key={tag}>
-                <button type="button" onClick={() => setParam("tags", tags.filter((x) => x !== tag).join(","))} aria-label={t(`Убрать: ${tagLabel(tag)}`, `Remove: ${tagLabel(tag)}`)} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand-50 px-3 text-[13px] font-bold text-brand-500 ring-1 ring-brand-500/20 hover:ring-brand-500">
+                <button type="button" onClick={() => setParam("tags", tags.filter((x) => x !== tag).join(","))} aria-label={t(`Убрать: ${tagLabel(tag)}`, `Remove: ${tagLabel(tag)}`, { fa: `حذف: ${tagLabel(tag)}` })} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand-50 px-3 text-[13px] font-bold text-brand-500 ring-1 ring-brand-500/20 hover:ring-brand-500">
                   {tagLabel(tag)}<span aria-hidden className="text-muted-ink">×</span>
                 </button>
               </li>
@@ -268,7 +269,7 @@ export default function CatalogListing({
               </div>
               {panel}
               <button type="button" onClick={() => setOpen(false)} className="btn btn-primary mt-5 w-full">
-                {loading ? t("Загружаем…", "Loading…") : <span key={count} className={tick}>{t(`Показать ${objects(count, "ru")}`, `Show ${objects(count, "en")}`)}</span>}
+                {loading ? t("Загружаем…", "Loading…") : <span key={count} className={tick}>{t(`Показать ${objects(count, "ru")}`, `Show ${objects(count, "en")}`, { fa: `نمایش ${objects(count, "fa")}` })}</span>}
               </button>
             </div>
           </>,
@@ -305,7 +306,7 @@ export default function CatalogListing({
         </ul>
       ) : (
         <div className="rounded-[20px] bg-white p-8 text-center text-slate-600">
-          <p className="text-pretty">{loading ? t("Загружаем…", "Loading…") : t(`По этим условиям объектов нет${total ? `, а без фильтров здесь ${objects(total, "ru")}` : ""}. Измените фильтры или оставьте заявку ниже, и мы подберём варианты.`, `No properties match these filters${total ? `; without them there are ${objects(total, "en")} here` : ""}. Change the filters or leave a request below and we will find options for you.`)}</p>
+          <p className="text-pretty">{loading ? t("Загружаем…", "Loading…") : t(`По этим условиям объектов нет${total ? `, а без фильтров здесь ${objects(total, "ru")}` : ""}. Измените фильтры или оставьте заявку ниже, и мы подберём варианты.`, `No properties match these filters${total ? `; without them there are ${objects(total, "en")} here` : ""}. Change the filters or leave a request below and we will find options for you.`, { fa: `با این فیلترها ملکی پیدا نشد${total ? `؛ بدون فیلتر اینجا ${objects(total, "fa")} موجود است` : ""}. فیلترها را تغییر دهید یا درخواست خود را در فرم پایین ثبت کنید تا گزینه‌های مناسب را پیدا کنیم.` })}</p>
           {!loading && (
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               <AlertButton path={basePath} filters={search} place="empty" className="btn btn-primary !py-2.5 text-sm">{t("Сообщить, когда появятся", "Tell me when they appear")}</AlertButton>
@@ -351,13 +352,12 @@ export default function CatalogListing({
 }
 
 function SortSelect({ value, onChange, lang }: { value?: string; onChange: (v: string) => void; lang: Lang }) {
-  const sorts = lang === "en" ? SORTS_EN : SORTS;
   return (
     <label className="flex items-center gap-2 text-sm">
       <span className="sr-only">{trIn(lang, "Сортировка", "Sort")}</span>
-      <select value={value ?? ""} onChange={(e) => onChange(e.target.value)} className="select-chevron h-11 rounded-full border-2 border-brand-500 bg-transparent pl-5 pr-10 text-sm text-brand-500 outline-none focus-visible:ring-2 focus-visible:ring-sky">
-        <option value="">{sorts.new}</option>
-        {Object.entries(sorts).filter(([k]) => k !== "new").map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+      <select value={value ?? ""} onChange={(e) => onChange(e.target.value)} className="select-chevron h-11 rounded-full border-2 border-brand-500 bg-transparent ps-5 pe-10 text-sm text-brand-500 outline-none focus-visible:ring-2 focus-visible:ring-sky">
+        <option value="">{trIn(lang, SORTS.new, SORTS_EN.new)}</option>
+        {(Object.keys(SORTS) as Sort[]).filter((k) => k !== "new").map((k) => <option key={k} value={k}>{trIn(lang, SORTS[k], SORTS_EN[k])}</option>)}
       </select>
     </label>
   );

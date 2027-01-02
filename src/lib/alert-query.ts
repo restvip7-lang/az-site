@@ -2,7 +2,7 @@
 import type { Property } from "./api";
 import { FEATURE_BY_SLUG, listingPath, parseSegments, phrase, select, type GeoIndex, type Query } from "./catalog";
 import { formatPrice } from "./format";
-import { isEn, tr, type Lang } from "./lang";
+import { tr, type Lang, curLang } from "./lang";
 import { applyFilters, parseFilters, type Filters } from "./listing";
 
 export interface AlertWhat {
@@ -12,7 +12,7 @@ export interface AlertWhat {
 
 /** Reads a catalogue address (/ru/turkey/alanya/sale/apartments/) and its filters. The keys always go in the same order. */
 export function readWhat(path: string, params: URLSearchParams, geo: GeoIndex): AlertWhat | null {
-  const m = path.match(/^\/(?:ru|en)\/turkey\/([\w/-]*)$/);
+  const m = path.match(/^\/(?:ru|en|fa)\/turkey\/([\w/-]*)$/);
   const parsed = m && parseSegments(m[1].split("/").filter(Boolean), geo);
   if (!parsed || parsed.kind !== "listing") return null;
   const { city, district, type, complexes, feature } = parsed.q;
@@ -45,9 +45,9 @@ export function sayWhat({ q, f }: AlertWhat, geo?: GeoIndex): string {
     : f.rooms === 0 ? tr("студии", "studios")
       : `${f.rooms}+1${f.rooms >= 5 ? tr(" и больше", " or more") : ""}`;
   const price = f.price_from && f.price_to
-    ? isEn() ? `${eur(f.price_from)} to ${eur(f.price_to)}` : `от ${eur(f.price_from).replace(/\s?€/, "")} до ${eur(f.price_to)}`
+    ? tr(`от ${eur(f.price_from).replace(/\s?€/, "")} до ${eur(f.price_to)}`, `${eur(f.price_from)} to ${eur(f.price_to)}`, { fa: `از ${eur(f.price_from)} تا ${eur(f.price_to)}` })
     : f.price_to ? `${tr("до", "up to")} ${eur(f.price_to)}`
       : f.price_from ? `${tr("от", "from")} ${eur(f.price_from)}` : null;
   const tags = (f.tags ?? []).map((t) => FEATURE_BY_SLUG[t]?.label).filter(Boolean).map((l) => l!.charAt(0).toLowerCase() + l!.slice(1));
-  return [phrase({ ...q, page: 1 }, geo), rooms, price, ...tags].filter(Boolean).join(", ");
+  return [phrase({ ...q, page: 1 }, geo), rooms, price, ...tags].filter(Boolean).join(curLang() === "fa" ? "، " : ", ");
 }
