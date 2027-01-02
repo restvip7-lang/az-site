@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BLOG_CATEGORIES, CATEGORY_BY_SLUG, blogPath, readingMinutes } from "@/lib/blog";
 import type { ArticleRow } from "@/lib/admin/articles";
-import { dayLocale, tr } from "@/lib/lang";
+import { curLang, dayLocale, dot, tr } from "@/lib/lang";
 import { MarkShapes } from "./ui";
 
 /** Photos in our storage go through the image optimiser; anything else is shown as is. */
@@ -61,7 +61,7 @@ export function ArticleCard({ a, big = false }: { a: ArticleRow; big?: boolean }
           <Link href={href} className="after:absolute after:inset-0 group-hover:text-brand-500">{a.title}</Link>
         </h2>
         {a.excerpt && <p className={`mt-3 text-pretty text-sm leading-relaxed text-slate-600 ${big ? "sm:text-base" : "line-clamp-3"}`}>{a.excerpt}</p>}
-        <p className="mt-auto pt-5 text-xs font-bold text-slate-500">{articleDate(a.published_at)} · {readingTime(a.body)}</p>
+        <p className="mt-auto pt-5 text-xs font-bold text-slate-500">{articleDate(a.published_at)} {dot(curLang())} {readingTime(a.body)}</p>
       </div>
     </article>
   );
@@ -84,7 +84,7 @@ export function GuideTeaser({ a }: { a: ArticleRow }) {
           <Link href={blogPath(a.category, a.slug)} className="after:absolute after:inset-0 group-hover:text-brand-500">{a.title}</Link>
         </h2>
         {a.excerpt && <p className="mt-3 max-w-xl text-pretty leading-relaxed text-slate-600">{a.excerpt}</p>}
-        <p className="mt-5 text-sm font-bold text-brand-500">{tr("Плюсы, минусы, пляжи, транспорт", "Pros, cons, beaches, transport")} · {readingTime(a.body)} {tr("→", "→")}</p>
+        <p className="mt-5 text-sm font-bold text-brand-500">{tr("Плюсы, минусы, пляжи, транспорт", "Pros, cons, beaches, transport")} {dot(curLang())} {readingTime(a.body)} {tr("→", "→")}</p>
       </div>
     </section>
   );

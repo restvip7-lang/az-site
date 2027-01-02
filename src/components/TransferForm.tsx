@@ -88,7 +88,7 @@ export default function TransferForm() {
   const landing = PLACES[from].airport;
   const same = from === to;
   const soon = Boolean(f.date) && until(f.date, f.time) < DAY;
-  const viaName = (v: Via) => (v === "Звонок" ? t("Звонок", "Phone call") : v);
+  const viaName = (v: Via) => (v === "Звонок" ? t("Звонок", "Phone call") : t(v, v));
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -113,7 +113,7 @@ export default function TransferForm() {
     const [route, ...rest] = tripLines(b, lang);
     const steps: [string, "done" | "now" | "next"][] = [
       [t("Бронь у менеджера", "The manager has your booking"), "done"],
-      [b.via === "Звонок" ? t("Менеджер звонит и подтверждает", "The manager calls to confirm") : t(`Менеджер подтверждает в ${b.via}`, `The manager confirms on ${b.via}`, { fa: `کارشناس رزرو را در ${b.via} تأیید می‌کند` }), "now"],
+      [b.via === "Звонок" ? t("Менеджер звонит и подтверждает", "The manager calls to confirm") : t(`Менеджер подтверждает в ${b.via}`, `The manager confirms on ${b.via}`, { fa: `کارشناس رزرو را در ${viaName(b.via ?? "WhatsApp")} تأیید می‌کند` }), "now"],
       [t("Водитель встречает вас", "The driver meets you"), "next"],
     ];
     return (

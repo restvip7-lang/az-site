@@ -78,6 +78,8 @@ body {
  * Persian: its letters are joined, so nothing may space them out, and their tails need taller lines than Lato's.
  * Latin words inside keep Lato.
  */
+/* Browsers centre a header cell whose table says "start", though not one whose table says "left". */
+@layer base { table.text-start th { text-align: inherit; } }
 html:lang(fa) body { font-family: var(--font-vazir), var(--font-lato), Tahoma, system-ui, "Segoe UI", Arial, sans-serif; }
 html:lang(fa) :is(*, ::before, ::after) { letter-spacing: 0 !important; }
 html:lang(fa) :is(h1, h2, h3, .leading-none, .leading-tight, .leading-snug) { line-height: 1.45; }

@@ -7,7 +7,7 @@ import { cityName, districtName } from "@/lib/geo";
 import { faFeatured } from "@/lib/fa/guide-menu";
 import { guideMenu } from "@/lib/guide/menu";
 import { R } from "@/lib/routes";
-import { comma, isEn, tr, curLang } from "@/lib/lang";
+import { comma, curLang, dot, isEn, tr } from "@/lib/lang";
 import FooterBandText from "./FooterBandText";
 import Logo from "./Logo";
 import { FactIcon, MessengerIcon } from "./icons";
@@ -73,8 +73,8 @@ export default async function Footer() {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center">
           <FooterBandText />
           <div className="grid grid-cols-1 gap-2 font-bold sm:grid-cols-3 lg:w-[540px]">
-            <a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#25d366] transition-[filter] hover:brightness-95"><MessengerIcon name="whatsapp" />WhatsApp</a>
-            <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#2aabee] transition-[filter] hover:brightness-95"><MessengerIcon name="telegram" />Telegram</a>
+            <a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#25d366] transition-[filter] hover:brightness-95"><MessengerIcon name="whatsapp" />{tr("WhatsApp", "WhatsApp")}</a>
+            <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#2aabee] transition-[filter] hover:brightness-95"><MessengerIcon name="telegram" />{tr("Telegram", "Telegram")}</a>
             <a href={lineOf(curLang()).phoneHref} className="flex h-12 items-center justify-center gap-2 rounded-full bg-white text-brand-500 transition-colors hover:bg-sand"><MessengerIcon name="phone" />{tr("Позвонить", "Call")}</a>
           </div>
         </div>
@@ -98,8 +98,8 @@ export default async function Footer() {
               <a href={`mailto:${CONTACTS.email}`} className="text-[15px] text-white/75 hover:text-white">{CONTACTS.email}</a>
             </p>
             <ul className="flex flex-wrap gap-2">
-              <li><a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp" className={`${round} hover:bg-[#25d366] hover:ring-[#25d366]`}><MessengerIcon name="whatsapp" size={18} /></a></li>
-              <li><a href={CONTACTS.telegram} target="_blank" rel="noopener" aria-label="Telegram" className={`${round} hover:bg-[#229ed9] hover:ring-[#229ed9]`}><MessengerIcon name="telegram" size={18} /></a></li>
+              <li><a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" aria-label={tr("WhatsApp", "WhatsApp")} className={`${round} hover:bg-[#25d366] hover:ring-[#25d366]`}><MessengerIcon name="whatsapp" size={18} /></a></li>
+              <li><a href={CONTACTS.telegram} target="_blank" rel="noopener" aria-label={tr("Telegram", "Telegram")} className={`${round} hover:bg-[#229ed9] hover:ring-[#229ed9]`}><MessengerIcon name="telegram" size={18} /></a></li>
               <li><a href={CONTACTS.instagram} target="_blank" rel="noopener" aria-label="Instagram" className={`${round} hover:bg-[#e1306c] hover:ring-[#e1306c]`}><MessengerIcon name="instagram" size={18} /></a></li>
               <li><a href={CONTACTS.youtube} target="_blank" rel="noopener" aria-label="YouTube" className={`${round} hover:bg-[#ff0000] hover:ring-[#ff0000]`}><MessengerIcon name="youtube" size={20} /></a></li>
             </ul>
@@ -114,7 +114,7 @@ export default async function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col gap-3 border-t border-white/15 pt-5 text-[13px] text-white/70 sm:flex-row sm:items-center">
-          <span>© AZPO Estate, {tr("с 2003 года", "since 2003")} · {tr("ИНН", "Tax no.")} 1270957690 · {tr("Лицензия", "Licence")} 0703734</span>
+          <span>© AZPO Estate, {tr("с 2003 года", "since 2003")} {dot(curLang())} {tr("ИНН", "Tax no.")} 1270957690 {dot(curLang())} {tr("Лицензия", "Licence")} 0703734</span>
           <Link href={R.privacy} className="underline-offset-2 hover:text-white hover:underline sm:ms-auto">{tr("Политика конфиденциальности", "Privacy policy")}</Link>
           <a href="https://azpohealth.com" target="_blank" rel="noopener" className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 transition-colors hover:bg-white/20">
             <Image src="/brand/azpo-health.webp" alt="" width={18} height={18} />AZPO Health · {tr("медицина в Турции", "medical care in Turkey")}

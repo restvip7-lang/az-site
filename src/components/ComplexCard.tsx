@@ -4,7 +4,7 @@ import type { PropertyCard as Card } from "@/lib/api";
 import { CONTACTS, lineOf } from "@/lib/contacts";
 import Price from "./Price";
 import { cityName, districtName } from "@/lib/geo";
-import { comma, trIn, type More } from "@/lib/lang";
+import { comma, dot, trIn, type More } from "@/lib/lang";
 import FavButton from "./FavButton";
 import { FactIcon, MessengerIcon } from "./icons";
 import { badgesOf } from "@/lib/badges";
@@ -42,7 +42,7 @@ export default function ComplexCard({ p, priority = false }: { p: Card; priority
           <span className="absolute bottom-3 end-3 rounded-full bg-black/45 px-2.5 py-0.5 text-[12px] font-bold tabular-nums text-white backdrop-blur-sm">{p.photoCount} {t("фото", p.photoCount === 1 ? "photo" : "photos")}</span>
         </Link>
         <div className="flex flex-col p-5 sm:p-7">
-          <p className="flex items-center gap-1.5 text-[13px] text-slate-600"><FactIcon name="pin" size={14} className="shrink-0 text-brand-500" />{place}<span className="tabular-nums">· ID {p.id}</span></p>
+          <p className="flex items-center gap-1.5 text-[13px] text-slate-600"><FactIcon name="pin" size={14} className="shrink-0 text-brand-500" />{place}<span className="tabular-nums">{dot(lang)} ID {p.id}</span></p>
           <h3 className="mt-1 text-[20px] font-bold leading-snug text-ink">
             <Link href={p.href} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{p.title}</Link>
           </h3>
@@ -62,8 +62,8 @@ export default function ComplexCard({ p, priority = false }: { p: Card; priority
           </ul>
           <div className="relative z-10 mt-auto flex gap-2 pt-5">
             <Link href={`${p.href}#layouts`} className="btn btn-primary !py-2.5 text-sm max-sm:flex-1">{t("Планировки и цены", "Layouts and prices")}</Link>
-            <a href={wa} target="_blank" rel="noopener" className="flex h-11 items-center justify-center gap-2 rounded-full bg-[#25d366] text-sm font-bold text-white transition-[filter] hover:brightness-95 max-sm:w-11 sm:px-4"><MessengerIcon name="whatsapp" /><span className="max-sm:sr-only">WhatsApp</span></a>
-            <a href={CONTACTS.telegram} target="_blank" rel="noopener" aria-label="Telegram" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#2aabee] text-white transition-[filter] hover:brightness-95"><MessengerIcon name="telegram" /></a>
+            <a href={wa} target="_blank" rel="noopener" className="flex h-11 items-center justify-center gap-2 rounded-full bg-[#25d366] text-sm font-bold text-white transition-[filter] hover:brightness-95 max-sm:w-11 sm:px-4"><MessengerIcon name="whatsapp" /><span className="max-sm:sr-only">{t("WhatsApp", "WhatsApp")}</span></a>
+            <a href={CONTACTS.telegram} target="_blank" rel="noopener" aria-label={t("Telegram", "Telegram")} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#2aabee] text-white transition-[filter] hover:brightness-95"><MessengerIcon name="telegram" /></a>
           </div>
         </div>
       </div>

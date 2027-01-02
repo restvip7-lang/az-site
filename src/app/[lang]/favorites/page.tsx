@@ -7,7 +7,7 @@ import { objects, money } from "@/lib/format";
 import { cityName, districtName } from "@/lib/geo";
 import { cardPath, objectName, roomsLabel } from "@/lib/paths";
 import { R } from "@/lib/routes";
-import { comma, setLang, tr, curLang, locale } from "@/lib/lang";
+import { comma, setLang, tr, curLang, locale, dot } from "@/lib/lang";
 import { TAG_EN } from "@/lib/vocab-en";
 import PropertyCard from "@/components/PropertyCard";
 import Price from "@/components/Price";
@@ -72,7 +72,7 @@ export default async function Favorites({ params, searchParams }: Props) {
   const gone = ids.length - list.length;
 
   const sel = tr("Подборка", "Selection"), favs = tr("Избранное", "Favourites");
-  const h1 = shared ? (list.length ? `${sel}: ${objects(list.length)}` : sel) : list.length ? `${favs} · ${list.length}` : favs;
+  const h1 = shared ? (list.length ? `${sel}: ${objects(list.length)}` : sel) : list.length ? `${favs} ${dot(curLang())} ${list.length}` : favs;
   const crumbs = [{ name: tr("Главная", "Home"), href: R.home }, { name: favs, href: R.favorites }];
 
   if (!list.length) {
@@ -113,7 +113,7 @@ export default async function Favorites({ params, searchParams }: Props) {
     const sea = fact(tr("До моря", "To the sea")), air = fact(tr("До аэропорта", "To the airport"));
     return {
       id: p.id,
-      chip: `ID ${p.id} · ${[roomsLabel(p), where].filter(Boolean).join(comma(curLang()))}`,
+      chip: `ID ${p.id} ${dot(curLang())} ${[roomsLabel(p), where].filter(Boolean).join(comma(curLang()))}`,
       head: (
         <>
           <Link href={cardPath(p)} className="group block">

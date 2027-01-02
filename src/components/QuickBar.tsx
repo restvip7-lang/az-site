@@ -62,7 +62,7 @@ export default function QuickBar() {
             <a href={lineOf(lang).phoneHref} className={side}><span className="text-brand-500"><MessengerIcon name="phone" size={21} /></span>{t("Звонок", "Call")}</a>
           </li>
           <li>
-            <a href={lineOf(lang).whatsapp} target="_blank" rel="noopener" className={side}><span className="text-[#128c4a]"><MessengerIcon name="whatsapp" size={22} /></span>WhatsApp</a>
+            <a href={lineOf(lang).whatsapp} target="_blank" rel="noopener" className={side}><span className="text-[#128c4a]"><MessengerIcon name="whatsapp" size={22} /></span>{t("WhatsApp", "WhatsApp")}</a>
           </li>
           <li className="relative">
             <button
@@ -85,7 +85,7 @@ export default function QuickBar() {
             </button>
           </li>
           <li>
-            <a href={CONTACTS.telegram} target="_blank" rel="noopener" className={side}><span className="text-[#229ed9]"><MessengerIcon name="telegram" size={21} /></span>Telegram</a>
+            <a href={CONTACTS.telegram} target="_blank" rel="noopener" className={side}><span className="text-[#229ed9]"><MessengerIcon name="telegram" size={21} /></span>{t("Telegram", "Telegram")}</a>
           </li>
           <li>
             <Link href={routes(lang).contacts} className={side}><span className="text-brand-500"><Line d={PIN} /></span>{t("Контакты", "Contacts")}</Link>

@@ -71,8 +71,8 @@ export default async function Transfer({ params }: Props) {
                 {tr("Встретим с табличкой и довезём до двери на минивэне Mercedes. Цена за всю машину, и она известна заранее.", "We meet you with a name sign and drive you to the door in a Mercedes minivan. One price for the whole car, known in advance.")}
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-2.5 max-lg:hidden">
-                <a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" className="btn text-white ring-1 ring-white/35 hover:bg-white/10"><MessengerIcon name="whatsapp" size={18} />WhatsApp</a>
-                <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="btn text-white ring-1 ring-white/35 hover:bg-white/10"><MessengerIcon name="telegram" size={18} />Telegram</a>
+                <a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" className="btn text-white ring-1 ring-white/35 hover:bg-white/10"><MessengerIcon name="whatsapp" size={18} />{tr("WhatsApp", "WhatsApp")}</a>
+                <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="btn text-white ring-1 ring-white/35 hover:bg-white/10"><MessengerIcon name="telegram" size={18} />{tr("Telegram", "Telegram")}</a>
                 <a href={lineOf(curLang()).phoneHref} className="btn tabular-nums text-white ring-1 ring-white/35 hover:bg-white/10"><MessengerIcon name="phone" size={18} /><span dir="ltr">{lineOf(curLang()).phone}</span></a>
               </div>
             </div>

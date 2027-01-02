@@ -2,7 +2,7 @@
 import { useId, useRef, useState } from "react";
 import { track } from "@/lib/track";
 import { formatPrice } from "@/lib/format";
-import { trIn, type More } from "@/lib/lang";
+import { topic, trIn, type More } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 import AskButton from "./AskButton";
 
@@ -54,7 +54,7 @@ export default function InstallmentCalc({ price, currency, id }: { price: number
         className="btn btn-primary mt-5 max-sm:w-full"
         title={t("Точный график рассрочки", "Exact instalment schedule")}
         text={t(`Оставьте телефон: эксперт узнает условия застройщика и пришлёт график. Ваш расчёт: первый взнос ${first}%, срок ${months} мес.`, `Leave your phone: the expert will ask the developer for the terms and send you the schedule. Your numbers: first payment ${first}%, ${months} months.`, { fa: `شمارهٔ تماس خود را وارد کنید: کارشناس شرایط را از سازنده می‌پرسد و جدول پرداخت را برایتان می‌فرستد. محاسبهٔ شما: پیش‌پرداخت ${first} درصد، مدت ${months} ماه.` })}
-        context={t(`точный график рассрочки, объект ID ${id}: первый взнос ${first}% (${money(down)}), срок ${months} мес`, `exact instalment schedule, property ID ${id}: first payment ${first}% (${money(down)}), ${months} months`, { fa: `جدول دقیق پرداخت، ملک ID ${id}: پیش‌پرداخت ${first}٪ (${money(down)})، ${months} ماه` })}
+        context={topic(lang, `точный график рассрочки, объект ID ${id}: первый взнос ${first}% (${money(down)}), срок ${months} мес`, t(`точный график рассрочки, объект ID ${id}: первый взнос ${first}% (${money(down)}), срок ${months} мес`, `exact instalment schedule, property ID ${id}: first payment ${first}% (${money(down)}), ${months} months`, { fa: `جدول دقیق پرداخت، ملک ID ${id}: پیش‌پرداخت ${first}٪ (${money(down)})، ${months} ماه` }))}
       >
         {t("Запросить точный график", "Ask for the exact schedule")}
       </AskButton>

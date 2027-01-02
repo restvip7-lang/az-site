@@ -8,7 +8,7 @@ import { CONTACTS, RATINGS, lineOf } from "@/lib/contacts";
 import { absUrl } from "@/lib/domains";
 import { plural } from "@/lib/format";
 import { alternates } from "@/lib/i18n";
-import { curLang, setLang, tr, notRu, locale } from "@/lib/lang";
+import { curLang, locale, notRu, setLang, topicHere, tr } from "@/lib/lang";
 import { LEADER_SLUG } from "@/lib/leader";
 import { googleRoute, hoursLine, officeFaq, officePage, type OfficePage } from "@/lib/office-pages";
 import { OFFICES, isOffice } from "@/lib/offices";
@@ -112,7 +112,7 @@ export default async function OfficeView({ params }: Props) {
           </dl>
           <div className="mt-8 flex flex-wrap gap-3 lg:mt-auto lg:pt-9">
             <a href="#visit" className="btn btn-primary">{tr("Записаться на встречу", "Book a meeting")}</a>
-            <a href={`${lineOf(curLang()).whatsapp}?text=${hello}`} target="_blank" rel="noopener" className="btn bg-[#25d366] text-white hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />WhatsApp</a>
+            <a href={`${lineOf(curLang()).whatsapp}?text=${hello}`} target="_blank" rel="noopener" className="btn bg-[#25d366] text-white hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />{tr("WhatsApp", "WhatsApp")}</a>
           </div>
         </div>
         <div className="relative order-first min-h-[250px] overflow-hidden rounded-[32px] bg-brand-900 sm:min-h-[400px] lg:order-none lg:min-h-[560px] lg:rounded-[40px]">
@@ -245,7 +245,7 @@ export default async function OfficeView({ params }: Props) {
           <div className="p-6 sm:p-10">
             <h2 id="visit-h" className="text-balance text-2xl font-bold tracking-tight sm:text-4xl">{tr(`Встреча в офисе ${p.where}`, `A meeting at the ${o.cityEn} office`, { fa: `قرار ملاقات در دفتر ${tr(o.city, o.cityEn)}` })}</h2>
             <p className="mb-6 mt-3 max-w-lg text-pretty text-white/85">{tr("Оставьте номер: эксперт свяжется с вами, спросит, что вы ищете, и подготовит варианты к встрече.", "Leave your number: an expert will contact you, ask what you are looking for and prepare options for the meeting.")}</p>
-            <LeadForm form="contacts" dark context={tr(`Встреча в офисе ${p.where}`, `A meeting at the ${o.cityEn} office`, { fa: `قرار ملاقات در دفتر ${tr(o.city, o.cityEn)}` })} />
+            <LeadForm form="contacts" dark context={topicHere(() => tr(`Встреча в офисе ${p.where}`, `A meeting at the ${o.cityEn} office`, { fa: `قرار ملاقات در دفتر ${tr(o.city, o.cityEn)}` }))} />
           </div>
           <Link href={R.office(other.id)} className="group relative order-last block min-h-[240px] bg-brand-900 lg:min-h-0">
             <Image src={other.photo} alt="" fill sizes="(max-width: 1024px) 100vw, 620px" className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />

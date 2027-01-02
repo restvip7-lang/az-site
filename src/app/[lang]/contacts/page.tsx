@@ -6,7 +6,7 @@ import { MessengerIcon } from "@/components/icons";
 import { CONTACTS, FA_LINE, lineOf } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
-import { curLang, setLang, tr } from "@/lib/lang";
+import { curLang, setLang, topicHere, tr } from "@/lib/lang";
 
 type Props = { params: Promise<{ lang: string }> };
 
@@ -23,8 +23,8 @@ export default async function Contacts({ params }: Props) {
   setLang((await params).lang);
   const ways: { href: string; label: string; value: string; icon: "phone" | "whatsapp" | "telegram" | "mail"; tone: string; external?: boolean }[] = [
     { href: lineOf(curLang()).phoneHref, label: tr("Позвонить", "Call"), value: lineOf(curLang()).phone, icon: "phone", tone: "bg-brand-500" },
-    { href: lineOf(curLang()).whatsapp, label: "WhatsApp", value: tr("Написать в чат", "Open the chat"), icon: "whatsapp", tone: "bg-[#25d366]", external: true },
-    { href: CONTACTS.telegram, label: "Telegram", value: "@AZPOproperties", icon: "telegram", tone: "bg-[#229ed9]", external: true },
+    { href: lineOf(curLang()).whatsapp, label: tr("WhatsApp", "WhatsApp"), value: tr("Написать в чат", "Open the chat"), icon: "whatsapp", tone: "bg-[#25d366]", external: true },
+    { href: CONTACTS.telegram, label: tr("Telegram", "Telegram"), value: "@AZPOproperties", icon: "telegram", tone: "bg-[#229ed9]", external: true },
     { href: `mailto:${CONTACTS.email}`, label: tr("Почта", "Email"), value: CONTACTS.email, icon: "mail", tone: "bg-sky" },
   ];
   return (
@@ -54,7 +54,7 @@ export default async function Contacts({ params }: Props) {
         <div className="rounded-[32px] bg-brand-500 p-6 text-white sm:p-10 lg:rounded-[40px]">
           <h2 className="text-balance text-2xl font-bold tracking-tight sm:text-3xl">{tr("Оставьте заявку", "Leave a request")}</h2>
           <p className="mt-3 text-pretty text-white/80">{tr("Эксперт AZPO свяжется с вами в WhatsApp, Telegram или по телефону, как вам удобнее.", "An AZPO expert will contact you by WhatsApp, Telegram or phone, whichever you prefer.")}</p>
-          <div className="mt-6"><LeadForm form="contacts" dark context={tr("Контакты", "Contacts")} /></div>
+          <div className="mt-6"><LeadForm form="contacts" dark context={topicHere(() => tr("Контакты", "Contacts"))} /></div>
         </div>
       </section>
 

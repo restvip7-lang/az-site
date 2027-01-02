@@ -13,7 +13,7 @@ import { cityIn, cityName, districtName } from "@/lib/geo";
 import { objectName, roomsLabel } from "@/lib/paths";
 import { R } from "@/lib/routes";
 import { JsonLd, SITE_URL, absUrl } from "@/lib/site";
-import { comma, curLang, tr, type Lang } from "@/lib/lang";
+import { bothTopics, comma, curLang, dot, tr, type Lang } from "@/lib/lang";
 import { sayWhat, whatPath, type AlertWhat } from "@/lib/alert-query";
 import AlertButton from "./AlertButton";
 import Gallery from "./Gallery";
@@ -196,7 +196,9 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
   const layouts = p.isProject ? (d.facts.find(([k]) => k === tr("Планировки", "Layouts"))?.[1]?.split(", ").filter(Boolean) ?? []) : [];
   const waText = tr(`Здравствуйте! Интересует объект ID ${p.id}`, `Hello! I am interested in property ID ${p.id}`, { fa: `سلام! دربارهٔ ملک ID ${p.id} اطلاعات بیشتری می‌خواهم` });
   /** What the manager sees in a request from this page. */
-  const askAbout = sold ? `похожий на проданный объект ID ${p.id} — ${p.title}` : `просмотр объекта ID ${p.id} — ${p.title}`;
+  const askAbout = bothTopics(...(sold
+    ? [`похожий на проданный объект ID ${p.id} — ${p.title}`, tr(`похожий на проданный объект ID ${p.id} — ${p.title}`, `a property like ID ${p.id}`, { fa: `ملکی مشابه ID ${p.id}` })]
+    : [`просмотр объекта ID ${p.id} — ${p.title}`, tr(`просмотр объекта ID ${p.id} — ${p.title}`, `a viewing of property ID ${p.id}`, { fa: `بازدید از ملک ID ${p.id}` })]) as [string, string]);
   const h2 = "mb-4 text-xl font-bold text-ink";
   const box = "scroll-mt-36 rounded-[30px] bg-white p-6 sm:p-8";
   const where = p.districtSlug ? districtName(p.districtSlug, p.district) : cityName(p.city);
@@ -262,7 +264,7 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
       {sold && (
         <>
           <section role="status" aria-labelledby="sold-h" className="hatch-light mb-10 overflow-hidden rounded-[40px] bg-ink p-6 text-white sm:p-9">
-            <p className="eyebrow text-sky">ID {p.id} · {where}</p>
+            <p className="eyebrow text-sky">ID {p.id} {dot(curLang())} {where}</p>
             <h2 id="sold-h" className="mt-2 text-balance text-2xl font-bold tracking-tight sm:text-4xl">{tr("Этот объект продан", "This property has been sold")}</h2>
             <p className="mt-3 max-w-2xl text-pretty text-white/80">
               {tr("Его уже купили, но похожие предложения есть: они ниже. Оставьте заявку, и специалист AZPO подберёт варианты с такой же планировкой и бюджетом, включая объекты, которых ещё нет на сайте.", "It has already been bought, but there are similar properties below. Leave a request and an AZPO specialist will find options with the same layout and budget, including properties not yet on the website.")}
@@ -289,7 +291,7 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
               {p.districtSlug && <><Link href={listingPath(geoQ)} className={placeLink}>{where}</Link>{comma(curLang())}</>}
               <Link href={listingPath({ city: p.city })} className={placeLink}>{cityName(p.city)}</Link>
             </span>
-            <span className="tabular-nums">· ID {p.id}</span>
+            <span className="tabular-nums">{dot(curLang())} ID {p.id}</span>
           </p>
           {d.title && <p className="mt-1 text-pretty text-[15px] text-ink/70">{d.title}</p>}
         </div>
@@ -309,7 +311,7 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
             value={p.price}
             currency={p.currency}
             from={!!p.priceMax}
-            note={[conv && `≈ ${conv.slice(0, 2).join(" · ")}`, perM2 && `${perM2}/${tr("м²", "m²")}`].filter(Boolean).join(" · ") || null}
+            note={[conv && `≈ ${conv.slice(0, 2).join(` ${dot(curLang())} `)}`, perM2 && `${perM2}/${tr("м²", "m²")}`].filter(Boolean).join(` ${dot(curLang())} `) || null}
             instalments={instalments}
             saving={compare ? p.saving : null}
             experts={experts}
@@ -453,11 +455,11 @@ export default function ObjectPage({ d, all, geo, rates, tryPerEur, experts }: {
         <nav data-own-bar aria-label={tr("Связаться по объекту", "Ask about this property")} className="fixed inset-x-0 bottom-0 z-50 flex items-center gap-2 border-t border-black/5 bg-white px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-16px_rgb(22_52_87/0.5)] lg:hidden">
           <AskButton title={tr("Запись на просмотр", "Book a viewing")} context={askAbout} className="min-w-0 flex-1 text-start">
             <span className="block truncate text-lg font-bold leading-tight tabular-nums text-brand-500">{p.priceMax ? tr("от ", "from ") : ""}<Price value={p.price} currency={p.currency} /></span>
-            <span className="block text-xs text-slate-500">ID {p.id} · {tr("записаться на просмотр", "book a viewing")}</span>
+            <span className="block text-xs text-slate-500">ID {p.id} {dot(curLang())} {tr("записаться на просмотр", "book a viewing")}</span>
           </AskButton>
           <JivoChatButton label={tr("Онлайн-чат", "Live chat")} className="h-11 w-11 items-center justify-center rounded-full bg-sand text-brand-500"><ChatIcon /></JivoChatButton>
-          <a href={`${lineOf(curLang()).whatsapp}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener" aria-label="WhatsApp" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white"><MessengerIcon name="whatsapp" /></a>
-          <a href={CONTACTS.telegram} target="_blank" rel="noopener" aria-label="Telegram" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#2AABEE] text-white"><MessengerIcon name="telegram" /></a>
+          <a href={`${lineOf(curLang()).whatsapp}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener" aria-label={tr("WhatsApp", "WhatsApp")} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white"><MessengerIcon name="whatsapp" /></a>
+          <a href={CONTACTS.telegram} target="_blank" rel="noopener" aria-label={tr("Telegram", "Telegram")} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#2AABEE] text-white"><MessengerIcon name="telegram" /></a>
           <a href={lineOf(curLang()).phoneHref} aria-label={tr("Позвонить", "Call")} className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-500 text-white"><MessengerIcon name="phone" size={19} /></a>
         </nav>
       )}

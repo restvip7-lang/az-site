@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import { CONTACTS, lineOf } from "@/lib/contacts";
 import { routes } from "@/lib/routes";
-import { trIn, type More } from "@/lib/lang";
+import { ownTopic, trIn, type More } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 import { track, trackLead, type LeadFormKind } from "@/lib/track";
 import { useLeadPost } from "@/lib/use-lead-post";
@@ -39,12 +39,13 @@ export default function LeadForm({ form, context, dark = false, messengers }: { 
     track("form_start", { form });
   };
 
+  const about = context && ownTopic(context);
   // The messenger can be chosen before the form is filled in: then only what is known is said.
   const waText = [
     t("Здравствуйте!", "Hello!"),
     name.trim() && t(`Меня зовут ${name.trim()}.`, `My name is ${name.trim()}.`, { fa: `نام من ${name.trim()} است.` }),
     phone.trim() && t(`Мой телефон ${phone.trim()}.`, `My phone is ${phone.trim()}.`, { fa: `تلفن من: ${phone.trim()}.` }),
-    context && t(`Интересует: ${context}.`, `I'm interested in: ${context}.`, { fa: `موضوع: ${context}.` }),
+    about && t(`Интересует: ${about}.`, `I'm interested in: ${about}.`, { fa: `موضوع: ${about}.` }),
   ].filter(Boolean).join(" ");
   // The server answers in Russian; English pages show their own text instead.
   const failed = t("Не удалось отправить заявку.", "Couldn't send your request.");
@@ -70,10 +71,11 @@ export default function LeadForm({ form, context, dark = false, messengers }: { 
   const link = dark ? "font-bold text-white underline underline-offset-2" : "font-bold text-brand-500 underline underline-offset-2";
 
   if (state.kind === "sent") {
+    const num = phone.replace(/ /g, "\u00a0"); // kept on one line
     return (
       <div role="status" className="space-y-3">
         <p className={`text-xl font-bold ${dark ? "text-white" : "text-ink"}`}>{t(`Спасибо, ${name}! Заявка отправлена.`, `Thank you, ${name}! Your request has been sent.`, { fa: `${name}، متشکریم! درخواست شما ارسال شد.` })}</p>
-        <p className={`text-sm ${muted}`}>{t(`Менеджер AZPO свяжется с вами по номеру ${phone} в рабочее время. Если удобнее, напишите нам сразу:`, `An AZPO manager will call you at ${phone} during office hours. Or message us right away:`, { fa: `کارشناس AZPO در ساعت کاری با شمارهٔ ‎${phone} تماس می‌گیرد. یا همین حالا به ما پیام دهید:` })}</p>
+        <p className={`text-sm ${muted}`}>{t(`Менеджер AZPO свяжется с вами по номеру ${num} в рабочее время. Если удобнее, напишите нам сразу:`, `An AZPO manager will call you at ${num} during office hours. Or message us right away:`, { fa: `کارشناس AZPO در ساعت کاری با شمارهٔ ‎${num} تماس می‌گیرد. یا همین حالا به ما پیام دهید:` })}</p>
         <a href={waHref} target="_blank" rel="noopener" className={`btn w-full ${dark ? "btn-sky" : "btn-primary"}`}>{t("Написать в WhatsApp", "Message on WhatsApp")}</a>
       </div>
     );
@@ -102,8 +104,8 @@ export default function LeadForm({ form, context, dark = false, messengers }: { 
           </span>
         </button>
         <span className={`text-sm ${muted}`}>{t("или", "or")}</span>
-        <a href={telegram} target="_blank" rel="noopener" aria-label="Telegram" className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-500 shadow-[0_1px_4px_rgb(0_0_0/0.2)] transition-colors hover:bg-sky hover:text-white"><MessengerIcon name="telegram" /></a>
-        <a href={waHref} target="_blank" rel="noopener" aria-label="WhatsApp" className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#128c4a] shadow-[0_1px_4px_rgb(0_0_0/0.2)] transition-colors hover:bg-[#25D366] hover:text-white"><MessengerIcon name="whatsapp" /></a>
+        <a href={telegram} target="_blank" rel="noopener" aria-label={t("Telegram", "Telegram")} className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-500 shadow-[0_1px_4px_rgb(0_0_0/0.2)] transition-colors hover:bg-sky hover:text-white"><MessengerIcon name="telegram" /></a>
+        <a href={waHref} target="_blank" rel="noopener" aria-label={t("WhatsApp", "WhatsApp")} className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#128c4a] shadow-[0_1px_4px_rgb(0_0_0/0.2)] transition-colors hover:bg-[#25D366] hover:text-white"><MessengerIcon name="whatsapp" /></a>
       </div>
       {state.kind === "error" && (
         <p role="alert" className={`text-sm ${dark ? "text-white" : "text-alert"}`}>

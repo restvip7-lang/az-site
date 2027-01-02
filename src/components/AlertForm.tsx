@@ -116,7 +116,7 @@ export default function AlertForm({ path, filters, place }: Search & { place: st
         <fieldset>
           <legend className="sr-only">{t("Куда писать", "Where to write")}</legend>
           <div className="grid grid-cols-2 gap-1 rounded-full bg-sand p-1">
-            {([["telegram", "Telegram"], ["email", t("Почта", "E-mail")]] as const).map(([v, label]) => (
+            {([["telegram", t("Telegram", "Telegram")], ["email", t("Почта", "E-mail")]] as const).map(([v, label]) => (
               <label key={v} className="flex h-10 cursor-pointer items-center justify-center rounded-full text-sm font-bold text-slate-600 transition-colors has-checked:bg-white has-checked:text-brand-500 has-checked:shadow-sm has-focus-visible:ring-2 has-focus-visible:ring-sky">
                 <input type="radio" name={`${uid}-c`} value={v} checked={channel === v} onChange={() => setPicked(v)} className="sr-only" />{label}
               </label>

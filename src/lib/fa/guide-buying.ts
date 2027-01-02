@@ -133,7 +133,7 @@ ${list(
     ],
     sources: [S.offPlan, S.guide2026, S.tkgm],
     links: [["همهٔ پروژه‌های نوساز", R.complexes], ["آپارتمان از سازنده در آلانیا", geo("alanya", "sale/apartments/from-developer/")], ["آپارتمان از سازنده در آنتالیا", geo("antalya", "sale/apartments/from-developer/")], ["بررسی ملک پیش از خرید", R.service("due-diligence")]],
-    objects: { h: "پروژه‌های نوساز", q: { deal: "sale", feature: "from-developer" } },
+    objects: { h: "پروژه‌های نوساز", q: { deal: "sale", type: "apartments", feature: "from-developer" } },
     ask: { h: "جدول پرداخت را برای شما می‌گیریم", p: "بودجه و شهر را بنویسید. کارشناس AZPO پیش‌پرداخت و قسط ماهانهٔ چند پروژه را برای شما می‌فرستد." },
   }),
 

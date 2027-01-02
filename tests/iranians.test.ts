@@ -24,9 +24,11 @@ describe("page for Iranian buyers", () => {
     expect(clock(IR_CALL_HOURS[IR_CALL_HOURS.length - 1][1] - IR_AHEAD)).toBe(week.closes);
   });
   it("tells the manager what to answer, how and when", () => {
-    expect(irAsk(["مالیات", "خرید و پرداخت"], IR_VIA[0], [570, 750])).toBe("مشاوره برای ایرانیان؛ دربارهٔ خرید و پرداخت، مالیات؛ تماس از 9:30 تا 12:30 به وقت ایران (در ترکیه 9:00 تا 12:00)");
-    expect(irAsk([], "واتساپ")).toBe("مشاوره برای ایرانیان؛ پاسخ در واتساپ");
-    expect(irAsk(IR_TOPICS, IR_VIA[0], [930, 1110]).length).toBeLessThanOrEqual(200);
+    const [ru, own] = irAsk(["مالیات", "خرید و پرداخت"], IR_VIA[0], [570, 750]).split(" // ");
+    expect(ru).toBe("Консультация для иранцев; вопросы: покупка и оплата, налоги; звонок с 9:30 до 12:30 по Ирану (в Турции с 9:00 до 12:00)");
+    expect(own).toBe("مشاوره برای ایرانیان؛ دربارهٔ خرید و پرداخت، مالیات؛ تماس از 9:30 تا 12:30 به وقت ایران (در ترکیه 9:00 تا 12:00)");
+    expect(irAsk([], "واتساپ")).toBe("Консультация для иранцев; ответить в WhatsApp // مشاوره برای ایرانیان؛ پاسخ در واتساپ");
+    for (const part of irAsk(IR_TOPICS, IR_VIA[0], [930, 1110]).split(" // ")) expect(part.length).toBeLessThanOrEqual(200);
   });
   it("counts toman by one rate", () => {
     const t = texts(prices);

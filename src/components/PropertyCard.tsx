@@ -4,7 +4,7 @@ import type { PropertyCard as Card } from "@/lib/api";
 import Price from "./Price";
 import { cityName, districtName } from "@/lib/geo";
 import { roomsLabel } from "@/lib/paths";
-import { comma, trIn, type More } from "@/lib/lang";
+import { comma, dot, trIn, type More } from "@/lib/lang";
 import FavButton from "./FavButton";
 import { FactIcon, MessengerIcon } from "./icons";
 import { CONTACTS, lineOf } from "@/lib/contacts";
@@ -61,7 +61,7 @@ export default function PropertyCard({ p, priority = false, list = false, sizes 
 
         <div className={`flex min-w-0 flex-1 flex-col ${list ? "p-3 sm:p-5" : "px-4 pb-4 pt-3"}`}>
           <p className="flex items-center gap-1.5 truncate text-[13px] text-slate-600">
-            <FactIcon name="pin" size={14} className="shrink-0 text-brand-500" /><span className="truncate">{place}</span><span className="shrink-0 tabular-nums">· ID {p.id}</span>
+            <FactIcon name="pin" size={14} className="shrink-0 text-brand-500" /><span className="truncate">{place}</span><span className="shrink-0 tabular-nums">{dot(lang)} ID {p.id}</span>
           </p>
           <h3 className={`mt-1 line-clamp-2 font-bold leading-snug text-ink ${list ? "text-[15px] sm:text-lg" : "min-h-[2.75em] text-[16px]"}`}>
             <Link href={p.href} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{p.title}</Link>
@@ -83,7 +83,7 @@ export default function PropertyCard({ p, priority = false, list = false, sizes 
               <Price value={p.price} currency={p.currency} />
             </p>
             <a href={wa} target="_blank" rel="noopener" aria-label={t(`Спросить про ID ${p.id} в WhatsApp`, `Ask about ID ${p.id} on WhatsApp`, { fa: `پرسش دربارهٔ ID ${p.id} در واتساپ` })} className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#25d366] text-white transition-[filter] hover:brightness-95"><MessengerIcon name="whatsapp" /></a>
-            <a href={CONTACTS.telegram} target="_blank" rel="noopener" aria-label="Telegram" className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2aabee] text-white transition-[filter] hover:brightness-95"><MessengerIcon name="telegram" /></a>
+            <a href={CONTACTS.telegram} target="_blank" rel="noopener" aria-label={t("Telegram", "Telegram")} className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2aabee] text-white transition-[filter] hover:brightness-95"><MessengerIcon name="telegram" /></a>
           </div>
         </div>
       </div>

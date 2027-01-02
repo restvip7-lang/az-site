@@ -14,7 +14,7 @@ import { isArea } from "@/lib/areas/slugs";
 import { blogPath } from "@/lib/blog";
 import { geoIn } from "@/lib/geo";
 import { OG_LOCALE, alternates } from "@/lib/i18n";
-import { comma, curLang, isEn, tr } from "@/lib/lang";
+import { comma, curLang, isEn, topicHere, tr } from "@/lib/lang";
 import type { Source } from "@/lib/legal";
 import { Markdown, headingId, parseBlocks, plainText } from "@/lib/markdown";
 import { R } from "@/lib/routes";
@@ -267,8 +267,8 @@ export default async function AreaGuidePage({ slug }: { slug: AreaSlug }) {
               <p className="text-lg font-bold leading-snug">{tr(`Покажем квартиры ${areaIn(a)}`, `We will show you homes ${areaIn(a)}`, { fa: `آپارتمان‌های ${areaIn(a)} را به شما نشان می‌دهیم` })}</p>
               <p className="mt-2 text-pretty text-[15px] leading-relaxed text-white/80">{tr("Напишите бюджет и что для вас важно. Специалист AZPO пришлёт подборку и ответит на вопросы о районе.", "Tell us your budget and what matters to you. An AZPO specialist will send a selection and answer questions about the area.")}</p>
               <div className="mt-4 grid gap-2">
-                <a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" className="btn justify-start bg-[#25d366] text-white hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />WhatsApp</a>
-                <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="btn justify-start bg-[#2aabee] text-white hover:brightness-105"><MessengerIcon name="telegram" size={18} />Telegram</a>
+                <a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" className="btn justify-start bg-[#25d366] text-white hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />{tr("WhatsApp", "WhatsApp")}</a>
+                <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="btn justify-start bg-[#2aabee] text-white hover:brightness-105"><MessengerIcon name="telegram" size={18} />{tr("Telegram", "Telegram")}</a>
               </div>
             </div>
           </aside>
@@ -287,7 +287,7 @@ export default async function AreaGuidePage({ slug }: { slug: AreaSlug }) {
         )}
 
         <Faq items={[...g.faq, ...(price ? [price] : [])]} title={tr(`Вопросы о районе ${name}`, `Questions about ${name}`, { fa: `سؤالات متداول دربارهٔ ${name}` })} />
-        <AskForm title={tr(`Подберём жильё ${areaIn(a)}`, `We will find you a home ${areaIn(a)}`, { fa: `${areaIn(a)} خانهٔ مناسب شما را پیدا می‌کنیم` })} context={`${tr("Гид по району", "Area guide")}: ${name}`} />
+        <AskForm title={tr(`Подберём жильё ${areaIn(a)}`, `We will find you a home ${areaIn(a)}`, { fa: `${areaIn(a)} خانهٔ مناسب شما را پیدا می‌کنیم` })} context={topicHere(() => `${tr("Гид по району", "Area guide")}: ${areaName(a)}`)} />
         <Checked sources={g.sources} />
       </div>
     </div>
@@ -366,7 +366,7 @@ export async function AreasPage() {
         <div className="mt-12 grid gap-3 sm:mt-16 sm:gap-4 lg:grid-cols-2 lg:items-start"><TextParts parts={parts} /></div>
 
         <Faq items={h.faq} title={tr("Вопросы о районах Анталии", "Questions about the areas of Antalya")} />
-        <AskForm title={tr("Поможем выбрать район и квартиру", "We will help you choose the area and the flat")} context={tr("Районы Анталии", "Areas of Antalya")} />
+        <AskForm title={tr("Поможем выбрать район и квартиру", "We will help you choose the area and the flat")} context={topicHere(() => tr("Районы Анталии", "Areas of Antalya"))} />
         <Checked sources={h.sources} />
       </div>
     </div>

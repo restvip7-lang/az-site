@@ -9,7 +9,7 @@ import { getAllProperties, toCard } from "@/lib/api";
 import { listingPath, select } from "@/lib/catalog";
 import { faGuides } from "@/lib/fa/guide-menu";
 import { FA_CHECKED } from "@/lib/fa/guide-sources";
-import { tr, curLang } from "@/lib/lang";
+import { curLang, topic, tr, withLang } from "@/lib/lang";
 import { Markdown, headingId, parseBlocks, plainText } from "@/lib/markdown";
 import { R } from "@/lib/routes";
 import { JsonLd, SITE_URL, absUrl } from "@/lib/site";
@@ -205,8 +205,8 @@ export default async function GuideView({ slug }: { slug: AnyGuideSlug }) {
               <p className="text-lg font-bold leading-snug">{tr("Есть вопрос по вашей покупке?", "A question about your purchase?")}</p>
               <p className="mt-2 text-pretty text-[15px] leading-relaxed text-white/80">{tr("Напишите, что хотите купить. Специалист AZPO ответит и посчитает расходы по конкретной квартире.", "Tell us what you want to buy. An AZPO specialist will answer and count the costs for a particular flat.")}</p>
               <div className="mt-4 grid gap-2">
-                <a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" className="btn justify-start bg-[#25d366] text-white hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />WhatsApp</a>
-                <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="btn justify-start bg-[#2aabee] text-white hover:brightness-105"><MessengerIcon name="telegram" size={18} />Telegram</a>
+                <a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" className="btn justify-start bg-[#25d366] text-white hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />{tr("WhatsApp", "WhatsApp")}</a>
+                <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="btn justify-start bg-[#2aabee] text-white hover:brightness-105"><MessengerIcon name="telegram" size={18} />{tr("Telegram", "Telegram")}</a>
               </div>
             </div>
           </aside>
@@ -232,7 +232,7 @@ export default async function GuideView({ slug }: { slug: AnyGuideSlug }) {
           <div className="mx-auto max-w-3xl rounded-[32px] bg-white p-5 sm:rounded-[40px] sm:p-9">
             <h2 className="text-balance text-2xl font-bold tracking-tight text-ink sm:text-3xl">{p.ask?.h ?? tr("Посчитаем расходы для вашей квартиры", "We will count the costs for your flat")}</h2>
             <p className="mb-6 mt-2 text-pretty text-ink/65">{p.ask?.p ?? tr("Оставьте телефон: специалист AZPO ответит в WhatsApp или Telegram.", "Leave your phone number: an AZPO specialist will reply on WhatsApp or Telegram.")}</p>
-            <LeadForm form="guide" context={`${tr("Справочник", "Buyer's guide")}: ${name}`} />
+            <LeadForm form="guide" context={topic(curLang(), ["Справочник", withLang("ru", () => guideMenu().find((m) => m.slug === slug)?.label)].filter(Boolean).join(": "), `${tr("Справочник", "Buyer's guide")}: ${name}`)} />
           </div>
         </section>
 

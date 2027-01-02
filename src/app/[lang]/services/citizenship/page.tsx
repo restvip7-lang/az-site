@@ -6,7 +6,7 @@ import { Arrow, SectionHead, mark } from "@/components/ui";
 import { listingPath } from "@/lib/catalog";
 import { alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
-import { isEn, setLang, tr, dayLocale, curLang, locale } from "@/lib/lang";
+import { curLang, dayLocale, isEn, locale, setLang, topicHere, tr } from "@/lib/lang";
 import { JsonLd } from "@/lib/site";
 import { SERVICE_BY_SLUG, serviceLd } from "@/lib/services";
 import { seoFor, withSeo } from "@/lib/admin/seo";
@@ -330,7 +330,7 @@ export default async function Citizenship({ params }: Props) {
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <div className="order-2 rounded-[40px] bg-white p-6 sm:p-10 lg:order-1">
             <p className="mb-6 text-xl font-bold text-brand-500">{tr("Напишите нам удобным для вас способом", "Contact us whichever way suits you")}</p>
-            <LeadForm form="citizenship" context="гражданство Турции" />
+            <LeadForm form="citizenship" context={topicHere(() => tr("гражданство Турции", "Turkish citizenship", { fa: "شهروندی ترکیه" }))} />
           </div>
           <div className="relative order-1 mx-auto aspect-square w-full max-w-[440px] lg:order-2">
             <Image src="/citizenship/form.webp" alt="" fill sizes="(max-width: 1024px) 90vw, 440px" className="object-contain" />

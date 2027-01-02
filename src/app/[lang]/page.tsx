@@ -5,7 +5,7 @@ import { getAllProperties, objects, plural, toCard, type Property } from "@/lib/
 import { articlesHere } from "@/lib/admin/articles";
 import { TYPED_FEATURES, FEATURE_BY_SLUG, INDEX_MIN, TYPES, geoIndex, listingPath, priceOf, select, stats, type Query } from "@/lib/catalog";
 import { CITIES, cityName, districtForms, districtName } from "@/lib/geo";
-import { isEn, setLang, tr, locale, curLang } from "@/lib/lang";
+import { isEn, setLang, tr, locale, curLang, dot } from "@/lib/lang";
 import { alternates } from "@/lib/i18n";
 import { blogPath } from "@/lib/blog";
 import { R } from "@/lib/routes";
@@ -363,7 +363,7 @@ export default async function Home({ params }: Props) {
           <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-4">
             {best.map((p, i) => <li key={p.id} className="w-[82%] shrink-0 snap-start sm:w-auto"><PropertyCard p={p} priority={i === 0} sizes={CAROUSEL} /></li>)}
           </ul>
-          <MoreLink href={R.sale}>{tr("Весь каталог", "The whole catalogue")} · {total}</MoreLink>
+          <MoreLink href={R.sale}>{tr("Весь каталог", "The whole catalogue")} {dot(curLang())} {total}</MoreLink>
         </Section>
       )}
 
@@ -389,7 +389,7 @@ export default async function Home({ params }: Props) {
             {projects.map((p) => <li key={p.id} className="w-[82%] shrink-0 snap-start sm:w-auto"><PropertyCard p={p} sizes={CAROUSEL} /></li>)}
           </ul>
           <div className="mt-8 flex justify-center">
-            <Link href={R.complexes} className="arrow-link"><span className="dot"><ArrowDot size={20} /></span>{tr("Все новостройки", "All new builds")}{projectsTotal ? ` · ${projectsTotal}` : ""}</Link>
+            <Link href={R.complexes} className="arrow-link"><span className="dot"><ArrowDot size={20} /></span>{tr("Все новостройки", "All new builds")}{projectsTotal ? ` ${dot(curLang())} ${projectsTotal}` : ""}</Link>
           </div>
         </section>
       )}

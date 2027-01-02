@@ -102,8 +102,8 @@ function Card({ o }: { o: Office }) {
         </div>
       </dl>
       <div className="mt-6 flex gap-2 lg:mt-auto lg:pt-6">
-        <a href={lineOf(lang).whatsapp} target="_blank" rel="noopener" className="btn h-12 flex-1 !px-4 !py-0 bg-[#25d366] text-white hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />WhatsApp</a>
-        <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="btn h-12 flex-1 !px-4 !py-0 bg-[#229ed9] text-white hover:brightness-105"><MessengerIcon name="telegram" size={18} />Telegram</a>
+        <a href={lineOf(lang).whatsapp} target="_blank" rel="noopener" className="btn h-12 flex-1 !px-4 !py-0 bg-[#25d366] text-white hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />{t("WhatsApp", "WhatsApp")}</a>
+        <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="btn h-12 flex-1 !px-4 !py-0 bg-[#229ed9] text-white hover:brightness-105"><MessengerIcon name="telegram" size={18} />{t("Telegram", "Telegram")}</a>
       </div>
     </div>
   );

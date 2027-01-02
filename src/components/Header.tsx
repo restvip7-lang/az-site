@@ -188,8 +188,8 @@ export default function Header({ cities, types, picks, projects, services, guide
         <div className="mx-auto flex h-9 max-w-[1600px] items-center gap-5 px-6 2xl:px-[50px]">
           <span>{t("Офисы в Алании и Анталии · с 2003 года", "Offices in Alanya and Antalya · since 2003")}</span>
           <a href={lineOf(lang).phoneHref} className="ms-auto flex items-center gap-1.5 font-bold tabular-nums text-white hover:text-sky"><MessengerIcon name="phone" size={14} /><span dir="ltr">{lineOf(lang).phone}</span></a>
-          <a href={lineOf(lang).whatsapp} target="_blank" rel="noopener" className="flex items-center gap-1.5 hover:text-white"><MessengerIcon name="whatsapp" size={14} />WhatsApp</a>
-          <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="flex items-center gap-1.5 hover:text-white"><MessengerIcon name="telegram" size={14} />Telegram</a>
+          <a href={lineOf(lang).whatsapp} target="_blank" rel="noopener" className="flex items-center gap-1.5 hover:text-white"><MessengerIcon name="whatsapp" size={14} />{t("WhatsApp", "WhatsApp")}</a>
+          <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="flex items-center gap-1.5 hover:text-white"><MessengerIcon name="telegram" size={14} />{t("Telegram", "Telegram")}</a>
           <CurrencySwitch dark />
           <LangSwitch dark className="!text-[11px]" />
         </div>
@@ -314,7 +314,7 @@ export default function Header({ cities, types, picks, projects, services, guide
 
           <div className="ms-auto flex items-center gap-2">
             <FavLink />
-            <a href={lineOf(lang).whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp" className="icon-btn !h-10 !w-10 lg:hidden"><MessengerIcon name="whatsapp" /></a>
+            <a href={lineOf(lang).whatsapp} target="_blank" rel="noopener" aria-label={t("WhatsApp", "WhatsApp")} className="icon-btn !h-10 !w-10 lg:hidden"><MessengerIcon name="whatsapp" /></a>
             <Link href={`${R.home}#consult`} className="btn btn-primary hidden whitespace-nowrap !px-5 !py-2.5 xl:inline-flex min-[1380px]:!px-[1.6rem]">{t("Подобрать объект", "Find me a property")}</Link>
             <button
               className="flex h-10 w-10 items-center justify-center rounded-full bg-sand text-brand-500 lg:hidden"
@@ -392,8 +392,8 @@ export default function Header({ cities, types, picks, projects, services, guide
               {types.map((ty) => <li key={ty.href}><Link href={ty.href} className="inline-block rounded-full bg-sand px-3.5 py-2 text-sm text-brand-500">{ty.label}</Link></li>)}
             </ul>
             <div className="mt-6 grid grid-cols-3 gap-2 text-sm font-bold">
-              <a href={lineOf(lang).whatsapp} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-[#25d366] text-white"><MessengerIcon name="whatsapp" />WhatsApp</a>
-              <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-[#2aabee] text-white"><MessengerIcon name="telegram" />Telegram</a>
+              <a href={lineOf(lang).whatsapp} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-[#25d366] text-white"><MessengerIcon name="whatsapp" />{t("WhatsApp", "WhatsApp")}</a>
+              <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-[#2aabee] text-white"><MessengerIcon name="telegram" />{t("Telegram", "Telegram")}</a>
               <a href={lineOf(lang).phoneHref} className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-brand-500 text-white"><MessengerIcon name="phone" />{t("Звонок", "Call")}</a>
             </div>
             <div className="mt-5 flex items-center justify-between">

@@ -34,10 +34,22 @@ export function setLang(lang: string | undefined) {
 
 /** Between the words of a list. */
 export const comma = (lang: Lang) => (lang === "fa" ? "، " : ", ");
+/** Between the parts of a line. Next to a Persian number the middle dot reads as one more zero. */
+export const dot = (lang: Lang) => (lang === "fa" ? "|" : "·");
+
+const TOPIC = " // ";
+/** What a request is about: in Russian for the managers, then in the visitor's words. */
+export const bothTopics = (ru: string, own: string) => (own === ru ? ru : ru + TOPIC + own);
+/** The same for a page of the given language; the managers read English as it is. */
+export const topic = (lang: Lang, ru: string, own: string) => (lang === "en" ? own : bothTopics(ru, own));
+/** The visitor's part of a topic. */
+export const ownTopic = (s: string) => s.split(TOPIC).at(-1)!;
 
 /** The language of the page being rendered on the server. */
 export const curLang = (): Lang => store().lang;
 export const isEn = () => curLang() === "en";
+/** topic() of a text that is written by the language of the page. */
+export const topicHere = (fn: () => string) => topic(curLang(), withLang("ru", fn), fn());
 /** Every language but Russian: pages built from the English texts. */
 export const notRu = () => curLang() !== "ru";
 export const locale = (lang: Lang = curLang()) => numberLocale(lang);

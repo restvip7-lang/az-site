@@ -10,7 +10,7 @@ import { formatPrice, money, withCur } from "@/lib/format";
 import { cityName, districtName } from "@/lib/geo";
 import { COST_NAMES } from "@/lib/guide/cost-names";
 import { purchaseCosts, roundEstimate, upkeep, type PerEur } from "@/lib/guide/costs";
-import { comma, curLang, dirOf, isEn, notRu, tr, locale, dayLocale } from "@/lib/lang";
+import { comma, curLang, dirOf, dot, isEn, notRu, tr, locale, dayLocale } from "@/lib/lang";
 import { ESTATE, ESTATE_TRANSFORM, MARK_BAR, MARK_BASE, WORD } from "@/lib/logo-paths";
 import { photoDataUrl } from "@/lib/og";
 import { officeOfCity } from "@/lib/offices";
@@ -127,12 +127,12 @@ export async function objectPdf(o: PdfInput): Promise<Buffer> {
   const Head = () => (
     <View style={[s.head, { flexDirection: row() }]} fixed>
       <Logo height={26} />
-      <T style={s.small}>{rtl() ? `${today} · ID ${p.id}` : `ID ${p.id} · ${today}`}</T>
+      <T style={s.small}>{rtl() ? `${today} | ID ${p.id}` : `ID ${p.id} · ${today}`}</T>
     </View>
   );
   const Foot = () => (
     <View style={[s.foot, { flexDirection: row() }]} fixed>
-      <Text>AZPO Estate · {lineOf(curLang()).phone} · {CONTACTS.email}</Text>
+      <Text>AZPO Estate {dot(curLang())} {lineOf(curLang()).phone} {dot(curLang())} {CONTACTS.email}</Text>
       <Text render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
     </View>
   );
@@ -163,7 +163,7 @@ export async function objectPdf(o: PdfInput): Promise<Buffer> {
             ))}
           </View>
         )}
-        {near.length > 0 && <T style={{ marginTop: 14, color: GREY }}>{near.map((n) => `${nearLabel(n.key)} ${n.text}`).join(" · ")}</T>}
+        {near.length > 0 && <T style={{ marginTop: 14, color: GREY }}>{near.map((n) => `${nearLabel(n.key)} ${n.text}`).join(` ${dot(curLang())} `)}</T>}
         <View style={{ marginTop: "auto", flexDirection: row(), alignItems: "center", gap: 16, backgroundColor: BLUE, borderRadius: 14, padding: 16, color: "#fff" }}>
           <View style={{ backgroundColor: "#fff", borderRadius: 8, padding: 6 }}>
             {/* eslint-disable-next-line jsx-a11y/alt-text -- a PDF image has no alt */}
@@ -213,7 +213,7 @@ export async function objectPdf(o: PdfInput): Promise<Buffer> {
         {o.features.length > 0 && (
           <View wrap={false} style={{ marginBottom: 18 }}>
             <T style={s.h2}>{tr("Что есть в доме и рядом", "In the building and around")}</T>
-            <T style={{ lineHeight: 1.6 }}>{o.features.join(" · ")}</T>
+            <T style={{ lineHeight: 1.6 }}>{o.features.join(` ${dot(curLang())} `)}</T>
           </View>
         )}
         {buy && p.priceEur && (

@@ -5,7 +5,7 @@ import { MessengerIcon } from "@/components/icons";
 import { plural } from "@/lib/format";
 import { alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
-import { setLang, tr, locale } from "@/lib/lang";
+import { locale, setLang, topicHere, tr } from "@/lib/lang";
 import LeadForm from "@/components/LeadForm";
 import { Breadcrumbs } from "@/components/catalog-blocks";
 import { mark } from "@/components/ui";
@@ -90,7 +90,7 @@ export default async function Reviews({ params }: Props) {
           <h2 id="rv-form-h" className="text-balance text-2xl font-bold tracking-tight sm:text-4xl">{tr("Станьте следующим довольным клиентом", "Become our next happy client")}</h2>
           <p className="mt-3 max-w-lg text-pretty text-white/80">{tr("Расскажите о задаче: специалист AZPO пришлёт подборку и ответит на вопросы о покупке.", "Tell us what you need: an AZPO specialist will send you a selection and answer your questions about buying.")}</p>
         </div>
-        <div className="bg-brand-700/40 p-6 sm:p-10"><LeadForm form="reviews" dark context="отзывы" /></div>
+        <div className="bg-brand-700/40 p-6 sm:p-10"><LeadForm form="reviews" dark context={topicHere(() => tr("отзывы", "reviews", { fa: "نظرات مشتریان" }))} /></div>
       </section>
     </div>
   );

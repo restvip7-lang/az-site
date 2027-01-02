@@ -1,4 +1,6 @@
 // The form of the page for Iranian buyers: what to ask, how to answer and when to call. Safe for the browser.
+import { bothTopics } from "../lang";
+
 /** What a visitor may want to talk about: the buttons along the page tick one of these in the form. */
 export const IR_TOPICS = ["انتخاب ملک", "خرید و پرداخت", "اقامت و شهروندی", "مالیات", "مدارک"] as const;
 export type IrTopic = (typeof IR_TOPICS)[number];
@@ -11,13 +13,24 @@ export const IR_AHEAD = 30;
 export const IR_CALL_HOURS: [from: number, to: number][] = [[570, 750], [750, 930], [930, 1110]];
 export const clock = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
 
-/** The answers as the manager reads them in the request (up to 200 characters, see parseLead). */
+/** The same for the managers, in Russian. */
+const RU: Record<IrTopic | IrVia, string> = {
+  "انتخاب ملک": "выбор жилья", "خرید و پرداخت": "покупка и оплата", "اقامت و شهروندی": "ВНЖ и гражданство", "مالیات": "налоги", "مدارک": "документы",
+  "تماس تلفنی": "звонок", "واتساپ": "WhatsApp", "تلگرام": "Telegram",
+};
+
+/** The answers as they stand in the request: in Russian for the managers, then in Persian (each up to 200 characters, see parseLead). */
 export function irAsk(topics: readonly IrTopic[], via: IrVia, hours?: [number, number]): string {
-  return [
+  const asked = IR_TOPICS.filter((t) => topics.includes(t));
+  return bothTopics([
+    "Консультация для иранцев",
+    asked.length > 0 && `вопросы: ${asked.map((t) => RU[t]).join(", ")}`,
+    via === IR_VIA[0] ? `звонок${hours ? ` с ${clock(hours[0])} до ${clock(hours[1])} по Ирану (в Турции с ${clock(hours[0] - IR_AHEAD)} до ${clock(hours[1] - IR_AHEAD)})` : ""}` : `ответить в ${RU[via]}`,
+  ].filter(Boolean).join("; "), [
     "مشاوره برای ایرانیان",
-    topics.length > 0 && `دربارهٔ ${IR_TOPICS.filter((t) => topics.includes(t)).join("، ")}`,
+    asked.length > 0 && `دربارهٔ ${asked.join("، ")}`,
     via === IR_VIA[0] ? `تماس${hours ? ` از ${clock(hours[0])} تا ${clock(hours[1])} به وقت ایران (در ترکیه ${clock(hours[0] - IR_AHEAD)} تا ${clock(hours[1] - IR_AHEAD)})` : " تلفنی"}` : `پاسخ در ${via}`,
-  ].filter(Boolean).join("؛ ");
+  ].filter(Boolean).join("؛ "));
 }
 
 export const IR_FORM = {

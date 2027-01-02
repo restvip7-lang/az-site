@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { COST_NAMES } from "@/lib/guide/cost-names";
 import { purchaseCosts, roundEstimate, upkeep } from "@/lib/guide/costs";
-import { tr } from "@/lib/lang";
+import { topicHere, tr } from "@/lib/lang";
 import { R } from "@/lib/routes";
 import AskButton from "./AskButton";
 import Price from "./Price";
@@ -109,7 +109,7 @@ export default function ObjectCosts({ id, title, price, listed, area, isNew, fro
           className="btn btn-primary max-sm:w-full"
           title={tr("Пришлём точный расчёт расходов по этому объекту", "We will send you the exact costs for this property")}
           text={tr("Оставьте телефон: эксперт уточнит сбор за ТАПУ, оформление, айдат дома и налог.", "Leave your phone: the expert will check the title deed fee, the paperwork, the building's fee and the tax.")}
-          context={tr(`расчёт расходов на покупку, объект ID ${id} (${title})`, `costs of buying, property ID ${id} (${title})`, { fa: `هزینه‌های خرید، ملک ID ${id} (${title})` })}
+          context={topicHere(() => tr(`расчёт расходов на покупку, объект ID ${id} (${title})`, `costs of buying, property ID ${id} (${title})`, { fa: `هزینه‌های خرید، ملک ID ${id} (${title})` }))}
         >
           {tr("Рассчитать доп. расходы", "Calculate additional costs")}
         </AskButton>

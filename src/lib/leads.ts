@@ -39,7 +39,7 @@ export function parseLead(body: Record<string, unknown>): { lead: LeadInput } | 
       name,
       phone,
       message: clip(body.message, 1000) || undefined,
-      context: clip(body.context, 200) || undefined,
+      context: clip(body.context, 420) || undefined,
       page: clip(body.page, 300) || undefined,
       lang: clip(body.lang, 5) || undefined,
       source: parseSource(body.source),

@@ -10,7 +10,7 @@ import {
 import { cityCtx, cityPage, countryKind, type CountryKind, type PriceTables } from "@/lib/city-pages";
 import { cityName, districtName } from "@/lib/geo";
 import { OG_LOCALE, alternates } from "@/lib/i18n";
-import { curLang, isEn, setLang, tr, notRu } from "@/lib/lang";
+import { curLang, isEn, notRu, setLang, topicHere, tr } from "@/lib/lang";
 import { landingOg, objectOg } from "@/lib/og-default";
 import { objectName } from "@/lib/paths";
 import { R } from "@/lib/routes";
@@ -287,7 +287,7 @@ function Listing({ best, q, all, geo, seo, guide, experts, rub }: { best?: { p: 
 
       {soon ? <ExclusiveSoon others={soon} /> : <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
         <CatalogListing key={basePath} initial={pageItems} total={items.length} page={q.page} pages={pages} basePath={basePath} nav={nav} complexes={!!q.complexes} exclusives={items.some((p) => p.exclusive)} />
-        <div className="hidden lg:block"><ConsultCard experts={experts} context={h1(q, geo)} /></div>
+        <div className="hidden lg:block"><ConsultCard experts={experts} context={topicHere(() => h1(q, geo))} /></div>
       </div>}
 
       {!items.length && !soon && parent && (
@@ -343,7 +343,7 @@ function Listing({ best, q, all, geo, seo, guide, experts, rub }: { best?: { p: 
           <h2 id="cta-h" className="text-balance text-2xl font-bold tracking-tight sm:text-4xl">{landing?.cta ?? tr("Не нашли подходящий вариант? Подберём по запросу", "Haven't found the right property? We'll find one for you")}</h2>
           <p className="mt-3 max-w-lg text-pretty text-white/80">{landing?.ctaSub ?? tr("Расскажите о бюджете и задачах: специалист AZPO пришлёт подборку в WhatsApp или Telegram, включая объекты, которых ещё нет на сайте.", "Tell us your budget and goals: an AZPO specialist will send a selection via WhatsApp or Telegram, including properties not yet on the website.")}</p>
         </div>
-        <div className="bg-brand-700/40 p-6 sm:p-10"><LeadForm form="catalog" dark context={h1(q, geo)} /></div>
+        <div className="bg-brand-700/40 p-6 sm:p-10"><LeadForm form="catalog" dark context={topicHere(() => h1(q, geo))} /></div>
       </section>
     </div>
   );

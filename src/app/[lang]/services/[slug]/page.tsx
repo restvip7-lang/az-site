@@ -6,7 +6,7 @@ import { listingPath } from "@/lib/catalog";
 import { CONTACTS, lineOf } from "@/lib/contacts";
 import { NOT_EN, alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
-import { curLang, isEn, setLang, tr } from "@/lib/lang";
+import { curLang, isEn, setLang, topicHere, tr } from "@/lib/lang";
 import { photoOg } from "@/lib/og-default";
 import { OWN_PAGE, SERVICES, SERVICE_BY_SLUG, serviceHref, serviceLd, servicesHere } from "@/lib/services";
 import { JsonLd } from "@/lib/site";
@@ -145,7 +145,7 @@ export default async function ServicePage({ params }: Props) {
                   <ArrowDot className="transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
                 </a>
                 <a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" className="btn text-white ring-1 ring-white/35 hover:bg-white/10">
-                  <MessengerIcon name="whatsapp" size={18} />WhatsApp
+                  <MessengerIcon name="whatsapp" size={18} />{tr("WhatsApp", "WhatsApp")}
                 </a>
               </div>
             </div>
@@ -265,15 +265,15 @@ export default async function ServicePage({ params }: Props) {
             <div className="rounded-[32px] bg-white p-5 sm:rounded-[40px] sm:p-9">
               <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{tr("Обсудим вашу задачу", "Let's discuss your case")}</h2>
               <p className="mb-6 mt-2 text-ink/65">{tr("Оставьте телефон: специалист AZPO ответит в WhatsApp или Telegram.", "Leave your phone number: an AZPO specialist will reply on WhatsApp or Telegram.")}</p>
-              <LeadForm form="service" context={s.name} />
+              <LeadForm form="service" context={topicHere(() => SERVICE_BY_SLUG[slug].name)} />
             </div>
             <aside className="relative isolate overflow-hidden rounded-[32px] bg-brand-700 p-6 text-white sm:rounded-[40px] sm:p-8 lg:sticky lg:top-28">
               <div aria-hidden className="absolute -end-20 -top-20 -z-10 h-56 w-56 rounded-full bg-sky/25 blur-3xl" />
               <p className="text-xl font-bold">{tr("Удобнее написать?", "Prefer to message?")}</p>
               <p className="mt-2 text-pretty text-white/80">{tr("Опишите задачу в мессенджере, и специалист AZPO ответит.", "Describe your case in a messenger, and an AZPO specialist will reply.")}</p>
               <div className="mt-6 grid gap-2.5">
-                <a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" className="btn justify-start bg-[#25d366] text-white hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />WhatsApp</a>
-                <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="btn justify-start bg-[#2aabee] text-white hover:brightness-105"><MessengerIcon name="telegram" size={18} />Telegram</a>
+                <a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" className="btn justify-start bg-[#25d366] text-white hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />{tr("WhatsApp", "WhatsApp")}</a>
+                <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="btn justify-start bg-[#2aabee] text-white hover:brightness-105"><MessengerIcon name="telegram" size={18} />{tr("Telegram", "Telegram")}</a>
                 <a href={lineOf(curLang()).phoneHref} className="btn justify-start bg-white/10 tabular-nums text-white ring-1 ring-white/25 hover:bg-white/15"><MessengerIcon name="phone" size={18} /><span dir="ltr">{lineOf(curLang()).phone}</span></a>
               </div>
             </aside>

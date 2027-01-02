@@ -13,7 +13,7 @@ import { isArea, isAreaPage } from "@/lib/areas/slugs";
 import { CATEGORY_BY_SLUG, blogPath } from "@/lib/blog";
 import { lineOf } from "@/lib/contacts";
 import { OG_LOCALE, alternates } from "@/lib/i18n";
-import { curLang, setLang, tr } from "@/lib/lang";
+import { curLang, dot, setLang, topic, tr } from "@/lib/lang";
 import { photoOg } from "@/lib/og-default";
 import { Markdown, outline, parseBlocks, plainText } from "@/lib/markdown";
 import { R } from "@/lib/routes";
@@ -145,7 +145,7 @@ export default async function ArticlePage({ params }: Props) {
           <h1 className="mt-4 animate-rise text-balance text-[2rem] font-bold leading-[1.05] tracking-[-0.035em] text-ink [animation-delay:60ms] sm:text-5xl">{a.title}</h1>
           <p className="mt-5 animate-rise text-sm font-bold text-slate-500 [animation-delay:120ms]">
             <time dateTime={a.published_at?.toISOString()}>{articleDate(a.published_at)}</time>
-            {updated && <> · {tr("обновлено", "updated")} <time dateTime={a.updated_at.toISOString()}>{articleDate(a.updated_at)}</time></>} · {readingTime(a.body)}{a.author ? ` · ${a.author}` : ""}
+            {updated && <> {dot(curLang())} {tr("обновлено", "updated")} <time dateTime={a.updated_at.toISOString()}>{articleDate(a.updated_at)}</time></>} {dot(curLang())} {readingTime(a.body)}{a.author ? ` ${dot(curLang())} ${a.author}` : ""}
           </p>
         </header>
 
@@ -222,7 +222,7 @@ export default async function ArticlePage({ params }: Props) {
           <h2 id="form-h" className="text-balance text-2xl font-bold tracking-tight sm:text-4xl">{tr("Подберём объект и проверим документы", "We will find a property and check its documents")}</h2>
           <p className="mt-3 max-w-lg text-pretty text-white/80">{tr("Расскажите о задаче: специалист AZPO пришлёт подборку и ответит на вопросы о покупке.", "Tell us what you need: an AZPO specialist will send a selection and answer your questions about buying.")}</p>
         </div>
-        <div className="bg-brand-700/40 p-6 sm:p-10"><LeadForm form="article" dark context={a.title} /></div>
+        <div className="bg-brand-700/40 p-6 sm:p-10"><LeadForm form="article" dark context={lang === "fa" ? topic("fa", "Статья в блоге", a.title) : a.title} /></div>
       </section>
 
       {related.length > 0 && (

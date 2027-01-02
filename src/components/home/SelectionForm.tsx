@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { trIn, type More } from "@/lib/lang";
+import { topic, trIn, type More } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 import LeadForm from "@/components/LeadForm";
 
@@ -22,7 +22,10 @@ export default function SelectionForm() {
   const t = (ru: string, enText: string, more?: More) => trIn(lang, ru, enText, more);
   const [pick, setPick] = useState<Record<string, number>>({});
 
-  const context = [t("Персональная подборка", "Personal selection"), ...GROUPS.filter((g) => pick[g.key] !== undefined).map((g) => `${g.ru}: ${g.options[pick[g.key]][0]}`)].join("; ");
+  const picked = GROUPS.filter((g) => pick[g.key] !== undefined).map((g) => ({ g, o: g.options[pick[g.key]] }));
+  const ru = picked.map(({ g, o }) => `${g.ru}: ${o[0]}`);
+  const context = topic(lang, ["Персональная подборка", ...ru].join("; "),
+    [t("Персональная подборка", "Personal selection"), ...(lang === "fa" ? picked.map(({ g, o }) => `${t(g.ru, g.en)}: ${t(o[0], o[1])}`) : ru)].join(lang === "fa" ? "؛ " : "; "));
 
   return (
     <div className="relative isolate overflow-hidden rounded-[32px] bg-brand-500 px-4 py-8 text-white sm:rounded-[40px] sm:px-10 sm:py-12">

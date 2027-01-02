@@ -4,7 +4,7 @@ import Link from "next/link";
 import { officeName } from "@/lib/careers";
 import { CONTACTS } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
-import { curLang, isEn, setLang, tr } from "@/lib/lang";
+import { curLang, isEn, setLang, tr, dot } from "@/lib/lang";
 import { LEADER_SLUG } from "@/lib/leader";
 import { R, routes } from "@/lib/routes";
 import { getTeam } from "@/lib/team";
@@ -47,7 +47,7 @@ export default async function Careers({ params }: Props) {
           <p className="mt-5 max-w-lg text-pretty leading-relaxed text-slate-600 sm:text-lg">{tr("С 2003 года помогаем покупать недвижимость в Турции: подбираем объекты, ведём сделку и остаёмся с клиентом после покупки. Два офиса на побережье, работаем на русском, английском и турецком.", "Since 2003 we have helped people buy property in Turkey: we find homes, handle the deal and stay with the client after the purchase. Two offices on the coast; we work in Russian, English and Turkish.")}</p>
           <div className="mt-8 flex flex-wrap gap-3 lg:mt-auto lg:pt-10">
             <a href="#apply" className="btn btn-primary">{tr("Прислать резюме", "Send your CV")}</a>
-            {open.length > 0 && <a href="#open" className="btn btn-ghost">{tr("Открытые вакансии", "Open vacancies")} · {open.length}</a>}
+            {open.length > 0 && <a href="#open" className="btn btn-ghost">{tr("Открытые вакансии", "Open vacancies")} {dot(curLang())} {open.length}</a>}
           </div>
         </div>
         <div className="relative min-h-[240px] overflow-hidden rounded-[32px] bg-brand-900 sm:min-h-[380px] lg:min-h-[480px] lg:rounded-[40px]">

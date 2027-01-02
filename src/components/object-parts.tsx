@@ -7,7 +7,7 @@ import CurrencySwitch from "./CurrencySwitch";
 import Price from "./Price";
 import { MessengerIcon } from "./icons";
 import type { Expert } from "./ConsultCard";
-import { CONTACTS, lineOf } from "@/lib/contacts";
+import { CONTACTS, FA_LINE, lineOf } from "@/lib/contacts";
 import { trIn, type More } from "@/lib/lang";
 import { track } from "@/lib/track";
 import { useLang } from "@/lib/use-lang";
@@ -62,13 +62,14 @@ export function PriceCard({ value, currency, from, note, saving, sold, instalmen
           </span>
         </div>
       )}
+      {lang === "fa" && <p className="mt-3 text-pretty text-[13px] leading-relaxed text-slate-600">{`${FA_LINE.name} در واتساپ و تلفن به فارسی پاسخ می‌دهد.`}</p>}
       <div className="mt-4 grid gap-2">
         {/* The quickest way to ask: highlighted once per visit. */}
         <a href={`${lineOf(lang).whatsapp}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener" data-hl="ring" data-once="object-wa" className={`${btn} bg-[#25d366] text-white [--ring:rgb(37_211_102/0.6)] hover:brightness-105`}>
           <MessengerIcon name="whatsapp" />{t("Спросить в WhatsApp", "Ask on WhatsApp")}
         </a>
         <div className="grid grid-cols-2 gap-2">
-          <a href={CONTACTS.telegram} target="_blank" rel="noopener" className={`${btn} bg-[#2aabee] text-white hover:brightness-105`}><MessengerIcon name="telegram" />Telegram</a>
+          <a href={CONTACTS.telegram} target="_blank" rel="noopener" className={`${btn} bg-[#2aabee] text-white hover:brightness-105`}><MessengerIcon name="telegram" />{t("Telegram", "Telegram")}</a>
           <a href={lineOf(lang).phoneHref} className={`${btn} bg-brand-500 text-white hover:bg-brand-700`}><MessengerIcon name="phone" />{t("Позвонить", "Call")}</a>
         </div>
         {!form && (

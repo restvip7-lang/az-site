@@ -2,7 +2,7 @@
 import Link from "next/link";
 import type { RefObject } from "react";
 import type { AiResult, ChipKey } from "@/lib/ai-search";
-import { trIn, type Lang, type More } from "@/lib/lang";
+import { dot, trIn, type Lang, type More } from "@/lib/lang";
 
 const EXAMPLES_RU = ["Двушка в Алании до 150 000 € с видом на море", "Вилла под гражданство в Анталии", "Квартира 1+1 у моря для сдачи в аренду"];
 const EXAMPLES_EN = ["2+1 in Alanya up to €150,000 with sea view", "Villa for citizenship in Antalya", "1+1 by the sea to rent out"];
@@ -80,7 +80,7 @@ export default function AiPanel({ lang, inputId, inputRef, text, onText, result,
             <p className="font-bold">{t("Точных совпадений нет. Ближайшие варианты:", "No exact matches. The nearest options:")}</p>
             <ul className="mt-1.5 space-y-1">
               {near.map((o) => (
-                <li key={o.href}><Link href={o.href} className="font-bold text-brand-500 underline underline-offset-2">{t(`без «${o.label}»`, `without “${o.label}”`, { fa: `بدون «${o.label}»` })}</Link> <span className="text-muted-ink">· {o.n}</span></li>
+                <li key={o.href}><Link href={o.href} className="font-bold text-brand-500 underline underline-offset-2">{t(`без «${o.label}»`, `without “${o.label}”`, { fa: `بدون «${o.label}»` })}</Link> <span className="text-muted-ink">{dot(lang)} {o.n}</span></li>
               ))}
               <li><a href="#consult" className="font-bold text-brand-500 underline underline-offset-2">{t("или попросите эксперта подобрать вручную", "or ask an expert to pick by hand")}</a></li>
             </ul>

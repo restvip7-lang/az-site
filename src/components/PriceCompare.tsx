@@ -1,6 +1,6 @@
 import type { Property } from "@/lib/api";
 import { formatPrice, plural } from "@/lib/format";
-import { tr, dayLocale } from "@/lib/lang";
+import { curLang, dayLocale, dot, tr } from "@/lib/lang";
 import { roomsLabel } from "@/lib/paths";
 import Price from "./Price";
 import type { Details } from "./ObjectPage";
@@ -58,7 +58,7 @@ export default function PriceCompare({ p, d, floor, sea, full }: { p: Property; 
                 <tr key={i} className={`block py-3 sm:table-row sm:py-0 ${r.own ? "rounded-[18px] bg-brand-50" : i > 1 ? "border-t border-line" : ""}`}>
                   <th scope="row" className={`block px-4 align-middle font-normal sm:table-cell sm:w-[46%] sm:py-3 sm:pe-3 ${r.own ? "sm:rounded-s-[18px]" : ""}`}>
                     <span className={`flex items-center gap-1.5 text-[15px] ${r.own ? "font-bold text-ink" : "text-ink/85"}`}>{r.own ? <><Star />{tr(`AZPO, ID ${p.id}`, `AZPO, ID ${p.id}`, { fa: `AZPO، ID ${p.id}` })}</> : tr(`Объявление ${i}`, `Listing ${i}`, { fa: `آگهی ${i}` })}</span>
-                    <span className="mt-0.5 block text-pretty text-[13px] leading-snug text-slate-600">{facts(r).join(" · ")}</span>
+                    <span className="mt-0.5 block text-pretty text-[13px] leading-snug text-slate-600">{facts(r).join(` ${dot(curLang())} `)}</span>
                   </th>
                   <td className={`mt-1.5 block px-4 align-middle sm:mt-0 sm:table-cell sm:py-3 sm:ps-0 ${r.own ? "sm:rounded-e-[18px]" : ""}`}>
                     <span className="flex flex-wrap items-baseline justify-between gap-x-3">

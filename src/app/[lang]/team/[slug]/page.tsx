@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { getAllProperties } from "@/lib/api";
 import { CONTACTS } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
-import { setLang, tr } from "@/lib/lang";
+import { setLang, topicHere, tr } from "@/lib/lang";
 import { LEADER_CONTACTS, LEADER_SLUG, leader } from "@/lib/leader";
 import { R } from "@/lib/routes";
 import { JsonLd, SITE_URL, absUrl } from "@/lib/site";
@@ -181,7 +181,7 @@ export default async function Member({ params }: Props) {
               </ul>
             </div>
           </div>
-          <div className="bg-brand-700/40 p-6 sm:p-10"><LeadForm form="leader" dark context={tr("Обращение к руководителю", "Message to the owner")} messengers={LEADER_CONTACTS} /></div>
+          <div className="bg-brand-700/40 p-6 sm:p-10"><LeadForm form="leader" dark context={topicHere(() => tr("Обращение к руководителю", "Message to the owner"))} messengers={LEADER_CONTACTS} /></div>
         </div>
       </section>
     </div>

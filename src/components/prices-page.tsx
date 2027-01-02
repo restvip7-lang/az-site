@@ -12,7 +12,7 @@ import { getRubRates } from "@/lib/fx";
 import { cityName, districtName } from "@/lib/geo";
 import { perEur } from "@/lib/guide";
 import { OG_LOCALE, alternates } from "@/lib/i18n";
-import { comma, curLang, isEn, tr, dayLocale, locale } from "@/lib/lang";
+import { comma, curLang, dayLocale, isEn, locale, topicHere, tr } from "@/lib/lang";
 import { Markdown, headingId, parseBlocks, plainText } from "@/lib/markdown";
 import { cardPath, objectName } from "@/lib/paths";
 import { PRICE_CITIES, budgetData, districtRows, priceCtx, pricePage, type Cell, type PlaceRow, type PriceCity, type PriceCtx, type PriceSlug, type SeaRow } from "@/lib/prices";
@@ -178,7 +178,7 @@ function Market({ slug }: { slug: PriceSlug }) {
   const share = Math.round((FOREIGN_PART.now.alanya / FOREIGN_PART.now.turkey) * 100);
   const facts: [string, string, string][] = [
     [pct(INDEX_YEAR.turkey), tr("в лирах", "in lira"), tr("На столько за год подорожало жильё по индексу Центрального банка.", "How much homes grew in price over the year by the Central Bank's index.")],
-    [`≈ ${pct(INDEX_YEAR_EUR)}`, tr("в евро", "in euros"), tr(`Евро за тот же год вырос к лире на ${pct(EURO_YEAR).slice(1)}, поэтому для покупателя с евро рост небольшой.`, `The euro grew ${pct(EURO_YEAR).slice(1)} against the lira in the same year, so for a buyer with euros the growth is small.`, { fa: `یورو در همان سال ${pct(EURO_YEAR).slice(1)} نسبت به لیر گران شد؛ به همین دلیل رشد قیمت برای خریداری که یورو دارد اندک است.` })],
+    [`≈ ${pct(INDEX_YEAR_EUR)}`, tr("в евро", "in euros"), tr(`Евро за тот же год вырос к лире на ${pct(EURO_YEAR).slice(2)}, поэтому для покупателя с евро рост небольшой.`, `The euro grew ${pct(EURO_YEAR).slice(2)} against the lira in the same year, so for a buyer with euros the growth is small.`, { fa: `یورو در همان سال ${pct(EURO_YEAR).slice(2)} نسبت به لیر گران شد؛ به همین دلیل رشد قیمت برای خریداری که یورو دارد اندک است.` })],
     [pct(INDEX_YEAR.real), tr("с учётом инфляции", "after inflation"), tr("Остальные цены в стране росли быстрее жилья. Отсюда новости о том, что недвижимость дешевеет.", "Other prices in the country grew faster than homes. That is where the news about falling property comes from.")],
   ];
   return (
@@ -429,7 +429,7 @@ export default async function PricesPage({ slug }: { slug: PriceSlug }) {
           <div className="mx-auto max-w-3xl rounded-[32px] bg-white p-5 sm:rounded-[40px] sm:p-9">
             <h2 className="text-balance text-2xl font-bold tracking-tight text-ink sm:text-3xl">{tr(`Подберём жильё ${inCity} под ваш бюджет`, `We will find you a home ${inCity} within your budget`, { fa: `${inCity} خانه‌ای متناسب با بودجهٔ شما پیدا می‌کنیم` })}</h2>
             <p className="mb-6 mt-2 text-pretty text-ink/65">{tr("Оставьте телефон: специалист AZPO ответит в WhatsApp или Telegram и пришлёт варианты с ценами.", "Leave your phone number: an AZPO specialist will reply on WhatsApp or Telegram and send options with prices.")}</p>
-            <LeadForm form="catalog" context={`${tr("Цены на недвижимость", "Property prices")}${slug ? `: ${cityName(slug)}` : ""}`} />
+            <LeadForm form="catalog" context={topicHere(() => `${tr("Цены на недвижимость", "Property prices")}${slug ? `: ${cityName(slug)}` : ""}`)} />
           </div>
         </section>
 
