@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { AIRLINES, AIRPORTS, KZ_CITIES, KZ_WORDS, SWIFT_FEES, TRANSFER_STEPS, type Airline, type KzCity } from "@/lib/kazakhstan";
 import { Art, type ArtName } from "./art";
-import { CoastMap, Cover, PLANE, THRACE_AT, TURKEY_AT, box, delay, shape } from "./country-blocks";
+import { AirportCard, CoastMap, Cover, PLANE, SharedWords, THRACE_AT, TURKEY_AT, box, delay, shape } from "./country-blocks";
 import Kazakh from "./Kazakh";
 import KzOrnament from "./KzOrnament";
 import LiveSvg from "./LiveSvg";
@@ -162,14 +162,7 @@ export function Airports({ cars }: { cars: (number | null)[] }) {
       {AIRPORTS.map((a, i) => {
         const dark = i === 0;
         return (
-          <li key={a.name} className={`reveal flex flex-col rounded-[28px] p-5 sm:rounded-[40px] sm:p-8 ${dark ? "bg-brand-500 text-white" : "bg-white text-ink ring-1 ring-brand-500/8"}`} style={delay(i * 90)}>
-            <h3 className="text-xl font-bold leading-tight tracking-tight sm:text-2xl">{a.name}</h3>
-            <p className={`mt-1 text-[15px] ${dark ? "text-white/80" : "text-ink/70"}`}>{a.d}</p>
-            <div className="mt-5">
-              <p className="flex items-baseline justify-between gap-3"><span className="text-[15px]">До Алании</span><b className="text-lg tabular-nums">{a.km} км, {a.drive}</b></p>
-              <span aria-hidden className={`mt-2 block h-3 rounded-full ${dark ? "bg-white/15" : "bg-brand-50"}`}><span className={`draw-x block h-full rounded-full ${dark ? "bg-sky" : "bg-brand-200"}`} style={{ width: `${(a.minutes / 120) * 100}%` }} /></span>
-              {cars[i] != null && <p className={`mt-2 text-sm ${dark ? "text-white/80" : "text-ink/70"}`}>трансфер AZPO {cars[i]}&nbsp;€ за машину</p>}
-            </div>
+          <AirportCard key={a.name} name={a.name} d={a.d} to="До Алании" way={`${a.km} км, ${a.drive}`} minutes={a.minutes} car={cars[i] != null && <>трансфер AZPO {cars[i]}&nbsp;€ за машину</>} dark={dark} i={i} note={a.note}>
             <dl className={`mt-5 divide-y border-t ${dark ? "divide-white/15 border-white/15" : "divide-brand-500/10 border-brand-500/10"}`}>
               {a.flights.map(([from, when, by]) => (
                 <div key={from} className="grid grid-cols-[5.4rem_minmax(0,1fr)] gap-3 py-3 sm:grid-cols-[6.5rem_minmax(0,1fr)]">
@@ -178,8 +171,7 @@ export function Airports({ cars }: { cars: (number | null)[] }) {
                 </div>
               ))}
             </dl>
-            <p className={`mt-auto pt-3 text-pretty text-sm leading-relaxed ${dark ? "text-white/80" : "text-ink/70"}`}>{a.note}</p>
-          </li>
+          </AirportCard>
         );
       })}
     </ul>
@@ -214,24 +206,13 @@ export function FlightBars() {
 }
 
 /** Words that Kazakh and Turkish share, between two ornaments. */
-export function KzWords() {
-  return (
-    <div className="reveal overflow-hidden rounded-[28px] bg-kz-soft text-ink sm:rounded-[40px]">
-      <KzOrnament className="text-kz" gem="var(--color-kz-gold)" />
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-6 px-5 py-7 sm:grid-cols-3 sm:px-8 sm:py-9 lg:grid-cols-6">
-        {KZ_WORDS.map(([kk, tr, ru], i) => (
-          <li key={kk} className="reveal text-center" style={delay(i * 70)}>
-            <p className="text-2xl leading-none tracking-tight text-kz-deep"><Kazakh>{kk}</Kazakh></p>
-            <span aria-hidden className="mx-auto my-2.5 block h-4 w-0.5 rounded-full bg-kz-gold" />
-            <p lang="tr" className="text-2xl font-bold leading-none tracking-tight text-[#c20914]">{tr}</p>
-            <p className="mt-2.5 text-[15px] leading-none text-ink/70">{ru}</p>
-          </li>
-        ))}
-      </ul>
-      <KzOrnament className="-scale-y-100 text-kz" gem="var(--color-kz-gold)" />
-    </div>
-  );
-}
+export const KzWords = () => (
+  <SharedWords
+    items={KZ_WORDS.map(([kk, tr, ru]) => ({ own: <Kazakh>{kk}</Kazakh>, tr, say: ru }))}
+    band={(c) => <KzOrnament className={`${c} text-kz`} gem="var(--color-kz-gold)" />}
+    look={{ bg: "bg-kz-soft", own: "text-kz-deep" }}
+  />
+);
 
 /* ───────────── Prices ───────────── */
 

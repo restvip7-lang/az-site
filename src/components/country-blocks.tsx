@@ -1,17 +1,83 @@
 // Blocks shared by the pages for the citizens of one country (Kazakhstan, Iran): prices in their money, where they buy,
-// how long they can stay, taxes, and the map of the coast around Alanya.
+// how long they can stay, taxes, and the map of the coast around Alanya, airports and shared words.
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { listingPath } from "@/lib/catalog";
 import { money, num } from "@/lib/format";
 import { comma, curLang } from "@/lib/lang";
 import { R } from "@/lib/routes";
+import { JsonLd, SITE_URL, absUrl } from "@/lib/site";
 import { Art, type ArtName } from "./art";
 import LiveSvg from "./LiveSvg";
 
 export const box = "rounded-[28px] bg-white p-5 ring-1 ring-brand-500/8 sm:rounded-[40px] sm:p-8 lg:p-10";
 export const link = "font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500";
 export const delay = (ms: number) => ({ "--g": `${ms}ms` }) as CSSProperties;
+
+/* ───────────── The frame of the page ───────────── */
+
+export function Section({ id, title, lead, children }: { id: string; title: string; lead?: ReactNode; children: ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-28 pt-14 sm:pt-20">
+      <h2 id={`${id}-h`} className="text-balance text-2xl font-bold tracking-tight text-ink sm:text-4xl">{title}</h2>
+      {lead && <p className="mt-3 max-w-3xl text-pretty leading-relaxed text-ink/75 sm:text-lg">{lead}</p>}
+      <div className="mt-6 sm:mt-8">{children}</div>
+    </section>
+  );
+}
+
+/** A heading inside a section. */
+export const SubHead = ({ children }: { children: ReactNode }) => <h3 className="mb-4 mt-10 text-xl font-bold tracking-tight text-ink sm:mb-5 sm:mt-12 sm:text-2xl">{children}</h3>;
+
+/** The first panel: a greeting in two languages, the short answer, the map and four numbers. */
+export function CountryHero({ hello, h1, lead, actions, map, band, facts, checked }: { hello: ReactNode; h1: string; lead: string; actions: ReactNode; map: ReactNode; band: ReactNode; facts: [value: string, label: string][]; checked: string }) {
+  return (
+    <section className="px-2 sm:px-4">
+      <div className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[32px] bg-brand-700 p-6 text-white sm:rounded-[40px] sm:p-10 lg:p-14">
+        <div aria-hidden className="absolute -start-24 -top-24 -z-10 h-80 w-80 rounded-full bg-brand-500 blur-3xl" />
+        <div aria-hidden className="absolute -bottom-32 end-0 -z-10 h-80 w-80 rounded-full bg-sky/25 blur-3xl" />
+        <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-12">
+          <div>
+            <p className="mb-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-lg font-bold leading-tight text-kz-gold sm:text-xl">{hello}<span lang="tr" dir="ltr" className="text-white/80">Hoş geldiniz!</span></p>
+            <h1 className="text-balance text-[2.1rem] font-bold leading-[1.06] tracking-[-0.03em] sm:text-5xl">{h1}</h1>
+            <p className="mt-4 max-w-2xl text-pretty text-[17px] leading-relaxed text-white/85 sm:text-lg">{lead}</p>
+            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">{actions}</div>
+          </div>
+          {map}
+        </div>
+        {band}
+        <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4">
+          {facts.map(([v, l]) => (
+            <div key={l} className="flex flex-col-reverse justify-end">
+              <dt className="mt-1 text-pretty text-[13px] leading-snug text-white/75 sm:text-sm">{l}</dt>
+              <dd className="whitespace-nowrap text-xl font-bold leading-tight tracking-tight tabular-nums sm:text-[1.7rem]">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-6 text-sm text-white/65">{checked}</p>
+      </div>
+    </section>
+  );
+}
+
+/** The page for search engines. `day` is when its facts were checked. */
+export const CountryLd = ({ h1, description, url, day }: { h1: string; description: string; url: string; day: string }) => (
+  <JsonLd
+    data={{
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: h1,
+      description,
+      inLanguage: curLang(),
+      mainEntityOfPage: absUrl(url),
+      image: absUrl("/img/dest/alanya.webp"),
+      datePublished: day,
+      dateModified: day,
+      author: { "@id": `${SITE_URL}/#organization` },
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    }}
+  />
+);
 
 /* ───────────── Maps ───────────── */
 
@@ -103,6 +169,43 @@ export function CoastMap({ words, action, className = "", children }: { words: C
   );
 }
 
+/** An airport: how far it is from Alanya, on a scale of two hours, and what the car costs. */
+export function AirportCard({ name, d, to, way, minutes, car, dark, i, children, note }: { name: string; d: string; to: string; way: string; minutes: number; car?: ReactNode; dark: boolean; i: number; children?: ReactNode; note: ReactNode }) {
+  return (
+    <li className={`reveal flex flex-col rounded-[28px] p-5 sm:rounded-[40px] sm:p-8 ${dark ? "bg-brand-500 text-white" : "bg-white text-ink ring-1 ring-brand-500/8"}`} style={delay(i * 90)}>
+      <h3 className="text-xl font-bold leading-tight tracking-tight sm:text-2xl">{name}</h3>
+      <p className={`mt-1 text-[15px] ${dark ? "text-white/80" : "text-ink/70"}`}>{d}</p>
+      <div className="mt-5">
+        <p className="flex items-baseline justify-between gap-3"><span className="text-[15px]">{to}</span><b className="text-lg tabular-nums">{way}</b></p>
+        <span aria-hidden className={`mt-2 block h-3 rounded-full ${dark ? "bg-white/15" : "bg-brand-50"}`}><span className={`draw-x block h-full rounded-full ${dark ? "bg-sky" : "bg-brand-200"}`} style={{ width: `${(minutes / 120) * 100}%` }} /></span>
+        {car && <p className={`mt-2 text-sm ${dark ? "text-white/80" : "text-ink/70"}`}>{car}</p>}
+      </div>
+      {children}
+      <p className={`mt-auto pt-3 text-pretty text-sm leading-relaxed ${dark ? "text-white/80" : "text-ink/70"}`}>{note}</p>
+    </li>
+  );
+}
+
+/** Words that the language of the visitor and Turkish share, between two bands of an ornament. */
+export function SharedWords({ items, band, look }: { items: { own: ReactNode; tr: string; say: ReactNode }[]; band: (className: string) => ReactNode; look: { bg: string; own: string } }) {
+  return (
+    <div className={`reveal overflow-hidden rounded-[28px] text-ink sm:rounded-[40px] ${look.bg}`}>
+      {band("")}
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-6 px-5 py-7 sm:grid-cols-3 sm:px-8 sm:py-9 lg:grid-cols-6">
+        {items.map((w, i) => (
+          <li key={w.tr} className="reveal text-center" style={delay(i * 70)}>
+            <p className={`text-2xl leading-none tracking-tight ${look.own}`}>{w.own}</p>
+            <span aria-hidden className="mx-auto my-2.5 block h-4 w-0.5 rounded-full bg-kz-gold" />
+            <p lang="tr" className="text-2xl font-bold leading-none tracking-tight text-[#c20914]">{w.tr}</p>
+            <p className="mt-2.5 text-[15px] leading-none text-ink/70">{w.say}</p>
+          </li>
+        ))}
+      </ul>
+      {band("-scale-y-100")}
+    </div>
+  );
+}
+
 /* ───────────── Prices and buyers ───────────── */
 
 export interface PriceRow { t: string; d: string; art: ArtName; href: string; cells: { city: string; eur: number; main: boolean }[] }
@@ -178,7 +281,8 @@ export function StayCards({ items }: { items: { art: ArtName; v: string; h: stri
   );
 }
 
-export function TaxSides({ sides }: { sides: { h: string; rows: [t: string, v: string, d: string][]; more?: ReactNode }[] }) {
+/** `children`: a cell of its own in place of a second country. */
+export function TaxSides({ sides, children }: { sides: { h: string; rows: [t: string, v: string, d: string][]; more?: ReactNode }[]; children?: ReactNode }) {
   return (
     <div className="grid gap-3 sm:gap-4 lg:grid-cols-2">
       {sides.map((s) => (
@@ -196,6 +300,7 @@ export function TaxSides({ sides }: { sides: { h: string; rows: [t: string, v: s
           {s.more && <p className="mt-3 text-[15px]">{s.more}</p>}
         </div>
       ))}
+      {children}
     </div>
   );
 }

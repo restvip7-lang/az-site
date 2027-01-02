@@ -8,6 +8,7 @@ import { tr, dayLocale } from "@/lib/lang";
 import type { Source } from "@/lib/legal";
 import Collapsible from "./Collapsible";
 import { inline } from "@/lib/markdown";
+import { ArrowDot } from "./ui";
 import MoreBelow from "./MoreBelow";
 
 /** Breadcrumbs: visible <nav><ol> plus BreadcrumbList markup. The last item is the current page. */
@@ -150,8 +151,27 @@ export function Faq({ items, title = tr("Частые вопросы", "Frequent
     <section id="faq" aria-labelledby="faq-h" className="mt-16 scroll-mt-28">
       <h2 id="faq-h" className="mb-6 text-balance text-2xl font-bold tracking-tight text-ink sm:text-4xl">{title}</h2>
       <FaqList items={items.slice(0, show)} />
-      {rest > 0 && <MoreBelow label={tr(`Показать ещё ${rest} ${plural(rest, ["вопрос", "вопроса", "вопросов"])}`, `Show ${rest} more`)}><FaqList items={items.slice(show)} /></MoreBelow>}
+      {rest > 0 && <MoreBelow label={tr(`Показать ещё ${rest} ${plural(rest, ["вопрос", "вопроса", "вопросов"])}`, `Show ${rest} more`, { fa: `نمایش ${rest} سؤال دیگر` })}><FaqList items={items.slice(show)} /></MoreBelow>}
       <JsonLd data={faqLd(items)} />
+    </section>
+  );
+}
+
+/** Where to go next. */
+export function UsefulLinks({ links }: { links: readonly (readonly [label: string, href: string])[] }) {
+  return (
+    <section className="pt-12">
+      <h2 className="mb-4 text-xl font-bold tracking-tight text-ink sm:text-2xl">{tr("Полезные разделы", "Useful pages")}</h2>
+      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        {links.map(([l, h]) => (
+          <li key={h}>
+            <Link href={h} className="group flex h-full items-center justify-between gap-3 rounded-[20px] bg-white px-5 py-4 font-bold text-ink ring-1 ring-brand-500/10 transition-[color,box-shadow] duration-200 ease-out hover:text-brand-500 hover:ring-brand-500/40">
+              {l}
+              <ArrowDot className="shrink-0 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -12,8 +12,10 @@ import { track } from "@/lib/track";
 import { useLang } from "@/lib/use-lang";
 import { onlyDigits } from "@/lib/digits";
 
-export type BudgetCur = "EUR" | "USD" | "RUB" | "KZT" | "TRY";
-const SIGN: Record<BudgetCur, string> = { EUR: "€", USD: "$", RUB: "₽", KZT: "₸", TRY: "₺" };
+export type BudgetCur = "EUR" | "USD" | "RUB" | "KZT" | "TRY" | "IRT";
+/** The price of one euro. Toman is given only on the page for Iran, where the currencies then begin with it. */
+export type BudgetRates = Record<Exclude<BudgetCur, "IRT">, number> & { IRT?: number };
+const SIGN: Record<BudgetCur, string> = { EUR: "€", USD: "$", RUB: "₽", KZT: "₸", TRY: "₺", IRT: "تومان" };
 /** Round sums people name in each currency. */
 const PRESETS: Record<BudgetCur, number[]> = {
   EUR: [75e3, 100e3, 150e3, 200e3, 300e3],
@@ -21,6 +23,7 @@ const PRESETS: Record<BudgetCur, number[]> = {
   RUB: [7e6, 10e6, 15e6, 20e6, 30e6],
   KZT: [40e6, 50e6, 75e6, 100e6, 150e6],
   TRY: [5e6, 7e6, 10e6, 15e6, 20e6],
+  IRT: [20e9, 30e9, 40e9, 60e9, 120e9],
 };
 const START_EUR = 120_000;
 const MIN_EUR = 30_000;
@@ -38,7 +41,7 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
   ladders: Ladder[];
   /** Pages of the catalogue with everything counted here. */
   whole: BudgetPlace["href"];
-  perEur: Record<BudgetCur, number>;
+  perEur: BudgetRates;
   /** What the rows are: cities or districts. */
   placeWord: "city" | "district";
   /** The sum shown first. */
@@ -59,7 +62,8 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
     used.current = true;
   };
 
-  const eur = Math.floor(sum / perEur[cur]);
+  const rate = (c: BudgetCur) => perEur[c] ?? 1;
+  const eur = Math.floor(sum / rate(cur));
   const usd = eur * perEur.USD;
   const found = useMemo(() => items.filter((i) => fits(i, eur, kind, beds)), [items, eur, kind, beds]);
   const rows = useMemo(() => {
@@ -69,18 +73,18 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
   }, [found, places]);
 
   const money = (v: number, c: BudgetCur = cur) => withCur(num(v, lang), c, lang);
-  const inCur = (v: number) => money(roundEstimate(v * perEur[cur]));
-  const typical = (v: number) => (perEur[cur] > 10 ? short(roundEstimate(v * perEur[cur])) : inCur(v));
+  const inCur = (v: number) => money(roundEstimate(v * rate(cur)));
+  const typical = (v: number) => (rate(cur) > 10 ? short(roundEstimate(v * rate(cur))) : inCur(v));
   const short = (v: number) => {
-    const text = v >= 1e6 ? `${num(v / 1e6, lang)}${trIn(lang, "\u00a0млн", "M", { fa: "\u00a0میلیون" })}` : `${num(v / 1e3, lang)}${trIn(lang, "\u00a0тыс.", "k", { fa: "\u00a0هزار" })}`;
+    const text = v >= 1e9 ? `${num(Math.round(v / 1e8) / 10, lang)}${trIn(lang, "\u00a0млрд", "B", { fa: "\u00a0میلیارد" })}` : v >= 1e6 ? `${num(v / 1e6, lang)}${trIn(lang, "\u00a0млн", "M", { fa: "\u00a0میلیون" })}` : `${num(v / 1e3, lang)}${trIn(lang, "\u00a0тыс.", "k", { fa: "\u00a0هزار" })}`;
     return withCur(text, cur, lang);
   };
   function changeCur(c: BudgetCur) {
     touch();
-    setSum(c === "EUR" ? roundEstimate(eur) : roundEstimate((sum / perEur[cur]) * perEur[c]));
+    setSum(c === "EUR" ? roundEstimate(eur) : roundEstimate((sum / rate(cur)) * rate(c)));
     setCur(c);
   }
-  const curs: BudgetCur[] = lang !== "ru" ? ["EUR", "USD", "TRY"] : ["EUR", "USD", "RUB", "KZT"];
+  const curs: BudgetCur[] = perEur.IRT ? ["IRT", "USD", "EUR"] : lang !== "ru" ? ["EUR", "USD", "TRY"] : ["EUR", "USD", "RUB", "KZT"];
   const kinds: [Kind, string][] = [["all", t("Всё жильё", "Any home")], ["flat", t("Квартиры", "Flats")], ["house", t("Дома и виллы", "Houses and villas")]];
   const top = rows[0]?.n ?? 1;
 
@@ -104,7 +108,7 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
             inputMode="numeric"
             autoComplete="off"
             value={sum ? num(sum, lang) : ""}
-            onChange={(e) => { touch(); setSum(Number(onlyDigits(e.target.value).slice(0, 10))); }}
+            onChange={(e) => { touch(); setSum(Number(onlyDigits(e.target.value).slice(0, 12))); }}
             className="mt-2 h-14 w-full rounded-[16px] bg-sand px-4 text-2xl font-bold tabular-nums text-ink outline-none focus:ring-2 focus:ring-brand-500"
           />
           <input
@@ -114,7 +118,7 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
             max={MAX_EUR}
             step={5000}
             value={Math.min(MAX_EUR, Math.max(MIN_EUR, eur))}
-            onChange={(e) => { touch(); setSum(roundEstimate(Number(e.target.value) * perEur[cur])); }}
+            onChange={(e) => { touch(); setSum(roundEstimate(Number(e.target.value) * rate(cur))); }}
             className="mt-3 w-full accent-[var(--color-brand-500)]"
           />
           <div role="group" aria-label={t("Готовые суммы", "Round sums")} className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 py-1 sm:mx-0 sm:flex-wrap sm:px-0.5">

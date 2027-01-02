@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
 import { AskLink, AskStrip } from "@/components/AskForm";
-import BudgetFinder, { type BudgetCur } from "@/components/BudgetFinder";
+import BudgetFinder, { type BudgetRates } from "@/components/BudgetFinder";
 import Collapsible from "@/components/Collapsible";
 import Kazakh from "@/components/Kazakh";
 import KzHelp from "@/components/KzHelp";
@@ -12,16 +11,14 @@ import KzOrnament from "@/components/KzOrnament";
 import PropertyCard from "@/components/PropertyCard";
 import TengeButton from "@/components/TengeButton";
 import type { ArtName } from "@/components/art";
-import { Breadcrumbs, Faq, RulesSources } from "@/components/catalog-blocks";
+import { Breadcrumbs, Faq, RulesSources, UsefulLinks } from "@/components/catalog-blocks";
 import { PageJumps } from "@/components/city-page";
-import { Buyers, PriceBars, StayCards, TaxSides, type PriceRow } from "@/components/country-blocks";
+import { Buyers, CountryHero, CountryLd, PriceBars, Section, StayCards, SubHead, TaxSides, link, type PriceRow } from "@/components/country-blocks";
 import { Folded, Papers, Route } from "@/components/infographic";
 import { Airports, FlightBars, FlightMap, KzWords, OnePassport, SumSteps, SwiftFees, mln } from "@/components/kazakhstan";
-import { ArrowDot } from "@/components/ui";
 import { seoFor, withSeo } from "@/lib/admin/seo";
-import { getAllProperties, toCard, type Property } from "@/lib/api";
-import { geoIndex, listingPath } from "@/lib/catalog";
-import { CONTACTS } from "@/lib/contacts";
+import { getAllProperties, toCard } from "@/lib/api";
+import { geoIndex, listingPath, seaFlats } from "@/lib/catalog";
 import { getRubRates } from "@/lib/fx";
 import { glue, glueAll, perEur } from "@/lib/guide";
 import { alternates } from "@/lib/i18n";
@@ -29,7 +26,6 @@ import { KZT_FALLBACK, KZ_BUYERS, KZ_CHECKED, MRP, kzFaq, kzSources } from "@/li
 import { curLang, setLang } from "@/lib/lang";
 import { PRICE_CITIES, budgetData, priceCtx, type PlaceRow } from "@/lib/prices";
 import { R } from "@/lib/routes";
-import { JsonLd, SITE_URL, absUrl } from "@/lib/site";
 import { ALANYA, AYT, GZP, routePrice } from "@/lib/transfer-booking";
 
 // Russian only. The numbers and their sources are in lib/kazakhstan.ts; prices come from the catalogue.
@@ -55,18 +51,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }, await seoFor(R.kazakhstan));
 }
 
-const link = "font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500";
-
-function Section({ id, title, lead, children }: { id: string; title: string; lead?: ReactNode; children: ReactNode }) {
-  return (
-    <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-28 pt-14 sm:pt-20">
-      <h2 id={`${id}-h`} className="text-balance text-2xl font-bold tracking-tight text-ink sm:text-4xl">{title}</h2>
-      {lead && <p className="mt-3 max-w-3xl text-pretty leading-relaxed text-ink/75 sm:text-lg">{lead}</p>}
-      <div className="mt-6 sm:mt-8">{children}</div>
-    </section>
-  );
-}
-
 const SEND: [string, string][] = [
   ["Договор с продавцом", "Выбираем квартиру, проверяем документы и подписываем договор. Его попросит ваш банк."],
   ["Счёт в Турции", "Получаем для вас турецкий налоговый номер и помогаем открыть счёт в турецком банке."],
@@ -86,16 +70,6 @@ const PAPERS: [string, string][] = [
 ];
 const PAPERS_ART: ArtName[] = ["abroad", "receipt", "form", "certificate", "family", "clean"];
 
-/** Ready flats by the sea up to this price, a district at a time, those with more photos first. */
-function picks(all: Property[], top: number) {
-  const seen = new Set<string>();
-  return all
-    .filter((p) => !p.isProject && p.images[0] && p.photoCount >= 6 && p.types.includes("Квартиры") && ["alanya", "antalya", "mersin"].includes(p.city) && (p.priceEur ?? 0) > top * 0.55 && (p.priceEur ?? 0) <= top)
-    .sort((a, b) => (a.seaM ?? 1e5) - (b.seaM ?? 1e5) || b.id - a.id)
-    .filter((p) => !seen.has(p.districtSlug ?? p.city) && seen.add(p.districtSlug ?? p.city))
-    .slice(0, 3);
-}
-
 export default async function Kazakhstan({ params }: Props) {
   setLang((await params).lang);
   if (curLang() !== "ru") notFound();
@@ -103,7 +77,7 @@ export default async function Kazakhstan({ params }: Props) {
   const geo = geoIndex(all);
   const c = priceCtx(all, "", geo, rates, rub);
   const kzt = rub ? { EUR: rub.EUR / rub.KZT, USD: rub.USD / rub.KZT } : KZT_FALLBACK;
-  const money: Record<BudgetCur, number> = { EUR: 1, USD: rates.USD, RUB: rates.RUB, TRY: rates.TRY, KZT: kzt.EUR };
+  const money: BudgetRates = { EUR: 1, USD: rates.USD, RUB: rates.RUB, TRY: rates.TRY, KZT: kzt.EUR };
   const usd = (n: number) => mln(n * kzt.USD);
 
   const row = (t: string, d: string, art: ArtName, href: string, of: (p: PlaceRow) => number | null): PriceRow => ({
@@ -133,59 +107,30 @@ export default async function Kazakhstan({ params }: Props) {
     ["от $200 000", `жильё, с которым дают ВНЖ, ≈ ${usd(200_000)}`],
     ["9 городов", "с прямым рейсом в Анталию, из двух и в Газипашу"],
   ];
-  const cards = picks(all, START_KZT / kzt.EUR).map((p) => toCard(p));
+  const cards = seaFlats(all, START_KZT / kzt.EUR).map((p) => toCard(p));
   const cars = [routePrice(GZP, ALANYA), routePrice(AYT, ALANYA)];
   const fine = (n: number) => `${(n * MRP).toLocaleString("ru-RU")} ₸`;
 
   return (
     <div className="overflow-x-clip pb-16">
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "Article",
-          headline: H1,
-          description: DESCRIPTION,
-          inLanguage: "ru",
-          mainEntityOfPage: absUrl(R.kazakhstan),
-          image: absUrl("/img/dest/alanya.webp"),
-          datePublished: KZ_CHECKED,
-          dateModified: KZ_CHECKED,
-          author: { "@id": `${SITE_URL}/#organization` },
-          publisher: { "@id": `${SITE_URL}/#organization` },
-        }}
-      />
+      <CountryLd h1={H1} description={DESCRIPTION} url={R.kazakhstan} day={KZ_CHECKED} />
       <div className="mx-auto max-w-[1600px] px-4 pt-5 sm:px-6 2xl:px-[50px]">
         <Breadcrumbs items={[{ name: "Главная", href: R.home }, { name: "Покупателю", href: R.guide }, { name: "Гражданам Казахстана", href: R.kazakhstan }]} />
       </div>
 
-      <section className="px-2 sm:px-4">
-        <div className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[32px] bg-brand-700 p-6 text-white sm:rounded-[40px] sm:p-10 lg:p-14">
-          <div aria-hidden className="absolute -left-24 -top-24 -z-10 h-80 w-80 rounded-full bg-brand-500 blur-3xl" />
-          <div aria-hidden className="absolute -bottom-32 right-0 -z-10 h-80 w-80 rounded-full bg-sky/25 blur-3xl" />
-          <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-12">
-            <div>
-              <p className="mb-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-lg font-bold leading-tight text-kz-gold sm:text-xl"><Kazakh>Қош келдіңіз!</Kazakh><span lang="tr" className="text-white/80">Hoş geldiniz!</span></p>
-              <h1 className="text-balance text-[2.1rem] font-bold leading-[1.06] tracking-[-0.03em] sm:text-5xl">{seo?.h1 ?? H1}</h1>
-              <p className="mt-4 max-w-2xl text-pretty text-[17px] leading-relaxed text-white/85 sm:text-lg">{seo?.intro ?? "Купить квартиру в Турции из Казахстана можно на общих правилах для иностранцев, и приезжать на сделку необязательно. Здесь цены в тенге, порядок перевода денег, ВНЖ, налоги двух стран и прямые рейсы."}</p>
-              <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
-                <AskLink via="Звонок" className="btn btn-sky">Заказать звонок</AskLink>
-                <AskLink topic="Выбор квартиры" className="btn btn-ghost-light">Подобрать квартиру</AskLink>
-              </div>
-            </div>
-            <FlightMap cars={cars} />
-          </div>
-          <KzOrnament className="mt-8 text-kz-gold lg:mt-10" />
-          <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4">
-            {facts.map(([v, l]) => (
-              <div key={l} className="flex flex-col-reverse justify-end">
-                <dt className="mt-1 text-pretty text-[13px] leading-snug text-white/75 sm:text-sm">{l}</dt>
-                <dd className="whitespace-nowrap text-xl font-bold leading-tight tracking-tight tabular-nums sm:text-[1.7rem]">{glue(v)}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-6 text-sm text-white/65">Правила и суммы проверены {CHECKED}</p>
-        </div>
-      </section>
+      <CountryHero
+        hello={<Kazakh>Қош келдіңіз!</Kazakh>}
+        h1={seo?.h1 ?? H1}
+        lead={seo?.intro ?? "Купить квартиру в Турции из Казахстана можно на общих правилах для иностранцев, и приезжать на сделку необязательно. Здесь цены в тенге, порядок перевода денег, ВНЖ, налоги двух стран и прямые рейсы."}
+        actions={<>
+          <AskLink via="Звонок" className="btn btn-sky">Заказать звонок</AskLink>
+          <AskLink topic="Выбор квартиры" className="btn btn-ghost-light">Подобрать квартиру</AskLink>
+        </>}
+        map={<FlightMap cars={cars} />}
+        band={<KzOrnament className="mt-8 text-kz-gold lg:mt-10" />}
+        facts={glueAll(facts)}
+        checked={`Правила и суммы проверены ${CHECKED}`}
+      />
 
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
         <div className="mt-8">
@@ -226,7 +171,7 @@ export default async function Kazakhstan({ params }: Props) {
 
         <Section id="money" title="Как перевести деньги за квартиру из Казахстана" lead="Подойдёт любой банк Казахстана с переводами SWIFT, предельной суммы нет. Главное, чтобы деньги шли с вашего счёта и были связаны с договором.">
           <Route steps={SEND.map(([h, d]) => [h, glue(d)])} art={SEND_ART} finish={{ art: "deed", t: "Оплата и ТАПУ", d: "Продавец получает деньги через банк, а вы документ о собственности" }} />
-          <h3 className="mb-4 mt-10 text-xl font-bold tracking-tight text-ink sm:mb-5 sm:mt-12 sm:text-2xl">Что попросит банк в Казахстане</h3>
+          <SubHead>Что попросит банк в Казахстане</SubHead>
           <SumSteps perUsd={kzt.USD} />
           <Folded open="Сколько банки берут за перевод"><SwiftFees /></Folded>
           <div className="mt-4 rounded-[24px] bg-brand-100 p-5 text-pretty leading-relaxed text-ink/85 sm:rounded-[32px] sm:p-7">
@@ -243,7 +188,7 @@ export default async function Kazakhstan({ params }: Props) {
               { art: "passport", tone: "warn", h: "Гражданство за жильё от $400\u00a0000", v: "паспорт Турции", d: <>≈&nbsp;{usd(400_000)}, квартиру нельзя продавать 3 года. Гражданство Казахстана при этом прекращается. <Link href={R.service("citizenship")} className={link}>Условия гражданства</Link></> },
             ]}
           />
-          <h3 className="mb-4 mt-10 text-xl font-bold tracking-tight text-ink sm:mb-5 sm:mt-12 sm:text-2xl">Двойное гражданство Казахстана и Турции</h3>
+          <SubHead>Двойное гражданство Казахстана и Турции</SubHead>
           <OnePassport>
             {glue(`Турция второе гражданство разрешает, Казахстан нет: это статья 13 Конституции, которая действует с 1 июля 2026 года. Получив турецкий паспорт, нужно за 30 дней сообщить об этом в полицию или консульство Казахстана. За молчание штраф 100 МРП (${fine(100)}), за поездки по старому паспорту 200 МРП (${fine(200)}).`)}
           </OnePassport>
@@ -285,7 +230,7 @@ export default async function Kazakhstan({ params }: Props) {
 
         <Section id="flights" title="Прямые рейсы из Казахстана в Анталию и Газипашу" lead="Зимой в Анталию летают из Алматы, Астаны и Шымкента, в Газипашу из Алматы и Астаны. Расписание меняется каждый сезон, проверьте его до покупки билета.">
           <Airports cars={cars} />
-          <h3 className="mb-4 mt-10 text-xl font-bold tracking-tight text-ink sm:mb-5 sm:mt-12 sm:text-2xl">Сколько лететь до Анталии</h3>
+          <SubHead>Сколько лететь до Анталии</SubHead>
           <FlightBars />
           <p className="mt-4 text-pretty text-[15px] leading-relaxed text-ink/80">
             В обоих аэропортах встретит водитель AZPO, в машине до 6 мест для пассажиров. <Link href={R.transfer} className={link}>Заказать трансфер</Link> или приехать в <Link href={R.service("viewing-tour")} className={link}>ознакомительный тур</Link>.
@@ -307,18 +252,7 @@ export default async function Kazakhstan({ params }: Props) {
           <KzHelp />
         </section>
 
-        <section className="pt-12">
-          <h2 className="mb-4 text-xl font-bold tracking-tight text-ink sm:text-2xl">Полезные разделы</h2>
-          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {([["Посчитать расходы на покупку", `${R.guidePage("costs")}#calc`], ["Как купить: по шагам", R.guide], ["Цены по городам и районам", R.prices], ["Онлайн-показ квартиры", R.service("online-viewing")]] as const).map(([l, h]) => (
-              <li key={h}>
-                <Link href={h} className="group flex h-full items-center justify-between gap-3 rounded-[20px] bg-white px-5 py-4 font-bold text-ink ring-1 ring-brand-500/10 transition-[color,box-shadow] duration-200 ease-out hover:text-brand-500 hover:ring-brand-500/40">
-                  {l}<ArrowDot className="shrink-0 transition-transform group-hover:translate-x-0.5" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <UsefulLinks links={[["Посчитать расходы на покупку", `${R.guidePage("costs")}#calc`], ["Как купить: по шагам", R.guide], ["Цены по городам и районам", R.prices], ["Онлайн-показ квартиры", R.service("online-viewing")]]} />
 
         <section id="lead" aria-labelledby="lead-h" className="scroll-mt-7 pt-12 sm:pt-16 lg:scroll-mt-14"><KzLead /></section>
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import GuideView from "@/components/guide-page";
+import Iranians from "@/components/iranians";
 import { GUIDE_SLUGS, type AnyGuideSlug } from "@/lib/guide";
 import { FA_SLUGS, isFaSlug } from "@/lib/guide/fa-slugs";
 import { guideMetadata } from "@/lib/guide/meta";
@@ -30,5 +31,5 @@ export default async function GuideSubpage({ params }: Props) {
   setLang(lang);
   const s = known(lang, slug);
   if (!s) notFound();
-  return <GuideView slug={s} />;
+  return s === "iranians" ? <Iranians /> : <GuideView slug={s} />;
 }
