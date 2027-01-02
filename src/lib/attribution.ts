@@ -58,7 +58,7 @@ export function readSource(): LeadSource {
     const ym = cookie("_ym_uid");
     if (/^\d+$/.test(ym) && readChoice() !== "necessary") s.ym_uid = ym;
     const ga = cookie("_ga").match(/^GA\d\.\d\.(\d+\.\d+)$/)?.[1];
-    if (ga) s.ga_cid = ga;
+    if (ga && readChoice() === "all") s.ga_cid = ga;
   } catch {}
   return s;
 }

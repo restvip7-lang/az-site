@@ -35,7 +35,8 @@ const SEND: Record<Counter, (goal: Goal, params?: Params) => void> = {
   },
   others(goal, params) {
     try {
-      if (process.env.NEXT_PUBLIC_GA_ID && typeof window.gtag === "function") window.gtag("event", goal, params ?? {});
+      // Google Analytics counts the start of a form by itself, under the same name.
+      if (goal !== "form_start" && typeof window.gtag === "function") window.gtag("event", goal, params ?? {});
     } catch {}
     try {
       const vk = process.env.NEXT_PUBLIC_VK_ID;
