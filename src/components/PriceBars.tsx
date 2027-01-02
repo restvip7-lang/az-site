@@ -56,7 +56,7 @@ export default function PriceBars({ groups }: { groups: BarGroup[] }) {
         </ul>
       </div>
       <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink/70">
-        {avg && <><span aria-hidden className="h-4 border-s-2 border-dashed border-ink/35" /><span>{metric === "m2" ? t(`среднее ${g.in}`, `the average ${g.in}`, { fa: `میانگین ${g.in}` }) : t(`обычная цена ${g.in}`, `the typical price ${g.in}`, { fa: `قیمت معمول ${g.in}` })}: <b className="whitespace-nowrap tabular-nums text-ink"><Price value={avg} currency="EUR" approx /></b></span></>}
+        {avg && <><span aria-hidden className="h-4 border-s-2 border-dashed border-ink/35" /><span>{metric === "m2" ? t(`среднее ${g.in}`, `the average ${g.in}`, { fa: `میانگین ${g.in}` }) : t(`обычная цена ${g.in}`, `the typical price ${g.in}`, { fa: `میانهٔ قیمت ${g.in}` })}: <b className="whitespace-nowrap tabular-nums text-ink"><Price value={avg} currency="EUR" approx /></b></span></>}
         {few.length > 0 && <span className="w-full">{t("Мало предложений для подсчёта", "Too few offers to count")}: {few.join(comma(lang))}.</span>}
       </p>
     </div>

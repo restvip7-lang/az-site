@@ -32,7 +32,7 @@ export default function InstallmentCalc({ price, currency, id }: { price: number
       <p className="mt-1 text-pretty text-sm text-slate-600">{t("Примерный расчёт: условия у каждого застройщика свои.", "A rough estimate: every developer has its own terms.")}</p>
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
         <label className="block">
-          <span className="flex justify-between text-sm font-bold text-ink">{t("Первый взнос", "First payment")}<span className="tabular-nums text-brand-500">{first}%</span></span>
+          <span className="flex justify-between text-sm font-bold text-ink">{t("Первый взнос", "First payment")}<span className="tabular-nums text-brand-500">{first}{t("%", "%")}</span></span>
           <input type="range" min={20} max={80} step={5} value={first} onChange={(e) => { touch(); setFirst(Number(e.target.value)); }} className="mt-3 w-full accent-[var(--color-brand-500)]" />
         </label>
         <label className="block">

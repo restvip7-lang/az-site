@@ -164,7 +164,7 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
                     const inner = (
                       <>
                         <span className="flex items-center justify-between gap-1 text-lg font-bold leading-none">{s.layout}{enough && <span aria-hidden className="text-[#15803d]">✓</span>}</span>
-                        <span className={`mt-1.5 block whitespace-nowrap text-[13px] tabular-nums ${enough ? "text-ink/70" : "text-white/70"}`}>{t("обычно", "usually")} {typical(s.typical)}</span>
+                        <span className={`mt-1.5 block whitespace-nowrap text-[13px] tabular-nums ${enough ? "text-ink/70" : "text-white/70"}`}>{t("обычно", "usually", { fa: "میانه" })} {typical(s.typical)}</span>
                         <span className={`mt-1.5 block text-[13px] font-bold leading-tight ${enough ? "text-brand-500" : some ? "text-white" : "text-white/60"}`}>
                           {enough ? t("хватает", "enough") : some ? t("есть дешевле", "some cost less") : t("не хватает", "not enough")}
                         </span>

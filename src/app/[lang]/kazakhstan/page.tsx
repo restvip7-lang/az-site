@@ -2,18 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { AskLink, AskStrip } from "@/components/AskForm";
 import BudgetFinder, { type BudgetCur } from "@/components/BudgetFinder";
 import Collapsible from "@/components/Collapsible";
 import Kazakh from "@/components/Kazakh";
-import KzLead, { AskLink, AskStrip } from "@/components/KzLead";
+import KzLead from "@/components/KzLead";
 import KzOrnament from "@/components/KzOrnament";
 import PropertyCard from "@/components/PropertyCard";
 import TengeButton from "@/components/TengeButton";
 import type { ArtName } from "@/components/art";
 import { Breadcrumbs, Faq, RulesSources } from "@/components/catalog-blocks";
 import { PageJumps } from "@/components/city-page";
+import { Buyers, PriceBars, StayCards, TaxSides, type PriceRow } from "@/components/country-blocks";
 import { Folded, Papers, Route } from "@/components/infographic";
-import { Airports, FlightBars, FlightMap, KzBuyers, KzWords, KztPrices, OnePassport, StayCards, SumSteps, SwiftFees, TaxSides, mln, type KztRow } from "@/components/kazakhstan";
+import { Airports, FlightBars, FlightMap, KzWords, OnePassport, SumSteps, SwiftFees, mln } from "@/components/kazakhstan";
 import { ArrowDot } from "@/components/ui";
 import { seoFor, withSeo } from "@/lib/admin/seo";
 import { getAllProperties, toCard, type Property } from "@/lib/api";
@@ -103,7 +105,7 @@ export default async function Kazakhstan({ params }: Props) {
   const money: Record<BudgetCur, number> = { EUR: 1, USD: rates.USD, RUB: rates.RUB, TRY: rates.TRY, KZT: kzt.EUR };
   const usd = (n: number) => mln(n * kzt.USD);
 
-  const row = (t: string, d: string, art: ArtName, href: string, of: (p: PlaceRow) => number | null): KztRow => ({
+  const row = (t: string, d: string, art: ArtName, href: string, of: (p: PlaceRow) => number | null): PriceRow => ({
     t, d, art, href,
     cells: PRICE_CITIES.flatMap((k) => { const eur = of(c.city[k]); return eur ? [{ city: c.city[k].name, eur, main: k === "alanya" }] : []; }),
   });
@@ -202,7 +204,7 @@ export default async function Kazakhstan({ params }: Props) {
         </div>
 
         <Section id="prices" title="Цены на недвижимость в Турции в тенге" lead={`Обычные цены готового жилья по каталогу AZPO: половина предложений дешевле, половина дороже. ${rub ? "Пересчёт по курсу Банка России на сегодня." : `Пересчёт по курсу на ${CHECKED}.`}`}>
-          {prices.length > 0 && <KztPrices rows={prices} perEur={kzt.EUR} />}
+          {prices.length > 0 && <PriceBars rows={prices} big={(eur) => mln(eur * kzt.EUR)} />}
           <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
             <TengeButton />
             {mersin && <p className="text-[15px] leading-snug text-ink/80"><Link href={listingPath({ city: "mersin" })} className={link}>В Мерсине</Link> дешевле: 1+1 в новых комплексах обычно от {mln(mersin.eur * kzt.EUR)}</p>}
@@ -213,7 +215,7 @@ export default async function Kazakhstan({ params }: Props) {
         </Section>
 
         <Section id="where" title="Где в Турции покупают казахстанцы" lead={`За январь–ноябрь 2026 года граждане Казахстана купили в Турции ${KZ_BUYERS.total} квартиры и дома. Почти половина из них в Алании, две трети в провинции Анталия.`}>
-          <KzBuyers />
+          <Buyers {...KZ_BUYERS} />
           <p className="mt-4 text-pretty text-[15px] leading-relaxed text-ink/75">В 2022 году было 2&nbsp;805 покупок, в 2025 году 713. Ажиотажа больше нет, времени на выбор и торг достаточно.</p>
         </Section>
 

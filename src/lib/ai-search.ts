@@ -70,7 +70,7 @@ const FEATURE_RX: Record<string, RegExp> = {
   citizenship: /гражданств|паспорт|citizenship|شهروندی|پاسپورت|تابعیت/u,
   "residence-permit": /внж|вид\S* на жительств|residen|اقامت/u,
   new: /новостро|new ?build|نوساز/u,
-  resale: /втори[чк]|resale|دست دوم/u,
+  resale: /втори[чк]|resale|دست[ \u200c]?دوم/u,
   "from-developer": /от застройщик|from (?:the )?developer|از سازنده/u,
   luxury: /элит|люкс|премиум|luxury|premium|لوکس/u,
   cheap: /недорог|дешев|бюджетн\S* (?:вариант|квартир|жиль)|эконом|cheap|affordable|ارزان/u,

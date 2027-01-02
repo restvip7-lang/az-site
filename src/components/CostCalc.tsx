@@ -147,7 +147,7 @@ export default function CostCalc({ perEur, rateNote }: { perEur: PerEur; rateNot
               <div key={r.key} className="flex items-baseline justify-between gap-4 py-2.5">
                 <dt className="min-w-0">
                   <span className="block text-[15px] font-bold leading-snug">{trIn(lang, ...COST_NAMES[r.key].name)}</span>
-                  <span className="block text-[13px] leading-snug text-white/65">{r.key === "deed" ? `${wholeFee ? 4 : 2}% ` : ""}{trIn(lang, ...COST_NAMES[r.key].note)}</span>
+                  <span className="block text-[13px] leading-snug text-white/65">{r.key === "deed" ? `${wholeFee ? 4 : 2}${t("%", "%")} ` : ""}{trIn(lang, ...COST_NAMES[r.key].note)}</span>
                 </dt>
                 <dd className="shrink-0 whitespace-nowrap text-end text-[15px] font-bold tabular-nums">{money(r.min, r.max)}</dd>
               </div>

@@ -61,7 +61,7 @@ export function safeHref(href: string) {
 
 const INLINE = /(\*\*.+?\*\*|\[[^\]]+\]\(\S+?\)|\*[^*\s][^*]*?\*)/g;
 
-function inline(text: string, key = ""): ReactNode[] {
+export function inline(text: string, key = ""): ReactNode[] {
   return text.split(INLINE).filter(Boolean).map((part, i) => {
     const k = `${key}${i}`;
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) return <strong key={k} className="font-bold text-ink">{inline(part.slice(2, -2), k)}</strong>;

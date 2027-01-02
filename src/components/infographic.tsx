@@ -146,7 +146,7 @@ export function FamilyDeed({ kind }: { kind: "permit" | "citizenship" }) {
           </>
         ) : (
           <>
-            <Outcome ok h={tr("Квартира целиком на инвесторе", "The investor owns it all")} d={tr("Гражданство получают инвестор, супруг и дети до 18 лет", "The investor, the spouse and children under 18 get citizenship")} owners={[[you, "100%"]]} art="passport" gets={[toYou, toSpouse, toChild]} none={[]} />
+            <Outcome ok h={tr("Квартира целиком на инвесторе", "The investor owns it all")} d={tr("Гражданство получают инвестор, супруг и дети до 18 лет", "The investor, the spouse and children under 18 get citizenship")} owners={[[you, tr("100%", "100%", { fa: "100٪" })]]} art="passport" gets={[toYou, toSpouse, toChild]} none={[]} />
             <Outcome ok={false} h={tr("Квартира в долях с супругом", "Shared with the spouse")} d={tr("Доли для гражданства не засчитывают", "Shares do not count for citizenship")} owners={[[you, "1/2"], [spouse, "1/2"]]} art="passport" gets={[]} none={[toYou, toSpouse, toChild]} />
           </>
         )}

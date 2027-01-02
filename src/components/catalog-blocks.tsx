@@ -7,6 +7,7 @@ import { JsonLd, absUrl } from "@/lib/site";
 import { tr, dayLocale } from "@/lib/lang";
 import type { Source } from "@/lib/legal";
 import Collapsible from "./Collapsible";
+import { inline } from "@/lib/markdown";
 
 /** Breadcrumbs: visible <nav><ol> plus BreadcrumbList markup. The last item is the current page. */
 export function Breadcrumbs({ items, current }: { items: Crumb[]; current?: string }) {
@@ -124,17 +125,20 @@ export function FaqList({ items }: { items: QA[] }) {
             <h3 className="text-pretty text-base sm:text-lg">{f.q}</h3>
             <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-sand text-brand-500 transition-transform duration-200 ease-out group-open:rotate-45">+</span>
           </summary>
-          <p className="mt-3 text-pretty leading-relaxed text-ink/80">{f.a}</p>
+          <p className="mt-3 text-pretty leading-relaxed text-ink/80">{inline(f.a)}</p>
         </details>
       ))}
     </div>
   );
 }
 
+/** The words of an answer without the Markdown marks. */
+const plain = (s: string) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*/g, "");
+
 export const faqLd = (items: QA[]) => ({
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  mainEntity: items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: plain(f.a) } })),
 });
 
 export function Faq({ items, title = tr("Частые вопросы", "Frequently asked questions") }: { items: QA[]; title?: string }) {
@@ -242,7 +246,7 @@ export function LayoutPrices({ rows, title }: { rows: LayoutRow[]; title: string
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-slate-600">{tr(`Обновлено ${new Date().toLocaleDateString(loc)} по каталогу AZPO: квартиры с одной планировкой и одной ценой; обычная цена — середина ряда цен. Цены в долларах пересчитаны в евро по курсу ЕЦБ.`, `Updated ${new Date().toLocaleDateString(loc)} from the AZPO catalogue: flats with one layout and one price; the typical price is the middle of the range. Dollar prices are converted to euros at the ECB rate.`, { fa: `به‌روزشده در ${new Date().toLocaleDateString(loc)} بر اساس فهرست املاک AZPO: آپارتمان‌هایی با یک نوع واحد و یک قیمت؛ قیمت معمول یعنی میانهٔ قیمت‌ها. قیمت‌های دلاری با نرخ بانک مرکزی اروپا به یورو تبدیل شده‌اند.` })}</p>
+      <p className="mt-2 text-xs text-slate-600">{tr(`Обновлено ${new Date().toLocaleDateString(loc)} по каталогу AZPO: квартиры с одной планировкой и одной ценой; обычная цена — середина ряда цен. Цены в долларах пересчитаны в евро по курсу ЕЦБ.`, `Updated ${new Date().toLocaleDateString(loc)} from the AZPO catalogue: flats with one layout and one price; the typical price is the middle of the range. Dollar prices are converted to euros at the ECB rate.`, { fa: `به‌روزشده در ${new Date().toLocaleDateString(loc)} بر اساس فهرست املاک AZPO: آپارتمان‌هایی با یک نوع واحد و یک قیمت؛ نیمی از قیمت‌ها از میانه کمتر و نیمی بیشترند. قیمت‌های دلاری با نرخ بانک مرکزی اروپا به یورو تبدیل شده‌اند.` })}</p>
     </section>
   );
 }

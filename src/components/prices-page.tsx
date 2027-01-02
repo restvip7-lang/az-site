@@ -174,7 +174,7 @@ function SeaSteps({ rows, title, max }: { rows: SeaRow[]; title: string; max: nu
 }
 
 function Market({ slug }: { slug: PriceSlug }) {
-  const pct = (n: number) => `${n > 0 ? "+" : "−"}${Math.abs(n).toLocaleString(locale())}%`;
+  const pct = (n: number) => `\u200e${n > 0 ? "+" : "−"}${Math.abs(n).toLocaleString(locale())}${tr("%", "%")}`;
   const share = Math.round((FOREIGN_PART.now.alanya / FOREIGN_PART.now.turkey) * 100);
   const facts: [string, string, string][] = [
     [pct(INDEX_YEAR.turkey), tr("в лирах", "in lira"), tr("На столько за год подорожало жильё по индексу Центрального банка.", "How much homes grew in price over the year by the Central Bank's index.")],
