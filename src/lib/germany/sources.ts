@@ -27,6 +27,7 @@ export const gerSources: Source[] = [
   { name: "FlightConnections: Direktflüge nach Antalya, Dezember 2026", url: "https://www.flightconnections.com/flights-to-antalya-ayt" },
   { name: "Flughafen Gazipaşa: Flugziele", url: "https://gzpairport.com/tr-TR/ucus-bilgileri/page/ucus-noktalari" },
   { name: "MGM: Klima in Antalya", url: "https://www.mgm.gov.tr/VERIDEGERLENDIRME/il-ve-ilceler-istatistik.aspx?k=H&m=ANTALYA" },
+  { name: "Deutscher Wetterdienst: Winter 2025/26 und Mittelwerte 1991–2020", url: "https://dkkv.org/wp-content/uploads/2026/03/2026-02-27-Deutschlandwetter-Winter-2025-2026.pdf" },
   { name: "Stadt Nürnberg: Partnerschaft mit Antalya", url: "https://www.nuernberg.de/internet/international/antalya_partnerschaft.html" },
   { name: "DergiPark: deutsche Wörter im Türkischen", url: "https://dergipark.org.tr/tr/download/article-file/143302" },
 ];
