@@ -12,7 +12,7 @@ const NAMES: Record<FaSlug, [icon: string, label: string, hint: string]> = {
   "power-of-attorney": ["legal-consultation", "وکالت‌نامه و خرید بدون سفر", "محل امضا و متن وکالت‌نامه"],
   "tax-number-bank": ["mortgage", "شمارهٔ مالیاتی و حساب بانکی", "مدارک، شرایط بانک‌ها و هزینه"],
   land: ["areas", "خرید زمین", "محدودیت‌ها و زمین کشاورزی"],
-  "closed-districts": ["residence-permit", "محله‌های بسته برای اقامت", "آلانیا، آنتالیا، مرسین و استانبول"],
+  "closed-districts": ["residence-permit", "محله‌های ممنوع برای ثبت اقامت", "آلانیا، آنتالیا، مرسین و استانبول"],
   "moving-to-turkey": ["transfer", "مهاجرت به ترکیه", "راه‌های اقامت و هزینهٔ زندگی به دلار و تومان"],
   "where-to-buy": ["prices", "در کدام شهر ملک بخریم", "مقایسهٔ شهرها برای زندگی و سرمایه"],
   "alanya-or-antalya": ["areas", "آلانیا یا آنتالیا", "قیمت، دریا، کار و فاصله‌ها"],
