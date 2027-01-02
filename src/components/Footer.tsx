@@ -4,6 +4,7 @@ import { getAllProperties } from "@/lib/api";
 import { geoIndex, listingPath, popular, type LinkItem } from "@/lib/catalog";
 import { CONTACTS } from "@/lib/contacts";
 import { cityName, districtName } from "@/lib/geo";
+import { faFeatured } from "@/lib/fa/guide-menu";
 import { guideMenu } from "@/lib/guide/menu";
 import { R } from "@/lib/routes";
 import { comma, isEn, tr, curLang } from "@/lib/lang";
@@ -13,7 +14,7 @@ import { FactIcon, MessengerIcon } from "./icons";
 
 // Built per request: R and tr() follow the language of the page. The blog is Russian only.
 const guide = (): [string, string][] => [
-  ...guideMenu().map((g) => [g.href, g.label] as [string, string]),
+  ...[...guideMenu(), ...faFeatured()].map((g) => [g.href, g.label] as [string, string]),
   [R.prices, tr("Цены по городам и районам", "Prices by city and district")],
   [R.areas, tr("Районы Анталии", "Areas of Antalya")],
   [R.alerts, tr("Подписка на новые объекты", "New property alerts")],

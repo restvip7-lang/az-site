@@ -7,7 +7,10 @@ import type { Source } from "../legal";
 import { EN_GUIDE } from "./en";
 import { FA_GUIDE } from "../fa/guide";
 import { RU_GUIDE } from "./ru";
+import { faGuidePage } from "../fa/guide-live";
+import { isFaSlug, type FaSlug } from "./fa-slugs";
 import type { GuideSlug } from "./menu";
+import type { Query } from "../catalog";
 import { withCur } from "@/lib/format";
 
 export { GUIDE_SLUGS, guideMenu, type GuideSlug } from "./menu";
@@ -33,7 +36,16 @@ export interface GuidePage {
   faq: { q: string; a: string }[];
   sources: Source[];
   links: [label: string, href: string][];
+  /** A picture beside the short answer. */
+  image?: { src: string; alt: string };
+  /** Objects of the catalogue under the text. */
+  objects?: { h: string; q: Omit<Query, "page"> };
+  /** Heading and line above the form, when it isn't about the costs. */
+  ask?: { h: string; p: string };
 }
+
+/** Pages of every language and those that exist in Persian only. */
+export type AnyGuideSlug = GuideSlug | FaSlug;
 
 export type GuideTexts = Record<GuideSlug, (c: GuideCtx) => GuidePage>;
 
@@ -43,7 +55,7 @@ export async function perEur(): Promise<{ rates: PerEur; live: boolean }> {
   return r ? { rates: { EUR: 1, USD: r.EUR / r.USD, RUB: r.EUR, TRY: r.EUR / r.TRY }, live: true } : { rates: PER_EUR_FALLBACK, live: false };
 }
 
-function ctx(tryPerEur: number): GuideCtx {
+function guideCtx(tryPerEur: number): GuideCtx {
   const lang = curLang();
   const num = (v: number, digits = 0) => v.toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const one = (n: number) => {
@@ -70,9 +82,9 @@ export function glueAll<T>(v: T): T {
   return v;
 }
 
-export async function guidePage(slug: GuideSlug): Promise<GuidePage> {
+export async function guidePage(slug: AnyGuideSlug): Promise<GuidePage> {
   const { rates } = await perEur();
-  const p = { ru: RU_GUIDE, en: EN_GUIDE, fa: FA_GUIDE }[curLang()][slug](ctx(rates.TRY));
+  const p = isFaSlug(slug) ? await faGuidePage(slug, guideCtx(rates.TRY), rates) : { ru: RU_GUIDE, en: EN_GUIDE, fa: FA_GUIDE }[curLang()][slug](guideCtx(rates.TRY));
   return {
     ...p,
     lead: glue(p.lead),
@@ -84,5 +96,5 @@ export async function guidePage(slug: GuideSlug): Promise<GuidePage> {
 }
 
 /** "28 декабря 2026 г." */
-export const guideChecked = () =>
-  new Date(COSTS_CHECKED).toLocaleDateString(dayLocale(), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).replace(/ г\.$/, "");
+export const guideChecked = (day = COSTS_CHECKED) =>
+  new Date(day).toLocaleDateString(dayLocale(), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).replace(/ г\.$/, "");

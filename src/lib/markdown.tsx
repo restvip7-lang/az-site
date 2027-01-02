@@ -131,7 +131,7 @@ export function Markdown({ blocks, stack = false }: { blocks: Block[]; stack?: b
             const pad = stack && b.rows[0]?.length > 3 ? "px-2.5 sm:px-4" : "px-4";
             return (
               <div key={k} className="my-7 overflow-x-auto rounded-[20px] ring-1 ring-brand-500/15">
-                <table className={`w-full border-collapse bg-white text-left text-[15px] ${st ? "max-sm:block" : ""}`}>
+                <table className={`w-full border-collapse bg-white text-start text-[15px] ${st ? "max-sm:block" : ""}`}>
                   <tbody className={st ? "max-sm:block" : ""}>{b.rows.map((r, j) => (
                     <tr key={j} className={`${j === 0 ? "bg-brand-500 text-white" : "border-t border-brand-500/10"} ${st ? (j === 0 ? "max-sm:sr-only" : "max-sm:block max-sm:px-4 max-sm:py-3 max-sm:[&:nth-child(2)]:border-t-0") : ""}`}>
                       {r.map((c, n) => (j === 0
