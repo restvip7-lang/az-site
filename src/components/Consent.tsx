@@ -130,7 +130,7 @@ export default function Consent({ privacyHref, lang }: { privacyHref: string; la
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.("a[href]");
-      if (!a) return;
+      if (!a || a.closest("[data-no-goal]")) return; // e.g. the phones of a consulate are not our leads
       for (const goal of linkGoals(a.getAttribute("href") ?? "")) track(goal, { page: location.pathname });
     };
     document.addEventListener("click", onClick, { capture: true });

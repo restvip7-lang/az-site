@@ -6,6 +6,7 @@ import { AskLink, AskStrip } from "@/components/AskForm";
 import BudgetFinder, { type BudgetCur } from "@/components/BudgetFinder";
 import Collapsible from "@/components/Collapsible";
 import Kazakh from "@/components/Kazakh";
+import KzHelp from "@/components/KzHelp";
 import KzLead from "@/components/KzLead";
 import KzOrnament from "@/components/KzOrnament";
 import PropertyCard from "@/components/PropertyCard";
@@ -24,7 +25,7 @@ import { CONTACTS } from "@/lib/contacts";
 import { getRubRates } from "@/lib/fx";
 import { glue, glueAll, perEur } from "@/lib/guide";
 import { alternates } from "@/lib/i18n";
-import { CONSULATE, KZT_FALLBACK, KZ_BUYERS, KZ_CHECKED, MRP, kzFaq, kzSources } from "@/lib/kazakhstan";
+import { KZT_FALLBACK, KZ_BUYERS, KZ_CHECKED, MRP, kzFaq, kzSources } from "@/lib/kazakhstan";
 import { curLang, setLang } from "@/lib/lang";
 import { PRICE_CITIES, budgetData, priceCtx, type PlaceRow } from "@/lib/prices";
 import { R } from "@/lib/routes";
@@ -298,25 +299,12 @@ export default async function Kazakhstan({ params }: Props) {
           </Section>
         )}
 
-        <Faq items={faq} title="Вопросы казахстанцев о покупке в Турции" />
+        <Faq items={faq} show={3} title="Вопросы казахстанцев о покупке в Турции" />
         <AskStrip title="Не нашли свой вопрос?" text="Закажите звонок или напишите: менеджер ответит по вашей ситуации." action="Задать вопрос" />
 
         <section aria-labelledby="help-h" className="pt-14 sm:pt-20">
           <h2 id="help-h" className="text-balance text-2xl font-bold tracking-tight text-ink sm:text-4xl">Куда обращаться в Турции</h2>
-          <ul className="mt-6 grid gap-3 sm:gap-4 lg:grid-cols-3">
-            {CONTACTS.offices.map((o) => (
-              <li key={o.id} className="flex flex-col rounded-[28px] bg-white p-5 ring-1 ring-brand-500/8 sm:p-7">
-                <h3 className="text-lg font-bold leading-snug text-ink"><Link href={R.office(o.id)} className="transition-colors hover:text-brand-500">Офис AZPO в {o.cityIn}</Link></h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-ink/75">{o.addressRu}</p>
-                <p className="mt-auto pt-3 text-[15px]"><a href={CONTACTS.phoneHref} className={`whitespace-nowrap ${link}`}>{CONTACTS.phone}</a></p>
-              </li>
-            ))}
-            <li className="flex flex-col rounded-[28px] bg-white p-5 ring-1 ring-brand-500/8 sm:p-7">
-              <h3 className="text-lg font-bold leading-snug text-ink">{CONSULATE.name}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-ink/75">{CONSULATE.address}. Часы {CONSULATE.hours}. Помогает гражданам в Анталии, Алании и Мерсине.</p>
-              <p className="mt-auto pt-3 text-[15px] leading-relaxed text-ink/75"><a href={`tel:${CONSULATE.phone.replace(/\s/g, "")}`} className={`whitespace-nowrap ${link}`}>{CONSULATE.phone}</a><br />экстренно <a href={`tel:${CONSULATE.emergency.replace(/\s/g, "")}`} className={`whitespace-nowrap ${link}`}>{CONSULATE.emergency}</a></p>
-            </li>
-          </ul>
+          <KzHelp />
         </section>
 
         <section className="pt-12">

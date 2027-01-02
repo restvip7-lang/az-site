@@ -95,7 +95,7 @@ export function CoastMap({ words, action, className = "", children }: { words: C
         <span style={at(30.98, 36.68)} className={pill}><b>{words.far[0]}</b>{sep}{words.far[1]}</span>
         <span style={at(32.1, 36.33)} className={`${pill} -translate-x-full`}><b>{words.near[0]}</b>{sep}{words.near[1]}</span>
       </div>
-      <div className="flex items-center justify-between gap-3 bg-brand-700/60 px-4 py-3">
+      <div className="flex items-center justify-between gap-3 bg-brand-700/60 px-4 py-3 lg:max-xl:flex-col lg:max-xl:items-start">
         <p className="text-pretty text-[13px] leading-snug text-white/90 sm:text-sm">{children}</p>
         <Link href={R.transfer} className="shrink-0 rounded-full bg-sky px-4 py-2.5 text-sm font-bold leading-none text-ink transition-colors hover:bg-[#63c8ee]">{action}</Link>
       </div>

@@ -93,12 +93,19 @@ export const SWIFT_FEES: { bank: string; min: number; max: number }[] = [
 ];
 
 export const CONSULATE = {
-  name: "Генеральное консульство Казахстана в Анталии",
-  address: "Муратпаша, мкр. Чаглаян, улица 2074, дом 16, блок С",
+  name: "Генконсульство Казахстана в Анталии",
+  address: "Муратпаша, мкр. Чаглаян, улица 2074, дом\u00a016, ЖК\u00a0Life\u00a0City, блок\u00a0C",
+  addressTr: "Çağlayan Mah., 2074. Sok. No: 16, Life City, C Blok, Muratpaşa/Antalya",
   phone: "+90 242 324 26 11",
-  hours: "9:00–18:00",
   emergency: "+90 539 440 05 22",
-};
+  hours: "Пн–Пт 9:00–18:00",
+  email: "kzantalya@gmail.com",
+  telegram: "https://t.me/KZAntalyaBot",
+  instagram: "https://www.instagram.com/kaz.consul.antalya/",
+  facebook: "https://www.facebook.com/people/_/100068994436754/",
+  x: "https://x.com/antkonskz",
+  place: ["Kazakistan Cumhuriyeti Antalya Başkonsolosluğu", "ChIJcV-WoUCbwxQRFB2kRbvvveg"],
+} as const;
 
 export const kzSources: Source[] = [
   { name: "Генконсульство Казахстана в Анталии: срок пребывания, паспорт, контакты", url: "https://www.gov.kz/memleket/entities/mfa-antalya/press/article/details/36669" },
