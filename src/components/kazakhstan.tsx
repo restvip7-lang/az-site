@@ -1,7 +1,7 @@
 // Drawings of the page for citizens of Kazakhstan: flights, prices in tenge, where people buy, the transfer, passports, taxes.
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { KZ_BUYERS, KZ_CITIES, SWIFT_FEES, TRANSFER_STEPS, type KzCity } from "@/lib/kazakhstan";
+import { AIRPORTS, KZ_BUYERS, KZ_CITIES, SWIFT_FEES, TRANSFER_STEPS, type KzCity } from "@/lib/kazakhstan";
 import { listingPath } from "@/lib/catalog";
 import { Art, type ArtName } from "./art";
 import { ArrowDot } from "./ui";
@@ -35,6 +35,9 @@ const TURKEY = shape([
 ]);
 const THRACE = shape([27.2, 40.6, 26.2, 40.1, 26, 40.7, 26.6, 41.6, 27.1, 42.1, 28, 42, 28.9, 41.3, 28.8, 41.1, 27.6, 41]);
 const AYT = px(30.8, 36.95);
+const GZP = px(32.3, 36.3);
+/** A line to the coast bends to the north, the farther the city the more. */
+const arc = (x: number, y: number, [tx, ty]: [number, number]) => `M${x} ${y}Q${(x + tx) / 2} ${(y + ty) / 2 - 18 - (x - tx) * 0.13} ${tx} ${ty}`;
 
 const hours = ([a, b]: [number, number]) => {
   const f = (h: number) => {
@@ -51,7 +54,7 @@ const SIDE: Record<KzCity["at"], string> = {
   bl: "-translate-x-[85%] mt-1.5",
 };
 
-/** Direct flights from nine cities to Antalya, on the dark first panel. */
+/** Direct flights from nine cities to Antalya and Gazipaşa, on the dark first panel. */
 export function FlightMap() {
   const at = ([x, y]: [number, number]) => ({ left: `${(x / MAP_W) * 100}%`, top: `${(y / MAP_H) * 100}%` });
   return (
@@ -60,24 +63,56 @@ export function FlightMap() {
         {[KAZAKHSTAN, TURKEY, THRACE].map((d) => <path key={d} d={d} fill="#fff" fillOpacity=".13" stroke="#fff" strokeOpacity=".3" strokeWidth="1" strokeLinejoin="round" />)}
         {KZ_CITIES.map((c) => {
           const [x, y] = px(c.lon, c.lat);
-          // Every line bends to the north, the farther the city the more.
-          const [mx, my] = [(x + AYT[0]) / 2, (y + AYT[1]) / 2 - 18 - (x - AYT[0]) * 0.13];
           return (
             <g key={c.name}>
-              <path d={`M${x} ${y}Q${mx} ${my} ${AYT[0]} ${AYT[1]}`} fill="none" stroke="var(--color-sky)" strokeWidth="1.6" strokeOpacity={c.winter ? 1 : 0.6} strokeDasharray={c.winter ? undefined : "4 4"} />
+              <path d={arc(x, y, AYT)} fill="none" stroke="var(--color-sky)" strokeWidth="1.6" strokeOpacity={c.winter ? 1 : 0.6} strokeDasharray={c.winter ? undefined : "4 4"} />
+              {c.gzp && <path d={arc(x, y, GZP)} fill="none" stroke="var(--color-sky)" strokeWidth="1.6" />}
               <circle cx={x} cy={y} r={c.winter ? 4.5 : 3.2} fill="#fff" />
             </g>
           );
         })}
         <circle cx={AYT[0]} cy={AYT[1]} r="11" fill="var(--color-sky)" fillOpacity=".3" />
         <circle cx={AYT[0]} cy={AYT[1]} r="5.5" fill="var(--color-sky)" />
+        <circle cx={GZP[0]} cy={GZP[1]} r="4" fill="var(--color-sky)" />
       </svg>
       {KZ_CITIES.map((c) => (
         <span key={c.name} style={at(px(c.lon, c.lat))} className={`absolute whitespace-nowrap text-[11px] leading-none text-white [text-shadow:0_0_3px_#1f4472,0_0_5px_#1f4472] sm:text-[13px] ${SIDE[c.at]} ${c.winter ? "font-bold" : "text-white/85"} ${c.wide ? "max-sm:hidden" : ""}`}>{c.name}</span>
       ))}
-      <b style={at(AYT)} className="absolute mt-3 -translate-x-1/3 whitespace-nowrap text-[13px] leading-none text-white sm:text-base">Анталия</b>
-      <figcaption className="sr-only">Прямые рейсы в Анталию из городов Казахстана: {KZ_CITIES.map((c) => `${c.name} ${hours(c.h)}`).join(", ")}.</figcaption>
+      <b style={at(AYT)} className="absolute mt-3 -translate-x-[85%] whitespace-nowrap text-[13px] leading-none text-white sm:text-base">Анталия</b>
+      <b style={at(GZP)} className="absolute ml-2 mt-0.5 whitespace-nowrap text-[11px] leading-none text-white [text-shadow:0_0_3px_#1f4472,0_0_5px_#1f4472] sm:text-[13px]">Газипаша</b>
+      <figcaption className="sr-only">Прямые рейсы в Анталию из городов Казахстана: {KZ_CITIES.map((c) => `${c.name} ${hours(c.h)}`).join(", ")}. В Газипашу летают из Астаны и Алматы.</figcaption>
     </figure>
+  );
+}
+
+/** The airport near Alanya and the big one: how far to drive, who flies there and when. */
+export function Airports({ cars }: { cars: (number | null)[] }) {
+  return (
+    <ul className="grid gap-4 lg:grid-cols-2 lg:gap-5">
+      {AIRPORTS.map((a, i) => {
+        const dark = i === 0;
+        return (
+          <li key={a.name} className={`reveal flex flex-col rounded-[28px] p-5 sm:rounded-[40px] sm:p-8 ${dark ? "bg-brand-500 text-white" : "bg-white text-ink ring-1 ring-brand-500/8"}`} style={delay(i * 90)}>
+            <h3 className="text-xl font-bold leading-tight tracking-tight sm:text-2xl">{a.name}</h3>
+            <p className={`mt-1 text-[15px] ${dark ? "text-white/80" : "text-ink/70"}`}>{a.d}</p>
+            <div className="mt-5">
+              <p className="flex items-baseline justify-between gap-3"><span className="text-[15px]">До Алании на машине</span><b className="text-lg tabular-nums">{a.drive}</b></p>
+              <span aria-hidden className={`mt-2 block h-3 rounded-full ${dark ? "bg-white/15" : "bg-brand-50"}`}><span className={`draw-x block h-full rounded-full ${dark ? "bg-sky" : "bg-brand-200"}`} style={{ width: `${(a.minutes / 120) * 100}%` }} /></span>
+              {cars[i] != null && <p className={`mt-2 text-sm ${dark ? "text-white/80" : "text-ink/70"}`}>трансфер AZPO {cars[i]}&nbsp;€ за машину</p>}
+            </div>
+            <dl className={`mt-5 divide-y border-t ${dark ? "divide-white/15 border-white/15" : "divide-brand-500/10 border-brand-500/10"}`}>
+              {a.flights.map(([from, when]) => (
+                <div key={from} className="grid grid-cols-[5.4rem_minmax(0,1fr)] gap-3 py-3 sm:grid-cols-[6.5rem_minmax(0,1fr)]">
+                  <dt className="font-bold">{from}</dt>
+                  <dd className={`text-pretty text-[15px] leading-snug ${dark ? "text-white/90" : "text-ink/80"}`}>{when}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className={`mt-auto pt-3 text-pretty text-sm leading-relaxed ${dark ? "text-white/80" : "text-ink/70"}`}>{a.note}</p>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

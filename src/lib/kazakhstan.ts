@@ -29,8 +29,10 @@ export interface KzCity {
   h: [number, number];
   lon: number;
   lat: number;
-  /** Direct flights in winter too. */
+  /** Direct flights to Antalya in winter too. */
   winter?: boolean;
+  /** Direct flights to Gazipaşa, the airport of Alanya. */
+  gzp?: boolean;
   /** Where the name stands on the map; `wide`: only on a wide screen. */
   at: "r" | "t" | "b" | "bl";
   wide?: boolean;
@@ -40,11 +42,32 @@ export const KZ_CITIES: KzCity[] = [
   { name: "Атырау", h: [3, 3], lon: 51.9, lat: 47.1, at: "r" },
   { name: "Актобе", h: [3, 4], lon: 57.2, lat: 50.3, at: "t" },
   { name: "Костанай", h: [4, 4], lon: 63.6, lat: 53.2, at: "t" },
-  { name: "Шымкент", h: [4.5, 4.5], lon: 69.6, lat: 42.3, at: "bl" },
-  { name: "Астана", h: [4.75, 5], lon: 71.4, lat: 51.1, at: "t", winter: true },
+  { name: "Шымкент", h: [5, 5], lon: 69.6, lat: 42.3, at: "bl", winter: true },
   { name: "Караганда", h: [5, 5], lon: 73.1, lat: 49.8, at: "b", wide: true },
-  { name: "Усть-Каменогорск", h: [5, 5], lon: 82.6, lat: 49.95, at: "b", wide: true },
-  { name: "Алматы", h: [5, 6], lon: 76.9, lat: 43.2, at: "b", winter: true },
+  { name: "Усть-Каменогорск", h: [5, 5], lon: 82.6, lat: 49.95, at: "t", wide: true },
+  { name: "Астана", h: [5, 5.5], lon: 71.4, lat: 51.1, at: "t", winter: true, gzp: true },
+  { name: "Алматы", h: [5, 6], lon: 76.9, lat: 43.2, at: "b", winter: true, gzp: true },
+];
+
+/** The two airports of the coast: who flies there from Kazakhstan (timetable of winter 2026–27 and summer 2027). */
+export const AIRPORTS: { name: string; d: string; drive: string; minutes: number; flights: [from: string, when: string][]; note: string }[] = [
+  {
+    name: "Аэропорт Газипаша", d: "ближайший к Алании", drive: "40 минут", minutes: 40,
+    flights: [
+      ["Алматы", "Зимой по понедельникам, с\u00a015\u00a0мая по средам и субботам"],
+      ["Астана", "Зимой по воскресеньям, с\u00a017\u00a0мая по понедельникам и четвергам"],
+    ],
+    note: "Летает FlyArystan. С конца марта до середины мая рейсов нет.",
+  },
+  {
+    name: "Аэропорт Анталии", d: "главный на побережье", drive: "около 2 часов", minutes: 120,
+    flights: [
+      ["Алматы", "Круглый год, Air Astana и Pegasus"],
+      ["Астана", "Зимой Pegasus два раза в неделю, с весны ещё Air Astana"],
+      ["Шымкент", "Pegasus по четвергам и воскресеньям"],
+    ],
+    note: "Ещё из шести городов рейсы в основном с весны до осени.",
+  },
 ];
 
 /** What a bank of Kazakhstan asks for, by the sum of the transfer, dollars. */
@@ -84,6 +107,9 @@ export const kzSources: Source[] = [
   { name: "Правительство Казахстана: как поставить апостиль", url: "https://www.gov.kz/situations/110/349?lang=ru" },
   { name: "TÜİK через «Курсив», 30.12.2026: где казахстанцы покупают жильё в Турции", url: "https://kz.kursiv.media/2026-12-30/shlc-kazahstanczy-voshli-v-desyatku-pokupatelej-zhilya-v-turczii/" },
   { name: "Aviasales: прямые рейсы в Анталию", url: "https://www.aviasales.kz/cities/ayt" },
+  { name: "Яндекс Расписания: рейсы из Алматы в Анталию и Газипашу", url: "https://rasp.yandex.ru/plane/antalya--almaty" },
+  { name: "Яндекс Расписания: табло аэропорта Газипаша", url: "https://rasp.yandex.ru/station/9655797/?date=all-days" },
+  { name: "Trip.com: рейс Pegasus Шымкент – Анталия", url: "https://pk.trip.com/flights/status-pc117" },
 ];
 
 export interface KzCtx {
@@ -109,7 +135,7 @@ export const kzFaq = (c: KzCtx): { q: string; a: string }[] => [
   },
   {
     q: "Есть ли ограничение на перевод денег из Казахстана за квартиру?",
-    a: "Предельной суммы для таких переводов нет. От $10 000 банк просит договор купли-продажи. Если договор дороже $500 000 или сумма в нём не указана, до оплаты нужен учётный номер Национального банка. Платят безналично, со своего счёта.",
+    a: "Предельной суммы для таких переводов нет, подойдёт любой банк Казахстана с переводами SWIFT. От $10 000 банк просит договор купли-продажи. Если договор дороже $500 000 или сумма в нём не указана, до оплаты нужен учётный номер Национального банка. Платят безналично, со своего счёта.",
   },
   {
     q: "Сколько гражданин Казахстана может находиться в Турции без ВНЖ?",
@@ -130,6 +156,10 @@ export const kzFaq = (c: KzCtx): { q: string; a: string }[] => [
   {
     q: "Можно ли купить в рассрочку или в ипотеку?",
     a: "Рассрочку без банка дают застройщики в новостройках: первый взнос и платежи до сдачи дома. Турецкая ипотека для иностранцев есть, но ставка в лирах высокая, поэтому пользуются ею редко.",
+  },
+  {
+    q: "Есть ли прямые рейсы из Казахстана в Аланию?",
+    a: "Есть, в аэропорт Газипаша, от него до Алании 40 минут на машине. FlyArystan летает туда из Алматы и Астаны: зимой раз в неделю, с середины мая два раза в неделю. В аэропорт Анталии прямых рейсов больше, дорога до Алании оттуда занимает около двух часов.",
   },
   {
     q: "Есть ли у AZPO офис в Алматы или Астане?",

@@ -11,7 +11,7 @@ import type { ArtName } from "@/components/art";
 import { Breadcrumbs, Faq, RulesSources } from "@/components/catalog-blocks";
 import { PageJumps } from "@/components/city-page";
 import { Folded, Papers, Route } from "@/components/infographic";
-import { FlightBars, FlightMap, KzBuyers, KztPrices, OnePassport, StayCards, SumSteps, SwiftFees, TaxSides, mln, type KztRow } from "@/components/kazakhstan";
+import { Airports, FlightBars, FlightMap, KzBuyers, KztPrices, OnePassport, StayCards, SumSteps, SwiftFees, TaxSides, mln, type KztRow } from "@/components/kazakhstan";
 import { ArrowDot } from "@/components/ui";
 import { seoFor, withSeo } from "@/lib/admin/seo";
 import { getAllProperties, toCard, type Property } from "@/lib/api";
@@ -25,7 +25,7 @@ import { curLang, setLang } from "@/lib/lang";
 import { PRICE_CITIES, budgetData, priceCtx, type PlaceRow } from "@/lib/prices";
 import { R } from "@/lib/routes";
 import { JsonLd, SITE_URL, absUrl } from "@/lib/site";
-import { ALANYA, AYT, routePrice } from "@/lib/transfer-booking";
+import { ALANYA, AYT, GZP, routePrice } from "@/lib/transfer-booking";
 
 // Russian only. The numbers and their sources are in lib/kazakhstan.ts; prices come from the catalogue.
 export const revalidate = 600;
@@ -126,7 +126,7 @@ export default async function Kazakhstan({ params }: Props) {
     ...(one ? [[`≈ ${mln(one.eur * kzt.EUR)}`, "обычная цена квартиры 1+1 в Алании"] as [string, string]] : []),
     ["90 дней", "без визы в любые 180 дней"],
     ["от $200 000", `жильё, с которым дают ВНЖ, ≈ ${usd(200_000)}`],
-    ["9 городов", "с прямым рейсом в Анталию"],
+    ["9 городов", "с прямым рейсом в Анталию, из двух и в Газипашу"],
   ];
   const cards = picks(all, START_KZT / kzt.EUR).map((p) => toCard(p));
   const fine = (n: number) => `${(n * MRP).toLocaleString("ru-RU")} ₸`;
@@ -211,7 +211,7 @@ export default async function Kazakhstan({ params }: Props) {
           <p className="mt-4 text-pretty text-[15px] leading-relaxed text-ink/75">В 2022 году было 2&nbsp;805 покупок, в 2025 году 713. Ажиотажа больше нет, времени на выбор и торг достаточно.</p>
         </Section>
 
-        <Section id="money" title="Как перевести деньги за квартиру из Казахстана" lead="Предельной суммы для такого перевода нет. Главное, чтобы деньги шли с вашего счёта через банк и были связаны с договором.">
+        <Section id="money" title="Как перевести деньги за квартиру из Казахстана" lead="Подойдёт любой банк Казахстана с переводами SWIFT, предельной суммы нет. Главное, чтобы деньги шли с вашего счёта и были связаны с договором.">
           <Route steps={SEND.map(([h, d]) => [h, glue(d)])} art={SEND_ART} finish={{ art: "deed", t: "Оплата и ТАПУ", d: "Продавец получает деньги через банк, а вы документ о собственности" }} />
           <h3 className="mb-4 mt-10 text-xl font-bold tracking-tight text-ink sm:mb-5 sm:mt-12 sm:text-2xl">Что попросит банк в Казахстане</h3>
           <SumSteps perUsd={kzt.USD} />
@@ -267,10 +267,12 @@ export default async function Kazakhstan({ params }: Props) {
           <p className="mt-4 text-pretty text-[15px] leading-relaxed text-ink/75">Это правила для налоговых резидентов Казахстана. Если вы живёте в Турции больше шести месяцев в году, порядок другой: уточните его у налогового консультанта.</p>
         </Section>
 
-        <Section id="flights" title="Прямые рейсы в Анталию из Казахстана" lead="Зимой напрямую летают из Алматы и Астаны. Из остальных городов рейсы в основном сезонные, поэтому проверьте расписание до покупки билета.">
+        <Section id="flights" title="Прямые рейсы из Казахстана в Анталию и Газипашу" lead="Зимой в Анталию летают из Алматы, Астаны и Шымкента, в Газипашу из Алматы и Астаны. Расписание меняется каждый сезон, проверьте его до покупки билета.">
+          <Airports cars={[routePrice(GZP, ALANYA), routePrice(AYT, ALANYA)]} />
+          <h3 className="mb-4 mt-10 text-xl font-bold tracking-tight text-ink sm:mb-5 sm:mt-12 sm:text-2xl">Сколько лететь до Анталии</h3>
           <FlightBars />
           <p className="mt-4 text-pretty text-[15px] leading-relaxed text-ink/80">
-            В аэропорту встретит водитель AZPO: до Алании {routePrice(AYT, ALANYA)}&nbsp;€ за машину до 6 человек. <Link href={R.transfer} className={link}>Заказать трансфер</Link> или приехать в <Link href={R.service("viewing-tour")} className={link}>ознакомительный тур</Link>.
+            В обоих аэропортах встретит водитель AZPO, в машине до 6 мест для пассажиров. <Link href={R.transfer} className={link}>Заказать трансфер</Link> или приехать в <Link href={R.service("viewing-tour")} className={link}>ознакомительный тур</Link>.
           </p>
         </Section>
 
