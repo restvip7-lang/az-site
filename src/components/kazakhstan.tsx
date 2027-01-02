@@ -167,7 +167,7 @@ function Coast({ cars }: { cars: (number | null)[] }) {
         <span style={at(30.98, 36.68)} className={pill}><b>{ayt.km} км</b>, {ayt.drive}</span>
         <span style={at(32.1, 36.33)} className={`${pill} -translate-x-full`}><b>{gzp.km} км</b>, {gzp.drive}</span>
       </div>
-      <div className="flex items-center justify-between gap-3 bg-brand-700/60 px-4 py-3">
+      <div className="flex items-center justify-between gap-3 lg:max-xl:flex-col lg:max-xl:items-start bg-brand-700/60 px-4 py-3">
         <p className="text-pretty text-[13px] leading-snug text-white/90 sm:text-sm">{cars[0] != null && cars[1] != null ? <>Встретим и довезём: <b className="whitespace-nowrap text-white">{cars[0]} €</b> из Газипаши, <b className="whitespace-nowrap text-white">{cars[1]} €</b> из Анталии</> : "Встретим в аэропорту и довезём до Алании"}</p>
         <Link href={R.transfer} className="shrink-0 rounded-full bg-sky px-4 py-2.5 text-sm font-bold leading-none text-ink transition-colors hover:bg-[#63c8ee]">Заказать трансфер</Link>
       </div>
