@@ -450,7 +450,7 @@
 "Contract and deposit": "قرارداد و بیعانه",
 "We fix the price and payment schedule and translate the contract": "قیمت و جدول پرداخت را قطعی می‌کنیم و قرارداد را ترجمه می‌کنیم",
 "Title deed": "انتقال سند مالکیت (تاپو)",
-"Tax number, bank account, valuation, land registry": "شمارهٔ مالیاتی، حساب بانکی، ارزیابی ملک، ثبت در ادارهٔ ثبت",
+"Tax number, bank account, currency exchange at a bank, land registry": "شمارهٔ مالیاتی، حساب بانکی، تبدیل ارز در بانک، ثبت در ادارهٔ ثبت",
 "Keys and service": "تحویل کلید و خدمات",
 "Residence permit, utilities, furniture, renting out": "اقامت، انشعاب آب و برق، مبلمان، اجاره دادن ملک",
 "We check before the deposit": "ملک را پیش از پرداخت بیعانه بررسی می‌کنیم",
@@ -872,8 +872,8 @@
 "How long the card lasts and what you invest in": "کارت اقامت چند سال اعتبار دارد و به چه سرمایه‌گذاری‌هایی تعلق می‌گیرد",
 "Compare in a table": "مقایسه در جدول",
 "How long it takes and when to renew": "مدت انتظار برای اقامت و زمان تمدید",
-"Turkish citizenship by investment in property 2026": "شهروندی ترکیه با خرید ملک 2027 | پاسپورت از 400 هزار دلار",
-"Turkish citizenship by buying property from $400,000: requirements as of December 2026, documents, steps, a cost example, family. Selection and support by AZPO.": "شهروندی ترکیه با خرید ملک از 400,000 دلار: شرایط تا دسامبر 2026، مدارک، مراحل، نمونهٔ محاسبه و شرایط خانواده. انتخاب ملک و همراهی با AZPO.",
+"Turkish citizenship by investment in property 2027": "شهروندی ترکیه با خرید ملک 2027 | پاسپورت از 400 هزار دلار",
+"Turkish citizenship by buying property from $400,000: requirements as of January 2027, documents, steps, a cost example, family. Selection and support by AZPO.": "شهروندی ترکیه با خرید ملک از 400,000 دلار: شرایط تا ژانویهٔ 2027، مدارک، مراحل، نمونهٔ محاسبه و شرایط خانواده. انتخاب ملک و همراهی با AZPO.",
 "Get a passport?": "به دنبال پاسپورت هستید؟",
 "Invest?": "قصد سرمایه‌گذاری دارید؟",
 "Buy property?": "قصد خرید ملک دارید؟",
@@ -1224,7 +1224,7 @@
 "VIP transfer": "ترانسفر VIP",
 "the lowest price per metre in Alanya": "ارزان‌ترین متر مربع در آلانیا",
 "the highest price per metre in Alanya": "گران‌ترین متر مربع در آلانیا",
-"December 2026": "دسامبر 2026",
+"January 2027": "ژانویهٔ 2027",
 "Turkish Presidency of Migration Management (Göç İdaresi): types of residence permit": "ادارهٔ مهاجرت ترکیه (Göç İdaresi): انواع اقامت",
 "Göç İdaresi: questions and answers on residence permits": "ادارهٔ مهاجرت (Göç İdaresi): سؤالات متداول دربارهٔ اقامت",
 "Göç İdaresi: the price of the residence card in 2027": "ادارهٔ مهاجرت (Göç İdaresi): هزینهٔ کارت اقامت در سال 2027",
@@ -1621,5 +1621,6 @@
 "Only AZPO sells these properties": "این املاک را فقط AZPO می‌فروشد",
 "All exclusives": "همهٔ املاک انحصاری",
 "All listings": "همهٔ املاک",
-"%": "٪"
+"%": "٪",
+"e-İkamet: documents for a short-term residence permit and the $200,000 threshold": "e-İkamet: مدارک اقامت کوتاه‌مدت و حد نصاب 200,000 دلار"
 }
