@@ -2,11 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Crumb, LayoutRow, LinkItem, SeoBlock } from "@/lib/catalog";
-import { formatPrice, objects } from "@/lib/format";
+import { formatPrice, objects, plural } from "@/lib/format";
 import { JsonLd, absUrl } from "@/lib/site";
 import { isEn, tr } from "@/lib/lang";
 import type { Source } from "@/lib/legal";
 import Collapsible from "./Collapsible";
+import MoreBelow from "./MoreBelow";
 
 /** Breadcrumbs: visible <nav><ol> plus BreadcrumbList markup. The last item is the current page. */
 export function Breadcrumbs({ items, current }: { items: Crumb[]; current?: string }) {
@@ -137,12 +138,15 @@ export const faqLd = (items: QA[]) => ({
   mainEntity: items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 });
 
-export function Faq({ items, title = tr("Частые вопросы", "Frequently asked questions") }: { items: QA[]; title?: string }) {
+/** `show`: how many questions stand open to view, the rest are under a button. */
+export function Faq({ items, title = tr("Частые вопросы", "Frequently asked questions"), show }: { items: QA[]; title?: string; show?: number }) {
   if (!items.length) return null;
+  const rest = show ? items.length - show : 0;
   return (
     <section id="faq" aria-labelledby="faq-h" className="mt-16 scroll-mt-28">
       <h2 id="faq-h" className="mb-6 text-balance text-2xl font-bold tracking-tight text-ink sm:text-4xl">{title}</h2>
-      <FaqList items={items} />
+      <FaqList items={items.slice(0, show)} />
+      {rest > 0 && <MoreBelow label={tr(`Показать ещё ${rest} ${plural(rest, ["вопрос", "вопроса", "вопросов"])}`, `Show ${rest} more`)}><FaqList items={items.slice(show)} /></MoreBelow>}
       <JsonLd data={faqLd(items)} />
     </section>
   );
