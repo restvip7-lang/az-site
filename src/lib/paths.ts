@@ -1,6 +1,6 @@
 // Object URLs and names, shared by server pages and client components (no data imports here).
-import { CITIES, districtIn } from "./geo";
-import { curLang, type Lang } from "./lang";
+import { CITIES, cityName, districtIn } from "./geo";
+import { keepPlus, curLang, trIn, type Lang } from "./lang";
 
 type Loc = { id: number; city: string; districtSlug: string | null };
 
@@ -13,9 +13,9 @@ export function cardPath(p: Loc, lang: Lang = curLang()) {
 /** "2+1", "1+1 – 3+1", "Студия", "до 3+1" when only the largest layout is known, "" when nothing is. */
 export function roomsLabel(p: { bedMin: number; bedMax: number; bedKnown?: boolean }, lang: Lang = curLang()) {
   const f = (n: number) => `${n}+1`;
-  if (p.bedKnown === false) return p.bedMax ? `${lang === "en" ? "up to" : "до"} ${f(p.bedMax)}` : "";
+  if (p.bedKnown === false) return p.bedMax ? `${trIn(lang, "до", "up to")} ${f(p.bedMax)}` : "";
   if (p.bedMax > p.bedMin) return `${f(p.bedMin)} – ${f(p.bedMax)}`;
-  return p.bedMin === 0 ? (lang === "en" ? "Studio" : "Студия") : f(p.bedMin);
+  return p.bedMin === 0 ? (trIn(lang, "Студия", "Studio")) : f(p.bedMin);
 }
 
 const SINGULAR: Record<string, string> = {
@@ -30,6 +30,12 @@ const SINGULAR_EN: Record<string, string> = {
 
 /** "Квартира 2+1 в Махмутларе, 110 м²" / "2+1 apartment in Mahmutlar, 110 m²" — used for titles and image alt texts. */
 export function objectName(p: Named, opts: { where?: boolean } = {}) {
+  if (curLang() === "fa") {
+    const kind = trIn("fa", "", SINGULAR_EN[p.types[0]] ?? (p.isProject ? "New-build project" : "Property"));
+    const rooms = p.bedMin || p.bedMax ? ` ${roomsLabel(p, "fa")}` : "";
+    const where = opts.where === false ? "" : p.districtSlug ? ` در ${districtIn(p.districtSlug, p.district)}` : CITIES[p.city] ? ` در ${cityName(p.city, "fa")}` : "";
+    return keepPlus(`${kind}${rooms}${where}${p.area ? `، ${p.area} متر مربع` : ""}`);
+  }
   if (curLang() === "en") {
     const kind = SINGULAR_EN[p.types[0]] ?? (p.isProject ? "New-build project" : "Property");
     const rooms = p.bedMin || p.bedMax ? `${roomsLabel(p, "en")} ` : "";

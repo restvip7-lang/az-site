@@ -4,15 +4,18 @@
 import Link from "next/link";
 import { useId, useMemo, useRef, useState } from "react";
 import { budgetHref, fits, type BudgetItem, type BudgetPlace, type Kind, type Ladder } from "@/lib/prices/budget";
-import { num, objects } from "@/lib/format";
+import { num, objects, withCur } from "@/lib/format";
 import { CITIZENSHIP_USD, RESIDENCE_USD, roundEstimate } from "@/lib/guide/costs";
-import { trIn } from "@/lib/lang";
+import { trIn, type More } from "@/lib/lang";
 import { routes } from "@/lib/routes";
 import { track } from "@/lib/track";
 import { useLang } from "@/lib/use-lang";
+import { onlyDigits } from "@/lib/digits";
 
-export type BudgetCur = "EUR" | "USD" | "RUB" | "KZT" | "TRY";
-const SIGN: Record<BudgetCur, string> = { EUR: "€", USD: "$", RUB: "₽", KZT: "₸", TRY: "₺" };
+export type BudgetCur = "EUR" | "USD" | "RUB" | "KZT" | "TRY" | "IRT";
+/** The price of one euro. Toman is given only on the page for Iran, where the currencies then begin with it. */
+export type BudgetRates = Record<Exclude<BudgetCur, "IRT">, number> & { IRT?: number };
+const SIGN: Record<BudgetCur, string> = { EUR: "€", USD: "$", RUB: "₽", KZT: "₸", TRY: "₺", IRT: "تومان" };
 /** Round sums people name in each currency. */
 const PRESETS: Record<BudgetCur, number[]> = {
   EUR: [75e3, 100e3, 150e3, 200e3, 300e3],
@@ -20,6 +23,7 @@ const PRESETS: Record<BudgetCur, number[]> = {
   RUB: [7e6, 10e6, 15e6, 20e6, 30e6],
   KZT: [40e6, 50e6, 75e6, 100e6, 150e6],
   TRY: [5e6, 7e6, 10e6, 15e6, 20e6],
+  IRT: [20e9, 30e9, 40e9, 60e9, 120e9],
 };
 const START_EUR = 120_000;
 const MIN_EUR = 30_000;
@@ -37,15 +41,14 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
   ladders: Ladder[];
   /** Pages of the catalogue with everything counted here. */
   whole: BudgetPlace["href"];
-  perEur: Record<BudgetCur, number>;
+  perEur: BudgetRates;
   /** What the rows are: cities or districts. */
   placeWord: "city" | "district";
   /** The sum shown first. */
   start?: { cur: BudgetCur; sum: number };
 }) {
   const lang = useLang();
-  const en = lang === "en";
-  const t = (ru: string, enText: string) => trIn(lang, ru, enText);
+  const t = (ru: string, enText: string, more?: More) => trIn(lang, ru, enText, more);
   const R = routes(lang);
   const uid = useId();
   const [cur, setCur] = useState<BudgetCur>(start.cur);
@@ -59,7 +62,8 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
     used.current = true;
   };
 
-  const eur = Math.floor(sum / perEur[cur]);
+  const rate = (c: BudgetCur) => perEur[c] ?? 1;
+  const eur = Math.floor(sum / rate(cur));
   const usd = eur * perEur.USD;
   const found = useMemo(() => items.filter((i) => fits(i, eur, kind, beds)), [items, eur, kind, beds]);
   const rows = useMemo(() => {
@@ -68,19 +72,19 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
     return places.map((p, i) => ({ p, n: n[i] })).filter((r) => r.n > 0).sort((a, b) => b.n - a.n);
   }, [found, places]);
 
-  const money = (v: number, c: BudgetCur = cur) => (en ? `${SIGN[c]}${num(v, lang)}` : `${num(v, lang)}\u00a0${SIGN[c]}`);
-  const inCur = (v: number) => money(roundEstimate(v * perEur[cur]));
-  const typical = (v: number) => (perEur[cur] > 10 ? short(roundEstimate(v * perEur[cur])) : inCur(v));
+  const money = (v: number, c: BudgetCur = cur) => withCur(num(v, lang), c, lang);
+  const inCur = (v: number) => money(roundEstimate(v * rate(cur)));
+  const typical = (v: number) => (rate(cur) > 10 ? short(roundEstimate(v * rate(cur))) : inCur(v));
   const short = (v: number) => {
-    const text = v >= 1e6 ? `${num(v / 1e6, lang)}${en ? "M" : "\u00a0млн"}` : `${num(v / 1e3, lang)}${en ? "k" : "\u00a0тыс."}`;
-    return en ? `${SIGN[cur]}${text}` : `${text}\u00a0${SIGN[cur]}`;
+    const text = v >= 1e9 ? `${num(Math.round(v / 1e8) / 10, lang)}${trIn(lang, "\u00a0млрд", "B", { fa: "\u00a0میلیارد" })}` : v >= 1e6 ? `${num(v / 1e6, lang)}${trIn(lang, "\u00a0млн", "M", { fa: "\u00a0میلیون" })}` : `${num(v / 1e3, lang)}${trIn(lang, "\u00a0тыс.", "k", { fa: "\u00a0هزار" })}`;
+    return withCur(text, cur, lang);
   };
   function changeCur(c: BudgetCur) {
     touch();
-    setSum(c === "EUR" ? roundEstimate(eur) : roundEstimate((sum / perEur[cur]) * perEur[c]));
+    setSum(c === "EUR" ? roundEstimate(eur) : roundEstimate((sum / rate(cur)) * rate(c)));
     setCur(c);
   }
-  const curs: BudgetCur[] = en ? ["EUR", "USD", "TRY"] : ["EUR", "USD", "RUB", "KZT"];
+  const curs: BudgetCur[] = perEur.IRT ? ["IRT", "USD", "EUR"] : lang !== "ru" ? ["EUR", "USD", "TRY"] : ["EUR", "USD", "RUB", "KZT"];
   const kinds: [Kind, string][] = [["all", t("Всё жильё", "Any home")], ["flat", t("Квартиры", "Flats")], ["house", t("Дома и виллы", "Houses and villas")]];
   const top = rows[0]?.n ?? 1;
 
@@ -104,7 +108,7 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
             inputMode="numeric"
             autoComplete="off"
             value={sum ? num(sum, lang) : ""}
-            onChange={(e) => { touch(); setSum(Number(e.target.value.replace(/\D/g, "").slice(0, 10))); }}
+            onChange={(e) => { touch(); setSum(Number(onlyDigits(e.target.value).slice(0, 12))); }}
             className="mt-2 h-14 w-full rounded-[16px] bg-sand px-4 text-2xl font-bold tabular-nums text-ink outline-none focus:ring-2 focus:ring-brand-500"
           />
           <input
@@ -114,7 +118,7 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
             max={MAX_EUR}
             step={5000}
             value={Math.min(MAX_EUR, Math.max(MIN_EUR, eur))}
-            onChange={(e) => { touch(); setSum(roundEstimate(Number(e.target.value) * perEur[cur])); }}
+            onChange={(e) => { touch(); setSum(roundEstimate(Number(e.target.value) * rate(cur))); }}
             className="mt-3 w-full accent-[var(--color-brand-500)]"
           />
           <div role="group" aria-label={t("Готовые суммы", "Round sums")} className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 py-1 sm:mx-0 sm:flex-wrap sm:px-0.5">
@@ -147,7 +151,7 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
           <div aria-live="polite">
             <p className="text-sm text-white/75">{t("В каталоге AZPO сейчас", "In the AZPO catalogue now")}</p>
             <p className="mt-1 text-[1.9rem] font-bold leading-tight tracking-tight tabular-nums sm:text-[2.6rem]">{found.length ? objects(found.length, lang) : t("Пока ничего", "Nothing yet")}</p>
-            <p className="mt-1 text-[15px] text-white/80">{sum ? t(`до ${money(sum)}`, `up to ${money(sum)}`) : t("Введите сумму.", "Enter a sum.")}{cur !== "EUR" && sum > 0 && ` (≈ ${money(eur, "EUR")})`}</p>
+            <p className="mt-1 text-[15px] text-white/80">{sum ? t(`до ${money(sum)}`, `up to ${money(sum)}`, { fa: `تا ${money(sum)}` }) : t("Введите сумму.", "Enter a sum.")}{cur !== "EUR" && sum > 0 && ` (≈ ${money(eur, "EUR")})`}</p>
           </div>
 
           {kind !== "house" && ladders.map((l) => {
@@ -155,7 +159,7 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
             const here = l.place === null ? items : items.filter((i) => i[1] === l.place);
             return (
               <div key={l.key} className="mt-6">
-                <p className="text-[15px] font-bold">{t(`На что хватит ${l.in}`, `What it is enough for ${l.in}`)}</p>
+                <p className="text-[15px] font-bold">{t(`На что хватит ${l.in}`, `What it is enough for ${l.in}`, { fa: `با این مبلغ ${l.in} چه ملکی می‌توان خرید؟` })}</p>
                 <ul className={`mt-2 grid grid-cols-2 gap-2 ${steps.length > 3 ? "sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4" : "sm:grid-cols-3"}`}>
                   {steps.map((s) => {
                     // Only flats whose price is for this layout: a project's price belongs to its smallest flat.
@@ -164,7 +168,7 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
                     const inner = (
                       <>
                         <span className="flex items-center justify-between gap-1 text-lg font-bold leading-none">{s.layout}{enough && <span aria-hidden className="text-[#15803d]">✓</span>}</span>
-                        <span className={`mt-1.5 block whitespace-nowrap text-[13px] tabular-nums ${enough ? "text-ink/70" : "text-white/70"}`}>{t("обычно", "usually")} {typical(s.typical)}</span>
+                        <span className={`mt-1.5 block whitespace-nowrap text-[13px] tabular-nums ${enough ? "text-ink/70" : "text-white/70"}`}>{t("обычно", "usually", { fa: "میانه" })} {typical(s.typical)}</span>
                         <span className={`mt-1.5 block text-[13px] font-bold leading-tight ${enough ? "text-brand-500" : some ? "text-white" : "text-white/60"}`}>
                           {enough ? t("хватает", "enough") : some ? t("есть дешевле", "some cost less") : t("не хватает", "not enough")}
                         </span>
@@ -179,7 +183,7 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
           })}
 
           <div className="mt-auto pt-6">
-            {found.length > 0 && <Link href={budgetHref({ href: whole }, eur, kind, beds)} prefetch={false} rel="nofollow" className="btn mb-2 w-full bg-white text-brand-700 hover:bg-brand-50">{t(`Посмотреть ${objects(found.length, lang)}`, `See ${objects(found.length, lang)}`)}</Link>}
+            {found.length > 0 && <Link href={budgetHref({ href: whole }, eur, kind, beds)} prefetch={false} rel="nofollow" className="btn mb-2 w-full bg-white text-brand-700 hover:bg-brand-50">{t(`Посмотреть ${objects(found.length, lang)}`, `See ${objects(found.length, lang)}`, { fa: `مشاهدهٔ ${objects(found.length, lang)}` })}</Link>}
             <a href="#lead" className="btn btn-ghost-light w-full">{t("Получить подборку под мой бюджет", "Get a selection for my budget")}</a>
             <p className="mt-3 text-[13px] leading-snug text-white/65">{t("У строящихся комплексов учтена цена самой маленькой квартиры.", "Complexes under construction count with the price of their smallest flat.")}</p>
           </div>
@@ -193,13 +197,13 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
                   <li key={p.key}>
                     <Link href={budgetHref(p, eur, kind, beds)} prefetch={false} rel="nofollow" className="group grid min-h-10 grid-cols-[7.5rem_minmax(0,1fr)_2.25rem] items-center gap-3 text-[15px] sm:grid-cols-[9rem_minmax(0,1fr)_2.25rem]">
                       <span className="truncate font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 group-hover:decoration-brand-500">{p.name}</span>
-                      <span aria-hidden className="h-3"><span className="block h-full min-w-1 rounded-r-[4px] bg-brand-500 transition-[width] duration-300 ease-out" style={{ width: `${(n / top) * 100}%` }} /></span>
-                      <span className="text-right font-bold tabular-nums text-ink">{n}</span>
+                      <span aria-hidden className="h-3"><span className="block h-full min-w-1 rounded-e-[4px] bg-brand-500 transition-[width] duration-300 ease-out" style={{ width: `${(n / top) * 100}%` }} /></span>
+                      <span className="text-end font-bold tabular-nums text-ink">{n}</span>
                     </Link>
                   </li>
                 ))}
               </ul>
-              {rows.length > ROWS && <button type="button" onClick={() => setAll(!all)} className="mt-1 min-h-11 text-sm font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500">{all ? t("Свернуть", "Show less") : t(`Показать ещё ${rows.length - ROWS}`, `Show ${rows.length - ROWS} more`)}</button>}
+              {rows.length > ROWS && <button type="button" onClick={() => setAll(!all)} className="mt-1 min-h-11 text-sm font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500">{all ? t("Свернуть", "Show less") : t(`Показать ещё ${rows.length - ROWS}`, `Show ${rows.length - ROWS} more`, { fa: `نمایش ${rows.length - ROWS} مورد دیگر` })}</button>}
           </div>
         )}
       </div>

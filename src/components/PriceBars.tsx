@@ -2,7 +2,7 @@
 // Prices by district as bars, the cheapest first: a square metre, a typical 1+1 or a typical 2+1, next to the city's average.
 import Link from "next/link";
 import { useState } from "react";
-import { trIn } from "@/lib/lang";
+import { comma, trIn, type More } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 import Price from "./Price";
 
@@ -14,7 +14,7 @@ const tab = "min-h-11 rounded-[12px] px-3 text-slate-600 transition-colors aria-
 
 export default function PriceBars({ groups }: { groups: BarGroup[] }) {
   const lang = useLang();
-  const t = (ru: string, en: string) => trIn(lang, ru, en);
+  const t = (ru: string, en: string, more?: More) => trIn(lang, ru, en, more);
   const [key, setKey] = useState(groups[0]?.key);
   const [metric, setMetric] = useState<Metric>("m2");
   const g = groups.find((x) => x.key === key) ?? groups[0];
@@ -34,7 +34,7 @@ export default function PriceBars({ groups }: { groups: BarGroup[] }) {
             {groups.map((x) => <button key={x.key} type="button" aria-pressed={x.key === g.key} onClick={() => setKey(x.key)} className={tab}>{x.label}</button>)}
           </div>
         )}
-        <div role="group" aria-label={t("Что сравнить", "What to compare")} className="flex flex-1 rounded-[16px] bg-sand p-1 sm:ml-auto sm:flex-none [&>button]:flex-1 sm:[&>button]:whitespace-nowrap">
+        <div role="group" aria-label={t("Что сравнить", "What to compare")} className="flex flex-1 rounded-[16px] bg-sand p-1 sm:ms-auto sm:flex-none [&>button]:flex-1 sm:[&>button]:whitespace-nowrap">
           {metrics.map(([m, label]) => <button key={m} type="button" aria-pressed={m === metric} onClick={() => setMetric(m)} className={`${tab} leading-tight`}>{label}</button>)}
         </div>
       </div>
@@ -42,22 +42,22 @@ export default function PriceBars({ groups }: { groups: BarGroup[] }) {
       <div className="relative mt-6">
         {avg && (
           <div aria-hidden className={`${cols} pointer-events-none absolute inset-0 !items-stretch`}>
-            <span className="relative col-start-2"><span className="absolute inset-y-0 border-l-2 border-dashed border-ink/35" style={{ left: `${(avg / max) * 100}%` }} /></span>
+            <span className="relative col-start-2"><span className="absolute inset-y-0 border-s-2 border-dashed border-ink/35" style={{ insetInlineStart: `${(avg / max) * 100}%` }} /></span>
           </div>
         )}
         <ul className="relative grid gap-1.5">
           {rows.map((r) => (
             <li key={r.key} className={`${cols} min-h-8 text-[14px] sm:text-[15px]`}>
               <Link href={r.href} className="truncate py-1.5 font-bold text-brand-500 underline decoration-brand-500/30 underline-offset-4 transition-colors hover:decoration-brand-500">{r.name}</Link>
-              <span aria-hidden className="h-4"><span className="block h-full rounded-r-[4px] bg-brand-500 transition-[width] duration-500 ease-out" style={{ width: `${(r[metric]! / max) * 100}%` }} /></span>
-              <span className="whitespace-nowrap text-right font-bold tabular-nums text-ink"><Price value={r[metric]} currency="EUR" approx /></span>
+              <span aria-hidden className="h-4"><span className="block h-full rounded-e-[4px] bg-brand-500 transition-[width] duration-500 ease-out" style={{ width: `${(r[metric]! / max) * 100}%` }} /></span>
+              <span className="whitespace-nowrap text-end font-bold tabular-nums text-ink"><Price value={r[metric]} currency="EUR" approx /></span>
             </li>
           ))}
         </ul>
       </div>
       <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink/70">
-        {avg && <><span aria-hidden className="h-4 border-l-2 border-dashed border-ink/35" /><span>{metric === "m2" ? t(`среднее ${g.in}`, `the average ${g.in}`) : t(`обычная цена ${g.in}`, `the typical price ${g.in}`)}: <b className="whitespace-nowrap tabular-nums text-ink"><Price value={avg} currency="EUR" approx /></b></span></>}
-        {few.length > 0 && <span className="w-full">{t("Мало предложений для подсчёта", "Too few offers to count")}: {few.join(", ")}.</span>}
+        {avg && <><span aria-hidden className="h-4 border-s-2 border-dashed border-ink/35" /><span>{metric === "m2" ? t(`среднее ${g.in}`, `the average ${g.in}`, { fa: `میانگین ${g.in}` }) : t(`обычная цена ${g.in}`, `the typical price ${g.in}`, { fa: `میانهٔ قیمت ${g.in}` })}: <b className="whitespace-nowrap tabular-nums text-ink"><Price value={avg} currency="EUR" approx /></b></span></>}
+        {few.length > 0 && <span className="w-full">{t("Мало предложений для подсчёта", "Too few offers to count")}: {few.join(comma(lang))}.</span>}
       </p>
     </div>
   );

@@ -38,6 +38,10 @@ export const CONTACTS = {
   ],
 };
 
+/** Naz Shaker, who speaks Persian, Turkish and English: the Persian pages lead to her phone and WhatsApp. */
+export const FA_LINE = { name: "ناز شاکر", phone: "+90 530 051 55 35", phoneHref: "tel:+905300515535", whatsapp: "https://wa.me/905300515535" };
+export const lineOf = (lang: string): Record<"phone" | "phoneHref" | "whatsapp", string> => (lang === "fa" ? FA_LINE : CONTACTS);
+
 /** Ratings of the offices on the maps, checked on 21.12.2026. Later the admin keeps them up to date. */
 export const RATINGS = [
   { id: "google-alanya", src: "Google", srcEn: "Google", city: "Алания", cityEn: "Alanya", value: 5.0, count: 17, reviews: true, url: "https://www.google.com/maps/search/?api=1&query=AZPO+GROUP&query_place_id=ChIJ44KtgQ6Z3BQRGI0h7bZUHDM" },

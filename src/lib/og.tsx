@@ -7,6 +7,9 @@ import sharp from "sharp";
 import { mediaFile, unsplashFile } from "@/lib/admin/storage";
 import { ESTATE, ESTATE_TRANSFORM, MARK_BAR, MARK_BASE, WORD } from "@/lib/logo-paths";
 
+/** next/og can't set Persian text, so its pictures carry the English one. */
+export const ogLang = (lang: string) => (lang === "fa" ? "en" : lang);
+
 export const OG_SIZE = { width: 1200, height: 630 };
 /** Width of the text: the middle square (630) with a margin. */
 const OG_SAFE = 590;

@@ -4,7 +4,7 @@ import { absUrl, baseFor, hostOf, intlUrl, ruUrl, splitDomains } from "@/lib/dom
 import { LANGS } from "@/lib/langs";
 
 // URL hygiene from the SEO spec, all in one hop:
-// - "/" → 308 "/ru/" (the site's main language; azpo.ru is a Russian-language domain); English lives under /en/;
+// - "/" → 308 "/ru/" (the site's main language; azpo.ru is a Russian-language domain); the other languages live under /en/, /fa/;
 // - URLs without a trailing slash → 308 to the slash form;
 // - old azpo.ru and demo URLs → 301/308 to the new structure;
 // - catalogue URLs with filter parameters → "X-Robots-Tag: noindex, follow" (their canonical is the clean URL).
@@ -108,8 +108,8 @@ export function middleware(req: NextRequest) {
   // The old site opened an object at /property-turkey/820 and at /property-turkey-details/820.
   const details = rest[0] === "property-turkey-details";
   const catalogue = details || rest[0] === "property-turkey";
-  // The blog is Russian only, except the guides to the districts of Antalya.
-  const ruBlog = rest[0] === "blog" && !(rest.length === 3 && isAreaPage(rest[1], rest[2]));
+  // The blog is not in English, except the guides to the districts of Antalya: /en/blog/… are old addresses.
+  const oldBlog = parts[0] === "en" && rest[0] === "blog" && !(rest.length === 3 && isAreaPage(rest[1], rest[2]));
 
   if (onIntl) {
     // azpo.com: the English home; Russian pages and the admin (its sign-in and keys belong to azpo.ru) on azpo.ru.
@@ -118,7 +118,7 @@ export function middleware(req: NextRequest) {
   } else if (onRu && hasLang && parts[0] !== "ru") {
     // azpo.ru/en/…: the English pages live on azpo.com. Old English addresses (/en/blog/…, /en/property-turkey/…,
     // /en/contact-us) are resolved below, straight to their final address there.
-    const old = ruBlog || catalogue || (rest.length === 1 && LEGACY_PAGES[rest[0]]);
+    const old = oldBlog || catalogue || (rest.length === 1 && LEGACY_PAGES[rest[0]]);
     if (!old) return go(req, slashed, 301);
   }
 
@@ -143,7 +143,7 @@ export function middleware(req: NextRequest) {
   // URLs too. No slash hop first: the old address redirects once.
   // Old azpo.com articles without a language (/blog/<post>/) were the English blog: looked up as /en/blog/<post>/.
   const oldPath = onIntl && parts[0] === "blog" ? `/en${slashed}` : slashed;
-  if (!TOP_LEVEL.includes(parts[0]) || (parts[0] === "en" && ruBlog)) return NextResponse.rewrite(new URL(`/${bare}/${OLD}${oldPath}`, req.url));
+  if (!TOP_LEVEL.includes(parts[0]) || oldBlog) return NextResponse.rewrite(new URL(`/${bare}/${OLD}${oldPath}`, req.url));
   if (hasLang && rest.length && !PAGES.includes(rest[0]) && slashed !== pathname) return NextResponse.rewrite(target(req, slashed));
 
   if (!pathname.endsWith("/")) return addSlash(req, pathname);

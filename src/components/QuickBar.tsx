@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CONTACTS } from "@/lib/contacts";
+import { CONTACTS, lineOf } from "@/lib/contacts";
 import { routes } from "@/lib/routes";
-import { trIn } from "@/lib/lang";
+import { trIn, type More } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 import LeadForm from "./LeadForm";
 import JivoChatButton from "./JivoChatButton";
@@ -23,7 +23,7 @@ const PIN = "M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 
  */
 export default function QuickBar() {
   const lang = useLang();
-  const t = (ru: string, en: string) => trIn(lang, ru, en);
+  const t = (ru: string, en: string, more?: More) => trIn(lang, ru, en, more);
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
@@ -59,10 +59,10 @@ export default function QuickBar() {
       <nav aria-label={t("Быстрая связь", "Quick contact")} className="quick-dock fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[480px] lg:hidden">
         <ul className="grid h-16 grid-cols-5 rounded-[22px] bg-white/95 px-1 shadow-[0_18px_40px_-16px_rgb(22_52_87/0.55)] ring-1 ring-brand-500/10 backdrop-blur">
           <li>
-            <a href={CONTACTS.phoneHref} className={side}><span className="text-brand-500"><MessengerIcon name="phone" size={21} /></span>{t("Звонок", "Call")}</a>
+            <a href={lineOf(lang).phoneHref} className={side}><span className="text-brand-500"><MessengerIcon name="phone" size={21} /></span>{t("Звонок", "Call")}</a>
           </li>
           <li>
-            <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className={side}><span className="text-[#128c4a]"><MessengerIcon name="whatsapp" size={22} /></span>WhatsApp</a>
+            <a href={lineOf(lang).whatsapp} target="_blank" rel="noopener" className={side}><span className="text-[#128c4a]"><MessengerIcon name="whatsapp" size={22} /></span>{t("WhatsApp", "WhatsApp")}</a>
           </li>
           <li className="relative">
             <button
@@ -85,7 +85,7 @@ export default function QuickBar() {
             </button>
           </li>
           <li>
-            <a href={CONTACTS.telegram} target="_blank" rel="noopener" className={side}><span className="text-[#229ed9]"><MessengerIcon name="telegram" size={21} /></span>Telegram</a>
+            <a href={CONTACTS.telegram} target="_blank" rel="noopener" className={side}><span className="text-[#229ed9]"><MessengerIcon name="telegram" size={21} /></span>{t("Telegram", "Telegram")}</a>
           </li>
           <li>
             <Link href={routes(lang).contacts} className={side}><span className="text-brand-500"><Line d={PIN} /></span>{t("Контакты", "Contacts")}</Link>
@@ -107,7 +107,7 @@ export default function QuickBar() {
             <div aria-hidden className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-brand-100" />
             <div className="mb-1 flex items-start justify-between gap-4">
               <h2 id="quick-sheet-h" className="text-xl font-bold text-ink">{t("Напишите нам", "Message us")}</h2>
-              <button type="button" onClick={() => setOpen(false)} aria-label={t("Закрыть", "Close")} title={t("Закрыть", "Close")} className="-mr-1 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sand text-brand-500">
+              <button type="button" onClick={() => setOpen(false)} aria-label={t("Закрыть", "Close")} title={t("Закрыть", "Close")} className="-me-1 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sand text-brand-500">
                 <Line d="M6 6l12 12M18 6 6 18" size={18} />
               </button>
             </div>

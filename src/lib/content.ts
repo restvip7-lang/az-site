@@ -1,5 +1,6 @@
 // Company content shared by several pages: team, client reviews, list of services.
 // Team and reviews are taken from azpo.ru as they are (English versions translated here); they move to the admin in phase 2.
+import { trIn, type Lang } from "./lang";
 import type { Office } from "./offices";
 
 export interface Member { name: string; role: string; photo: string; nameEn: string; roleEn: string; langs?: string[]; phone?: string }
@@ -11,8 +12,8 @@ export const LANG_NAMES: Record<string, [string, string]> = {
   de: ["немецкий", "German"], fr: ["французский", "French"], ar: ["арабский", "Arabic"], fa: ["персидский", "Persian"],
 };
 /** "Русский, турецкий" / "Russian, Turkish". */
-export const langList = (m: Member, en: boolean) => {
-  const s = (m.langs ?? []).filter((l) => LANG_NAMES[l]).map((l) => LANG_NAMES[l][en ? 1 : 0]).join(", ");
+export const langList = (m: Member, lang: Lang) => {
+  const s = (m.langs ?? []).filter((l) => LANG_NAMES[l]).map((l) => trIn(lang, ...LANG_NAMES[l])).join(lang === "fa" ? "، " : ", ");
   return s && s[0].toUpperCase() + s.slice(1);
 };
 export const waHref = (phone: string) => `https://wa.me/${phone.replace(/\D/g, "")}`;

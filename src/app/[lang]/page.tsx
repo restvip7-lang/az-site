@@ -2,10 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getAllProperties, objects, plural, toCard, type Property } from "@/lib/api";
-import { publishedArticles } from "@/lib/admin/articles";
+import { articlesHere } from "@/lib/admin/articles";
 import { TYPED_FEATURES, FEATURE_BY_SLUG, INDEX_MIN, TYPES, geoIndex, listingPath, priceOf, select, stats, type Query } from "@/lib/catalog";
 import { CITIES, cityName, districtForms, districtName } from "@/lib/geo";
-import { isEn, setLang, tr } from "@/lib/lang";
+import { isEn, setLang, tr, locale, curLang, dot } from "@/lib/lang";
 import { alternates } from "@/lib/i18n";
 import { blogPath } from "@/lib/blog";
 import { R } from "@/lib/routes";
@@ -21,6 +21,7 @@ import { ArrowDot, SectionHead } from "@/components/ui";
 import SelectionForm from "@/components/home/SelectionForm";
 import { AreaPrices, BuySteps, GoalCollections, MoreLink, SafeDeal, Section, TeamStrip, type AreaRow, type Goal } from "@/components/home/sections";
 import type { AiVocab } from "@/lib/ai-search";
+import { money } from "@/lib/format";
 
 export const revalidate = 600;
 
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = tr("Недвижимость в Турции: квартиры и виллы у моря | AZPO Estate", "Property in Turkey: apartments and villas by the sea | AZPO Estate");
   const description = tr(
     `Купить недвижимость в Турции с AZPO Estate: ${n ? `${n} объектов` : "сотни объектов"} в Алании, Анталии и Стамбуле, юридическая проверка, гражданство и ВНЖ, сопровождение до ключей.`,
-    `Buy property in Turkey with AZPO Estate: ${n ? `${n} properties` : "hundreds of properties"} in Alanya, Antalya and Istanbul, legal checks, citizenship and residence permits, support until you get the keys.`,
+    `Buy property in Turkey with AZPO Estate: ${n ? `${n} properties` : "hundreds of properties"} in Alanya, Antalya and Istanbul, legal checks, citizenship and residence permits, support until you get the keys.`, { fa: `خرید ملک در ترکیه با AZPO Estate: ${n ? `${n} ملک` : "صدها ملک"} در آلانیا، آنتالیا و استانبول، بررسی حقوقی، شهروندی و اقامت، همراهی تا تحویل کلید.` },
   );
   return withSeo({
     title: { absolute: title },
@@ -62,7 +63,7 @@ const quickLinks = (): [string, Omit<Query, "page">][] => [
 
 
 
-const eur = (n: number | null) => (n ? `${n.toLocaleString(isEn() ? "en-GB" : "ru-RU")} €` : "");
+const eur = (n: number | null) => (n ? `${n.toLocaleString(locale())} €` : "");
 
 /** Projects for the "Новостройки" block: one per district, with enough photos. */
 function pickProjects(all: Property[], n: number) {
@@ -132,8 +133,40 @@ function homeFaqEn(all: Property[]) {
   ];
 }
 
+function homeFaqFa(all: Property[]) {
+  const st = stats(all);
+  const ala = stats(select(all, { city: "alanya" }));
+  return [
+    {
+      q: "آیا ایرانی‌ها می‌توانند در ترکیه ملک بخرند؟",
+      a: "بله. شهروندان ایران مطابق مقررات عمومی مربوط به خارجی‌ها در ترکیه ملک می‌خرند. مالکیت در ادارهٔ ثبت به ثبت می‌رسد و با سند مالکیت (تاپو) تأیید می‌شود. محدودیت فقط مناطق نظامی و برخی مناطق مرزی را در بر می‌گیرد: وکلای AZPO این موضوع را برای هر ملک بررسی می‌کنند.",
+    },
+    {
+      q: "قیمت ملک در ترکیه چقدر است؟",
+      a: `در فهرست املاک AZPO ${objects(st.n)} در شهرهای مختلف وجود دارد و قیمت‌ها از ${priceOf(st.min)} شروع می‌شود.${st.avgM2 ? ` میانگین قیمت هر متر مربع در املاک آماده حدود ${money(st.avgM2)} است.` : ""}${ala.min ? ` در آلانیا قیمت از ${priceOf(ala.min)} شروع می‌شود.` : ""} قیمت به فاصله تا دریا، چشم‌انداز، امکانات مجتمع و مرحلهٔ ساخت بستگی دارد.`,
+    },
+    {
+      q: "هزینه‌ها و مالیات خرید چقدر است؟",
+      a: "هزینهٔ اصلی عوارض انتقال سند است: 4 درصد از قیمت قرارداد. طبق قانون نیمی از آن بر عهدهٔ خریدار و نیمی بر عهدهٔ فروشنده است، اما در عمل اغلب خریدار همهٔ آن را می‌پردازد. خدمات ادارهٔ ثبت، بیمهٔ زلزله (داسک)، مترجم رسمی و دفتر اسناد رسمی نیز به این مبلغ اضافه می‌شود. پس از خرید، مالیات سالانهٔ ملک و قبض‌ها باقی می‌ماند. کارشناس AZPO هزینهٔ دقیق را برای ملک موردنظر شما محاسبه می‌کند.",
+    },
+    {
+      q: "آیا با خرید ملک می‌توان اقامت یا شهروندی گرفت؟",
+      a: "بله. خانه‌ای که قیمت آن در سند تاپو حداقل 200,000 دلار باشد، مبنای درخواست اقامت است، به شرطی که محله برای اقامت جدید خارجی‌ها بسته نباشد؛ به همین دلیل ملک را پیش از خرید بررسی می‌کنیم. شهروندی ترکیه با خرید ملک از 400,000 دلار و تعهد به نفروختن آن تا سه سال امکان‌پذیر است. AZPO هر دو پرونده را پیگیری می‌کند.",
+    },
+    {
+      q: "آیا می‌توان از راه دور ملک خرید؟",
+      a: "بله. ملک را با ویدیو و بازدید آنلاین انتخاب می‌کنید و معامله با وکالت‌نامهٔ رسمی انجام می‌شود. AZPO دریافت شمارهٔ مالیاتی، افتتاح حساب بانکی، بررسی مدارک و ثبت سند تاپو را پیگیری می‌کند؛ برای معامله سفر به ترکیه لازم نیست.",
+    },
+    {
+      q: "بهترین شهر ترکیه برای خرید خانه کدام است؟",
+      a: "استانبول را بیشتر برای کار، سرمایه‌گذاری و شهروندی انتخاب می‌کنند. آلانیا شهری ساحلی و آرام با دریای گرم، قیمت‌های مناسب و پروژه‌های نوساز فراوان است. آنتالیا شهری بزرگ با فرودگاه، بیمارستان و مدرسه است و برای زندگی در تمام طول سال مناسب است. کارشناسان AZPO شهر و محله را بر اساس هدف شما پیشنهاد می‌کنند.",
+    },
+  ];
+}
+
 function homeFaq(all: Property[]) {
   if (isEn()) return homeFaqEn(all);
+  if (curLang() === "fa") return homeFaqFa(all);
   const st = stats(all);
   const ala = stats(select(all, { city: "alanya" }));
   return [
@@ -167,7 +200,7 @@ function homeFaq(all: Property[]) {
 export default async function Home({ params }: Props) {
   setLang((await params).lang);
   const en = isEn();
-  const [all, seo, articles] = await Promise.all([getAllProperties(), seoFor(R.home), en ? Promise.resolve([]) : publishedArticles().catch(() => [])]);
+  const [all, seo, articles] = await Promise.all([getAllProperties(), seoFor(R.home), articlesHere().catch(() => [])]);
   const geo = geoIndex(all);
   const count = (q: Omit<Query, "page">) => select(all, q).length;
   const total = all.length || 900;
@@ -183,7 +216,7 @@ export default async function Home({ params }: Props) {
     cities: cities.filter(([k]) => CITIES[k]).map(([k]) => ({ value: k, label: cityName(k) })),
     districts: Object.fromEntries(cities.map(([k, c]) => [k, [...c.districts]
       .map(([slug, d]) => ({ value: slug, label: `${districtName(slug, d.name)} (${d.count})` }))
-      .sort((a, b) => a.label.localeCompare(b.label, en ? "en" : "ru"))])),
+      .sort((a, b) => a.label.localeCompare(b.label, curLang()))])),
     types: TYPES.filter((t) => all.some((p) => p.types.includes(t.api))).map((t) => ({ value: t.slug, label: t.name, residential: t.residential })),
     features: searchFeatures.map((f) => ({ value: f.slug, label: f.label })),
   };
@@ -198,8 +231,8 @@ export default async function Home({ params }: Props) {
 
   // The words the hero search understands: cities and districts in all their spellings, types, features.
   const vocab: AiVocab = {
-    cities: cities.filter(([k]) => CITIES[k]).map(([k]) => ({ slug: k, label: cityName(k), forms: [CITIES[k].ru, CITIES[k].in, CITIES[k].en] })),
-    districts: cities.flatMap(([k, c]) => [...c.districts].map(([slug, d]) => ({ slug, city: k, label: districtName(slug, d.name), forms: districtForms(slug, d.name) }))),
+    cities: cities.filter(([k]) => CITIES[k]).map(([k]) => ({ slug: k, label: cityName(k), forms: [CITIES[k].ru, CITIES[k].in, CITIES[k].en, cityName(k)] })),
+    districts: cities.flatMap(([k, c]) => [...c.districts].map(([slug, d]) => ({ slug, city: k, label: districtName(slug, d.name), forms: [...districtForms(slug, d.name), districtName(slug, d.name)] }))),
     types: TYPES.filter((t) => all.some((p) => p.types.includes(t.api))).map((t) => ({ slug: t.slug, label: t.name, residential: t.residential })),
     features: searchFeatures.map((f) => ({ slug: f.slug, label: f.label })),
   };
@@ -264,8 +297,7 @@ export default async function Home({ params }: Props) {
   const faq = homeFaq(all);
   const L = "font-bold text-brand-500 underline decoration-brand-500/30 decoration-2 underline-offset-4 transition-colors hover:decoration-brand-500";
 
-  // The blog is Russian only: the English home shows no news block (its links would lead nowhere).
-  const posts = isEn() ? [] : articles.filter((a) => a.cover).slice(0, 3);
+  const posts = articles.filter((a) => a.cover).slice(0, 3);
   const sec = "mx-auto max-w-[1280px] px-4 pt-14 sm:px-6 sm:pt-24";
 
   return (
@@ -286,7 +318,7 @@ export default async function Home({ params }: Props) {
               {seo?.h1 ?? tr("Недвижимость в Турции с полным сопровождением", "Property in Turkey with full support")}
             </h1>
             {/* The figures lead to the pages behind them: quiet on the photo, a light plate under the cursor. */}
-            <ul className="mt-4 -ml-2 grid max-w-md animate-rise grid-cols-[repeat(3,auto)] text-white [animation-delay:160ms] sm:-ml-3 sm:flex sm:max-w-none sm:gap-x-2">
+            <ul className="mt-4 -ms-2 grid max-w-md animate-rise grid-cols-[repeat(3,auto)] text-white [animation-delay:160ms] sm:-ms-3 sm:flex sm:max-w-none sm:gap-x-2">
               {([
                 [tr("с 2003", "since 2003"), tr("года на рынке", "in the market"), `${R.about}#company`],
                 [String(total), tr(plural(total, ["объект", "объекта", "объектов"]) + " в каталоге", "properties listed"), R.sale],
@@ -296,7 +328,7 @@ export default async function Home({ params }: Props) {
                   <Link href={href} className="group block h-full rounded-[16px] px-2 py-2.5 ring-1 ring-transparent transition-[background-color,box-shadow,scale] duration-200 ease-out hover:bg-white/15 hover:ring-white/30 focus-visible:bg-white/15 focus-visible:outline-2 focus-visible:outline-white active:scale-[0.98] sm:px-3">
                     <span className="flex items-center gap-1">
                       <b className="whitespace-nowrap text-lg leading-none tabular-nums min-[360px]:text-xl sm:text-[28px]">{a}</b>
-                      <ArrowDot className="h-3.5 w-3.5 shrink-0 max-[359px]:hidden opacity-70 transition-[translate,opacity] duration-200 ease-out group-hover:translate-x-0.5 group-hover:opacity-100 sm:h-5 sm:w-5" />
+                      <ArrowDot className="h-3.5 w-3.5 shrink-0 max-[359px]:hidden opacity-70 transition-[translate,opacity] duration-200 ease-out group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:opacity-100 sm:h-5 sm:w-5" />
                     </span>{" "}
                     <span className="mt-1 block text-xs leading-snug text-white/80 transition-colors duration-200 group-hover:text-white sm:text-[13px]">{b}</span>
                   </Link>
@@ -331,7 +363,7 @@ export default async function Home({ params }: Props) {
           <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-4">
             {best.map((p, i) => <li key={p.id} className="w-[82%] shrink-0 snap-start sm:w-auto"><PropertyCard p={p} priority={i === 0} sizes={CAROUSEL} /></li>)}
           </ul>
-          <MoreLink href={R.sale}>{tr("Весь каталог", "The whole catalogue")} · {total}</MoreLink>
+          <MoreLink href={R.sale}>{tr("Весь каталог", "The whole catalogue")} {dot(curLang())} {total}</MoreLink>
         </Section>
       )}
 
@@ -357,7 +389,7 @@ export default async function Home({ params }: Props) {
             {projects.map((p) => <li key={p.id} className="w-[82%] shrink-0 snap-start sm:w-auto"><PropertyCard p={p} sizes={CAROUSEL} /></li>)}
           </ul>
           <div className="mt-8 flex justify-center">
-            <Link href={R.complexes} className="arrow-link"><span className="dot"><ArrowDot size={20} /></span>{tr("Все новостройки", "All new builds")}{projectsTotal ? ` · ${projectsTotal}` : ""}</Link>
+            <Link href={R.complexes} className="arrow-link"><span className="dot"><ArrowDot size={20} /></span>{tr("Все новостройки", "All new builds")}{projectsTotal ? ` ${dot(curLang())} ${projectsTotal}` : ""}</Link>
           </div>
         </section>
       )}
@@ -370,7 +402,7 @@ export default async function Home({ params }: Props) {
       {/* ───────────── Citizenship ───────────── */}
       <section className="px-2 pt-16 sm:px-5 sm:pt-24">
         <div className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[40px] bg-brand-500 px-5 py-12 text-white sm:px-10 sm:py-16">
-          <div aria-hidden className="absolute -right-40 -top-40 -z-10 h-[560px] w-[560px] animate-orbit opacity-30 sm:opacity-50">
+          <div aria-hidden className="absolute -end-40 -top-40 -z-10 h-[560px] w-[560px] animate-orbit opacity-30 sm:opacity-50">
             <Image src="/citizenship/earth.webp" alt="" fill sizes="560px" className="object-contain" />
           </div>
           <div className="mx-auto grid max-w-[1200px] gap-10 lg:grid-cols-[1fr_1.25fr] lg:items-center">
@@ -379,7 +411,7 @@ export default async function Home({ params }: Props) {
               <p className="mt-4 max-w-md text-pretty text-white/85">{tr("Паспорт для всей семьи при покупке недвижимости от $400 000. Подберём объект, проверим документы и проведём через все этапы.", "A passport for the whole family when you buy property worth $400,000 or more. We will find the property, check the documents and guide you through every step.")}</p>
               <Link href={R.service("citizenship")} className="btn group mt-6 bg-white text-brand-700 shadow-[0_12px_28px_-14px_rgb(0_0_0/0.6)] hover:bg-brand-50">
                 {tr("Как получить гражданство", "How to get citizenship")}
-                <ArrowDot className="transition-transform group-hover:translate-x-0.5" />
+                <ArrowDot className="transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
               </Link>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -387,7 +419,7 @@ export default async function Home({ params }: Props) {
                 <Link key={c.t} href={c.href} className="reveal group relative isolate flex min-h-[300px] flex-col justify-end overflow-hidden rounded-[40px] p-6">
                   <Image src={c.img} alt="" fill sizes="(max-width: 640px) 100vw, 360px" className="-z-20 object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
                   <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-                  <span className="mb-auto w-fit rounded-full bg-white px-3 py-1 text-xs font-bold tabular-nums text-brand-500">{c.n ? tr(`${objects(c.n)} под гражданство`, `${objects(c.n)} for citizenship`) : tr("Подбор под гражданство", "Selection for citizenship")}</span>
+                  <span className="mb-auto w-fit rounded-full bg-white px-3 py-1 text-xs font-bold tabular-nums text-brand-500">{c.n ? tr(`${objects(c.n)} под гражданство`, `${objects(c.n)} for citizenship`, { fa: `${objects(c.n)} برای شهروندی` }) : tr("Подбор под гражданство", "Selection for citizenship")}</span>
                   <h3 className="text-2xl font-bold leading-tight">{c.t}</h3>
                   <p className="mt-2 text-pretty text-sm text-white/85">{c.d}</p>
                 </Link>
@@ -410,7 +442,7 @@ export default async function Home({ params }: Props) {
       {/* ───────────── Team ───────────── */}
       {team.length > 0 && (
         <Section title={tr("Эксперты AZPO", "AZPO experts")} sub={tr("Работаем в Турции с 2003 года, офисы в Алании и Анталии", "In Turkey since 2003, offices in Alanya and Antalya")}>
-          <TeamStrip people={team} en={en} />
+          <TeamStrip people={team} />
         </Section>
       )}
 
@@ -422,10 +454,10 @@ export default async function Home({ params }: Props) {
             {REVIEWS.map((r) => (
               <li key={r.name} className="reveal w-[78%] shrink-0 snap-start sm:w-[44%] lg:w-[46%]">
                 <figure className="flex h-full flex-col rounded-[20px] bg-white p-5 shadow-[0_1px_4px_rgb(0_0_0/0.12)]">
-                  <blockquote className="line-clamp-[8] flex-1 text-pretty text-[13px] leading-relaxed text-brand-700">{en ? r.textEn : r.text}</blockquote>
+                  <blockquote className="line-clamp-[8] flex-1 text-pretty text-[13px] leading-relaxed text-brand-700">{tr(r.text, r.textEn)}</blockquote>
                   <figcaption className="mt-4 flex items-center justify-between rounded-[10px] bg-white px-3 py-2 shadow-[0_1px_4px_rgb(0_0_0/0.25)]">
                     <span>
-                      <span className="block text-xs font-bold text-brand-500">{en ? r.nameEn : r.name}</span>
+                      <span className="block text-xs font-bold text-brand-500">{tr(r.name, r.nameEn)}</span>
                       <span className="text-sm tracking-widest text-[#f5b301]" role="img" aria-label={tr("Оценка 5 из 5", "Rated 5 out of 5")}>★★★★★</span>
                     </span>
                   </figcaption>
@@ -490,6 +522,23 @@ export default async function Home({ params }: Props) {
             </p>
             <p>
               Before paying a deposit, it is important to check the title deed (TAPU), the occupancy permit (iskan), the absence of debts and encumbrances, and for new builds the developer and the contract. This is done by AZPO&rsquo;s own <Link href={R.service("due-diligence")} className={L}>legal department</Link>. A purchase of $400,000 or more gives the right to <Link href={R.service("citizenship")} className={L}>Turkish citizenship</Link>, and owning an apartment is a basis for a <Link href={R.service("residence-permit")} className={L}>residence permit</Link>. After the deal we help with renovation, furniture, rentals and utility bills.
+            </p>
+          </div>
+          ) : curLang() === "fa" ? (
+          <div className="space-y-4 text-pretty leading-relaxed text-ink/80">
+            <p>
+              بازار املاک ترکیه برای خریدار خارجی یکی از شفاف‌ترین بازارهاست: مالکیت در ادارهٔ ثبت دولتی به ثبت می‌رسد و می‌توان ملک را هم در مرحلهٔ ساخت و هم به‌صورت آماده خرید. در فهرست املاک AZPO {objects(st.n)}{st.min ? ` با قیمت از ${priceOf(st.min)}` : ""} وجود دارد. بیشتر املاک در سواحل مدیترانه قرار دارند: <Link href={listingPath({ city: "alanya" })} className={L}>خرید ملک در آلانیا</Link>، <Link href={listingPath({ city: "antalya" })} className={L}>آنتالیا</Link> و بلک، و همچنین در <Link href={listingPath({ city: "istanbul" })} className={L}>استانبول</Link>.
+            </p>
+            <p>
+              آلانیا شهری در کنار دریا با نوار ساحلی طولانی و پروژه‌های نوساز فراوان است. {alaStats.min ? `قیمت املاک در این شهر از ${priceOf(alaStats.min)} شروع می‌شود. ` : ""}محله‌های پرطرفدار {topDistricts.map((d, i) => (
+                <span key={d.href}>{i > 0 && (i === topDistricts.length - 1 ? " و " : "، ")}<Link href={d.href} className={L}>{districtName(d.slug, d.label)}</Link></span>
+              ))} هستند و هر کدام امکانات، فاصله تا دریا و سطح قیمت خود را دارد. برای تعطیلات و اجاره دادن، بیشتر <Link href={listingPath({ city: "alanya", deal: "sale", type: "apartments", feature: "1-bedroom" })} className={L}>آپارتمان یک‌خوابه</Link> می‌خرند و برای زندگی خانوادگی، آپارتمان دوخوابه یا <Link href={listingPath({ city: "alanya", deal: "sale", type: "villas" })} className={L}>ویلا</Link>.
+            </p>
+            <p>
+              سازندگان معمولاً واحدهای نوساز را با شرایط اقساطی تا زمان تحویل می‌فروشند و قیمت در آغاز ساخت پایین‌تر از مجتمع آماده است. ملک دست‌دوم را می‌توان از نزدیک دید و بلافاصله در آن ساکن شد یا آن را اجاره داد. <Link href={R.complexes} className={L}>پروژه‌های نوساز سازندگان</Link> و <Link href={listingPath({ deal: "sale", type: "apartments", feature: "sea-view" })} className={L}>آپارتمان با چشم‌انداز دریا</Link> پرطرفدارترین جست‌وجوهای مشتریان ما هستند.
+            </p>
+            <p>
+              پیش از پرداخت بیعانه باید سند مالکیت (تاپو)، مجوز بهره‌برداری از ساختمان (اسکان)، نبود بدهی و محدودیت‌های حقوقی و در پروژه‌های نوساز، سازنده و قرارداد نیز بررسی شود. این کار را <Link href={R.service("due-diligence")} className={L}>بخش حقوقی AZPO</Link> انجام می‌دهد. خرید ملک از 400,000 دلار حق درخواست <Link href={R.service("citizenship")} className={L}>شهروندی ترکیه</Link> را می‌دهد و مالکیت خانه می‌تواند مبنای <Link href={R.service("residence-permit")} className={L}>اقامت ترکیه</Link> باشد. پس از معامله نیز در بازسازی، خرید مبلمان، اجاره دادن و پرداخت قبض‌ها به شما کمک می‌کنیم.
             </p>
           </div>
           ) : (

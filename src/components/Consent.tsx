@@ -12,7 +12,7 @@ import { countersReady, linkGoals, track } from "@/lib/track";
 import { rememberSource } from "@/lib/attribution";
 import { agreedToGoogle, readChoice, saveChoice, type Choice } from "@/lib/cookie-choice";
 import { gaHost, gaId } from "@/lib/ga";
-import { trIn, type Lang } from "@/lib/lang";
+import { trIn, type Lang, type More } from "@/lib/lang";
 
 // Webvisor can only be set at the start: after "Принять" it records from the next opening of the site.
 function loadMetrika(id: number, webvisor: boolean) {
@@ -82,7 +82,7 @@ function loadGa(id: string) {
 }
 
 export default function Consent({ privacyHref, lang }: { privacyHref: string; lang: Lang }) {
-  const t = (ru: string, en: string) => trIn(lang, ru, en);
+  const t = (ru: string, en: string, more?: More) => trIn(lang, ru, en, more);
   const [choice, setChoice] = useState<Choice | null | undefined>(undefined);
 
   useEffect(() => {
@@ -90,8 +90,9 @@ export default function Consent({ privacyHref, lang }: { privacyHref: string; la
     // "Принять" from before the banner named Google does not cover it: ask again.
     const saved = readChoice();
     setChoice(saved === "all" && gaId(lang) && !agreedToGoogle() ? null : saved);
-    // Russian and English pages have their own Jivo widgets (two lines of the same account).
-    const jivo = lang === "en" ? process.env.NEXT_PUBLIC_JIVO_ID_EN || process.env.NEXT_PUBLIC_JIVO_ID : process.env.NEXT_PUBLIC_JIVO_ID;
+    // Russian, English and Persian pages have their own Jivo widgets (lines of the same account).
+    const en = process.env.NEXT_PUBLIC_JIVO_ID_EN || process.env.NEXT_PUBLIC_JIVO_ID;
+    const jivo = lang === "fa" ? process.env.NEXT_PUBLIC_JIVO_ID_FA || en : lang === "en" ? en : process.env.NEXT_PUBLIC_JIVO_ID;
     if (!jivo) return;
     // The chat waits until the page is up, so it does not slow the first screen.
     const timer = window.setTimeout(() => loadJivo(jivo), 4000);
@@ -145,7 +146,7 @@ export default function Consent({ privacyHref, lang }: { privacyHref: string; la
   const ga = gaId(lang);
   const vk = Boolean(process.env.NEXT_PUBLIC_VK_ID);
   return (
-    <div role="region" aria-label={t("Файлы cookie", "Cookies")} className="fixed inset-x-3 bottom-[calc(104px+env(safe-area-inset-bottom))] z-50 rounded-[18px] bg-white p-4 text-[13px] leading-snug text-ink shadow-[0_18px_50px_-20px_rgb(22_52_87/0.55)] ring-1 ring-brand-500/15 lg:bottom-5 md:left-5 md:right-auto md:w-[400px]">
+    <div role="region" aria-label={t("Файлы cookie", "Cookies")} className="fixed inset-x-3 bottom-[calc(104px+env(safe-area-inset-bottom))] z-50 rounded-[18px] bg-white p-4 text-[13px] leading-snug text-ink shadow-[0_18px_50px_-20px_rgb(22_52_87/0.55)] ring-1 ring-brand-500/15 lg:bottom-5 md:start-5 md:end-auto md:w-[400px]">
       <p className="text-pretty">
         {t("На сайте работает Яндекс Метрика: она считает посещения и использует cookie.", "This site uses Yandex Metrica: it counts visits and sets cookies.")}{" "}
         {t(
@@ -153,6 +154,9 @@ export default function Consent({ privacyHref, lang }: { privacyHref: string; la
           ga
             ? `We turn on session recording, Google Analytics and ad personalisation (${vk ? "Google, VK" : "Google"}) only if you agree.`
             : `We turn on session recording${vk ? " and VK Ads tracking" : ""} only if you agree.`,
+          { fa: ga
+            ? `ضبط بازدید، Google Analytics و شخصی‌سازی تبلیغات (${vk ? "Google، VK" : "Google"}) را فقط با رضایت شما فعال می‌کنیم.`
+            : `ضبط بازدید${vk ? " و آمار تبلیغات VK" : ""} را فقط با رضایت شما فعال می‌کنیم.` },
         )}{" "}
         <Link href={privacyHref} className="font-bold text-brand-500 underline underline-offset-2">{t("Подробнее", "Details")}</Link>
       </p>

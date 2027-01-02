@@ -3,6 +3,7 @@
 import "server-only";
 import { db, hasDb } from "@/lib/db";
 import type { ExclusiveKind, MarketRow } from "@/lib/exclusive";
+import type { Lang } from "@/lib/lang";
 
 /** A public page never waits long for the database: after `ms` it goes on without it. */
 function limit<T>(work: Promise<T>, ms: number, what: string): Promise<T> {
@@ -57,6 +58,8 @@ export interface ObjectRow {
   /** English title and description; without the description the English page is not indexed. */
   title_en: string | null;
   description_en: string | null;
+  /** The same in the other languages. */
+  texts: Partial<Record<Lang, { title?: string | null; description?: string | null }>>;
   updated_at: Date;
   /** "contract": only AZPO sells it, by a contract with the owner; "own": AZPO bought it. */
   exclusive: ExclusiveKind;
@@ -136,7 +139,7 @@ export async function getObject(id: number) {
 }
 
 /** Columns the catalogue needs (no description: the list is cached and must stay small). */
-export type CatalogueRow = Omit<ObjectRow, "description" | "exclusive_why" | "complex" | "installments" | "map_url" | "map_lat" | "map_lng" | "aidat" | "developer" | "updated_at" | "sold_at" | "title_en" | "description_en"> & { photo_count?: number; quarter?: string | null };
+export type CatalogueRow = Omit<ObjectRow, "description" | "exclusive_why" | "complex" | "installments" | "map_url" | "map_lat" | "map_lng" | "aidat" | "developer" | "updated_at" | "sold_at" | "title_en" | "description_en" | "texts"> & { photo_count?: number; quarter?: string | null };
 
 /**
  * Parts of Antalya that buyers look for but the catalogue has no field for: named in the title or the description.
@@ -164,17 +167,19 @@ export async function catalogueObjects(): Promise<CatalogueRow[]> {
     from objects where published and sold_at is null order by id desc`, 20_000, "admin objects"); // the whole catalogue: some 900 rows
 }
 
-/** Ids of listed objects that have an English description: only their English pages are indexed. */
-export async function englishObjectIds(): Promise<Set<number>> {
-  if (!hasDb()) return new Set();
+/** Languages in which listed objects have a description, besides Russian: only these pages are indexed. */
+export async function objectLangs(): Promise<Map<number, Lang[]>> {
+  if (!hasDb()) return new Map();
   try {
     const sql = await limit(db(), 8000, "database");
-    const rows = await limit(sql<{ id: number }[]>`
-      select id from objects where published and sold_at is null and coalesce(trim(description_en), '') <> ''`, 10_000, "english objects");
-    return new Set(rows.map((r) => r.id));
+    const rows = await limit(sql<{ id: number; langs: Lang[] }[]>`
+      select id, array_remove(array(select key from jsonb_each(texts) where coalesce(trim(value->>'description'), '') <> '')
+        || case when coalesce(trim(description_en), '') <> '' then 'en' end, null) as langs
+      from objects where published and sold_at is null`, 10_000, "object languages");
+    return new Map(rows.map((r) => [r.id, r.langs]));
   } catch (err) {
-    console.error("English objects are not available", err);
-    return new Set();
+    console.error("Object languages are not available", err);
+    return new Map();
   }
 }
 

@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { CONTACTS } from "@/lib/contacts";
+import { CONTACTS, lineOf } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
-import { isEn, setLang, tr } from "@/lib/lang";
+import { curLang, setLang, tr } from "@/lib/lang";
 import { JsonLd, SITE_URL, absUrl } from "@/lib/site";
 import { Breadcrumbs, Faq } from "@/components/catalog-blocks";
 import { MessengerIcon } from "@/components/icons";
-import { Check, SectionHead } from "@/components/ui";
+import { Check, SectionHead, mark } from "@/components/ui";
 import TransferForm from "@/components/TransferForm";
 import { BookingSteps, CoastLine, TransferPrices, transferRoutes } from "@/components/transfer-blocks";
 import { transferFaq } from "@/lib/transfer";
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = tr("Трансфер из аэропорта Анталии в Аланию и из Газипаши: цены | AZPO", "Antalya and Gazipaşa airport to Alanya transfer: prices | AZPO");
   const description = tr(
     `Трансфер Анталия – Алания ${ayt} €, Газипаша – Алания ${gzp} € за минивэн Mercedes до ${MAX_PAX} человек. Свои машины и водители AZPO, встреча с табличкой, бронь подтверждает менеджер.`,
-    `Antalya Airport to Alanya €${ayt}, Gazipaşa Airport to Alanya €${gzp} for a Mercedes minivan with up to ${MAX_PAX} people. AZPO's own cars and drivers, meet and greet, bookings confirmed by a manager.`,
+    `Antalya Airport to Alanya €${ayt}, Gazipaşa Airport to Alanya €${gzp} for a Mercedes minivan with up to ${MAX_PAX} people. AZPO's own cars and drivers, meet and greet, bookings confirmed by a manager.`, { fa: `از فرودگاه آنتالیا تا آلانیا ${ayt} یورو و از فرودگاه غازی‌پاشا تا آلانیا ${gzp} یورو با ون مرسدس برای حداکثر ${MAX_PAX} نفر. خودرو و رانندهٔ اختصاصی AZPO، استقبال در فرودگاه، تأیید رزرو توسط کارشناس.` },
   );
   return { title: { absolute: title }, description, alternates: alternates(R.transfer), openGraph: { title, description, url: R.transfer, images: ["/img/transfer/vip-minivan-wide.webp"] } };
 }
@@ -47,7 +47,6 @@ function Perk({ icon, h, children }: { icon: string; h: string; children: ReactN
 
 export default async function Transfer({ params }: Props) {
   setLang((await params).lang);
-  const en = isEn();
   const offers = transferRoutes().flatMap((r) => {
     const price = routePrice(r.from, r.to);
     return price ? [{ "@type": "Offer", name: [r.from, r.to].map((i) => tr(PLACES[i].ru, PLACES[i].en)).join(" – "), price, priceCurrency: "EUR", url: absUrl(R.transfer) }] : [];
@@ -63,18 +62,18 @@ export default async function Transfer({ params }: Props) {
       <section className="px-2 sm:px-4">
         <div className="mx-auto grid max-w-[1600px] gap-2 lg:grid-cols-[1fr_minmax(0,600px)]">
           <div className="relative isolate flex flex-col overflow-hidden rounded-[32px] bg-brand-700 text-white sm:rounded-[40px]">
-            <div aria-hidden className="absolute -left-24 -top-24 -z-10 h-80 w-80 rounded-full bg-brand-500 blur-3xl" />
+            <div aria-hidden className="absolute -start-24 -top-24 -z-10 h-80 w-80 rounded-full bg-brand-500 blur-3xl" />
             <div className="p-6 pb-5 sm:p-10 lg:p-14 lg:pb-10">
               <h1 className="text-balance text-[2.1rem] font-bold leading-[1.05] tracking-[-0.03em] sm:text-5xl xl:text-6xl">
-                {en ? <>Airport transfer to Alanya <span className="text-sky">from Antalya and Gazipaşa</span></> : <>Трансфер в Аланию <span className="text-sky">из аэропорта Анталии и Газипаши</span></>}
+                {mark(tr("Трансфер в Аланию *из аэропорта Анталии и Газипаши*", "Airport transfer to Alanya *from Antalya and Gazipaşa*"), "text-sky")}
               </h1>
               <p className="mt-4 max-w-xl text-pretty text-[17px] leading-relaxed text-white/85 sm:mt-5 sm:text-xl">
                 {tr("Встретим с табличкой и довезём до двери на минивэне Mercedes. Цена за всю машину, и она известна заранее.", "We meet you with a name sign and drive you to the door in a Mercedes minivan. One price for the whole car, known in advance.")}
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-2.5 max-lg:hidden">
-                <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="btn text-white ring-1 ring-white/35 hover:bg-white/10"><MessengerIcon name="whatsapp" size={18} />WhatsApp</a>
-                <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="btn text-white ring-1 ring-white/35 hover:bg-white/10"><MessengerIcon name="telegram" size={18} />Telegram</a>
-                <a href={CONTACTS.phoneHref} className="btn tabular-nums text-white ring-1 ring-white/35 hover:bg-white/10"><MessengerIcon name="phone" size={18} />{CONTACTS.phone}</a>
+                <a href={lineOf(curLang()).whatsapp} target="_blank" rel="noopener" className="btn text-white ring-1 ring-white/35 hover:bg-white/10"><MessengerIcon name="whatsapp" size={18} />{tr("WhatsApp", "WhatsApp")}</a>
+                <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="btn text-white ring-1 ring-white/35 hover:bg-white/10"><MessengerIcon name="telegram" size={18} />{tr("Telegram", "Telegram")}</a>
+                <a href={lineOf(curLang()).phoneHref} className="btn tabular-nums text-white ring-1 ring-white/35 hover:bg-white/10"><MessengerIcon name="phone" size={18} /><span dir="ltr">{lineOf(curLang()).phone}</span></a>
               </div>
             </div>
             <div className="relative h-[150px] sm:h-[260px] lg:h-auto lg:min-h-[320px] lg:flex-1">
@@ -91,7 +90,7 @@ export default async function Transfer({ params }: Props) {
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
         {/* ───────────── Prices ───────────── */}
         <section id="prices" className="scroll-mt-28 pt-16 sm:pt-24">
-          <SectionHead title={en ? <>What the <span className="slant">transfer</span> costs</> : <>Сколько стоит <span className="slant">трансфер</span></>} sub={tr(`Цена за машину в одну сторону, до ${MAX_PAX} пассажиров. Обратно стоит столько же.`, `The price for the car one way, up to ${MAX_PAX} passengers. The way back costs the same.`)} />
+          <SectionHead title={mark(tr("Сколько стоит *трансфер*", "What the *transfer* costs"))} sub={tr(`Цена за машину в одну сторону, до ${MAX_PAX} пассажиров. Обратно стоит столько же.`, `The price for the car one way, up to ${MAX_PAX} passengers. The way back costs the same.`, { fa: `قیمت برای کل خودرو و یک مسیر است، تا ${MAX_PAX} مسافر. قیمت مسیر برگشت نیز همین است.` })} />
           <CoastLine />
           <TransferPrices />
           <p className="mt-4 text-pretty text-center text-sm leading-relaxed text-ink/70">{tr("Расстояние и время примерные, без пробок. Едете в Авсаллар, Махмутлар или Каргыджак? Укажите адрес, менеджер подтвердит цену до двери.", "Distances and times are approximate, without traffic. Going to Avsallar, Mahmutlar or Kargıcak? Add the address, and the manager will confirm the price to your door.")}</p>
@@ -99,13 +98,13 @@ export default async function Transfer({ params }: Props) {
 
         {/* ───────────── Confirmation ───────────── */}
         <section className="pt-16 sm:pt-24">
-          <SectionHead title={en ? <>How a <span className="slant">booking</span> works</> : <>Как проходит <span className="slant">бронь</span></>} />
+          <SectionHead title={mark(tr("Как проходит *бронь*", "How a *booking* works"))} />
           <BookingSteps />
         </section>
 
         {/* ───────────── Why ───────────── */}
         <section className="pt-16 sm:pt-24">
-          <SectionHead title={en ? <>Why AZPO <span className="slant">transfer</span></> : <>Почему трансфер <span className="slant">AZPO</span></>} sub={tr("Своя служба агентства: те же люди, что помогают вам с покупкой, встречают вас в аэропорту.", "The agency's own service: the same team that helps you buy meets you at the airport.")} />
+          <SectionHead title={mark(tr("Почему трансфер *AZPO*", "Why AZPO *transfer*"))} sub={tr("Своя служба агентства: те же люди, что помогают вам с покупкой, встречают вас в аэропорту.", "The agency's own service: the same team that helps you buy meets you at the airport.")} />
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
             <Perk icon={SHIELD} h={tr("Свои машины и лицензия", "Own cars and licence")}>{tr("Не перепродаём заказ: возят водители AZPO на машинах компании.", "We don't resell the order: AZPO drivers in company cars.")}</Perk>
             <Perk icon={PLANE} h={tr("Следим за рейсом", "We track your flight")}>{tr("Задержка рейса не страшна: водитель приедет к фактическому прилёту.", "A delayed flight is fine: the driver comes for the actual arrival.")}</Perk>
@@ -130,7 +129,7 @@ export default async function Transfer({ params }: Props) {
             </div>
             <div>
               <p className="eyebrow text-brand-500/90">{tr("Автопарк AZPO", "AZPO fleet")}</p>
-              <h2 className="mt-3 text-balance text-3xl font-bold leading-tight tracking-tight text-ink sm:text-[2.6rem]">{en ? <>Our own cars and <span className="slant">drivers</span></> : <>Свои машины и <span className="slant">водители</span></>}</h2>
+              <h2 className="mt-3 text-balance text-3xl font-bold leading-tight tracking-tight text-ink sm:text-[2.6rem]">{mark(tr("Свои машины и *водители*", "Our own cars and *drivers*"))}</h2>
               <p className="mt-4 text-pretty text-lg leading-relaxed text-ink/75">{tr("Чёрные минивэны Mercedes с просторным салоном для пассажиров и багажа. Это машины компании, которые стоят у наших офисов в Алании и Анталии.", "Black Mercedes minivans with a roomy cabin for passengers and luggage. These are company cars, parked at our offices in Alanya and Antalya.")}</p>
               <ul className="mt-6 grid gap-3">
                 {[

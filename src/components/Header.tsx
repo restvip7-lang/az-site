@@ -5,12 +5,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Logo from "./Logo";
 import { FavLink } from "./FavButton";
-import { CONTACTS, OFFICE_HOURS } from "@/lib/contacts";
+import { CONTACTS, OFFICE_HOURS, lineOf } from "@/lib/contacts";
 import { routes } from "@/lib/routes";
 import { useLang } from "@/lib/use-lang";
 import LangSwitch from "./LangSwitch";
 import CurrencySwitch from "./CurrencySwitch";
 import { MessengerIcon } from "./icons";
+import { comma, trIn, type More } from "@/lib/lang";
+import { onlyDigits } from "@/lib/digits";
 
 export interface MenuCity { href: string; label: string; count: number; districts: { href: string; label: string }[] }
 export interface MenuType { href: string; label: string; count: number }
@@ -62,7 +64,7 @@ function IdSearch({ onDone }: { onDone?: () => void }) {
       role="search"
       onSubmit={(e) => {
         e.preventDefault();
-        const id = v.replace(/\D/g, "");
+        const id = onlyDigits(v);
         if (!id) return;
         setV("");
         onDone?.();
@@ -70,16 +72,16 @@ function IdSearch({ onDone }: { onDone?: () => void }) {
       }}
       className="relative"
     >
-      <label className="sr-only" htmlFor="id-search-m">{lang === "en" ? "Find a property by ID" : "Найти объект по ID"}</label>
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-ink"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      <label className="sr-only" htmlFor="id-search-m">{trIn(lang, "Найти объект по ID", "Find a property by ID")}</label>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-muted-ink"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
       <input
         id="id-search-m"
         inputMode="numeric"
         autoComplete="off"
         value={v}
         onChange={(e) => setV(e.target.value)}
-        placeholder={lang === "en" ? "Property ID, e.g. 1094" : "ID объекта, например 1094"}
-        className="h-12 w-full rounded-full bg-sand pl-11 pr-4 text-[15px] text-ink outline-none placeholder:text-muted-ink focus:ring-2 focus:ring-brand-500"
+        placeholder={trIn(lang, "ID объекта, например 1094", "Property ID, e.g. 1094")}
+        className="h-12 w-full rounded-full bg-sand ps-11 pe-4 text-[15px] text-ink outline-none placeholder:text-muted-ink focus:ring-2 focus:ring-brand-500"
       />
     </form>
   );
@@ -122,7 +124,7 @@ function PanelPhoto({ href, src, over, title, className = "" }: { href: string; 
       <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,rgb(14_32_56/0.85))]" />
       <span className="absolute inset-x-4 bottom-4 text-white">
         <span className="block text-sm text-white/85">{over}</span>
-        <span className="mt-1 block text-lg font-bold leading-tight">{title.replace(" →", "\u00a0→")}</span>
+        <span className="mt-1 block text-lg font-bold leading-tight">{title.replace(/ ([→←])/, "\u00a0$1")}</span>
       </span>
     </Link>
   );
@@ -150,7 +152,7 @@ export default function Header({ cities, types, picks, projects, services, guide
   const path = usePathname();
   const lang = useLang();
   const en = lang === "en";
-  const t = (ru: string, enText: string) => (en ? enText : ru);
+  const t = (ru: string, enText: string, more?: More) => trIn(lang, ru, enText, more);
   const R = routes(lang);
   const NAV = [
     { href: R.complexes, label: t("Новостройки", "New builds") },
@@ -160,10 +162,10 @@ export default function Header({ cities, types, picks, projects, services, guide
     { slug: "about", href: R.about, label: t("О компании", "About us"), hint: t("Кто мы и как работаем", "Who we are and how we work") },
     { slug: "team", href: R.team, label: t("Команда", "Team"), hint: t("Специалисты и их контакты", "Our people and their contacts") },
     { slug: "reviews", href: R.reviews, label: t("Отзывы", "Reviews"), hint: t("Истории клиентов и оценки на картах", "Client stories and map ratings") },
-    { slug: "careers", href: R.careers, label: t("Вакансии", "Careers"), hint: vacancies ? t(`Открыто: ${vacancies}`, `Open now: ${vacancies}`) : t("Можно прислать резюме", "Send us your CV") },
+    { slug: "careers", href: R.careers, label: t("Вакансии", "Careers"), hint: vacancies ? t(`Открыто: ${vacancies}`, `Open now: ${vacancies}`, { fa: `موقعیت‌های شغلی: ${vacancies}` }) : t("Можно прислать резюме", "Send us your CV") },
   ];
-  const OFFICES = CONTACTS.offices.map((o) => ({ slug: "office", href: R.office(o.id), label: t(`Офис в ${o.cityIn}`, `${o.cityEn} office`), hint: t(o.hint.ru, o.hint.en) }));
-  const NAV_END = en ? [] : [{ href: R.blog, label: "Блог" }];
+  const OFFICES = CONTACTS.offices.map((o) => ({ slug: "office", href: R.office(o.id), label: t(`Офис в ${o.cityIn}`, `${o.cityEn} office`, { fa: `دفتر ${trIn(lang, o.city, o.cityEn)}` }), hint: t(o.hint.ru, o.hint.en) }));
+  const NAV_END = en ? [] : [{ href: R.blog, label: t("Блог", "Blog") }];
   const CONTACT = { href: R.contacts, label: t("Контакты", "Contacts") };
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -185,9 +187,9 @@ export default function Header({ cities, types, picks, projects, services, guide
       <div className="hidden bg-brand-700 text-[13px] text-white/85 lg:block">
         <div className="mx-auto flex h-9 max-w-[1600px] items-center gap-5 px-6 2xl:px-[50px]">
           <span>{t("Офисы в Алании и Анталии · с 2003 года", "Offices in Alanya and Antalya · since 2003")}</span>
-          <a href={CONTACTS.phoneHref} className="ml-auto flex items-center gap-1.5 font-bold tabular-nums text-white hover:text-sky"><MessengerIcon name="phone" size={14} />{CONTACTS.phone}</a>
-          <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="flex items-center gap-1.5 hover:text-white"><MessengerIcon name="whatsapp" size={14} />WhatsApp</a>
-          <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="flex items-center gap-1.5 hover:text-white"><MessengerIcon name="telegram" size={14} />Telegram</a>
+          <a href={lineOf(lang).phoneHref} className="ms-auto flex items-center gap-1.5 font-bold tabular-nums text-white hover:text-sky"><MessengerIcon name="phone" size={14} /><span dir="ltr">{lineOf(lang).phone}</span></a>
+          <a href={lineOf(lang).whatsapp} target="_blank" rel="noopener" className="flex items-center gap-1.5 hover:text-white"><MessengerIcon name="whatsapp" size={14} />{t("WhatsApp", "WhatsApp")}</a>
+          <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="flex items-center gap-1.5 hover:text-white"><MessengerIcon name="telegram" size={14} />{t("Telegram", "Telegram")}</a>
           <CurrencySwitch dark />
           <LangSwitch dark className="!text-[11px]" />
         </div>
@@ -207,7 +209,7 @@ export default function Header({ cities, types, picks, projects, services, guide
                   </nav>
                   {first && (
                     <nav aria-label={first.label}>
-                      <p className={colTitle}>{t(`Районы: ${first.label}`, `Areas of ${first.label}`)}</p>
+                      <p className={colTitle}>{t(`Районы: ${first.label}`, `Areas of ${first.label}`, { fa: `محله‌های ${first.label}` })}</p>
                       {first.districts.map((d) => <Link key={d.href} href={d.href} className={colLink}>{d.label}</Link>)}
                       <Link href={first.href} className={`${colLink} font-bold text-brand-500`}>{t("Все районы →", "All areas →")}</Link>
                     </nav>
@@ -225,7 +227,7 @@ export default function Header({ cities, types, picks, projects, services, guide
                     <Image src="/img/types/pop1.webp" alt="" fill sizes="280px" className="object-cover transition-transform duration-500 group-hover/promo:scale-105" />
                     <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,rgb(14_32_56/0.85))]" />
                     <span className="absolute inset-x-4 bottom-4 text-white">
-                      <span className="block text-xs font-bold uppercase tracking-[0.18em] text-white/80">{t(`${projects} проектов`, `${projects} projects`)}</span>
+                      <span className="block text-xs font-bold uppercase tracking-[0.18em] text-white/80">{t(`${projects} проектов`, `${projects} projects`, { fa: `${projects} پروژه` })}</span>
                       <span className="mt-1 block text-lg font-bold leading-tight">{t("Новостройки от застройщиков →", "New builds from developers →")}</span>
                     </span>
                   </Link>
@@ -269,9 +271,9 @@ export default function Header({ cities, types, picks, projects, services, guide
                     <div className="mt-4 flex flex-wrap gap-x-8 gap-y-2 border-t border-line px-3 pt-4 text-[15px] font-bold text-brand-500 [&_a]:transition-colors [&_a:hover]:text-brand-700">
                       <Link href={R.prices}>{t("Цены по городам и районам →", "Prices by city and district →")}</Link>
                       <Link href={R.areas}>{t("Районы Анталии →", "Areas of Antalya →")}</Link>
-                      {!en && <Link href={`${R.blog}area-guides/#compare`}>Районы Алании →</Link>}
-                      {!en && <Link href={R.kazakhstan}>Гражданам Казахстана →</Link>}
-                      {!en && <Link href={R.faq}>Вопросы и ответы →</Link>}
+                      {!en && <Link href={`${R.blog}area-guides/#compare`}>{t("Районы Алании →", "Areas of Alanya →")}</Link>}
+                      {lang === "ru" && <Link href={R.kazakhstan}>Гражданам Казахстана →</Link>}
+                      {!en && <Link href={R.faq}>{t("Вопросы и ответы →", "Questions and answers →")}</Link>}
                     </div>
                   </div>
                   <PanelPhoto href={`${R.guidePage("costs")}#calc`} src="/img/dest/alanya.webp" over={t("Налоги, кадастр, перевод, страховка", "Taxes, land registry, translation, insurance")} title={t("Посчитать расходы на покупку →", "Count the cost of buying →")} />
@@ -304,15 +306,15 @@ export default function Header({ cities, types, picks, projects, services, guide
                       {OFFICES.map((o) => <PanelTile key={o.href} slug={o.slug} href={o.href} label={o.label} hint={o.hint} current={active(o.href)} />)}
                     </ul>
                   </div>
-                  {CONTACTS.offices.map((o, i) => <PanelPhoto key={o.id} href={OFFICES[i].href} src={o.photo} over={OFFICE_HOURS.map((h) => `${en ? h.en : h.ru} ${h.opens}–${h.closes}`).join(", ")} title={`${OFFICES[i].label} →`} className="!min-h-[220px]" />)}
+                  {CONTACTS.offices.map((o, i) => <PanelPhoto key={o.id} href={OFFICES[i].href} src={o.photo} over={OFFICE_HOURS.map((h) => `${trIn(lang, h.ru, h.en)} ${h.opens}–${h.closes}`).join(comma(lang))} title={`${OFFICES[i].label} →`} className="!min-h-[220px]" />)}
                 </div>
               </div>
             </div>
           </nav>
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ms-auto flex items-center gap-2">
             <FavLink />
-            <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp" className="icon-btn !h-10 !w-10 lg:hidden"><MessengerIcon name="whatsapp" /></a>
+            <a href={lineOf(lang).whatsapp} target="_blank" rel="noopener" aria-label={t("WhatsApp", "WhatsApp")} className="icon-btn !h-10 !w-10 lg:hidden"><MessengerIcon name="whatsapp" /></a>
             <Link href={`${R.home}#consult`} className="btn btn-primary hidden whitespace-nowrap !px-5 !py-2.5 xl:inline-flex min-[1380px]:!px-[1.6rem]">{t("Подобрать объект", "Find me a property")}</Link>
             <button
               className="flex h-10 w-10 items-center justify-center rounded-full bg-sand text-brand-500 lg:hidden"
@@ -351,7 +353,7 @@ export default function Header({ cities, types, picks, projects, services, guide
             </ul>
             <p className={`${colTitle} mt-5`}>{t("Справочник покупателя", "Buyer's guide")}</p>
             <ul className="grid grid-cols-2 gap-2">
-              {[...guide, { href: R.prices, slug: "prices", label: t("Цены по городам", "Prices by city") }, { href: R.areas, slug: "areas", label: t("Районы Анталии", "Areas of Antalya") }, ...(en ? [] : [{ href: R.kazakhstan, slug: "kazakhstan", label: "Гражданам Казахстана" }])].map((sv) => (
+              {[...guide, { href: R.prices, slug: "prices", label: t("Цены по городам", "Prices by city") }, { href: R.areas, slug: "areas", label: t("Районы Анталии", "Areas of Antalya") }, ...(lang !== "ru" ? [] : [{ href: R.kazakhstan, slug: "kazakhstan", label: "Гражданам Казахстана" }])].map((sv) => (
                 <li key={sv.href}>
                   <Link href={sv.href} className="flex h-full items-center gap-2.5 rounded-[16px] bg-sand px-3 py-2.5 text-sm font-bold leading-snug text-ink">
                     <ServiceIcon slug={sv.slug} className="h-[18px] w-[18px] shrink-0 text-brand-500" />{sv.label}
@@ -390,9 +392,9 @@ export default function Header({ cities, types, picks, projects, services, guide
               {types.map((ty) => <li key={ty.href}><Link href={ty.href} className="inline-block rounded-full bg-sand px-3.5 py-2 text-sm text-brand-500">{ty.label}</Link></li>)}
             </ul>
             <div className="mt-6 grid grid-cols-3 gap-2 text-sm font-bold">
-              <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-[#25d366] text-white"><MessengerIcon name="whatsapp" />WhatsApp</a>
-              <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-[#2aabee] text-white"><MessengerIcon name="telegram" />Telegram</a>
-              <a href={CONTACTS.phoneHref} className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-brand-500 text-white"><MessengerIcon name="phone" />{t("Звонок", "Call")}</a>
+              <a href={lineOf(lang).whatsapp} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-[#25d366] text-white"><MessengerIcon name="whatsapp" />{t("WhatsApp", "WhatsApp")}</a>
+              <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-[#2aabee] text-white"><MessengerIcon name="telegram" />{t("Telegram", "Telegram")}</a>
+              <a href={lineOf(lang).phoneHref} className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-brand-500 text-white"><MessengerIcon name="phone" />{t("Звонок", "Call")}</a>
             </div>
             <div className="mt-5 flex items-center justify-between">
               <a href={`mailto:${CONTACTS.email}`} className="text-slate-600">{CONTACTS.email}</a>

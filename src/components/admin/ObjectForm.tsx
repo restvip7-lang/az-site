@@ -49,6 +49,8 @@ export interface ObjectValues {
   /** English version of the page: the object's English page is indexed only when description_en is filled in. */
   title_en: string;
   description_en: string;
+  title_fa: string;
+  description_fa: string;
   photos: string[];
   ex: ExclusiveValues;
 }
@@ -248,6 +250,21 @@ export default function ObjectForm({ action, values, options }: { action: (s: Fo
           <label className="block">
             <span className="adm-label">{t("Описание (EN)")}</span>
             <textarea name="description_en" rows={8} defaultValue={values.description_en} className="adm-input leading-relaxed" placeholder="Location, complex facilities, purchase terms. One paragraph per line." />
+          </label>
+        </section>
+
+        <section className="adm-card space-y-5">
+          <div>
+            <h2 className="text-base font-black text-ink">{t("Версия на фарси")}</h2>
+            <p className="adm-hint">{t("Без описания на фарси страница объекта на /fa/ закрыта от поиска и не попадает в sitemap. Название, характеристики и список инфраструктуры переводятся сами.")}</p>
+          </div>
+          <label className="block">
+            <span className="adm-label">{t("Подзаголовок (фарси)")}</span>
+            <input name="title_fa" dir="rtl" lang="fa" defaultValue={values.title_fa} maxLength={200} className="adm-input" />
+          </label>
+          <label className="block">
+            <span className="adm-label">{t("Описание (фарси)")}</span>
+            <textarea name="description_fa" dir="rtl" lang="fa" rows={8} defaultValue={values.description_fa} className="adm-input leading-relaxed" />
           </label>
         </section>
 

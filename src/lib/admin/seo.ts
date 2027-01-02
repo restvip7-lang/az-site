@@ -4,6 +4,7 @@ import "server-only";
 import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
 import { db, hasDb } from "@/lib/db";
+import { curLang } from "@/lib/lang";
 
 export interface SeoRow {
   path: string;
@@ -87,13 +88,22 @@ export async function listRedirects() {
 }
 
 /** Page metadata with the admin override on top (only the fields that were filled in). */
+/** Persian searchers see numbers in Persian digits: in the texts for search engines too (ids stay as they are typed). */
+const faDigits = (v: string) => v.replace(/(ID )?(\d+)/g, (m, id: string | undefined, n: string) => (id ? m : n.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)])));
+export function localDigits(meta: Metadata): Metadata {
+  if (curLang() !== "fa") return meta;
+  const text = (v: unknown) => (typeof v === "string" ? faDigits(v) : v && typeof v === "object" && "absolute" in v ? { ...v, absolute: faDigits(String(v.absolute)) } : v);
+  const og = meta.openGraph as Record<string, unknown> | undefined;
+  return { ...meta, title: text(meta.title) as Metadata["title"], description: text(meta.description) as string, ...(og && { openGraph: { ...og, title: text(og.title), description: text(og.description) } as Metadata["openGraph"] }) };
+}
+
 export function withSeo(meta: Metadata, seo: SeoRow | null): Metadata {
-  if (!seo) return meta;
-  return {
+  if (!seo) return localDigits(meta);
+  return localDigits({
     ...meta,
     ...(seo.title ? { title: { absolute: seo.title } } : {}),
     ...(seo.description ? { description: seo.description } : {}),
     ...(seo.noindex ? { robots: { index: false, follow: true } } : {}),
     openGraph: { ...meta.openGraph, ...(seo.title ? { title: seo.title } : {}), ...(seo.description ? { description: seo.description } : {}) },
-  };
+  });
 }

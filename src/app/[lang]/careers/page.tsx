@@ -4,7 +4,7 @@ import Link from "next/link";
 import { officeName } from "@/lib/careers";
 import { CONTACTS } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
-import { curLang, isEn, setLang, tr } from "@/lib/lang";
+import { curLang, isEn, setLang, tr, dot } from "@/lib/lang";
 import { LEADER_SLUG } from "@/lib/leader";
 import { R, routes } from "@/lib/routes";
 import { getTeam } from "@/lib/team";
@@ -13,7 +13,7 @@ import { seoFor, withSeo } from "@/lib/admin/seo";
 import CareersForm from "@/components/CareersForm";
 import { OfficeCard, VacancyFacts } from "@/components/careers-blocks";
 import { Breadcrumbs } from "@/components/catalog-blocks";
-import { Arrow } from "@/components/ui";
+import { Arrow, mark } from "@/components/ui";
 
 type Props = { params: Promise<{ lang: string }> };
 
@@ -43,11 +43,11 @@ export default async function Careers({ params }: Props) {
       <header className="grid gap-3 lg:grid-cols-[1fr_1.1fr] lg:gap-5">
         <div className="flex flex-col rounded-[32px] bg-white p-6 sm:p-10 lg:rounded-[40px]">
           <p className="eyebrow text-brand-500/90">{tr("Вакансии", "Careers")}</p>
-          <h1 className="mt-3 text-balance text-4xl font-bold leading-[1.02] tracking-[-0.04em] text-ink sm:text-5xl">{en ? <>Work at AZPO Estate in <span className="slant">Alanya and Antalya</span></> : <>Работа в AZPO Estate в <span className="slant">Алании и Анталии</span></>}</h1>
+          <h1 className="mt-3 text-balance text-4xl font-bold leading-[1.02] tracking-[-0.04em] text-ink sm:text-5xl">{mark(tr("Работа в AZPO Estate в *Алании и Анталии*", "Work at AZPO Estate in *Alanya and Antalya*"))}</h1>
           <p className="mt-5 max-w-lg text-pretty leading-relaxed text-slate-600 sm:text-lg">{tr("С 2003 года помогаем покупать недвижимость в Турции: подбираем объекты, ведём сделку и остаёмся с клиентом после покупки. Два офиса на побережье, работаем на русском, английском и турецком.", "Since 2003 we have helped people buy property in Turkey: we find homes, handle the deal and stay with the client after the purchase. Two offices on the coast; we work in Russian, English and Turkish.")}</p>
           <div className="mt-8 flex flex-wrap gap-3 lg:mt-auto lg:pt-10">
             <a href="#apply" className="btn btn-primary">{tr("Прислать резюме", "Send your CV")}</a>
-            {open.length > 0 && <a href="#open" className="btn btn-ghost">{tr("Открытые вакансии", "Open vacancies")} · {open.length}</a>}
+            {open.length > 0 && <a href="#open" className="btn btn-ghost">{tr("Открытые вакансии", "Open vacancies")} {dot(curLang())} {open.length}</a>}
           </div>
         </div>
         <div className="relative min-h-[240px] overflow-hidden rounded-[32px] bg-brand-900 sm:min-h-[380px] lg:min-h-[480px] lg:rounded-[40px]">
@@ -68,7 +68,7 @@ export default async function Careers({ params }: Props) {
                   {v.intro && <p className="mt-2 max-w-3xl text-pretty leading-relaxed text-slate-600">{v.intro}</p>}
                   <VacancyFacts v={v} className="mt-4" />
                 </div>
-                <span aria-hidden className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-500 text-white transition-[background-color,translate] duration-200 group-hover:translate-x-1 group-hover:bg-sky lg:flex"><Arrow /></span>
+                <span aria-hidden className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-500 text-white transition-[background-color,translate] duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 group-hover:bg-sky lg:flex"><Arrow /></span>
               </li>
             ))}
           </ul>
@@ -118,10 +118,10 @@ export default async function Careers({ params }: Props) {
             {people.map((m) => (
               <li key={m.id} className="relative">
                 <div className="relative aspect-[4/5] overflow-hidden rounded-[20px] bg-brand-100">
-                  <Image src={m.photo} alt={en ? m.nameEn : m.name} fill sizes="(max-width: 1024px) 33vw, 200px" className="object-cover" />
+                  <Image src={m.photo} alt={tr(m.name, m.nameEn)} fill sizes="(max-width: 1024px) 33vw, 200px" className="object-cover" />
                 </div>
-                <p className="mt-2 text-sm font-bold leading-tight text-ink">{m.leader ? <Link href={R.member(LEADER_SLUG)} className="after:absolute after:inset-0 hover:text-brand-500">{en ? m.nameEn : m.name}</Link> : en ? m.nameEn : m.name}</p>
-                <p className="mt-0.5 text-xs leading-snug text-slate-600 sm:text-[13px]">{en ? m.roleEn : m.role}</p>
+                <p className="mt-2 text-sm font-bold leading-tight text-ink">{m.leader ? <Link href={R.member(LEADER_SLUG)} className="after:absolute after:inset-0 hover:text-brand-500">{tr(m.name, m.nameEn)}</Link> : tr(m.name, m.nameEn)}</p>
+                <p className="mt-0.5 text-xs leading-snug text-slate-600 sm:text-[13px]">{tr(m.role, m.roleEn)}</p>
               </li>
             ))}
           </ul>

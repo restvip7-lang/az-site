@@ -1,9 +1,10 @@
 // Formatting helpers safe for client components (pass the language there: on the client curLang() is always "ru").
-import { curLang, type Lang } from "./lang";
+import { curLang, locale, trIn, type Lang } from "./lang";
 
 export function formatPrice(value: number | null, currency: "USD" | "EUR", lang: Lang = curLang()) {
-  if (!value) return lang === "en" ? "Price on request" : "Цена по запросу";
-  return new Intl.NumberFormat(lang === "en" ? "en-US" : "ru-RU", {
+  if (!value) return trIn(lang, "Цена по запросу", "Price on request");
+  if (lang === "fa") return money(value, currency, lang);
+  return new Intl.NumberFormat(locale(lang), {
     style: "currency",
     currency,
     maximumFractionDigits: 0,
@@ -11,7 +12,18 @@ export function formatPrice(value: number | null, currency: "USD" | "EUR", lang:
 }
 
 /** A number in the page language: 12 500 / 12,500. */
-export const num = (n: number, lang: Lang = curLang()) => n.toLocaleString(lang === "en" ? "en-US" : "ru-RU");
+export const num = (n: number, lang: Lang = curLang()) => n.toLocaleString(locale(lang));
+
+/** 2.5 км / 2.5 km. */
+export const kmText = (n: number, lang: Lang = curLang()) => `${n.toLocaleString(locale(lang))} ${trIn(lang, "км", "km")}`;
+
+export type Cur = "EUR" | "USD" | "TRY" | "RUB" | "KZT" | "IRT";
+const SIGNS: Record<Cur, string> = { EUR: "€", USD: "$", TRY: "₺", RUB: "₽", KZT: "₸", IRT: "تومان" };
+const NAMES_FA: Record<Cur, string> = { EUR: "یورو", USD: "دلار", TRY: "لیر", RUB: "روبل", KZT: "تنگه", IRT: "تومان" };
+/** An amount with its currency: 12 500 € / €12,500 / ۱۲,۵۰۰ یورو. */
+export const withCur = (text: string, cur: Cur = "EUR", lang: Lang = curLang()) =>
+  lang === "en" ? `${SIGNS[cur]}${text}` : `${text}\u00a0${lang === "fa" ? NAMES_FA[cur] : SIGNS[cur]}`;
+export const money = (n: number, cur: Cur = "EUR", lang: Lang = curLang()) => withCur(num(n, lang), cur, lang);
 
 /** Russian plural: plural(21, ["объект", "объекта", "объектов"]) → "объект". */
 export function plural(n: number, [one, few, many]: [string, string, string]) {
@@ -25,4 +37,4 @@ export function plural(n: number, [one, few, many]: [string, string, string]) {
 export const pluralEn = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 export const objects = (n: number, lang: Lang = curLang()) =>
-  lang === "en" ? `${n} ${pluralEn(n, "property", "properties")}` : `${n} ${plural(n, ["объект", "объекта", "объектов"])}`;
+  lang === "fa" ? `${num(n, lang)} ملک` : lang === "en" ? `${n} ${pluralEn(n, "property", "properties")}` : `${n} ${plural(n, ["объект", "объекта", "объектов"])}`;

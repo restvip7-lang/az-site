@@ -3,7 +3,7 @@
 // the cards), the action bar, and the side-by-side comparison of 2–4 objects.
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { CONTACTS } from "@/lib/contacts";
+import { lineOf } from "@/lib/contacts";
 import { getFavs, setFavs, toggleFav, useFavs } from "@/lib/favs";
 import { routes } from "@/lib/routes";
 import { useLang, useTr } from "@/lib/use-lang";
@@ -38,7 +38,8 @@ export function FavEmptyGate({ wait, children }: { wait: boolean; children: Reac
 
 export function FavActions({ items, shared }: { items: { id: number; name: string; href: string }[]; shared: boolean }) {
   const router = useRouter();
-  const R = routes(useLang());
+  const lang = useLang();
+  const R = routes(lang);
   const t = useTr();
   const [msg, setMsg] = useState("");
   const flash = (m: string) => {
@@ -49,7 +50,7 @@ export function FavActions({ items, shared }: { items: { id: number; name: strin
   const send = () => {
     const lines = items.map((i) => `• ID ${i.id} — ${i.name} — ${location.origin}${i.href}`).join("\n");
     const text = `${t("Здравствуйте! Хочу обсудить подборку объектов:", "Hello! I'd like to discuss this selection of properties:")}\n${lines}`;
-    window.open(`${CONTACTS.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    window.open(`${lineOf(lang).whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
   };
   const copy = async () => {
     try {
@@ -120,7 +121,7 @@ export function FavCompare({ items, rows, shared }: { items: CmpItem[]; rows: { 
             return (
               <button key={i.id} type="button" aria-pressed={on} onClick={() => pick(i.id)}
                 className={`rounded-full px-4 py-2.5 ring-1 transition-[color,background-color,box-shadow,scale] duration-150 ease-out active:scale-[0.97] ${on ? "bg-brand-500 text-white ring-brand-500" : "bg-white text-ink ring-brand-500/15 hover:text-brand-500 hover:ring-brand-500/40"}`}>
-                {on && <span aria-hidden className="mr-1.5">✓</span>}{i.chip}
+                {on && <span aria-hidden className="me-1.5">✓</span>}{i.chip}
               </button>
             );
           })}
@@ -128,12 +129,12 @@ export function FavCompare({ items, rows, shared }: { items: CmpItem[]; rows: { 
       )}
       <p role="status" className="mt-2 min-h-5 text-sm font-bold text-brand-500">{note}</p>
       <div className="mt-2 overflow-x-auto rounded-[20px] bg-white shadow-[0_1px_2px_rgb(22_52_87/0.06),0_18px_40px_-30px_rgb(22_52_87/0.6)]">
-        <table className="w-full min-w-max border-collapse text-left text-[15px]">
+        <table className="w-full min-w-max border-collapse text-start text-[15px]">
           <caption className="sr-only">{t("Сравнение объектов из избранного", "Comparison of saved properties")}</caption>
           <colgroup><col className="w-28 sm:w-40" />{cols.map((c) => <col key={c.id} className="w-44 sm:w-60" />)}</colgroup>
           <thead>
             <tr>
-              <td className="sticky left-0 z-10 bg-white" />
+              <td className="sticky start-0 z-10 bg-white" />
               {cols.map((c) => (
                 <th key={c.id} scope="col" className="min-w-44 max-w-64 px-3 pb-4 pt-4 align-top font-normal sm:min-w-52 sm:px-4">
                   {c.head}
@@ -151,7 +152,7 @@ export function FavCompare({ items, rows, shared }: { items: CmpItem[]; rows: { 
               const b = bestOf(ri);
               return (
                 <tr key={r.label} className="border-t border-brand-500/10">
-                  <th scope="row" className="sticky left-0 z-10 bg-white px-3 py-3 text-sm font-bold text-ink/70 sm:px-4 shadow-[1px_0_0_rgb(46_90_144/0.08)]">{r.label}</th>
+                  <th scope="row" className="sticky start-0 z-10 bg-white px-3 py-3 text-sm font-bold text-ink/70 sm:px-4 shadow-[1px_0_0_rgb(46_90_144/0.08)]">{r.label}</th>
                   {cols.map((c) => {
                     const best = b != null && c.vals[ri] === b;
                     return (

@@ -26,8 +26,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!found?.vacancy) return {};
   const v = found.vacancy;
   const where = officeName(v.office, curLang());
-  const title = tr(`${v.title}: вакансия в AZPO Estate, ${where}`, `${v.title}: job at AZPO Estate, ${where}`);
-  const description = v.intro || tr(`Вакансия «${v.title}» в агентстве недвижимости AZPO Estate, ${where}. Обязанности, требования, условия и форма отклика.`, `${v.title} at the AZPO Estate property agency, ${where}. Duties, requirements, terms and an application form.`);
+  const title = tr(`${v.title}: вакансия в AZPO Estate, ${where}`, `${v.title}: job at AZPO Estate, ${where}`, { fa: `${v.title}: استخدام در AZPO Estate، ${where}` });
+  const description = v.intro || tr(`Вакансия «${v.title}» в агентстве недвижимости AZPO Estate, ${where}. Обязанности, требования, условия и форма отклика.`, `${v.title} at the AZPO Estate property agency, ${where}. Duties, requirements, terms and an application form.`, { fa: `${v.title} در آژانس املاک AZPO Estate، ${where}. وظایف، شرایط، مزایا و فرم درخواست.` });
   return {
     title: { absolute: title },
     description,
@@ -67,7 +67,7 @@ export default async function VacancyPage({ params }: Props) {
             <section key={b.title} className="mt-8">
               <h2 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">{b.title}</h2>
               <ul className="mt-3 max-w-2xl space-y-2">
-                {b.items.map((i) => <li key={i} className="relative pl-6 text-pretty leading-relaxed text-slate-700 before:absolute before:left-0 before:top-[0.55em] before:h-2.5 before:w-2.5 before:-skew-x-12 before:rounded-[2px] before:bg-sky">{i}</li>)}
+                {b.items.map((i) => <li key={i} className="relative ps-6 text-pretty leading-relaxed text-slate-700 before:absolute before:start-0 before:top-[0.55em] before:h-2.5 before:w-2.5 before:-skew-x-12 before:rounded-[2px] before:bg-sky">{i}</li>)}
               </ul>
             </section>
           ))}

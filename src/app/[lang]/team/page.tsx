@@ -5,10 +5,11 @@ import { getTeam } from "@/lib/team";
 import { LEADER_SLUG } from "@/lib/leader";
 import { alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
-import { isEn, setLang, tr } from "@/lib/lang";
+import { setLang, tr } from "@/lib/lang";
 import { JsonLd, SITE_URL } from "@/lib/site";
 import { Breadcrumbs } from "@/components/catalog-blocks";
 import MemberContacts from "@/components/MemberContacts";
+import { mark } from "@/components/ui";
 
 type Props = { params: Promise<{ lang: string }> };
 
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-const members = async () => (await getTeam()).map((m) => (isEn() ? { ...m, name: m.nameEn, role: m.roleEn } : m));
+const members = async () => (await getTeam()).map((m) => ({ ...m, name: tr(m.name, m.nameEn), role: tr(m.role, m.roleEn) }));
 
 const ld = (list: Awaited<ReturnType<typeof members>>) => ({
   "@context": "https://schema.org",
@@ -47,7 +48,7 @@ export default async function Team({ params }: Props) {
       <JsonLd data={ld(list)} />
       <header className="mb-10 sm:mb-14">
         <p className="eyebrow text-brand-500">{tr("Команда AZPO", "The AZPO team")}</p>
-        <h1 className="mt-3 max-w-3xl text-balance text-4xl font-bold leading-[1] tracking-[-0.04em] text-ink sm:text-6xl">{isEn() ? <>AZPO Estate property specialists in <span className="slant">Alanya and Antalya</span></> : <>Специалисты AZPO Estate по недвижимости в <span className="slant">Алании и Анталии</span></>}</h1>
+        <h1 className="mt-3 max-w-3xl text-balance text-4xl font-bold leading-[1] tracking-[-0.04em] text-ink sm:text-6xl">{mark(tr("Специалисты AZPO Estate по недвижимости в *Алании и Анталии*", "AZPO Estate property specialists in *Alanya and Antalya*"))}</h1>
         <p className="mt-5 max-w-2xl text-pretty text-lg text-slate-600">{tr("Доверие и прозрачность — основа нашего бизнеса. Выбирая AZPO, вы сотрудничаете с командой, которая ставит ваши интересы на первое место.", "Trust and transparency are the basis of our business. When you choose AZPO, you work with a team that puts your interests first.")}</p>
       </header>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
@@ -60,7 +61,7 @@ export default async function Team({ params }: Props) {
               {m.leader ? <Link href={R.member(LEADER_SLUG)} className="after:absolute after:inset-0 group-hover:text-brand-500">{name}</Link> : name}
             </h2>
             <p className="mt-1 text-sm text-slate-600">{role}</p>
-            <MemberContacts m={m} en={isEn()} />
+            <MemberContacts m={m} />
           </li>
         ); })}
       </ul>

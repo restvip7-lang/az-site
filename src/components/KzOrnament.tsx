@@ -7,7 +7,7 @@ const HORNS = "M0 31V18C0 8.5-6.5 3-13.5 4.6C-21 6.4-23 15.6-17 19.4C-12.4 22-7.
 export default function KzOrnament({ className = "", gem = "var(--color-kz)" }: { className?: string; gem?: string }) {
   const id = useId();
   return (
-    <svg aria-hidden className={`kz-band block h-[22px] w-full ${className}`}>
+    <svg aria-hidden className={`band block h-[22px] w-full ${className}`}>
       <defs>
         <pattern id={id} x="50%" width="28" height="22" patternUnits="userSpaceOnUse">
           <g transform="scale(.5)">

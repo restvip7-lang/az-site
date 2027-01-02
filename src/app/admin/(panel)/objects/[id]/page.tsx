@@ -41,7 +41,7 @@ export default async function EditObject({ params, searchParams }: { params: Pro
       hospital: { v: s(o.dist_hospital), u: o.dist_hospital_unit },
       shopping: { v: s(o.dist_shopping), u: o.dist_shopping_unit },
     },
-    map_url: o.map_url ?? "", description: o.description ?? "", title_en: o.title_en ?? "", description_en: o.description_en ?? "", photos: o.photos,
+    map_url: o.map_url ?? "", description: o.description ?? "", title_en: o.title_en ?? "", description_en: o.description_en ?? "", title_fa: o.texts?.fa?.title ?? "", description_fa: o.texts?.fa?.description ?? "", photos: o.photos,
     ex: { exclusive: o.exclusive, until: day(o.exclusive_until), why: o.exclusive_why ?? "", complex: o.complex ?? "", market: o.market, market_at: day(o.market_at) },
   };
   return (

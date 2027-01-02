@@ -1,13 +1,14 @@
 // Phone numbers as people type them: "8999…", "0539…", "0049…", "+7 (999) 123 45-67" → country code and digits,
 // shown in the usual groups. The number itself is checked with libphonenumber, loaded only when a phone field is used.
 
-/** Country code meant when the visitor starts without "+": Russia on Russian pages, Turkey in the admin, none on English pages. */
-export type PhoneHome = "7" | "90" | "";
+/** Country code meant when the visitor starts without "+": Russia on Russian pages, Iran on Persian ones, Turkey in the admin, none on English pages. */
+export type PhoneHome = "7" | "90" | "98" | "";
 
 // Countries where every number has the same length: the mask also limits the input.
 const MASKS: Record<string, string> = {
   "7": "(###) ### ##-##", // Russia, Kazakhstan
   "90": "(###) ### ##-##",
+  "98": "### ### ####", // Iran
   "1": "(###) ###-####",
   "375": "(##) ### ##-##",
   "380": "(##) ### ##-##",
@@ -30,12 +31,12 @@ const MAX_DIGITS = 15;
 
 const TWO_DIGIT_CODE = /^(?:2[07]|3[0-469]|4[013-9]|5[1-8]|6[0-6]|8[1246]|9[0-58])/;
 /** Codes after which people keep the leading 0 of the domestic number: +90 0539…, +44 (0)7700… */
-const EXTRA_ZERO = /^(90|44|49|380|971|972|994|996|33|31|32|41|43|46)0+/;
+const EXTRA_ZERO = /^(90|98|44|49|380|971|972|994|996|33|31|32|41|43|46)0+/;
 
 /** 9… that is no country's code: a Russian mobile number, "+999 123…" → +7 (999) 123… */
 const NO_SUCH_CODE = /^(?:969|97[89]|99[0179])/;
-/** How a number begins at home when it is typed without a code: 9… in Russia, 5… in Turkey. Both have 10 digits. */
-const HOME_START: Record<PhoneHome, string> = { "7": "9", "90": "5", "": "-" };
+/** How a number begins at home when it is typed without a code: 9… in Russia and Iran, 5… in Turkey. All have 10 digits. */
+const HOME_START: Record<PhoneHome, string> = { "7": "9", "90": "5", "98": "9", "": "-" };
 const HOME_DIGITS = 10;
 
 const onlyDigits = (s: string) => s.replace(/\D/g, "");
@@ -70,6 +71,10 @@ export function readPhone(raw: string, home: PhoneHome = "", international = raw
   if (home === "90") {
     if (!international && d[0] === "5" && d.length <= 10) d = `90${d}`;
     d = d.replace(/^05/, "905");
+  }
+  if (home === "98") {
+    if (!international && d[0] === "9" && d.length <= 10) d = `98${d}`;
+    d = d.replace(/^09/, "989").replace(/^05/, "905"); // many Persian readers live in Turkey
   }
   d = d.replace(EXTRA_ZERO, "$1").replace(/^7(?:7(?=9)|8(?=[89]))/, "7"); // "+7 8 999…": 8 is not part of the number
   const mask = maskOf(d);

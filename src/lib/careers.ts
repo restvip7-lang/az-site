@@ -1,5 +1,5 @@
 // Vacancies and applications: names, limits and checks shared by the public form, the server and the admin.
-import type { Lang } from "./langs";
+import { trIn, type Lang } from "./lang";
 import type { Office } from "./offices";
 
 export type VacancyStatus = "draft" | "open" | "closed";
@@ -19,7 +19,7 @@ export const EMPLOYMENT: { value: Employment; ru: string; en: string; schema: st
   { value: "intern", ru: "Стажировка", en: "Internship", schema: "INTERN" },
 ];
 export const isEmployment = (v: unknown): v is Employment => EMPLOYMENT.some((e) => e.value === v);
-export const employmentName = (v: Employment, lang: Lang) => EMPLOYMENT.find((e) => e.value === v)![lang === "en" ? "en" : "ru"];
+export const employmentName = (v: Employment, lang: Lang) => { const e = EMPLOYMENT.find((x) => x.value === v)!; return trIn(lang, e.ru, e.en); };
 
 /** "both": the person may work in either office. */
 export type VacancyOffice = Office | "both";
@@ -29,7 +29,7 @@ export const VACANCY_OFFICES: { value: VacancyOffice; ru: string; en: string }[]
   { value: "both", ru: "Алания или Анталия", en: "Alanya or Antalya" },
 ];
 export const isVacancyOffice = (v: unknown): v is VacancyOffice => VACANCY_OFFICES.some((o) => o.value === v);
-export const officeName = (v: VacancyOffice, lang: Lang) => VACANCY_OFFICES.find((o) => o.value === v)![lang === "en" ? "en" : "ru"];
+export const officeName = (v: VacancyOffice, lang: Lang) => { const o = VACANCY_OFFICES.find((x) => x.value === v)!; return trIn(lang, o.ru, o.en); };
 
 /** The texts of a vacancy in one language. duties, wanted and terms are lists, one item per line. */
 export interface VacancyTexts { title: string; schedule: string; salary: string; intro: string; duties: string; wanted: string; terms: string }
@@ -53,7 +53,7 @@ export const lines = (text: string) => text.split("\n").map((l) => l.replace(/^[
 
 /** The vacancy in this language, or null when it has no text in it. */
 export function vacancyIn(r: VacancyRow, lang: Lang): Vacancy | null {
-  const text = (k: (typeof VACANCY_TEXTS)[number]) => (lang === "en" ? r[`${k}_en`] : r[k]);
+  const text = (k: (typeof VACANCY_TEXTS)[number]) => (lang === "ru" ? r[k] : trIn(lang, r[k], r[`${k}_en`]));
   if (!text("title")) return null;
   return {
     id: r.id, slug: r.slug, status: r.status, office: r.office, employment: r.employment, posted: r.posted,
@@ -99,6 +99,6 @@ export function resumeExt(name: string): string | null {
 /** "1,4 МБ" / "1.4 MB", "320 КБ". */
 export function fileSize(bytes: number, lang: Lang) {
   const mb = bytes / 1024 / 1024;
-  if (mb < 0.95) return `${Math.max(1, Math.round(bytes / 1024))} ${lang === "en" ? "KB" : "КБ"}`;
-  return lang === "en" ? `${mb.toFixed(1)} MB` : `${mb.toFixed(1).replace(".", ",")} МБ`;
+  if (mb < 0.95) return `${Math.max(1, Math.round(bytes / 1024))} ${trIn(lang, "КБ", "KB")}`;
+  return trIn(lang, `${mb.toFixed(1).replace(".", ",")} МБ`, `${mb.toFixed(1)} MB`, { fa: `${mb.toFixed(1)} مگابایت` });
 }

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 /**
  * Section heading as on azpo.ru: a centred semibold title with a one-line subtitle under it.
@@ -31,10 +31,14 @@ export function SectionHead({
   );
 }
 
+/** Words between asterisks are set in the accent colour: mark("Похожие *объекты*"). */
+export const mark = (text: string, accent = "slant"): ReactNode =>
+  text.split("*").map((t, i) => (i % 2 ? <span key={i} className={accent}>{t}</span> : <Fragment key={i}>{t}</Fragment>));
+
 /** Circle with an arrow, the button shape azpo.ru puts on every card. */
 export function ArrowDot({ className = "", size = 16, dir = "right" }: { className?: string; size?: number; dir?: "right" | "left" }) {
   return (
-    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className={`rtl:-scale-x-100 ${className}`} aria-hidden>
       <path d={dir === "right" ? "m9 6 6 6-6 6" : "m15 6-6 6 6 6"} />
     </svg>
   );
@@ -66,7 +70,7 @@ export function Check({ className = "" }: { className?: string }) {
 
 export function Arrow({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className={`rtl:-scale-x-100 ${className}`} aria-hidden>
       <path d="M5 12h14M13 6l6 6-6 6" />
     </svg>
   );

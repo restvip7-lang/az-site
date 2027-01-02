@@ -73,7 +73,7 @@ export function AreaPrices({ cities, areas, compareHref }: { cities: { href: str
       <ul className="grid gap-2.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {areas.map((a) => (
           <li key={a.href} className="reveal">
-            <Link href={a.href} className="group flex items-center gap-3 rounded-[20px] bg-white p-2.5 pr-4 transition-shadow duration-300 hover:shadow-[0_14px_30px_-18px_rgb(22_52_87/0.5)]">
+            <Link href={a.href} className="group flex items-center gap-3 rounded-[20px] bg-white p-2.5 pe-4 transition-shadow duration-300 hover:shadow-[0_14px_30px_-18px_rgb(22_52_87/0.5)]">
               <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[14px] bg-brand-100">
                 {a.img && <Image src={a.img} alt="" fill sizes="64px" className="object-cover transition-transform duration-500 group-hover:scale-110" />}
               </span>
@@ -115,9 +115,9 @@ const steps = () => [
 export function BuySteps() {
   return (
     <ol data-hl="steps" className="relative grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:gap-4">
-      <span aria-hidden className="step-line absolute left-[27px] top-6 bottom-6 w-px bg-brand-200 sm:hidden lg:left-6 lg:right-6 lg:top-[27px] lg:bottom-auto lg:block lg:h-px lg:w-auto" />
+      <span aria-hidden className="step-line absolute start-[27px] top-6 bottom-6 w-px bg-brand-200 sm:hidden lg:start-6 lg:end-6 lg:top-[27px] lg:bottom-auto lg:block lg:h-px lg:w-auto" />
       {steps().map(([t, d], i) => (
-        <li key={t} className="reveal relative flex gap-4 rounded-[20px] bg-white p-3 pr-4 sm:block sm:p-5">
+        <li key={t} className="reveal relative flex gap-4 rounded-[20px] bg-white p-3 pe-4 sm:block sm:p-5">
           <span style={{ "--i": i } as CSSProperties} className="step-n relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-500 text-sm font-bold tabular-nums text-white ring-4 ring-white">{i + 1}</span>
           <span className="block sm:mt-4">
             <span className="block font-bold leading-snug text-ink">{t}</span>
@@ -179,7 +179,7 @@ export function SafeDeal({ facts }: { facts: [string, string, boolean?][] }) {
           <p className="mt-3 text-pretty text-sm leading-relaxed text-white/80">{l.short}</p>
           <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-bold">
             {tr("Познакомиться с руководителем", "Meet the head of AZPO")}
-            <span aria-hidden className="transition-transform duration-200 ease-out group-hover:translate-x-1">→</span>
+            <span aria-hidden className="inline-block transition-transform duration-200 ease-out rtl:-scale-x-100 group-hover:translate-x-1 rtl:group-hover:-translate-x-1">→</span>
           </span>
         </div>
       </Link>
@@ -189,7 +189,7 @@ export function SafeDeal({ facts }: { facts: [string, string, boolean?][] }) {
 
 /* ───────────── Team ───────────── */
 
-export function TeamStrip({ people, en }: { people: TeamMember[]; en: boolean }) {
+export function TeamStrip({ people }: { people: TeamMember[] }) {
   return (
     <>
       <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:gap-4 lg:mx-0 lg:grid lg:grid-cols-8 lg:overflow-visible lg:px-0">
@@ -199,13 +199,13 @@ export function TeamStrip({ people, en }: { people: TeamMember[]; en: boolean })
           <li key={m.photo} className="reveal w-[44%] shrink-0 snap-start sm:w-[30%] lg:w-auto">
             <figure>
               <div className="relative aspect-[4/5] overflow-hidden rounded-[20px] bg-brand-100">
-                <Image src={m.photo} alt={en ? m.nameEn : m.name} fill sizes="(max-width: 640px) 44vw, (max-width: 1024px) 30vw, 160px" className="object-cover object-top" />
+                <Image src={m.photo} alt={tr(m.name, m.nameEn)} fill sizes="(max-width: 640px) 44vw, (max-width: 1024px) 30vw, 160px" className="object-cover object-top" />
               </div>
               <figcaption className="mt-2.5">
                 {m.leader
-                  ? <Link href={R.member(LEADER_SLUG)} className="block text-[15px] font-bold leading-tight text-ink underline decoration-brand-500/30 underline-offset-4 hover:text-brand-500">{en ? m.nameEn : m.name}</Link>
-                  : <span className="block text-[15px] font-bold leading-tight text-ink">{en ? m.nameEn : m.name}</span>}
-                <span className="mt-0.5 block text-pretty text-xs leading-snug text-slate-600">{en ? m.roleEn : m.role}</span>
+                  ? <Link href={R.member(LEADER_SLUG)} className="block text-[15px] font-bold leading-tight text-ink underline decoration-brand-500/30 underline-offset-4 hover:text-brand-500">{tr(m.name, m.nameEn)}</Link>
+                  : <span className="block text-[15px] font-bold leading-tight text-ink">{tr(m.name, m.nameEn)}</span>}
+                <span className="mt-0.5 block text-pretty text-xs leading-snug text-slate-600">{tr(m.role, m.roleEn)}</span>
               </figcaption>
             </figure>
           </li>

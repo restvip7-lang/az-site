@@ -7,6 +7,7 @@ import { track } from "@/lib/track";
 import { useLang } from "@/lib/use-lang";
 import MapArt, { MapPlane } from "./AreaMapArt";
 import { Arrow } from "./ui";
+import { trIn } from "@/lib/lang";
 
 export interface MapRow {
   slug: string;
@@ -23,7 +24,7 @@ export interface MapRow {
 }
 
 export default function AreaMap({ rows, first = "konyaalti" }: { rows: MapRow[]; first?: string }) {
-  const en = useLang() === "en";
+  const lang = useLang();
   const [on, setOn] = useState(first);
   const [over, setOver] = useState<string | null>(null);
   const [used, setUsed] = useState(false);
@@ -39,7 +40,7 @@ export default function AreaMap({ rows, first = "konyaalti" }: { rows: MapRow[];
 
   return (
     <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px]">
-      <div role="group" aria-label={en ? "Areas of Antalya" : "Районы Анталии"} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0 lg:col-span-2">
+      <div role="group" aria-label={trIn(lang, "Районы Анталии", "Areas of Antalya")} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0 lg:col-span-2">
         {rows.map((r) => (
           <button key={r.slug} type="button" aria-pressed={r.slug === cur.slug} onClick={() => pick(r.slug)} onMouseEnter={() => setOver(r.slug)} onMouseLeave={() => setOver(null)}
             className="shrink-0 rounded-full bg-white px-4 py-2.5 text-[15px] font-bold text-ink ring-1 ring-brand-500/15 transition-[color,background-color,box-shadow,scale] duration-150 ease-out hover:text-brand-500 hover:ring-brand-500/40 active:scale-[0.97] aria-pressed:bg-brand-500 aria-pressed:text-white aria-pressed:ring-brand-500">
@@ -49,7 +50,7 @@ export default function AreaMap({ rows, first = "konyaalti" }: { rows: MapRow[];
       </div>
 
       <div className="relative overflow-hidden rounded-[28px] ring-1 ring-brand-500/10 sm:rounded-[40px]">
-        <MapArt viewBox="112 72 776 612" title={en ? "Map of the areas of Antalya" : "Карта районов Анталии"} className="block h-auto w-full select-none" marks={
+        <MapArt viewBox="112 72 776 612" title={trIn(lang, "Карта районов Анталии", "Map of the areas of Antalya")} className="block h-auto w-full select-none" marks={
           <>
             {/* Names go over every district: a small one has its name in the sea, at the end of a line. */}
             {rows.map((r) => {
@@ -64,7 +65,7 @@ export default function AreaMap({ rows, first = "konyaalti" }: { rows: MapRow[];
             })}
             <MapPlane size={18} />
             <circle cx={AREA_POINTS.oldTown[0]} cy={AREA_POINTS.oldTown[1]} r="6" className="fill-alert stroke-white" strokeWidth="2.5" pointerEvents="none" />
-            <text x="600" y="560" textAnchor="middle" className="fill-brand-500/55 text-[24px] italic lg:text-[20px]" pointerEvents="none">{en ? "Mediterranean Sea" : "Средиземное море"}</text>
+            <text x="600" y="560" textAnchor="middle" className="fill-brand-500/55 text-[24px] italic lg:text-[20px]" pointerEvents="none">{trIn(lang, "Средиземное море", "Mediterranean Sea")}</text>
           </>
         }>
           {rows.map((r) => {
@@ -78,9 +79,9 @@ export default function AreaMap({ rows, first = "konyaalti" }: { rows: MapRow[];
             );
           })}
         </MapArt>
-        <ul className="absolute bottom-3 right-4 hidden gap-1 text-right text-[13px] leading-snug text-brand-900/80 sm:grid">
-          <li><span className="text-alert">●</span> {en ? "Kaleiçi, the old town" : "Калеичи, старый город"}</li>
-          <li>✈ {en ? "airport" : "аэропорт"} · - - {en ? "tram" : "трамвай"}</li>
+        <ul className="absolute bottom-3 end-4 hidden gap-1 text-end text-[13px] leading-snug text-brand-900/80 sm:grid">
+          <li><span className="text-alert">●</span> {trIn(lang, "Калеичи, старый город", "Kaleiçi, the old town")}</li>
+          <li>✈ {trIn(lang, "аэропорт", "airport")} · - - {trIn(lang, "трамвай", "tram")}</li>
           <li className="text-[11px] text-brand-900/60">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" className="underline underline-offset-2">OpenStreetMap</a></li>
         </ul>
       </div>
@@ -92,16 +93,16 @@ export default function AreaMap({ rows, first = "konyaalti" }: { rows: MapRow[];
           {cur.facts.map(([l, v]) => (
             <div key={l} className="flex items-baseline justify-between gap-4 py-2.5">
               <dt className="text-muted-ink">{l}</dt>
-              <dd className="text-right font-bold tabular-nums text-ink">{v}</dd>
+              <dd className="text-end font-bold tabular-nums text-ink">{v}</dd>
             </div>
           ))}
         </dl>
         <div className="mt-6 grid gap-2 lg:mt-auto lg:pt-6">
-          <Link href={cur.guide} className="btn btn-primary">{en ? "Read the area guide" : "Гид по району"} <Arrow /></Link>
+          <Link href={cur.guide} className="btn btn-primary">{trIn(lang, "Гид по району", "Read the area guide")} <Arrow /></Link>
           <Link href={cur.catalog} className="btn btn-ghost">{cur.count}</Link>
         </div>
       </div>
-      <p className="text-xs text-muted-ink sm:hidden"><span className="text-alert">●</span> {en ? "Kaleiçi, the old town" : "Калеичи, старый город"} · ✈ {en ? "airport" : "аэропорт"} · - - {en ? "tram" : "трамвай"} · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" className="underline underline-offset-2">OpenStreetMap</a></p>
+      <p className="text-xs text-muted-ink sm:hidden"><span className="text-alert">●</span> {trIn(lang, "Калеичи, старый город", "Kaleiçi, the old town")} · ✈ {trIn(lang, "аэропорт", "airport")} · - - {trIn(lang, "трамвай", "tram")} · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" className="underline underline-offset-2">OpenStreetMap</a></p>
     </div>
   );
 }

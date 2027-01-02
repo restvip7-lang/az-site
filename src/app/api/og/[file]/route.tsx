@@ -2,8 +2,8 @@ import { getAllProperties } from "@/lib/api";
 import { geoIndex, h1, parseSegments, priceOf, select, stats } from "@/lib/catalog";
 import { objects } from "@/lib/format";
 import { cityName, districtName } from "@/lib/geo";
-import { isLang, tr, withLang } from "@/lib/lang";
-import { OG_SIZE, localPhotoDataUrl, ogCard, ogPhoto, photoDataUrl } from "@/lib/og";
+import { curLang, dot, isLang, tr, withLang } from "@/lib/lang";
+import { OG_SIZE, localPhotoDataUrl, ogLang, ogCard, ogPhoto, photoDataUrl } from "@/lib/og";
 import { DEST_IMG } from "@/components/CatalogHeader";
 import { objectName } from "@/lib/paths";
 
@@ -29,7 +29,7 @@ async function landing(seg: string[]) {
   const st = stats(items);
   // The same photo as the page header: the city photo, or the first good listing photo of the place.
   const img = (q.city && !q.district && DEST_IMG[q.city]) || items.find((p) => p.images[0] && p.photoCount > 5)?.images[0] || DEST_IMG[q.city ?? ""] || "/img/dest/istanbul.webp";
-  const badge = [st.n ? objects(st.n) : "", st.min ? tr(`от ${priceOf(st.min)}`, `from ${priceOf(st.min)}`) : ""].filter(Boolean).join(" · ");
+  const badge = [st.n ? objects(st.n) : "", st.min ? tr(`от ${priceOf(st.min)}`, `from ${priceOf(st.min)}`, { fa: `از ${priceOf(st.min)}` }) : ""].filter(Boolean).join(` ${dot(curLang())} `);
   const jpeg = await ogCard({ photo: await photoOf(img), kicker: tr("Каталог AZPO", "AZPO catalogue"), title: h1(q, geo), badge });
   return new Response(jpeg, { headers: HEADERS });
 }
@@ -40,7 +40,7 @@ async function object(id: number) {
   // Without its own photo the object gets the photo of its city, or of Turkey.
   const photo = (await photoOf(p.images[0])) ?? (await photoOf(DEST_IMG[p.city] ?? "/img/dest/istanbul.webp"));
   const where = `${p.districtSlug ? `${districtName(p.districtSlug, p.district)}, ` : ""}${cityName(p.city)}`;
-  const jpeg = await ogCard({ photo, kicker: `${where} · ID ${p.id}`, title: objectName(p, { where: false }), badge: priceOf(p) });
+  const jpeg = await ogCard({ photo, kicker: `${where} ${dot(curLang())} ID ${p.id}`, title: objectName(p, { where: false }), badge: priceOf(p) });
   return new Response(jpeg, { headers: HEADERS });
 }
 
@@ -48,7 +48,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ file: st
   const file = (await params).file;
   if (file === "landing.jpg") {
     const [lang, country, ...seg] = (new URL(req.url).searchParams.get("p") ?? "").split("/").filter(Boolean);
-    return isLang(lang) && country === "turkey" ? withLang(lang, () => landing(seg)) : notFound();
+    return isLang(lang) && country === "turkey" ? withLang(ogLang(lang), () => landing(seg)) : notFound();
   }
   const unsplash = file.match(/^(photo-[A-Za-z0-9-]+)\.jpg$/)?.[1];
   if (unsplash) {

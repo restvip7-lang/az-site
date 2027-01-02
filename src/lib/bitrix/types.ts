@@ -3,6 +3,7 @@ import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { sourceLine, type LeadSource } from "@/lib/lead-source";
 import type { LeadStatus } from "@/lib/lead-status";
 import type { Office } from "@/lib/offices";
+import { isLang } from "@/lib/langs";
 
 /** Business directions: each has its own funnel in Bitrix24. */
 export const DIRECTIONS = [
@@ -131,7 +132,7 @@ export function contactFields(lead: CrmLead, s: BitrixSettings) {
 export const ORIGINATOR = "azpo.ru";
 
 export function dealFields(lead: CrmLead, contact: number, s: BitrixSettings, site: string) {
-  const lang = lead.page?.match(/^\/(ru|en)(?:\/|$)/)?.[1] ?? lead.lang?.slice(0, 2);
+  const lang = lead.page?.match(/^\/(ru|en|fa)(?:\/|$)/)?.[1] ?? lead.lang?.slice(0, 2);
   return {
     title: cut(`Заявка с сайта №${lead.id}${lead.context ? `: ${plain(lead.context)}` : ""}`, 255),
     categoryId: s.funnels[directionOf(lead)],
@@ -142,7 +143,7 @@ export function dealFields(lead: CrmLead, contact: number, s: BitrixSettings, si
       lead.context && `[b]Интересует:[/b] ${plain(lead.context)}`,
       lead.message && `[b]Сообщение:[/b] ${plain(lead.message)}`,
       lead.page?.startsWith("/") && `[b]Страница:[/b] ${site}${encodeURI(plain(lead.page))}`,
-      (lang === "ru" || lang === "en") && `[b]Язык сайта:[/b] ${lang === "en" ? "английский" : "русский"}`,
+      isLang(lang) && `[b]Язык сайта:[/b] ${{ ru: "русский", en: "английский", fa: "фарси" }[lang]}`,
     ].filter(Boolean).join("\n"),
     ...common(lead, s),
   };

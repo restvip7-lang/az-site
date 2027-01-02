@@ -25,7 +25,7 @@ export default function ObjectMap({ point, title }: { point: MapPoint; title: st
   }, [on]);
 
   const at = `${point.lng.toFixed(6)},${point.lat.toFixed(6)}`;
-  const src = `https://yandex.ru/map-widget/v1/?${new URLSearchParams({ ll: at, z: "15", pt: `${at},pm2rdm`, l: "map", lang: lang === "en" ? "en_US" : "ru_RU" })}`;
+  const src = `https://yandex.ru/map-widget/v1/?${new URLSearchParams({ ll: at, z: "15", pt: `${at},pm2rdm`, l: "map", lang: lang === "ru" ? "ru_RU" : "en_US" })}`;
   return (
     <div ref={box} className="relative h-[320px] overflow-hidden rounded-[24px] bg-[#e8f0f8] sm:h-[400px]">
       {on ? (

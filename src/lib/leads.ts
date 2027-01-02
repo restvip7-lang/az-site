@@ -12,6 +12,7 @@ import { leadCard, leadSubject, responsibleNow } from "@/lib/lead-card";
 import type { LeadStatus } from "@/lib/lead-status";
 import { confirmText, readBooking } from "@/lib/transfer-booking";
 import { objectOfLead, officeOfCity, officeOfLead, type Office } from "@/lib/offices";
+import { langOr } from "@/lib/langs";
 
 /** source: where the visitor came from (advert, search, site), see src/lib/lead-source.ts. */
 export interface LeadInput { name: string; phone: string; message?: string; context?: string; page?: string; lang?: string; source?: LeadSource | null }
@@ -38,7 +39,7 @@ export function parseLead(body: Record<string, unknown>): { lead: LeadInput } | 
       name,
       phone,
       message: clip(body.message, 1000) || undefined,
-      context: clip(body.context, 200) || undefined,
+      context: clip(body.context, 420) || undefined,
       page: clip(body.page, 300) || undefined,
       lang: clip(body.lang, 5) || undefined,
       source: parseSource(body.source),
@@ -155,7 +156,7 @@ export async function notifyLead(id: number, adminUrl: string) {
       lead.page && `Страница: ${lead.page}`,
       `Источник: ${sourceLine(lead.source)}`,
       who && `Ответственный: ${who}`,
-      booking && `\nОтвет клиенту (https://wa.me/${lead.phone.replace(/\D/g, "")}):\n\n${confirmText(lead.name, booking, lead.lang?.slice(0, 2) === "en")}`,
+      booking && `\nОтвет клиенту (https://wa.me/${lead.phone.replace(/\D/g, "")}):\n\n${confirmText(lead.name, booking, langOr(lead.lang))}`,
       `\nВсе заявки: ${adminUrl}`,
     ].filter(Boolean).join("\n");
     const { sent, cards } = await notify("lead", leadSubject(id, lead), text, { card: leadCard(lead, s) });

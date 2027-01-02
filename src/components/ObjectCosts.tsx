@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { COST_NAMES } from "@/lib/guide/cost-names";
 import { purchaseCosts, roundEstimate, upkeep } from "@/lib/guide/costs";
-import { isEn, tr } from "@/lib/lang";
+import { topicHere, tr } from "@/lib/lang";
 import { R } from "@/lib/routes";
 import AskButton from "./AskButton";
 import Price from "./Price";
@@ -27,7 +27,6 @@ export default function ObjectCosts({ id, title, price, listed, area, isNew, fro
   alanya: boolean;
   className: string;
 }) {
-  const en = isEn();
   const buy = purchaseCosts({ price, area, isNew, wholeFee: true, remote: false, citizenship: false }, tryPerEur);
   const keep = upkeep({ area, aidat }, tryPerEur);
   const deed = buy.rows.find((r) => r.key === "deed")!.max;
@@ -78,7 +77,7 @@ export default function ObjectCosts({ id, title, price, listed, area, isNew, fro
             </div>
             <div className="flex items-baseline justify-between gap-3">
               <dt className="shrink-0 text-ink/80">{tr("Налог, в год", "Tax, a year")}</dt>
-              <dd className="text-right font-bold text-ink">{tr("0,2% от кадастровой стоимости", "0.2% of the tax value")}</dd>
+              <dd className="text-end font-bold text-ink">{tr("0,2% от кадастровой стоимости", "0.2% of the tax value")}</dd>
             </div>
           </dl>
         </div>
@@ -94,8 +93,8 @@ export default function ObjectCosts({ id, title, price, listed, area, isNew, fro
             {buy.rows.map((r) => (
               <div key={r.key} className="flex items-baseline justify-between gap-4 border-b border-line py-2.5">
                 <dt className="min-w-0">
-                  <span className="block text-[15px] font-bold leading-snug text-ink">{COST_NAMES[r.key].name[en ? 1 : 0]}</span>
-                  <span className="block text-[13px] leading-snug text-slate-600">{r.key === "deed" ? "4% " : ""}{COST_NAMES[r.key].note[en ? 1 : 0]}</span>
+                  <span className="block text-[15px] font-bold leading-snug text-ink">{tr(...COST_NAMES[r.key].name)}</span>
+                  <span className="block text-[13px] leading-snug text-slate-600">{r.key === "deed" ? `4${tr("%", "%")} ` : ""}{tr(...COST_NAMES[r.key].note)}</span>
                 </dt>
                 <dd className="shrink-0 whitespace-nowrap text-[15px] font-bold tabular-nums text-ink">{range(r.min, r.max)}</dd>
               </div>
@@ -110,7 +109,7 @@ export default function ObjectCosts({ id, title, price, listed, area, isNew, fro
           className="btn btn-primary max-sm:w-full"
           title={tr("Пришлём точный расчёт расходов по этому объекту", "We will send you the exact costs for this property")}
           text={tr("Оставьте телефон: эксперт уточнит сбор за ТАПУ, оформление, айдат дома и налог.", "Leave your phone: the expert will check the title deed fee, the paperwork, the building's fee and the tax.")}
-          context={tr(`расчёт расходов на покупку, объект ID ${id} (${title})`, `costs of buying, property ID ${id} (${title})`)}
+          context={topicHere(() => tr(`расчёт расходов на покупку, объект ID ${id} (${title})`, `costs of buying, property ID ${id} (${title})`, { fa: `هزینه‌های خرید، ملک ID ${id} (${title})` }))}
         >
           {tr("Рассчитать доп. расходы", "Calculate additional costs")}
         </AskButton>

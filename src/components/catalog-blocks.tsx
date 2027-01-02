@@ -2,11 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Crumb, LayoutRow, LinkItem, SeoBlock } from "@/lib/catalog";
-import { formatPrice, objects, plural } from "@/lib/format";
+import { formatPrice, objects, money, plural } from "@/lib/format";
 import { JsonLd, absUrl } from "@/lib/site";
-import { isEn, tr } from "@/lib/lang";
+import { tr, dayLocale } from "@/lib/lang";
 import type { Source } from "@/lib/legal";
 import Collapsible from "./Collapsible";
+import { inline } from "@/lib/markdown";
+import { ArrowDot } from "./ui";
 import MoreBelow from "./MoreBelow";
 
 /** Breadcrumbs: visible <nav><ol> plus BreadcrumbList markup. The last item is the current page. */
@@ -125,17 +127,20 @@ export function FaqList({ items }: { items: QA[] }) {
             <h3 className="text-pretty text-base sm:text-lg">{f.q}</h3>
             <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-sand text-brand-500 transition-transform duration-200 ease-out group-open:rotate-45">+</span>
           </summary>
-          <p className="mt-3 text-pretty leading-relaxed text-ink/80">{f.a}</p>
+          <p className="mt-3 text-pretty leading-relaxed text-ink/80">{inline(f.a)}</p>
         </details>
       ))}
     </div>
   );
 }
 
+/** The words of an answer without the Markdown marks. */
+const plain = (s: string) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*/g, "");
+
 export const faqLd = (items: QA[]) => ({
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  mainEntity: items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: plain(f.a) } })),
 });
 
 /** `show`: how many questions stand open to view, the rest are under a button. */
@@ -146,8 +151,27 @@ export function Faq({ items, title = tr("Частые вопросы", "Frequent
     <section id="faq" aria-labelledby="faq-h" className="mt-16 scroll-mt-28">
       <h2 id="faq-h" className="mb-6 text-balance text-2xl font-bold tracking-tight text-ink sm:text-4xl">{title}</h2>
       <FaqList items={items.slice(0, show)} />
-      {rest > 0 && <MoreBelow label={tr(`Показать ещё ${rest} ${plural(rest, ["вопрос", "вопроса", "вопросов"])}`, `Show ${rest} more`)}><FaqList items={items.slice(show)} /></MoreBelow>}
+      {rest > 0 && <MoreBelow label={tr(`Показать ещё ${rest} ${plural(rest, ["вопрос", "вопроса", "вопросов"])}`, `Show ${rest} more`, { fa: `نمایش ${rest} سؤال دیگر` })}><FaqList items={items.slice(show)} /></MoreBelow>}
       <JsonLd data={faqLd(items)} />
+    </section>
+  );
+}
+
+/** Where to go next. */
+export function UsefulLinks({ links }: { links: readonly (readonly [label: string, href: string])[] }) {
+  return (
+    <section className="pt-12">
+      <h2 className="mb-4 text-xl font-bold tracking-tight text-ink sm:text-2xl">{tr("Полезные разделы", "Useful pages")}</h2>
+      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        {links.map(([l, h]) => (
+          <li key={h}>
+            <Link href={h} className="group flex h-full items-center justify-between gap-3 rounded-[20px] bg-white px-5 py-4 font-bold text-ink ring-1 ring-brand-500/10 transition-[color,box-shadow] duration-200 ease-out hover:text-brand-500 hover:ring-brand-500/40">
+              {l}
+              <ArrowDot className="shrink-0 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -158,12 +182,12 @@ export function Faq({ items, title = tr("Частые вопросы", "Frequent
  */
 export function InfoTable({ id, title, head, rows, total, note, sums = false, className = "" }: { id?: string; title?: string; head?: string[]; rows: ReactNode[][]; total?: ReactNode[]; note?: ReactNode; sums?: boolean; className?: string }) {
   const wide = !!head && head.length > 2;
-  const value = sums ? "whitespace-nowrap text-right font-bold text-ink" : "text-ink/80";
+  const value = sums ? "whitespace-nowrap text-end font-bold text-ink" : "text-ink/80";
   return (
     <section id={id} aria-labelledby={title && `${id}-h`} className={`scroll-mt-28 ${className}`}>
       {title && <h2 id={`${id}-h`} className="mb-4 text-balance text-xl font-bold tracking-tight text-ink sm:text-2xl">{title}</h2>}
       <div className="overflow-hidden rounded-[20px] bg-white ring-1 ring-brand-500/8">
-        <table className={`w-full text-left text-[15px] leading-snug ${wide ? "max-sm:block" : ""}`}>
+        <table className={`w-full text-start text-[15px] leading-snug ${wide ? "max-sm:block" : ""}`}>
           {head && (
             <thead className={`bg-sand text-xs uppercase tracking-wider text-brand-700 ${wide ? "max-sm:sr-only" : ""}`}>
               <tr>{head.map((h, i) => (h ? <th key={h} scope="col" className="px-4 py-3 sm:px-5">{h}</th> : <td key={i} />))}</tr>
@@ -197,8 +221,8 @@ export function InfoTable({ id, title, head, rows, total, note, sums = false, cl
 /** When the legal rules (or the market statistics) on a page were checked and the official sources they come from. */
 export function RulesSources({ sources, checked, kind = "rules", className = "mt-8" }: { sources: Source[]; checked: string; kind?: "rules" | "market"; className?: string }) {
   const [title, text] = kind === "rules"
-    ? [tr(`Правила проверены: ${checked}`, `Rules checked: ${checked}`), tr("Правила меняются, поэтому перед вашей сделкой мы сверяем их ещё раз. Источники:", "Rules change, so we check them again before your purchase. Sources:")]
-    : [tr(`Статистика рынка проверена: ${checked}`, `Market statistics checked: ${checked}`), tr("Цены по городам и районам считаются по каталогу AZPO и меняются вместе с ним. Источники обзора рынка:", "Prices by city and district are counted from the AZPO catalogue and change with it. Sources of the market review:")];
+    ? [tr(`Правила проверены: ${checked}`, `Rules checked: ${checked}`, { fa: `تاریخ بررسی مقررات: ${checked}` }), tr("Правила меняются, поэтому перед вашей сделкой мы сверяем их ещё раз. Источники:", "Rules change, so we check them again before your purchase. Sources:")]
+    : [tr(`Статистика рынка проверена: ${checked}`, `Market statistics checked: ${checked}`, { fa: `تاریخ بررسی آمار بازار: ${checked}` }), tr("Цены по городам и районам считаются по каталогу AZPO и меняются вместе с ним. Источники обзора рынка:", "Prices by city and district are counted from the AZPO catalogue and change with it. Sources of the market review:")];
   return (
     <aside className={`rounded-[20px] bg-white p-5 text-sm leading-relaxed text-ink/75 ring-1 ring-brand-500/8 sm:p-6 ${className}`}>
       <p className="font-bold text-ink">{title}</p>
@@ -217,13 +241,13 @@ export function RulesSources({ sources, checked, kind = "rules", className = "mt
 
 /** Apartment prices by layout for city and district pages (catalog.ts layoutRows), with the date they were taken. */
 export function LayoutPrices({ rows, title }: { rows: LayoutRow[]; title: string }) {
-  const loc = isEn() ? "en-GB" : "ru-RU";
-  const eur = (n: number) => (isEn() ? `€${n.toLocaleString("en-GB")}` : `${n.toLocaleString("ru-RU")} €`);
+  const loc = dayLocale();
+  const eur = (n: number) => money(n);
   return (
     <section id="layouts" aria-labelledby="layouts-h" className="mt-10 scroll-mt-28">
       <h2 id="layouts-h" className="mb-4 text-balance text-xl font-bold tracking-tight text-ink sm:text-2xl">{title}</h2>
       <div className="overflow-x-auto rounded-[20px] bg-white ring-1 ring-brand-500/8">
-        <table className="w-full min-w-[520px] text-left text-sm">
+        <table className="w-full min-w-[520px] text-start text-sm">
           <thead className="bg-sand text-xs uppercase tracking-wider text-brand-700">
             <tr>
               <th scope="col" className="px-5 py-3">{tr("Планировка", "Layout")}</th>
@@ -246,9 +270,7 @@ export function LayoutPrices({ rows, title }: { rows: LayoutRow[]; title: string
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-slate-600">{isEn()
-        ? `Updated ${new Date().toLocaleDateString(loc)} from the AZPO catalogue: flats with one layout and one price; the typical price is the middle of the range. Dollar prices are converted to euros at the ECB rate.`
-        : `Обновлено ${new Date().toLocaleDateString(loc)} по каталогу AZPO: квартиры с одной планировкой и одной ценой; обычная цена — середина ряда цен. Цены в долларах пересчитаны в евро по курсу ЕЦБ.`}</p>
+      <p className="mt-2 text-xs text-slate-600">{tr(`Обновлено ${new Date().toLocaleDateString(loc)} по каталогу AZPO: квартиры с одной планировкой и одной ценой; обычная цена — середина ряда цен. Цены в долларах пересчитаны в евро по курсу ЕЦБ.`, `Updated ${new Date().toLocaleDateString(loc)} from the AZPO catalogue: flats with one layout and one price; the typical price is the middle of the range. Dollar prices are converted to euros at the ECB rate.`, { fa: `به‌روزشده در ${new Date().toLocaleDateString(loc)} بر اساس فهرست املاک AZPO: آپارتمان‌هایی با یک نوع واحد و یک قیمت؛ نیمی از قیمت‌ها از میانه کمتر و نیمی بیشترند. قیمت‌های دلاری با نرخ بانک مرکزی اروپا به یورو تبدیل شده‌اند.` })}</p>
     </section>
   );
 }
@@ -260,7 +282,7 @@ export function PriceStats({ rows, title }: { rows: { label: string; n: number; 
     <section aria-labelledby="stats-h" className="mt-12">
       <h2 id="stats-h" className="mb-4 text-balance text-xl font-bold tracking-tight text-ink sm:text-2xl">{title}</h2>
       <div className="overflow-x-auto rounded-[20px] bg-white ring-1 ring-brand-500/8">
-        <table className="w-full min-w-[480px] text-left text-sm">
+        <table className="w-full min-w-[480px] text-start text-sm">
           <thead className="bg-sand text-xs uppercase tracking-wider text-brand-700">
             <tr>
               <th scope="col" className="px-5 py-3">{tr("Тип", "Type")}</th>
@@ -275,15 +297,13 @@ export function PriceStats({ rows, title }: { rows: { label: string; n: number; 
                 <th scope="row" className="px-5 py-3 font-bold text-ink">{r.label}</th>
                 <td className="px-5 py-3">{r.n}</td>
                 <td className="px-5 py-3">{r.from}</td>
-                <td className="px-5 py-3">{r.avgM2 ? (isEn() ? `≈ €${r.avgM2.toLocaleString("en-GB")}` : `≈ ${r.avgM2.toLocaleString("ru-RU")} €`) : "—"}</td>
+                <td className="px-5 py-3">{r.avgM2 ? `≈ ${money(r.avgM2)}` : "—"}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-slate-600">{isEn()
-        ? `AZPO catalogue data as of ${new Date().toLocaleDateString("en-GB")}. Dollar prices are converted to euros at the ECB rate; the average price per m² is for ready properties with a single price.`
-        : `По данным каталога AZPO на ${new Date().toLocaleDateString("ru-RU")}. Цены в долларах пересчитаны в евро по курсу ЕЦБ; средняя цена м² — по готовым объектам с одной ценой.`}</p>
+      <p className="mt-2 text-xs text-slate-600">{tr(`По данным каталога AZPO на ${new Date().toLocaleDateString(dayLocale())}. Цены в долларах пересчитаны в евро по курсу ЕЦБ; средняя цена м² — по готовым объектам с одной ценой.`, `AZPO catalogue data as of ${new Date().toLocaleDateString(dayLocale())}. Dollar prices are converted to euros at the ECB rate; the average price per m² is for ready properties with a single price.`, { fa: `بر اساس فهرست املاک AZPO در ${new Date().toLocaleDateString(dayLocale())}. قیمت‌های دلاری با نرخ بانک مرکزی اروپا به یورو تبدیل شده‌اند؛ میانگین قیمت هر متر مربع فقط برای املاک آماده‌ای محاسبه شده که یک قیمت مشخص دارند.` })}</p>
     </section>
   );
 }

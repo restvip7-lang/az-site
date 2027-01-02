@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { useLang } from "@/lib/use-lang";
+import { trIn } from "@/lib/lang";
 
 /**
  * Long text folded to its beginning with one button, as on azpo.ru. The whole text is in the HTML
@@ -8,7 +9,7 @@ import { useLang } from "@/lib/use-lang";
  * `folded`: known to be long, so it arrives folded and the page does not jump when it loads.
  */
 export default function Collapsible({ children, height = 220, folded = false, more }: { children: React.ReactNode; height?: number; folded?: boolean; more?: string }) {
-  const en = useLang() === "en";
+  const lang = useLang();
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -38,7 +39,7 @@ export default function Collapsible({ children, height = 220, folded = false, mo
       </div>
       {long && (
         <button type="button" aria-expanded={open} aria-controls={id} onClick={toggle} className="mx-auto mt-3 flex min-h-11 items-center gap-2 rounded-full bg-sand px-6 py-2 text-sm font-bold text-brand-500 ring-1 ring-brand-500/15 transition-colors hover:bg-brand-100">
-          {open ? (en ? "Show less" : "Свернуть") : more ?? (en ? "Show more" : "Показать ещё")}
+          {open ? trIn(lang, "Свернуть", "Show less") : more ?? trIn(lang, "Показать ещё", "Show more")}
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden className={open ? "rotate-180" : ""}><path d="m6 9 6 6 6-6" /></svg>
         </button>
       )}

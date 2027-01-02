@@ -3,7 +3,7 @@ import Image from "next/image";
 import LeadForm from "./LeadForm";
 import { ArrowDot } from "./ui";
 import { useLang } from "@/lib/use-lang";
-import { trIn } from "@/lib/lang";
+import { trIn, type More } from "@/lib/lang";
 import { useRotation } from "@/lib/use-rotation";
 
 export interface Expert { name: string; role: string; photo: string; langs?: string }
@@ -16,7 +16,7 @@ export interface Expert { name: string; role: string; photo: string; langs?: str
  */
 export default function ConsultCard({ experts, context, sticky = true }: { experts: Expert[]; context?: string; sticky?: boolean }) {
   const lang = useLang();
-  const t = (ru: string, en: string) => trIn(lang, ru, en);
+  const t = (ru: string, en: string, more?: More) => trIn(lang, ru, en, more);
   const { i, ready, auto, step, hold } = useRotation(experts.length);
   const e = experts[i];
   return (

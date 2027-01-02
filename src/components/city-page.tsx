@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Property } from "@/lib/api";
-import { formatPrice } from "@/lib/format";
-import { isEn, tr } from "@/lib/lang";
+import { formatPrice, money } from "@/lib/format";
+import { tr, dayLocale } from "@/lib/lang";
 import type { LayoutRow } from "@/lib/catalog";
 import type { AreaRow, CityPart, EntryRow } from "@/lib/city-pages";
 import type { RubRates } from "@/lib/fx";
@@ -25,7 +25,7 @@ export function PageJumps({ items }: { items: [id: string, label: string][] }) {
   );
 }
 
-const eur = (n: number | null) => (n === null ? "—" : `≈ ${isEn() ? `€${n.toLocaleString("en-US")}` : `${n.toLocaleString("ru-RU")} €`}`);
+const eur = (n: number | null) => (n === null ? "—" : `≈ ${money(n)}`);
 
 interface Row { key: string; name: ReactNode; cells: ReactNode[] }
 
@@ -37,7 +37,7 @@ function PriceTable({ id, title, head, rows, note, fit = false, more }: { id: st
   const count = fit ? " hidden sm:table-cell" : "";
   const table = (
     <div className="overflow-x-auto rounded-[20px] bg-white ring-1 ring-brand-500/8">
-      <table className={`w-full text-left text-sm ${fit ? "" : head.length > 4 ? "min-w-[640px]" : "min-w-[480px]"}`}>
+      <table className={`w-full text-start text-sm ${fit ? "" : head.length > 4 ? "min-w-[640px]" : "min-w-[480px]"}`}>
         <thead className="bg-sand text-xs uppercase tracking-wider text-brand-700">
           <tr>{head.map((h, i) => <th key={h} scope="col" className={`px-4 py-3 sm:px-5${i === 1 ? count : ""}`}>{h}</th>)}</tr>
         </thead>
@@ -62,7 +62,7 @@ function PriceTable({ id, title, head, rows, note, fit = false, more }: { id: st
 }
 
 const from = (p: Property | null) => (p ? formatPrice(p.price, p.currency) : "—");
-const updated = () => tr(`Обновлено ${new Date().toLocaleDateString("ru-RU")} по каталогу AZPO.`, `Updated ${new Date().toLocaleDateString("en-GB")} from the AZPO catalogue.`);
+const updated = () => tr(`Обновлено ${new Date().toLocaleDateString("ru-RU")} по каталогу AZPO.`, `Updated ${new Date().toLocaleDateString("en-GB")} from the AZPO catalogue.`, { fa: `به‌روزشده در ${new Date().toLocaleDateString(dayLocale())} بر اساس فهرست املاک AZPO.` });
 
 /** What the table compares: everything on sale, apartments, houses, or the first prices of complexes. */
 export type AreaKind = "all" | "flats" | "houses" | "projects";
@@ -101,7 +101,7 @@ export function AreaPrices({ title, rows, kind, cities = false }: { title: strin
     <PriceTable
       id="districts"
       fit={kind === "all" || kind === "projects"}
-      more={cities ? tr(`Показать все города (${rows.length})`, `Show all ${rows.length} cities`) : tr(`Показать все районы (${rows.length})`, `Show all ${rows.length} districts`)}
+      more={cities ? tr(`Показать все города (${rows.length})`, `Show all ${rows.length} cities`, { fa: `نمایش هر ${rows.length} شهر` }) : tr(`Показать все районы (${rows.length})`, `Show all ${rows.length} districts`, { fa: `نمایش هر ${rows.length} محله` })}
       title={title}
       head={[cities ? tr("Город", "City") : tr("Район", "District"), t.n, ...t.cols.map(([h]) => h)]}
       rows={rows.map((r) => ({

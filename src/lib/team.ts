@@ -6,6 +6,7 @@ import { unstable_cache } from "next/cache";
 import { db, hasDb } from "@/lib/db";
 import { langList, seedOffice, teamSeed, type Member, type TeamSeed } from "@/lib/content";
 import type { Office } from "@/lib/offices";
+import { tr, curLang } from "@/lib/lang";
 
 export interface TeamMember extends Member { id: number; onSite: boolean; onHome: boolean; inForm: boolean; leader: boolean; sort: number; office: TeamOffice }
 
@@ -50,8 +51,8 @@ export async function officeTeam(office: Office): Promise<TeamMember[]> {
 }
 
 /** Property experts of the consultation form (catalogue and property pages). */
-export async function formExperts(en: boolean) {
+export async function formExperts() {
   return (await getTeam())
     .filter((m) => m.inForm && m.photo)
-    .map((m) => ({ name: en ? m.nameEn : m.name, role: en ? m.roleEn : m.role, photo: m.photo, langs: langList(m, en) }));
+    .map((m) => ({ name: tr(m.name, m.nameEn), role: tr(m.role, m.roleEn), photo: m.photo, langs: langList(m, curLang()) }));
 }

@@ -72,7 +72,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ s
                       </span>
                     </Link>
                   </td>
-                  <td className="text-slate-600">{langList(m, en) || "—"}</td>
+                  <td className="text-slate-600">{langList(m, en ? "en" : "ru") || "—"}</td>
                   <td className="whitespace-nowrap text-slate-600">{r.office ? t({ alanya: "Алания", antalya: "Анталия", both: "Оба офиса" }[r.office]) : "—"}</td>
                   <td className="whitespace-nowrap tabular-nums">{r.phone ?? "—"}</td>
                   <td>

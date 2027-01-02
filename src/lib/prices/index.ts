@@ -8,10 +8,11 @@ import type { RubRates } from "../fx";
 import { cityName, districtName, geoIn } from "../geo";
 import { glueAll } from "../guide";
 import { purchaseCosts, type PerEur } from "../guide/costs";
-import { curLang } from "../lang";
+import { curLang, dayLocale } from "../lang";
 import { R } from "../routes";
 import { budgetItems, type BudgetItem, type BudgetPlace, type Ladder } from "./budget";
 import { EN_PRICES } from "./en";
+import { FA_PRICES } from "../fa/prices";
 import { RU_PRICES } from "./ru";
 import { PRICE_CITIES, type PriceCity, type PriceSlug } from "./slugs";
 
@@ -146,7 +147,7 @@ export function seaRows(items: Property[]): SeaRow[] {
   return rows.every((r) => r.n >= 8) ? rows : [];
 }
 
-const day = () => new Date().toLocaleDateString(curLang() === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" }).replace(/ г\.$/, " года");
+const day = () => new Date().toLocaleDateString(dayLocale(), { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" }).replace(/ г\.$/, " года");
 
 export function priceCtx(all: Property[], slug: PriceSlug, geo: GeoIndex, perEur: PerEur, rub: RubRates | null): PriceCtx {
   const items = slug ? select(all, { city: slug }) : all;
@@ -193,7 +194,7 @@ function middleArea(flats: Property[], beds: number) {
 }
 
 export function pricePage(c: PriceCtx): PricePage {
-  const p = (curLang() === "en" ? EN_PRICES : RU_PRICES)[c.slug](c);
+  const p = { ru: RU_PRICES, en: EN_PRICES, fa: FA_PRICES }[curLang()][c.slug](c);
   // Titles go to <title> as they are.
   return { ...glueAll(p), title: p.title, description: p.description };
 }

@@ -12,7 +12,7 @@ const FIELDS: Record<ObjectLang, { title: string; description: string }> = {
 };
 const LANGS: ObjectLang[] = ["ru", "en"];
 /** Fields that are not facts about the object. */
-const SKIP = new Set(["id", "status", "photos", "map_url", "title_en", "description", "description_en"]);
+const SKIP = new Set(["id", "status", "photos", "map_url", "title_en", "description", "description_en", "title_fa", "description_fa"]);
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
 type Request = { mode: ObjectAiMode; source: ObjectLang; fields: Record<string, string[]>; labels: { city?: string; district?: string }; texts: ObjectTexts };

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { trIn } from "@/lib/lang";
+import { trIn, type More } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 import AlertForm, { type Search } from "./AlertForm";
 import Modal from "./Modal";
@@ -12,7 +12,7 @@ const Bell = () => (
 /** Opens the subscription to new objects for a search. The form is made only when the window opens. */
 export default function AlertButton({ path, filters = "", place, children, className }: Partial<Search> & { path: string; place: string; children?: React.ReactNode; className?: string }) {
   const lang = useLang();
-  const t = (ru: string, en: string) => trIn(lang, ru, en);
+  const t = (ru: string, en: string, more?: More) => trIn(lang, ru, en, more);
   const [open, setOpen] = useState(false);
   return (
     <>
