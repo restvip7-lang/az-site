@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import type { Crumb, LayoutRow, LinkItem, SeoBlock } from "@/lib/catalog";
 import { formatPrice, objects, money } from "@/lib/format";
 import { JsonLd, absUrl } from "@/lib/site";
-import { isEn, tr, dayLocale } from "@/lib/lang";
+import { tr, dayLocale } from "@/lib/lang";
 import type { Source } from "@/lib/legal";
 import Collapsible from "./Collapsible";
 

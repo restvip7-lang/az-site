@@ -2,9 +2,9 @@
 // Facts are in data.ts, texts in ru.ts and en.ts; every price is counted from the live catalogue.
 import type { Property } from "../api";
 import { layoutRows, listingPath, priceOf, stats, type LayoutRow } from "../catalog";
-import { num, objects, money } from "../format";
+import { objects, money } from "../format";
 import { glue } from "../guide";
-import { curLang, isEn, tr, dayLocale } from "../lang";
+import { curLang, tr, dayLocale } from "../lang";
 import type { Source } from "../legal";
 import { AREAS, AREAS_CHECKED, areaData, areaIn, areaName, type AreaData } from "./data";
 import { EN_AREA_GUIDES, EN_HUB } from "./en";

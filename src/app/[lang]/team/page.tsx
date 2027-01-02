@@ -5,7 +5,7 @@ import { getTeam } from "@/lib/team";
 import { LEADER_SLUG } from "@/lib/leader";
 import { alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
-import { isEn, setLang, tr } from "@/lib/lang";
+import { setLang, tr } from "@/lib/lang";
 import { JsonLd, SITE_URL } from "@/lib/site";
 import { Breadcrumbs } from "@/components/catalog-blocks";
 import MemberContacts from "@/components/MemberContacts";

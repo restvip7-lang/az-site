@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
-import { isEn, setLang, tr } from "@/lib/lang";
+import { setLang, tr } from "@/lib/lang";
 import { serviceHref, servicesHere } from "@/lib/services";
 import { seoFor, withSeo } from "@/lib/admin/seo";
 import { Breadcrumbs } from "@/components/catalog-blocks";

@@ -43,7 +43,6 @@ export default function BudgetFinder({ title, items, places, ladders, whole, per
   placeWord: "city" | "district";
 }) {
   const lang = useLang();
-  const en = lang === "en";
   const t = (ru: string, enText: string, more?: More) => trIn(lang, ru, enText, more);
   const R = routes(lang);
   const uid = useId();

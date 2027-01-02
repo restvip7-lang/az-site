@@ -7,7 +7,7 @@ import {
 } from "../catalog";
 import type { RubRates } from "../fx";
 import { cityName, districtName, geoIn } from "../geo";
-import { isEn, curLang } from "../lang";
+import { curLang } from "../lang";
 import { EN, EN_AREAS } from "./en";
 import { EN_CITIES, EN_TURKEY } from "./en-turkey";
 import { FA, FA_AREAS } from "../fa/cities";

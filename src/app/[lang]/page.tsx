@@ -231,8 +231,8 @@ export default async function Home({ params }: Props) {
 
   // The words the hero search understands: cities and districts in all their spellings, types, features.
   const vocab: AiVocab = {
-    cities: cities.filter(([k]) => CITIES[k]).map(([k]) => ({ slug: k, label: cityName(k), forms: [CITIES[k].ru, CITIES[k].in, CITIES[k].en] })),
-    districts: cities.flatMap(([k, c]) => [...c.districts].map(([slug, d]) => ({ slug, city: k, label: districtName(slug, d.name), forms: districtForms(slug, d.name) }))),
+    cities: cities.filter(([k]) => CITIES[k]).map(([k]) => ({ slug: k, label: cityName(k), forms: [CITIES[k].ru, CITIES[k].in, CITIES[k].en, cityName(k)] })),
+    districts: cities.flatMap(([k, c]) => [...c.districts].map(([slug, d]) => ({ slug, city: k, label: districtName(slug, d.name), forms: [...districtForms(slug, d.name), districtName(slug, d.name)] }))),
     types: TYPES.filter((t) => all.some((p) => p.types.includes(t.api))).map((t) => ({ slug: t.slug, label: t.name, residential: t.residential })),
     features: searchFeatures.map((f) => ({ slug: f.slug, label: f.label })),
   };

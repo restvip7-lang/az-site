@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { listingPath } from "@/lib/catalog";
 import { R } from "@/lib/routes";
-import { isEn, tr } from "@/lib/lang";
+import { tr } from "@/lib/lang";
 import { MarkShapes, mark } from "@/components/ui";
 
 /**

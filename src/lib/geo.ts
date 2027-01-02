@@ -1,4 +1,4 @@
-import { curLang, isEn, type Lang, trIn, notRu, tr } from "./lang";
+import { curLang, type Lang, trIn, notRu, tr } from "./lang";
 // Geography dictionary: cities and districts with Russian names and the prepositional case
 // ("в Махмутларе") used in headings and meta tags. Slugs are the same on every language version.
 // District adjacency ("соседние районы") follows the order along the coast; later it moves to the admin.

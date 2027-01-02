@@ -5,7 +5,7 @@ import { MessengerIcon } from "@/components/icons";
 import { plural } from "@/lib/format";
 import { alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
-import { isEn, setLang, tr, locale } from "@/lib/lang";
+import { setLang, tr, locale } from "@/lib/lang";
 import LeadForm from "@/components/LeadForm";
 import { Breadcrumbs } from "@/components/catalog-blocks";
 import { mark } from "@/components/ui";
@@ -27,7 +27,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Reviews({ params }: Props) {
   setLang((await params).lang);
-  const en = isEn();
   return (
     <div className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6">
       <Breadcrumbs items={[{ name: tr("Главная", "Home"), href: R.home }, { name: tr("Отзывы", "Reviews"), href: R.reviews }]} />

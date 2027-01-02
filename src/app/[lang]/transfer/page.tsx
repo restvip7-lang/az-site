@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { CONTACTS } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
-import { isEn, setLang, tr } from "@/lib/lang";
+import { setLang, tr } from "@/lib/lang";
 import { JsonLd, SITE_URL, absUrl } from "@/lib/site";
 import { Breadcrumbs, Faq } from "@/components/catalog-blocks";
 import { MessengerIcon } from "@/components/icons";
@@ -47,7 +47,6 @@ function Perk({ icon, h, children }: { icon: string; h: string; children: ReactN
 
 export default async function Transfer({ params }: Props) {
   setLang((await params).lang);
-  const en = isEn();
   const offers = transferRoutes().flatMap((r) => {
     const price = routePrice(r.from, r.to);
     return price ? [{ "@type": "Offer", name: [r.from, r.to].map((i) => tr(PLACES[i].ru, PLACES[i].en)).join(" – "), price, priceCurrency: "EUR", url: absUrl(R.transfer) }] : [];

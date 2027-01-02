@@ -43,7 +43,6 @@ const pill = "flex min-h-11 cursor-pointer items-center justify-center rounded-f
  */
 export default function TransferForm() {
   const lang = useLang();
-  const en = lang === "en";
   const t = (ru: string, enText: string, more?: More) => trIn(lang, ru, enText, more);
   const id = useId();
   const [kind, setKind] = useState<Kind>("ayt");

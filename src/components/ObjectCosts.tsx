@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { COST_NAMES } from "@/lib/guide/cost-names";
 import { purchaseCosts, roundEstimate, upkeep } from "@/lib/guide/costs";
-import { isEn, tr } from "@/lib/lang";
+import { tr } from "@/lib/lang";
 import { R } from "@/lib/routes";
 import AskButton from "./AskButton";
 import Price from "./Price";
@@ -27,7 +27,6 @@ export default function ObjectCosts({ id, title, price, listed, area, isNew, fro
   alanya: boolean;
   className: string;
 }) {
-  const en = isEn();
   const buy = purchaseCosts({ price, area, isNew, wholeFee: true, remote: false, citizenship: false }, tryPerEur);
   const keep = upkeep({ area, aidat }, tryPerEur);
   const deed = buy.rows.find((r) => r.key === "deed")!.max;

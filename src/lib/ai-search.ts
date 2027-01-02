@@ -208,7 +208,7 @@ export function requestHref(r: AiResult, v: AiVocab, lang = "ru") {
   }
   if (only) features.push("exclusive");
   if (features.length) params.set("tags", features.join(","));
-  const parts = [r.city, r.city && r.district, (type || params.size) && "sale", type, type && feat].filter(Boolean);
+  const parts = [r.city, r.city && r.district, type && "sale", type, type && feat].filter(Boolean);
   const path = `/${lang}/turkey/${parts.map((p) => `${p}/`).join("")}`;
   return params.size ? `${path}?${params}` : path;
 }

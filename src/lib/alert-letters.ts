@@ -3,7 +3,7 @@ import { CONTACTS } from "./contacts";
 import type { Property } from "./api";
 import { formatPrice, num, plural } from "./format";
 import { cityName, districtName } from "./geo";
-import { comma, isEn, tr, curLang, dirOf } from "./lang";
+import { comma, tr, curLang, dirOf } from "./lang";
 import { cardPath, objectName } from "./paths";
 import { R } from "./routes";
 import { absUrl } from "./domains";

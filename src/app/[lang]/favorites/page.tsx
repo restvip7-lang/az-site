@@ -7,7 +7,7 @@ import { objects, money } from "@/lib/format";
 import { cityName, districtName } from "@/lib/geo";
 import { cardPath, objectName, roomsLabel } from "@/lib/paths";
 import { R } from "@/lib/routes";
-import { comma, isEn, setLang, tr, curLang, locale } from "@/lib/lang";
+import { comma, setLang, tr, curLang, locale } from "@/lib/lang";
 import { TAG_EN } from "@/lib/vocab-en";
 import PropertyCard from "@/components/PropertyCard";
 import Price from "@/components/Price";
@@ -61,7 +61,6 @@ const rows = (): { label: string; best?: "min" | "max" }[] => [
 
 export default async function Favorites({ params, searchParams }: Props) {
   setLang((await params).lang);
-  const en = isEn();
   const ROWS = rows();
   const sp = await searchParams;
   const ids = parseIds(sp.ids);

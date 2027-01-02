@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { getAllProperties } from "@/lib/api";
 import { CONTACTS } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
-import { isEn, setLang, tr } from "@/lib/lang";
+import { setLang, tr } from "@/lib/lang";
 import { LEADER_CONTACTS, LEADER_SLUG, leader } from "@/lib/leader";
 import { R } from "@/lib/routes";
 import { JsonLd, SITE_URL, absUrl } from "@/lib/site";
@@ -47,7 +47,6 @@ export default async function Member({ params }: Props) {
   setLang(lang);
   if (slug !== LEADER_SLUG) notFound();
   const l = leader();
-  const en = isEn();
   const total = (await getAllProperties()).length || 900;
   const posts = (await articlesHere().catch(() => [])).filter((a) => a.cover).slice(0, 3);
   const person = {

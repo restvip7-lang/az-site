@@ -2,7 +2,7 @@
 import type { Property } from "./api";
 import { FEATURE_BY_SLUG, listingPath, parseSegments, phrase, select, type GeoIndex, type Query } from "./catalog";
 import { formatPrice } from "./format";
-import { isEn, tr, type Lang, curLang } from "./lang";
+import { tr, type Lang, curLang } from "./lang";
 import { applyFilters, parseFilters, type Filters } from "./listing";
 
 export interface AlertWhat {

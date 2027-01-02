@@ -1,6 +1,6 @@
 import type { Property } from "@/lib/api";
 import { formatPrice, plural } from "@/lib/format";
-import { isEn, tr, dayLocale } from "@/lib/lang";
+import { tr, dayLocale } from "@/lib/lang";
 import { roomsLabel } from "@/lib/paths";
 import Price from "./Price";
 import type { Details } from "./ObjectPage";

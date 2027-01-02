@@ -7,7 +7,7 @@ import { SectionHead, mark } from "@/components/ui";
 import { CONTACTS } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
-import { isEn, setLang, tr } from "@/lib/lang";
+import { setLang, tr } from "@/lib/lang";
 import { getTeam } from "@/lib/team";
 import MemberContacts from "@/components/MemberContacts";
 
@@ -65,7 +65,6 @@ const tabs = () => [["#company", tr("О компании", "About us")], ["#bran
 
 export default async function About({ params }: Props) {
   setLang((await params).lang);
-  const en = isEn();
   const branches = BRANCHES.map((b) => ({ ...b, city: tr(b.city, b.cityEn), title: tr(b.title, b.titleEn), desc: tr(b.desc, b.descEn) }));
   const team = await getTeam();
   return (

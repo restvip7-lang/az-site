@@ -14,6 +14,7 @@ export const digits = (v: string) => Number(onlyDigits(v)) || 0;
 /**
  * Catalogue address of the classic form: the clean landing URL where one exists
  * (/ru/turkey/alanya/sale/apartments/2-bedrooms/), GET parameters only for the rest.
+ * Without a type or a feature it is the hub: /alanya/sale/ redirects to /alanya/ and loses the parameters.
  */
 export function classicHref(s: Classic, types: { value: string; residential: boolean }[], lang: Lang) {
   const params = new URLSearchParams();
@@ -40,7 +41,7 @@ export function classicHref(s: Classic, types: { value: string; residential: boo
     if (minN) params.set("price_from", String(minN));
     if (maxN) params.set("price_to", String(maxN));
   }
-  const parts = [s.city, s.city && s.district, (ty || all || params.size) && "sale", ty?.value, (ty || all) && feat].filter(Boolean);
+  const parts = [s.city, s.city && s.district, (ty || all) && "sale", ty?.value, (ty || all) && feat].filter(Boolean);
   const path = `/${lang}/turkey/${parts.map((p) => `${p}/`).join("")}`;
   return params.size ? `${path}?${params}` : path;
 }

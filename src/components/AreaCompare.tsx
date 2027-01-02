@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import type { Beach, Tram } from "@/lib/areas/data";
-import { formatPrice, num, money } from "@/lib/format";
+import { formatPrice, money } from "@/lib/format";
 import { comma, trIn, type More } from "@/lib/lang";
 import { track } from "@/lib/track";
 import { useLang } from "@/lib/use-lang";

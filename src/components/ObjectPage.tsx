@@ -12,7 +12,7 @@ import { cityIn, cityName, districtName } from "@/lib/geo";
 import { objectName, roomsLabel } from "@/lib/paths";
 import { R } from "@/lib/routes";
 import { JsonLd, SITE_URL, absUrl } from "@/lib/site";
-import { comma, curLang, isEn, tr, type Lang } from "@/lib/lang";
+import { comma, curLang, tr, type Lang } from "@/lib/lang";
 import { sayWhat, whatPath, type AlertWhat } from "@/lib/alert-query";
 import AlertButton from "./AlertButton";
 import Gallery from "./Gallery";

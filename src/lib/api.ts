@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { exclusiveNow, savingOf } from "./exclusive";
 import { districtSlug } from "./geo";
 import { getEurPerUsd } from "./fx";
-import { curLang, isEn, keepPlus, tr, type Lang, locale, notRu, LANGS } from "./lang";
+import { curLang, keepPlus, tr, type Lang, locale, notRu, LANGS } from "./lang";
 import { TYPES } from "./catalog";
 import { FEATURE_EN, HEATING_EN, VIEW_EN } from "./vocab-en";
 import { catalogueObjects, siteObject, type CatalogueRow, type ObjectRow } from "./admin/objects";

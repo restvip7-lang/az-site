@@ -8,7 +8,7 @@ import { CONTACTS, RATINGS } from "@/lib/contacts";
 import { absUrl } from "@/lib/domains";
 import { plural } from "@/lib/format";
 import { alternates } from "@/lib/i18n";
-import { isEn, setLang, tr, notRu, locale } from "@/lib/lang";
+import { setLang, tr, notRu, locale } from "@/lib/lang";
 import { LEADER_SLUG } from "@/lib/leader";
 import { googleRoute, hoursLine, officeFaq, officePage, type OfficePage } from "@/lib/office-pages";
 import { OFFICES, isOffice } from "@/lib/offices";
@@ -57,7 +57,6 @@ export default async function OfficeView({ params }: Props) {
   const { lang, office } = await params;
   setLang(lang);
   if (!isOffice(office)) notFound();
-  const en = isEn();
   const p = officePage(office);
   const o = p.office;
   const url = R.office(office);

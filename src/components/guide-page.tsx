@@ -9,7 +9,7 @@ import { getAllProperties, toCard } from "@/lib/api";
 import { listingPath, select } from "@/lib/catalog";
 import { faGuides } from "@/lib/fa/guide-menu";
 import { FA_CHECKED } from "@/lib/fa/guide-sources";
-import { isEn, tr, curLang } from "@/lib/lang";
+import { tr, curLang } from "@/lib/lang";
 import { Markdown, headingId, parseBlocks, plainText } from "@/lib/markdown";
 import { R } from "@/lib/routes";
 import { JsonLd, SITE_URL, absUrl } from "@/lib/site";

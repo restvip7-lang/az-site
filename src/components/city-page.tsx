@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Property } from "@/lib/api";
 import { formatPrice, money } from "@/lib/format";
-import { isEn, tr, dayLocale } from "@/lib/lang";
+import { tr, dayLocale } from "@/lib/lang";
 import type { LayoutRow } from "@/lib/catalog";
 import type { AreaRow, CityPart, EntryRow } from "@/lib/city-pages";
 import type { RubRates } from "@/lib/fx";

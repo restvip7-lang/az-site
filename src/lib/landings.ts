@@ -1,7 +1,7 @@
 // Landings across all property types: /turkey[/city]/sale/<feature>/ ("Недвижимость под гражданство").
 // Terms and answers come from the citizenship page and the residence-permit service; for Direct ads.
 
-import { isEn, curLang } from "./lang";
+import { curLang } from "./lang";
 import type { Query } from "./catalog";
 import { LANDINGS_FA } from "./fa/landings";
 import { CITIZEN_RULES_EN, CITIZEN_RULES_RU, CITIZEN_SEVERAL_EN, CITIZEN_SEVERAL_RU, CITIZEN_TERM_EN, CITIZEN_TERM_RU, CITIZEN_VALUE_EN, CITIZEN_VALUE_RU, RESIDENCE_CLOSED_EN, RESIDENCE_CLOSED_RU, RESIDENCE_FAMILY_EN, RESIDENCE_FAMILY_RU, RESIDENCE_PRICE_EN, RESIDENCE_PRICE_RU } from "./legal";
