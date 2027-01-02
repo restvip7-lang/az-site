@@ -1,8 +1,9 @@
 "use client";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, money } from "@/lib/format";
 import { convert, useCur, useRates } from "@/lib/currency";
 import { useLang } from "@/lib/use-lang";
 import { useTick } from "@/lib/use-tick";
+import { locale, trIn } from "@/lib/lang";
 
 /**
  * A price in the visitor's currency (euros by default). A price listed in another currency is converted
@@ -21,15 +22,15 @@ export default function Price({ value, to, currency, approx = false }: { value: 
   /** Two ends share one currency sign: before the first in English, after the second in Russian. */
   const span = (a: number, b: number | null | undefined, one: (n: number) => string) => {
     if (!b || b <= a) return one(a);
-    const bare = (n: number) => n.toLocaleString(lang === "en" ? "en-US" : "ru-RU");
+    const bare = (n: number) => n.toLocaleString(locale(lang));
     return lang === "en" ? `${one(a)}–${bare(b)}` : `${bare(a)}–${one(b)}`;
   };
   const listed = value ? span(value, to, (n) => formatPrice(n, currency, lang)) : formatPrice(value, currency, lang);
   // A new currency is an answer to the visitor's choice: the price ticks in.
   if (v === null) return <span key={cur} className={`${tick} inline-block`}>{approx && value ? "≈\u00a0" : ""}{listed}</span>;
-  const money = new Intl.NumberFormat(lang === "en" ? "en-US" : "ru-RU", { style: "currency", currency: cur, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 });
-  const text = span(v, v2, (n) => money.format(n));
-  const src = cur === "EUR" || cur === "USD" ? (lang === "en" ? "At the ECB rate" : "По курсу ЕЦБ") : lang === "en" ? "At the Bank of Russia rate" : "По курсу ЦБ РФ";
-  const title = `${src}. ${lang === "en" ? "Listed price" : "Исходная цена"}: ${listed}`;
+  const intl = new Intl.NumberFormat(locale(lang), { style: "currency", currency: cur, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 });
+  const text = span(v, v2, (n) => (lang === "fa" ? money(Math.round(n), cur, lang) : intl.format(n)));
+  const src = cur === "EUR" || cur === "USD" ? trIn(lang, "По курсу ЕЦБ", "At the ECB rate") : trIn(lang, "По курсу ЦБ РФ", "At the Bank of Russia rate");
+  const title = `${src}. ${trIn(lang, "Исходная цена", "Listed price")}: ${listed}`;
   return <span key={cur} title={title} className={`${tick} inline-block`}>≈&nbsp;{text}</span>;
 }

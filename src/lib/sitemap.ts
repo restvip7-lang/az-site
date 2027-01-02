@@ -3,7 +3,7 @@
 import { getAllProperties } from "./api";
 import { allListings, geoIndex, indexMin, isIndexable, kindOf, listingPath } from "./catalog";
 import { hasCityPage } from "./city-pages";
-import { LANGS, inLang, languageAlternates, stripLang, type Lang } from "./i18n";
+import { LANGS, NOT_EN, inLang, languageAlternates, stripLang, type Lang } from "./i18n";
 import { cardPath } from "./paths";
 import { R } from "./routes";
 import { vacancySlugs } from "./vacancies";
@@ -14,8 +14,8 @@ import { PRICE_SLUGS } from "./prices/slugs";
 import { LEADER_SLUG } from "./leader";
 import { OFFICES } from "./offices";
 import { absUrl, baseFor } from "./domains";
-import { publishedArticles } from "./admin/articles";
-import { englishObjectIds } from "./admin/objects";
+import { articleLangs, publishedArticles, type ArticleRow } from "./admin/articles";
+import { objectLangs } from "./admin/objects";
 import { BLOG_CATEGORIES, blogPath } from "./blog";
 
 export const GROUPS = ["categories", "objects", "complexes", "blog", "static"] as const;
@@ -62,27 +62,27 @@ export async function sitemapIndex(langs: readonly Lang[] = LANGS) {
  */
 export async function groupPaths(group: Group): Promise<Entry[]> {
   if (group === "static") {
-    const services: Entry[] = SERVICES.filter((s) => s.slug !== "transfer").map((s) => (s.ruOnly ? { path: R.service(s.slug), langs: ["ru"] } : R.service(s.slug)));
+    const services: Entry[] = SERVICES.filter((s) => s.slug !== "transfer").map((s) => (s.ruOnly ? { path: R.service(s.slug), langs: NOT_EN } : R.service(s.slug)));
     const vacancies: Entry[] = (await vacancySlugs()).map((v) => ({ path: R.vacancy(v.slug), langs: v.langs }));
-    return [R.home, R.services, ...services, R.transfer, ...GUIDE_SLUGS.map((s) => R.guidePage(s)), ...PRICE_SLUGS.map((s) => R.pricesCity(s)), { path: R.faq, langs: ["ru"] }, R.about, R.team, R.member(LEADER_SLUG), R.careers, ...vacancies, R.reviews, R.contacts, ...OFFICES.map((o) => R.office(o.id)), R.privacy];
+    return [R.home, R.services, ...services, R.transfer, ...GUIDE_SLUGS.map((s) => R.guidePage(s)), ...PRICE_SLUGS.map((s) => R.pricesCity(s)), { path: R.faq, langs: NOT_EN }, R.about, R.team, R.member(LEADER_SLUG), R.careers, ...vacancies, R.reviews, R.contacts, ...OFFICES.map((o) => R.office(o.id)), R.privacy];
   }
   if (group === "blog") {
-    // The blog is Russian only, except the guides to the districts of Antalya.
-    const ru: Lang[] = ["ru"];
+    // An article is listed in the languages it is written in; the guides to the districts of Antalya are in all of them.
     const articles = await publishedArticles();
-    const sections = BLOG_CATEGORIES.filter((c) => articles.some((a) => a.category === c.slug)).map((c) => ({ path: blogPath(c.slug), langs: ru }));
-    return [{ path: blogPath(), langs: ru }, ...sections, ...AREA_PAGES.map((s) => R.area(s)), ...articles.map((a) => ({ path: blogPath(a.category, a.slug), lastmod: new Date(a.updated_at), langs: ru }))];
+    const langsOf = (rows: ArticleRow[]) => LANGS.filter((l) => rows.some((a) => articleLangs(a).includes(l)));
+    const sections = BLOG_CATEGORIES.map((c) => ({ path: blogPath(c.slug), langs: langsOf(articles.filter((a) => a.category === c.slug)) })).filter((s) => s.langs.length);
+    return [{ path: blogPath(), langs: langsOf(articles) }, ...sections, ...AREA_PAGES.map((s) => R.area(s)), ...articles.map((a) => ({ path: blogPath(a.category, a.slug), lastmod: new Date(a.updated_at), langs: articleLangs(a) }))];
   }
   const all = await getAllProperties();
   if (group === "categories") {
     const geo = geoIndex(all);
     return [...new Set(allListings(all, geo).filter((l) => l.count > 0 && isIndexable(kindOf(l.q), l.count, l.parentCount, hasCityPage(l.q), indexMin(l.q))).map((l) => listingPath(l.q)))];
   }
-  // An object has an English page in the sitemap only when it has an English description.
-  const en = await englishObjectIds();
+  // An object's page is in the sitemap of a language only when it has a description in it.
+  const langs = await objectLangs();
   return all
     .filter((p) => p.isProject === (group === "complexes"))
-    .map((p) => ({ path: cardPath(p, "ru"), langs: (en.has(p.id) ? ["ru", "en"] : ["ru"]) as Lang[] }));
+    .map((p) => ({ path: cardPath(p, "ru"), langs: ["ru", ...(langs.get(p.id) ?? [])] as Lang[] }));
 }
 
 export async function sitemapXml(group: Group, lang: Lang = "ru") {

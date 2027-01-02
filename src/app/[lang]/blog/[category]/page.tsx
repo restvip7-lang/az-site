@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { publishedArticles, type ArticleRow } from "@/lib/admin/articles";
+import { articleLangs, articlesHere, publishedArticles, type ArticleRow } from "@/lib/admin/articles";
 import { listingPath } from "@/lib/catalog";
-import { alanyaFlatPrices } from "@/lib/district-prices";
-import { ALANYA_SCORES } from "@/lib/district-scores";
+import { alanyaFlatPrices, eur } from "@/lib/district-prices";
+import { ALANYA_SCORES, noteOf, seaOf } from "@/lib/district-scores";
 import { districtName } from "@/lib/geo";
 import { redirectFor, seoFor, withSeo } from "@/lib/admin/seo";
 import { BLOG_CATEGORIES, CATEGORY_BY_SLUG, blogPath } from "@/lib/blog";
-import { alternates } from "@/lib/i18n";
+import { LANGS, alternates } from "@/lib/i18n";
+import { comma, curLang, setLang, tr } from "@/lib/lang";
 import { INDEXABLE } from "@/lib/site";
 import { R } from "@/lib/routes";
 import CatalogHeader from "@/components/CatalogHeader";
@@ -15,7 +16,7 @@ import { AreasBanner } from "@/components/area-page";
 import { ArticleCard, CategoryNav } from "@/components/blog";
 import { Breadcrumbs, Faq } from "@/components/catalog-blocks";
 import DistrictCompare, { type CompareRow } from "@/components/DistrictCompare";
-import { SITE_OG } from "@/lib/og-default";
+import { siteOg } from "@/lib/og-default";
 
 export const revalidate = 600;
 export function generateStaticParams() {
@@ -25,17 +26,21 @@ export function generateStaticParams() {
 type Props = { params: Promise<{ lang: string; category: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const c = CATEGORY_BY_SLUG[(await params).category];
+  const { lang, category } = await params;
+  setLang(lang);
+  const c = CATEGORY_BY_SLUG[category];
   if (!c) return {};
   const url = blogPath(c.slug);
-  const count = (await publishedArticles()).filter((a) => a.category === c.slug).length;
+  const rows = (await publishedArticles()).filter((a) => a.category === c.slug);
+  const langs = LANGS.filter((l) => rows.some((a) => articleLangs(a).includes(l)));
+  const count = (await articlesHere()).filter((a) => a.category === c.slug).length;
   return withSeo({
     title: { absolute: `${c.title} | AZPO Estate` },
     description: c.description,
-    alternates: alternates(url, ["ru"]),
+    alternates: alternates(url, langs),
     // An empty section stays out of the index until it has articles.
     robots: INDEXABLE && count > 0 ? { index: true, follow: true } : { index: false, follow: true },
-    openGraph: { title: c.title, description: c.description, url, images: [SITE_OG] },
+    openGraph: { title: c.title, description: c.description, url, images: [siteOg()] },
   }, await seoFor(url));
 }
 
@@ -47,7 +52,7 @@ async function compareRows(guides: ArticleRow[]): Promise<CompareRow[]> {
     const guide = guides.find((a) => a.geo === `alanya/${d.slug}`);
     return {
       slug: d.slug, name: districtName(d.slug), guide: guide ? blogPath(guide.category, guide.slug) : null,
-      catalog: listingPath({ city: "alanya", district: d.slug }), toCenter: d.toCenter, sea: d.sea, note: d.note,
+      catalog: listingPath({ city: "alanya", district: d.slug }), toCenter: d.toCenter, sea: seaOf(d), note: noteOf(d),
       pm: prices.by[d.slug], count: here.length, scores: d.scores,
     };
   });
@@ -55,25 +60,42 @@ async function compareRows(guides: ArticleRow[]): Promise<CompareRow[]> {
 
 /** Questions people ask about choosing a district, answered from the same table. */
 function compareFaq(rows: CompareRow[]) {
-  const names = (test: (r: CompareRow) => boolean) => rows.filter(test).map((r) => r.name).join(", ");
+  const names = (test: (r: CompareRow) => boolean) => rows.filter(test).map((r) => r.name).join(comma(curLang()));
   const priced = rows.filter((r) => r.pm).sort((a, b) => a.pm! - b.pm!);
-  const eur = (n: number) => `${n.toLocaleString("ru-RU")} €`;
+  const life5 = names((r) => r.scores.life === 5), life4 = names((r) => r.scores.life === 4), rent4 = names((r) => r.scores.rent === 4);
+  const quiet = names((r) => r.scores.quiet === 5), inland = names((r) => r.sea.m > 0);
   const items = [
-    { q: "В каком районе Алании лучше жить круглый год?", a: `Для постоянной жизни удобнее всего ${names((r) => r.scores.life === 5)}: школы, клиники и магазины рядом и работают зимой. Немного спокойнее, но тоже с развитой инфраструктурой: ${names((r) => r.scores.life === 4)}.` },
-    { q: "Где в Алании купить квартиру под аренду?", a: `Самый стабильный спрос на аренду в центре Алании. Хорошо сдаются также ${names((r) => r.scores.rent === 4)}. Для сдачи летом важны пляж и набережная рядом, для сдачи на долгий срок важнее инфраструктура.` },
-    { q: "Какие районы Алании самые тихие?", a: `${names((r) => r.scores.quiet === 5)}. Взамен до центра дальше, а зимой там меньше открытых магазинов и кафе.` },
-    { q: "Какие районы Алании не у моря?", a: `${names((r) => r.sea.m > 0)}: до пляжа оттуда от 700 м до 5 км. Джикджилли выбирают за школы, магазины и новые комплексы рядом, Тепе — за виды на море и крепость и за тишину.` },
+    {
+      q: tr("В каком районе Алании лучше жить круглый год?", "Which area of Alanya is best for living all year round?"),
+      a: tr(`Для постоянной жизни удобнее всего ${life5}: школы, клиники и магазины рядом и работают зимой. Немного спокойнее, но тоже с развитой инфраструктурой: ${life4}.`, `The most convenient for living all year are ${life5}: schools, clinics and shops are close and stay open in winter. A little quieter, but also with good infrastructure: ${life4}.`, { fa: `برای زندگی در تمام سال، ${life5} راحت‌ترین گزینه‌ها هستند: مدرسه، درمانگاه و فروشگاه نزدیک است و زمستان هم باز می‌ماند. کمی آرام‌تر ولی باز هم با امکانات کامل: ${life4}.` }),
+    },
+    {
+      q: tr("Где в Алании купить квартиру под аренду?", "Where in Alanya should I buy a flat to let?"),
+      a: tr(`Самый стабильный спрос на аренду в центре Алании. Хорошо сдаются также ${rent4}. Для сдачи летом важны пляж и набережная рядом, для сдачи на долгий срок важнее инфраструктура.`, `Demand for rent is steadiest in the centre of Alanya. ${rent4} also let well. For summer lets a beach and a promenade nearby matter, for long lets the infrastructure matters more.`, { fa: `پایدارترین تقاضای اجاره در مرکز آلانیاست. ${rent4} هم خوب اجاره می‌روند. برای اجارهٔ تابستانی نزدیکی ساحل و پیاده‌روی ساحلی مهم است و برای اجارهٔ بلندمدت، امکانات محله.` }),
+    },
+    {
+      q: tr("Какие районы Алании самые тихие?", "Which areas of Alanya are the quietest?"),
+      a: tr(`${quiet}. Взамен до центра дальше, а зимой там меньше открытых магазинов и кафе.`, `${quiet}. In return the centre is further away, and fewer shops and cafés stay open in winter.`, { fa: `${quiet}. در عوض فاصله تا مرکز بیشتر است و زمستان‌ها فروشگاه و کافهٔ کمتری باز می‌ماند.` }),
+    },
+    {
+      q: tr("Какие районы Алании не у моря?", "Which areas of Alanya are not by the sea?"),
+      a: tr(`${inland}: до пляжа оттуда от 700 м до 5 км. Джикджилли выбирают за школы, магазины и новые комплексы рядом, Тепе — за виды на море и крепость и за тишину.`, `${inland}: the beach is 700 m to 5 km away. People choose Cikcilli for its schools, shops and new complexes, and Tepe for the views of the sea and the castle and for the quiet.`, { fa: `${inland}: فاصله تا ساحل از ۷۰۰ متر تا ۵ کیلومتر است. جیکجیلی را به‌خاطر مدرسه، فروشگاه و مجتمع‌های نوساز انتخاب می‌کنند و تپه را به‌خاطر چشم‌انداز دریا و قلعه و آرامش.` }),
+    },
   ];
   if (priced.length >= 4) {
-    const cheap = priced.slice(0, 3).map((r) => `${r.name} (${eur(r.pm!)})`).join(", ");
-    const top = priced.slice(-2).reverse().map((r) => `${r.name} (${eur(r.pm!)})`).join(" и ");
-    items.push({ q: "Где в Алании самые доступные цены на квартиры?", a: `По каталогу AZPO самый низкий средний метр в квартирах сейчас в районах ${cheap}. Дороже всего ${top}. Цены обновляются вместе с каталогом.` });
+    const cheap = priced.slice(0, 3).map((r) => `${r.name} (${eur(r.pm!)})`).join(comma(curLang()));
+    const top = priced.slice(-2).reverse().map((r) => `${r.name} (${eur(r.pm!)})`).join(tr(" и ", " and "));
+    items.push({
+      q: tr("Где в Алании самые доступные цены на квартиры?", "Where in Alanya are flats the most affordable?"),
+      a: tr(`По каталогу AZPO самый низкий средний метр в квартирах сейчас в районах ${cheap}. Дороже всего ${top}. Цены обновляются вместе с каталогом.`, `In the AZPO catalogue the lowest average price per square metre of flats is now in ${cheap}. The highest: ${top}. Prices are updated together with the catalogue.`, { fa: `طبق کاتالوگ AZPO، کمترین میانگین قیمت هر متر آپارتمان اکنون در ${cheap} است. گران‌ترین‌ها: ${top}. قیمت‌ها همراه با کاتالوگ به‌روز می‌شوند.` }),
+    });
   }
   return items;
 }
 
 export default async function Category({ params }: Props) {
-  const slug = (await params).category;
+  const { lang, category: slug } = await params;
+  setLang(lang);
   const c = CATEGORY_BY_SLUG[slug];
   if (!c) {
     // Old blog URLs (azpo.ru/ru/blog/<post>/) land here: send them to the article's new address.
@@ -82,18 +104,18 @@ export default async function Category({ params }: Props) {
     notFound();
   }
   const url = blogPath(c.slug);
-  const [items, seo] = await Promise.all([publishedArticles().then((all) => all.filter((a) => a.category === c.slug)), seoFor(url)]);
+  const [items, seo] = await Promise.all([articlesHere().then((all) => all.filter((a) => a.category === c.slug)), seoFor(url)]);
   const compare = c.slug === "area-guides" ? await compareRows(items) : null;
   return (
     <div className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6">
-      <Breadcrumbs items={[{ name: "Главная", href: R.home }, { name: "Блог", href: blogPath() }, { name: c.name, href: url }]} />
-      <CatalogHeader eyebrow="Блог AZPO" title={seo?.h1 ?? c.h1} sub={seo?.intro ?? c.description} img="/img/dest/antalya.webp" />
+      <Breadcrumbs items={[{ name: tr("Главная", "Home"), href: R.home }, { name: tr("Блог", "Blog"), href: blogPath() }, { name: c.name, href: url }]} />
+      <CatalogHeader eyebrow={tr("Блог AZPO", "AZPO blog")} title={seo?.h1 ?? c.h1} sub={seo?.intro ?? c.description} img="/img/dest/antalya.webp" />
       <CategoryNav current={c.slug} />
       {compare && <AreasBanner />}
       {compare && <DistrictCompare rows={compare} />}
       {compare && items.length > 0 && (
         <h2 className="mb-6 flex items-center gap-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-          Гиды по районам Алании
+          {tr("Гиды по районам Алании", "Guides to the areas of Alanya")}
         </h2>
       )}
       {items.length ? (
@@ -101,9 +123,9 @@ export default async function Category({ params }: Props) {
           {items.map((a) => <ArticleCard key={a.id} a={a} />)}
         </div>
       ) : (
-        <p className="rounded-[20px] bg-white p-8 text-slate-600">В этом разделе статьи скоро появятся.</p>
+        <p className="rounded-[20px] bg-white p-8 text-slate-600">{tr("В этом разделе статьи скоро появятся.", "Articles in this section are coming soon.")}</p>
       )}
-      {compare && <Faq title="Как выбрать район в Алании" items={compareFaq(compare)} />}
+      {compare && <Faq title={tr("Как выбрать район в Алании", "How to choose an area in Alanya")} items={compareFaq(compare)} />}
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { exclusiveNow, savingOf } from "./exclusive";
 import { districtSlug } from "./geo";
 import { getEurPerUsd } from "./fx";
-import { curLang, isEn, tr, type Lang } from "./lang";
+import { curLang, isEn, tr, type Lang, locale, notRu, LANGS } from "./lang";
 import { TYPES } from "./catalog";
 import { FEATURE_EN, HEATING_EN, VIEW_EN } from "./vocab-en";
 import { catalogueObjects, siteObject, type CatalogueRow, type ObjectRow } from "./admin/objects";
@@ -194,9 +194,9 @@ export function toCard(p: Property, maxImages = 1): PropertyCard {
   const lang = curLang();
   const name = objectName(p);
   const type = p.types[0];
-  const badge = lang === "en" ? (type ? TYPES.find((t) => t.api === type)?.sg ?? null : p.isProject ? "Project" : null) : type ?? (p.isProject ? "Проект" : null);
+  const badge = lang === "ru" ? type ?? (p.isProject ? "Проект" : null) : type ? TYPES.find((t) => t.api === type)?.sg ?? null : p.isProject ? tr("Проект", "Project") : null;
   // Staff write titles in Russian; an English teaser shows the generated name instead.
-  return { ...p, extras: undefined, title: lang === "en" ? name : p.title, images: p.images.slice(0, maxImages), href: cardPath(p), name, lang, badge };
+  return { ...p, extras: undefined, title: lang === "ru" ? p.title : name, images: p.images.slice(0, maxImages), href: cardPath(p), name, lang, badge };
 }
 
 
@@ -207,7 +207,7 @@ const HEATING: Record<string, string> = { "Газ": "Газовое отопле
 const distText = (v: string | number | null, u: string) => {
   const n = v === null ? null : Number(v);
   if (!n) return null;
-  return isEn() ? `${n.toLocaleString("en-US")} ${u === "km" ? "km" : "m"}` : `${n.toLocaleString("ru-RU")} ${u === "km" ? "км" : "м"}`;
+  return `${n.toLocaleString(locale())} ${u === "km" ? tr("км", "km") : tr("м", "m")}`;
 };
 
 /** Texts of the old site carry codes of signs: "105 м&sup2;". */
@@ -221,9 +221,16 @@ export const nearLabel = (k: Near["key"]) => ({
 })[k];
 export type Near = { key: (typeof NEAR)[number]; text: string; metres: number };
 
+/** Titles and descriptions by language. */
+const objectTexts = (o: ObjectRow): Partial<Record<Lang, { title: string | null; description: string | null }>> => ({
+  ru: { title: o.title, description: plain(o.description) },
+  en: { title: o.title_en?.trim() || null, description: plain(o.description_en) },
+  ...Object.fromEntries(Object.entries(o.texts ?? {}).map(([l, t]) => [l, { title: t.title?.trim() || null, description: plain(t.description ?? null) }])),
+});
+
 function detailsFromRow(o: ObjectRow) {
   const thisYear = new Date().getFullYear();
-  const en = isEn();
+  const ru = !notRu();
   const facts: [string, string | null][] = [
     [tr("Этаж", "Floor"), !o.is_project && o.floor ? String(o.floor) : null],
     [tr("Этажность", "Floors in building"), o.floors ? String(o.floors) : null],
@@ -231,24 +238,25 @@ function detailsFromRow(o: ObjectRow) {
     [tr("Планировки", "Layouts"), o.is_project && o.layouts.length ? o.layouts.join(", ") : null],
     [tr("Мебель", "Furniture"), o.furnished ? tr("С мебелью", "Furnished") : null],
     // Free text typed in Russian: shown on the Russian page only.
-    [tr("Рассрочка", "Instalments"), en ? null : o.installments?.trim() || null],
+    [tr("Рассрочка", "Instalments"), ru ? o.installments?.trim() || null : null],
     ...NEAR.map((k): [string, string | null] => [nearLabel(k), distText(o[`dist_${k}`], o[`dist_${k}_unit`])]),
   ];
-  const descriptionEn = plain(o.description_en);
-  const pick = (v: string, dict: Record<string, string>) => (en ? dict[v] ?? null : v);
+  const texts = objectTexts(o);
+  const own = texts[curLang()];
+  const pick = (v: string, dict: Record<string, string>) => (ru ? v : dict[v] ? tr(v, dict[v]) : null);
   return {
     property: fromAdmin(o),
-    // The English page shows only an English description: never the Russian text under /en/ (spec 4.3).
-    description: en ? descriptionEn : plain(o.description),
-    /** The object has an English description: its English page is indexed and linked by hreflang. */
-    hasEn: Boolean(descriptionEn),
-    titleEn: o.title_en?.trim() || null,
+    // A page shows only a description in its own language: never the Russian text under /en/ (spec 4.3).
+    description: own?.description ?? null,
+    /** Languages with a description: only these pages are indexed and linked by hreflang. */
+    langs: LANGS.filter((l) => l === "ru" || texts[l]?.description),
+    title: own?.title || null,
     facts,
     features: [
       ...(o.developer ? [`${tr("Застройщик", "Developer")}: ${o.developer}`] : []),
       ...o.features.map((f) => pick(f, FEATURE_EN)?.replace("24 7", "24/7") ?? null),
-      ...o.views.map((v) => (en ? VIEW_EN[v] ?? null : VIEW[v] ?? v)),
-      ...o.heating.map((h) => (en ? HEATING_EN[h] ?? null : HEATING[h] ?? h)),
+      ...o.views.map((v) => (ru ? VIEW[v] ?? v : pick(v, VIEW_EN))),
+      ...o.heating.map((h) => (ru ? HEATING[h] ?? h : pick(h, HEATING_EN))),
     ].filter((x): x is string => !!x),
     map: o.map_url && /^https?:\/\//.test(o.map_url) ? o.map_url : null,
     point: o.map_lat !== null && o.map_lng !== null ? { lat: o.map_lat, lng: o.map_lng } : null,
@@ -258,7 +266,7 @@ function detailsFromRow(o: ObjectRow) {
     }),
     aidat: o.aidat,
     sold: o.sold_at,
-    exclusiveWhy: en ? null : o.exclusive_why?.trim() || null,
+    exclusiveWhy: ru ? o.exclusive_why?.trim() || null : null,
     complex: o.complex?.trim() || null,
     market: (o.market ?? []).map(({ area, floor, furnished, sea, price }) => ({ area, floor, furnished, sea, price })),
     marketAt: o.market_at,

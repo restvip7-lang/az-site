@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { routes } from "@/lib/routes";
-import { trIn } from "@/lib/lang";
+import { trIn, type More } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 import { toggleFav, useFavs } from "@/lib/favs";
 import { track } from "@/lib/track";
@@ -43,7 +43,7 @@ function flyToHeader(from: HTMLElement) {
 export default function FavButton({ id, variant = "card" }: { id: number; variant?: "card" | "page" }) {
   const on = useFavs().includes(id);
   const lang = useLang();
-  const t = (ru: string, en: string) => trIn(lang, ru, en);
+  const t = (ru: string, en: string, more?: More) => trIn(lang, ru, en, more);
   // Pop only after a click, not for hearts that are already on when the page loads.
   const [clicked, setClicked] = useState(false);
   if (variant === "page") {
@@ -58,7 +58,7 @@ export default function FavButton({ id, variant = "card" }: { id: number; varian
     );
   }
   return (
-    <button type="button" aria-pressed={on} aria-label={on ? t(`Убрать объект ID ${id} из избранного`, `Remove property ID ${id} from favourites`) : t(`Добавить объект ID ${id} в избранное`, `Add property ID ${id} to favourites`)} onClick={(e) => { setClicked(true); if (!on) { flyToHeader(e.currentTarget); track("favorite_add", { id }); } toggleFav(id); }}
+    <button type="button" aria-pressed={on} aria-label={on ? t(`Убрать объект ID ${id} из избранного`, `Remove property ID ${id} from favourites`, { fa: `حذف ملک ID ${id} از علاقه‌مندی‌ها` }) : t(`Добавить объект ID ${id} в избранное`, `Add property ID ${id} to favourites`, { fa: `افزودن ملک ID ${id} به علاقه‌مندی‌ها` })} onClick={(e) => { setClicked(true); if (!on) { flyToHeader(e.currentTarget); track("favorite_add", { id }); } toggleFav(id); }}
       className={`flex h-10 w-10 items-center justify-center rounded-full shadow-[0_4px_14px_-6px_rgb(22_52_87/0.6)] backdrop-blur transition-[color,background-color,scale] duration-150 ease-out active:scale-90 ${on ? "bg-white text-[#e0475b]" : "bg-white/85 text-brand-500 hover:bg-white hover:text-[#e0475b]"}`}>
       <span className={on && clicked ? "flex animate-pop motion-reduce:animate-none" : "flex"}><Heart filled={on} /></span>
     </button>
@@ -82,7 +82,7 @@ export function FavLink() {
       className="relative flex h-10 min-w-10 items-center justify-center gap-2 rounded-full bg-white text-brand-500 ring-1 ring-line transition-colors duration-150 hover:text-[#e0475b] xl:px-4">
       <Heart filled={n > 0} size={17} />
       <span className="hidden text-sm font-bold xl:inline">{n > 1 ? trIn(lang, "Сравнить", "Compare") : label}</span>
-      {n > 0 && <span key={bump} className={`${bump ? "animate-pop" : ""} absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-sky px-1 text-[11px] font-bold tabular-nums text-ink`}>{n}</span>}
+      {n > 0 && <span key={bump} className={`${bump ? "animate-pop" : ""} absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-sky px-1 text-[11px] font-bold tabular-nums text-ink`}>{n}</span>}
     </Link>
   );
 }

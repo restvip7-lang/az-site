@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { listingPath } from "@/lib/catalog";
 import { CONTACTS } from "@/lib/contacts";
-import { alternates } from "@/lib/i18n";
+import { NOT_EN, alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
 import { isEn, setLang, tr } from "@/lib/lang";
 import { photoOg } from "@/lib/og-default";
@@ -16,7 +16,7 @@ import { Breadcrumbs, Faq, InfoTable, RulesSources } from "@/components/catalog-
 import { glueAll } from "@/lib/guide";
 import { RULES_CHECKED, residenceSources } from "@/lib/legal";
 import { MessengerIcon } from "@/components/icons";
-import { ArrowDot, Check, SectionHead } from "@/components/ui";
+import { ArrowDot, Check, SectionHead, mark } from "@/components/ui";
 import { Art, type ArtName } from "@/components/art";
 import { PageJumps } from "@/components/city-page";
 import { FamilyDeed, FitTiles, Folded, Papers, PermitLife, PermitTerms, PriceStairs, Route } from "@/components/infographic";
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     {
       title: { absolute: `${s.title} | AZPO Estate` },
       description: s.description,
-      alternates: alternates(url, s.ruOnly ? ["ru"] : undefined),
+      alternates: alternates(url, s.ruOnly ? NOT_EN : undefined),
       openGraph: { title: s.title, description: s.description, url, images: [photoOg(s.photo)] },
     },
     await seoFor(url),
@@ -133,8 +133,8 @@ export default async function ServicePage({ params }: Props) {
       <section className="px-2 sm:px-4">
         <div className="mx-auto grid max-w-[1600px] gap-2 lg:grid-cols-[1.08fr_1fr]">
           <div className="relative isolate flex flex-col justify-between overflow-hidden rounded-[32px] bg-brand-700 p-6 text-white sm:rounded-[40px] sm:p-10 lg:min-h-[620px] lg:p-14">
-            <div aria-hidden className="absolute -left-24 -top-24 -z-10 h-80 w-80 rounded-full bg-brand-500 blur-3xl" />
-            <div aria-hidden className="absolute -bottom-32 right-0 -z-10 h-80 w-80 rounded-full bg-sky/25 blur-3xl" />
+            <div aria-hidden className="absolute -start-24 -top-24 -z-10 h-80 w-80 rounded-full bg-brand-500 blur-3xl" />
+            <div aria-hidden className="absolute -bottom-32 end-0 -z-10 h-80 w-80 rounded-full bg-sky/25 blur-3xl" />
             <div>
               <p className="eyebrow text-sky">{tr("Услуги AZPO", "AZPO services")}</p>
               <h1 className="mt-4 text-balance text-4xl font-bold leading-[1.02] tracking-[-0.035em] sm:text-6xl">{seo?.h1 ?? s.h1 ?? s.name}</h1>
@@ -142,7 +142,7 @@ export default async function ServicePage({ params }: Props) {
               <div className="mt-8 flex flex-wrap gap-3">
                 <a href="#service-form" className="btn group bg-white text-brand-700 shadow-[0_14px_30px_-14px_rgb(0_0_0/0.6)] hover:bg-brand-50">
                   {tr("Получить консультацию", "Get a consultation")}
-                  <ArrowDot className="transition-transform group-hover:translate-x-0.5" />
+                  <ArrowDot className="transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
                 </a>
                 <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="btn text-white ring-1 ring-white/35 hover:bg-white/10">
                   <MessengerIcon name="whatsapp" size={18} />WhatsApp
@@ -164,7 +164,7 @@ export default async function ServicePage({ params }: Props) {
           <div className="relative min-h-[360px] overflow-hidden rounded-[32px] bg-brand-900 sm:min-h-[520px] sm:rounded-[40px]">
             <Image src={s.photo} alt={s.photoAlt} fill priority sizes="(max-width: 1024px) 100vw, 780px" className="object-cover" />
             {s.badge && (
-              <div className="absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-[22px] bg-white/92 p-3 pr-5 shadow-[0_16px_40px_-20px_rgb(0_0_0/0.6)] backdrop-blur sm:inset-x-auto sm:bottom-6 sm:left-6 sm:p-4 sm:pr-6">
+              <div className="absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-[22px] bg-white/92 p-3 pe-5 shadow-[0_16px_40px_-20px_rgb(0_0_0/0.6)] backdrop-blur sm:inset-x-auto sm:bottom-6 sm:start-6 sm:p-4 sm:pe-6">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-brand-500 text-white"><Check /></span>
                 <span>
                   <span className="block font-bold leading-tight text-ink">{s.badge[0]}</span>
@@ -200,7 +200,7 @@ export default async function ServicePage({ params }: Props) {
 
         {/* ───────────── Steps ───────────── */}
         <section className="pt-16 sm:pt-24">
-          <SectionHead title={isEn() ? <>How we <span className="slant">work</span></> : <>Как мы <span className="slant">работаем</span></>} />
+          <SectionHead title={mark(tr("Как мы *работаем*", "How we *work*"))} />
           {art ? <Route steps={s.steps} art={art.steps} /> : (
             <ol className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
               {s.steps.map(([h, d], i) => (
@@ -227,7 +227,7 @@ export default async function ServicePage({ params }: Props) {
           <section className="pt-16 sm:pt-24">
             <div className="grid gap-6 rounded-[32px] bg-sand p-6 sm:rounded-[40px] sm:p-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-10">
               <div>
-                <h2 className="text-balance text-3xl font-bold leading-tight tracking-tight text-ink sm:text-[2.6rem]">{isEn() ? <>Timing and <span className="slant">cost</span></> : <>Сроки и <span className="slant">стоимость</span></>}</h2>
+                <h2 className="text-balance text-3xl font-bold leading-tight tracking-tight text-ink sm:text-[2.6rem]">{mark(tr("Сроки и *стоимость*", "Timing and *cost*"))}</h2>
                 <p className="mt-3 max-w-sm text-pretty text-ink/70">{tr("Точные сроки и цену для вашего случая назовёт специалист AZPO на консультации.", "An AZPO specialist will give the exact timing and price for your case at the consultation.")}</p>
               </div>
               <dl className="grid gap-3 sm:grid-cols-2">
@@ -251,7 +251,7 @@ export default async function ServicePage({ params }: Props) {
                 <li key={h}>
                   <Link href={h} className="group flex items-center justify-between gap-3 rounded-[20px] bg-white px-5 py-4 font-bold text-ink ring-1 ring-brand-500/10 transition-[color,box-shadow] duration-200 ease-out hover:text-brand-500 hover:ring-brand-500/40">
                     {l}
-                    <ArrowDot className="shrink-0 transition-transform group-hover:translate-x-0.5" />
+                    <ArrowDot className="shrink-0 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
                   </Link>
                 </li>
               ))}
@@ -268,13 +268,13 @@ export default async function ServicePage({ params }: Props) {
               <LeadForm form="service" context={s.name} />
             </div>
             <aside className="relative isolate overflow-hidden rounded-[32px] bg-brand-700 p-6 text-white sm:rounded-[40px] sm:p-8 lg:sticky lg:top-28">
-              <div aria-hidden className="absolute -right-20 -top-20 -z-10 h-56 w-56 rounded-full bg-sky/25 blur-3xl" />
+              <div aria-hidden className="absolute -end-20 -top-20 -z-10 h-56 w-56 rounded-full bg-sky/25 blur-3xl" />
               <p className="text-xl font-bold">{tr("Удобнее написать?", "Prefer to message?")}</p>
               <p className="mt-2 text-pretty text-white/80">{tr("Опишите задачу в мессенджере, и специалист AZPO ответит.", "Describe your case in a messenger, and an AZPO specialist will reply.")}</p>
               <div className="mt-6 grid gap-2.5">
                 <a href={CONTACTS.whatsapp} target="_blank" rel="noopener" className="btn justify-start bg-[#25d366] text-white hover:brightness-105"><MessengerIcon name="whatsapp" size={18} />WhatsApp</a>
                 <a href={CONTACTS.telegram} target="_blank" rel="noopener" className="btn justify-start bg-[#2aabee] text-white hover:brightness-105"><MessengerIcon name="telegram" size={18} />Telegram</a>
-                <a href={CONTACTS.phoneHref} className="btn justify-start bg-white/10 tabular-nums text-white ring-1 ring-white/25 hover:bg-white/15"><MessengerIcon name="phone" size={18} />{CONTACTS.phone}</a>
+                <a href={CONTACTS.phoneHref} className="btn justify-start bg-white/10 tabular-nums text-white ring-1 ring-white/25 hover:bg-white/15"><MessengerIcon name="phone" size={18} /><span dir="ltr">{CONTACTS.phone}</span></a>
               </div>
             </aside>
           </div>
@@ -286,8 +286,8 @@ export default async function ServicePage({ params }: Props) {
         {/* ───────────── Other services ───────────── */}
         <section className="pt-16 sm:pt-20">
           <SectionHead
-            title={isEn() ? <>Other <span className="slant">services</span></> : <>Другие <span className="slant">услуги</span></>}
-            action={<Link href={R.services} className="group inline-flex items-center gap-2 font-bold text-brand-500">{tr("Все услуги AZPO", "All AZPO services")}<ArrowDot className="transition-transform group-hover:translate-x-0.5" /></Link>}
+            title={mark(tr("Другие *услуги*", "Other *services*"))}
+            action={<Link href={R.services} className="group inline-flex items-center gap-2 font-bold text-brand-500">{tr("Все услуги AZPO", "All AZPO services")}<ArrowDot className="transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" /></Link>}
           />
           <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {others.map((o) => (

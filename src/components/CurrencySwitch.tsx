@@ -37,11 +37,11 @@ export default function CurrencySwitch({ variant = "select", dark = false, class
       <select
         value={cur}
         onChange={(e) => pick(e.target.value as Cur)}
-        className={`h-7 cursor-pointer appearance-none rounded-full pl-3 pr-7 text-[11px] font-bold outline-none ${dark ? "bg-white/10 text-white ring-1 ring-white/25 hover:bg-white/15" : "bg-white text-brand-500 ring-1 ring-line"}`}
+        className={`h-7 cursor-pointer appearance-none rounded-full ps-3 pe-7 text-[11px] font-bold outline-none ${dark ? "bg-white/10 text-white ring-1 ring-white/25 hover:bg-white/15" : "bg-white text-brand-500 ring-1 ring-line"}`}
       >
         {CURS.map(([c, sign]) => <option key={c} value={c} className="text-ink">{t("Валюта", "Currency")}: {sign} {t(NAMES[c][0], NAMES[c][1])}</option>)}
       </select>
-      <svg aria-hidden viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.5" className={`pointer-events-none absolute right-2.5 ${dark ? "text-white/80" : "text-brand-500"}`}><path d="m6 9 6 6 6-6" /></svg>
+      <svg aria-hidden viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.5" className={`pointer-events-none absolute end-2.5 ${dark ? "text-white/80" : "text-brand-500"}`}><path d="m6 9 6 6 6-6" /></svg>
     </label>
   );
 }

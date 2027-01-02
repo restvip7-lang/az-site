@@ -46,7 +46,7 @@ export async function GET() {
     "- Языки обслуживания: русский, английский, турецкий.",
     ...CONTACTS.offices.map((o) => `- Офис в ${o.id === "alanya" ? "Алании" : "Анталии"}: ${o.addressRu}. Часы работы: ${o.hours.map((h) => `${h.ru.toLowerCase()} ${h.opens.replace(/^0/, "")}–${h.closes.replace(/^0/, "")}`).join(", ")}, вс выходной (время Турции, UTC+3). Карта: ${o.map}`),
     `- Владелец компании: [Расул Чечен](${u(R.member(LEADER_SLUG))}). [Команда](${u(R.team)}).`,
-    ...team.filter((m) => m.phone).map((m) => `- ${m.name}, ${m.role[0].toLowerCase()}${m.role.slice(1)}: ${langList(m, false).toLowerCase()}. WhatsApp ${m.phone}.`),
+    ...team.filter((m) => m.phone).map((m) => `- ${m.name}, ${m.role[0].toLowerCase()}${m.role.slice(1)}: ${langList(m, "ru").toLowerCase()}. WhatsApp ${m.phone}.`),
     `- Оценки на картах (21.12.2026): ${RATINGS.map((r) => `${r.src} ${r.city} ${r.value.toFixed(1).replace(".", ",")} (${r.count})`).join(", ")}.`,
     "",
     `## ВНЖ и гражданство при покупке (правила проверены: ${RULES_CHECKED()})`,

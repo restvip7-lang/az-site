@@ -8,7 +8,7 @@ import Price from "./Price";
 import { MessengerIcon } from "./icons";
 import type { Expert } from "./ConsultCard";
 import { CONTACTS } from "@/lib/contacts";
-import { trIn } from "@/lib/lang";
+import { trIn, type More } from "@/lib/lang";
 import { track } from "@/lib/track";
 import { useLang } from "@/lib/use-lang";
 import { useRotation } from "@/lib/use-rotation";
@@ -23,7 +23,7 @@ export function PriceCard({ value, currency, from, note, saving, sold, instalmen
   experts: Expert[]; waText: string; context: string;
 }) {
   const lang = useLang();
-  const t = (ru: string, en: string) => trIn(lang, ru, en);
+  const t = (ru: string, en: string, more?: More) => trIn(lang, ru, en, more);
   const { i, ready, hold } = useRotation(experts.length);
   const [form, setForm] = useState(false);
   const e = experts[i];
@@ -35,7 +35,7 @@ export function PriceCard({ value, currency, from, note, saving, sold, instalmen
       ) : (
         <>
           <p className="text-[32px] font-bold leading-none tabular-nums text-brand-500">
-            {from && value ? <span className="mr-1.5 text-lg font-normal text-muted-ink">{t("от", "from")}</span> : null}
+            {from && value ? <span className="me-1.5 text-lg font-normal text-muted-ink">{t("от", "from")}</span> : null}
             <Price value={value} currency={currency} />
           </p>
           {note && <p className="mt-2 text-sm tabular-nums text-slate-600">{note}</p>}
@@ -116,7 +116,7 @@ export function SectionTabs({ items }: { items: { id: string; label: string }[] 
 /** "Поделиться": the phone's share sheet where there is one, otherwise the link is copied. */
 export function ShareButton({ title, compact }: { title: string; compact?: boolean }) {
   const lang = useLang();
-  const t = (ru: string, en: string) => trIn(lang, ru, en);
+  const t = (ru: string, en: string, more?: More) => trIn(lang, ru, en, more);
   const [done, setDone] = useState(false);
   const share = async () => {
     const url = location.href.split("#")[0];
@@ -139,7 +139,7 @@ export function ShareButton({ title, compact }: { title: string; compact?: boole
 export function PdfButton({ id }: { id: number }) {
   const lang = useLang();
   return (
-    <a href={`/api/pdf/${lang === "en" ? "en-" : ""}${id}.pdf`} target="_blank" rel="nofollow noopener" onClick={() => track("object_pdf", { id })}
+    <a href={`/api/pdf/${lang === "ru" ? "" : `${lang}-`}${id}.pdf`} target="_blank" rel="nofollow noopener" onClick={() => track("object_pdf", { id })}
       className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 max-sm:px-3 text-sm font-bold text-brand-500 ring-1 ring-brand-500/25 transition-[box-shadow] duration-150 hover:ring-brand-500/60">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16" /></svg>
       {trIn(lang, "Скачать PDF", "Download PDF")}

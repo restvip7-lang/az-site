@@ -2,7 +2,7 @@
 import { useId, useRef, useState } from "react";
 import { track } from "@/lib/track";
 import { formatPrice } from "@/lib/format";
-import { trIn } from "@/lib/lang";
+import { trIn, type More } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 import AskButton from "./AskButton";
 
@@ -12,7 +12,7 @@ import AskButton from "./AskButton";
  */
 export default function InstallmentCalc({ price, currency, id }: { price: number; currency: "USD" | "EUR"; id: number }) {
   const lang = useLang();
-  const t = (ru: string, en: string) => trIn(lang, ru, en);
+  const t = (ru: string, en: string, more?: More) => trIn(lang, ru, en, more);
   const uid = useId();
   const [first, setFirst] = useState(50);
   const [months, setMonths] = useState(24);
@@ -53,8 +53,8 @@ export default function InstallmentCalc({ price, currency, id }: { price: number
       <AskButton
         className="btn btn-primary mt-5 max-sm:w-full"
         title={t("Точный график рассрочки", "Exact instalment schedule")}
-        text={t(`Оставьте телефон: эксперт узнает условия застройщика и пришлёт график. Ваш расчёт: первый взнос ${first}%, срок ${months} мес.`, `Leave your phone: the expert will ask the developer for the terms and send you the schedule. Your numbers: first payment ${first}%, ${months} months.`)}
-        context={t(`точный график рассрочки, объект ID ${id}: первый взнос ${first}% (${money(down)}), срок ${months} мес`, `exact instalment schedule, property ID ${id}: first payment ${first}% (${money(down)}), ${months} months`)}
+        text={t(`Оставьте телефон: эксперт узнает условия застройщика и пришлёт график. Ваш расчёт: первый взнос ${first}%, срок ${months} мес.`, `Leave your phone: the expert will ask the developer for the terms and send you the schedule. Your numbers: first payment ${first}%, ${months} months.`, { fa: `شماره‌تان را بگذارید: کارشناس شرایط را از سازنده می‌پرسد و برنامهٔ پرداخت را می‌فرستد. ارقام شما: پیش‌پرداخت ${first} درصد، ${months} ماه.` })}
+        context={t(`точный график рассрочки, объект ID ${id}: первый взнос ${first}% (${money(down)}), срок ${months} мес`, `exact instalment schedule, property ID ${id}: first payment ${first}% (${money(down)}), ${months} months`, { fa: `برنامهٔ دقیق اقساط، ملک ID ${id}: پیش‌پرداخت ${first}% (${money(down)})، ${months} ماه` })}
       >
         {t("Запросить точный график", "Ask for the exact schedule")}
       </AskButton>

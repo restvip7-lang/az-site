@@ -5,7 +5,7 @@ import { RESUME_ACCEPT, RESUME_MAX, fileSize, resumeExt } from "@/lib/careers";
 import { CONTACTS } from "@/lib/contacts";
 import { routes } from "@/lib/routes";
 import { track } from "@/lib/track";
-import { trIn } from "@/lib/lang";
+import { comma, trIn, type More } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 import { useTicketPost } from "@/lib/use-lead-post";
 import FieldBox, { isName } from "./FieldBox";
@@ -20,7 +20,7 @@ type State = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind:
 export default function CareersForm({ vacancy, vacancies = [] }: { vacancy?: number; vacancies?: { id: number; title: string; where: string }[] }) {
   const uid = useId();
   const lang = useLang();
-  const t = (ru: string, en: string) => trIn(lang, ru, en);
+  const t = (ru: string, en: string, more?: More) => trIn(lang, ru, en, more);
   const [f, setF] = useState({ name: "", phone: "", email: "", message: "", vacancy: vacancy ? String(vacancy) : "" });
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -44,7 +44,7 @@ export default function CareersForm({ vacancy, vacancies = [] }: { vacancy?: num
     const wrong = !resumeExt(chosen.name)
       ? t("Нужен файл PDF, DOC, DOCX, RTF, JPG или PNG.", "The file must be PDF, DOC, DOCX, RTF, JPG or PNG.")
       : chosen.size > RESUME_MAX
-        ? t(`Файл ${fileSize(chosen.size, lang)}, а можно до 10 МБ.`, `The file is ${fileSize(chosen.size, lang)}; the limit is 10 MB.`)
+        ? t(`Файл ${fileSize(chosen.size, lang)}, а можно до 10 МБ.`, `The file is ${fileSize(chosen.size, lang)}; the limit is 10 MB.`, { fa: `حجم فایل ${fileSize(chosen.size, lang)} است؛ حداکثر 10 مگابایت مجاز است.` })
         : null;
     setFileError(wrong);
     setFile(wrong ? null : chosen);
@@ -74,8 +74,8 @@ export default function CareersForm({ vacancy, vacancies = [] }: { vacancy?: num
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; code?: string };
       if (!res.ok || !data.ok) {
         // The server answers in Russian; English pages show their own text instead.
-        const en = data.code === "file" ? "We couldn't open this file. Please attach another one." : failed;
-        throw new Error(lang === "en" ? en : data.error || failed);
+        const own = data.code === "file" ? t("Не удалось открыть файл.", "We couldn't open this file. Please attach another one.") : failed;
+        throw new Error(lang !== "ru" ? own : data.error || failed);
       }
       track("job_application", { page: location.pathname });
       setState({ kind: "sent" });
@@ -89,8 +89,8 @@ export default function CareersForm({ vacancy, vacancies = [] }: { vacancy?: num
   if (state.kind === "sent") {
     return (
       <div role="status" className="rounded-[24px] bg-sand p-6">
-        <p className="text-xl font-bold text-ink">{t(`Спасибо, ${f.name}! Отклик отправлен.`, `Thank you, ${f.name}! Your application has been sent.`)}</p>
-        <p className="mt-2 text-pretty text-slate-600">{t(`Если опыт подойдёт, мы свяжемся с вами по номеру ${f.phone}${f.email ? " или по почте" : ""}.`, `If your experience fits, we will contact you at ${f.phone}${f.email ? " or by e-mail" : ""}.`)}</p>
+        <p className="text-xl font-bold text-ink">{t(`Спасибо, ${f.name}! Отклик отправлен.`, `Thank you, ${f.name}! Your application has been sent.`, { fa: `${f.name}، متشکریم! درخواست شما فرستاده شد.` })}</p>
+        <p className="mt-2 text-pretty text-slate-600">{t(`Если опыт подойдёт, мы свяжемся с вами по номеру ${f.phone}${f.email ? " или по почте" : ""}.`, `If your experience fits, we will contact you at ${f.phone}${f.email ? " or by e-mail" : ""}.`, { fa: `اگر تجربهٔ شما مناسب باشد، با شمارهٔ \u200e${f.phone}${f.email ? " یا ایمیل" : ""} تماس می‌گیریم.` })}</p>
       </div>
     );
   }
@@ -102,7 +102,7 @@ export default function CareersForm({ vacancy, vacancies = [] }: { vacancy?: num
         <FieldBox id={`${uid}-v`} label={t("Вакансия", "Vacancy")} ok={false}>
           <select id={`${uid}-v`} value={f.vacancy} onChange={set("vacancy")} className="field select-chevron cursor-pointer !pt-[19px]">
             <option value="">{t("Без конкретной вакансии", "No particular vacancy")}</option>
-            {vacancies.map((v) => <option key={v.id} value={v.id}>{v.title}, {v.where}</option>)}
+            {vacancies.map((v) => <option key={v.id} value={v.id}>{v.title}{comma(lang)}{v.where}</option>)}
           </select>
         </FieldBox>
       )}
@@ -113,7 +113,7 @@ export default function CareersForm({ vacancy, vacancies = [] }: { vacancy?: num
       <FieldBox id={`${uid}-e`} label={t("Почта, если удобнее писать", "E-mail, if you prefer")} ok={/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)}>
         <input id={`${uid}-e`} type="email" maxLength={200} autoComplete="email" value={f.email} onChange={set("email")} className="field" />
       </FieldBox>
-      <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
+      <div aria-hidden className="absolute -start-[9999px] h-px w-px overflow-hidden">
         <label htmlFor={`${uid}-w`}>Website</label>
         <input id={`${uid}-w`} tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
       </div>
@@ -121,7 +121,7 @@ export default function CareersForm({ vacancy, vacancies = [] }: { vacancy?: num
       <div>
         <input ref={input} id={`${uid}-f`} type="file" accept={RESUME_ACCEPT} className="peer sr-only" aria-describedby={fileError ? `${uid}-fe` : undefined} onChange={(e) => pick(e.target.files?.[0])} />
         {file ? (
-          <div className="flex items-center gap-3 rounded-[24px] bg-sand py-2.5 pl-5 pr-2.5">
+          <div className="flex items-center gap-3 rounded-[24px] bg-sand py-2.5 ps-5 pe-2.5">
             <DocIcon className="shrink-0 text-brand-500" />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[15px] font-bold text-ink">{file.name}</span>

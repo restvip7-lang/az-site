@@ -11,7 +11,7 @@ import { getRubRates } from "@/lib/fx";
 import { cityName, districtName } from "@/lib/geo";
 import { perEur } from "@/lib/guide";
 import { OG_LOCALE, alternates } from "@/lib/i18n";
-import { curLang, isEn, tr } from "@/lib/lang";
+import { comma, curLang, isEn, tr, dayLocale, locale } from "@/lib/lang";
 import { Markdown, headingId, parseBlocks, plainText } from "@/lib/markdown";
 import { cardPath, objectName } from "@/lib/paths";
 import { PRICE_CITIES, budgetData, districtRows, priceCtx, pricePage, type Cell, type PlaceRow, type PriceCity, type PriceCtx, type PriceSlug, type SeaRow } from "@/lib/prices";
@@ -28,6 +28,7 @@ import { Art, type ArtName } from "./art";
 import { Breadcrumbs, Faq, InfoTable, RulesSources } from "./catalog-blocks";
 import { PageJumps, RubPrices } from "./city-page";
 import { Arrow, ArrowDot } from "./ui";
+import { withCur } from "@/lib/format";
 
 const FOLD_HEIGHT = 290;
 const FOLD_CHARS = 1000;
@@ -35,7 +36,7 @@ const FOLD_CHARS = 1000;
 const KZT_FALLBACK = 491;
 const card = "rounded-[28px] bg-white ring-1 ring-brand-500/8 sm:rounded-[32px]";
 const h2 = "text-balance text-2xl font-bold tracking-tight text-ink sm:text-4xl";
-const day = (d: string) => new Date(d).toLocaleDateString(isEn() ? "en-GB" : "ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).replace(/ г\.$/, " года");
+const day = (d: string) => new Date(d).toLocaleDateString(dayLocale(), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).replace(/ г\.$/, " года");
 
 const sectionsOf = (body: string) =>
   body.trim().split(/^## /m).filter((s) => s.trim()).map((s) => {
@@ -128,32 +129,32 @@ function SizeCards({ c }: { c: PriceCtx }) {
   const place = { city: c.slug || undefined, deal: "sale" as const };
   return (
     <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
-      {sizes.map((s) => tile(`${s.beds}+1`, `${s.d}${c.sizes[s.beds] ? tr(`, около ${c.sizes[s.beds]}\u00a0м²`, `, about ${c.sizes[s.beds]}\u00a0m²`) : ""}`, s.art, rows(s.beds), listingPath({ ...place, type: "apartments", feature: s.beds === 1 ? "1-bedroom" : `${s.beds}-bedrooms` }), tr(`Квартиры ${s.beds}+1`, `${s.beds}+1 flats`)))}
+      {sizes.map((s) => tile(`${s.beds}+1`, `${s.d}${c.sizes[s.beds] ? tr(`, около ${c.sizes[s.beds]}\u00a0м²`, `, about ${c.sizes[s.beds]}\u00a0m²`, { fa: `، حدود ${c.sizes[s.beds]} متر مربع` }) : ""}`, s.art, rows(s.beds), listingPath({ ...place, type: "apartments", feature: s.beds === 1 ? "1-bedroom" : `${s.beds}-bedrooms` }), tr(`Квартиры ${s.beds}+1`, `${s.beds}+1 flats`, { fa: `آپارتمان ${s.beds}+1` })))}
       {tile(tr("Дом, вилла", "House, villa"), tr("отдельный дом, чаще с участком", "a detached house, often with a plot"), "villa", houses, listingPath({ ...place, type: "villas" }), tr("Дома и виллы", "Houses and villas"))}
     </ul>
   );
 }
 
 const stepName = (rows: SeaRow[], i: number) => {
-  const n = (v: number) => (v / 1000).toLocaleString(isEn() ? "en-US" : "ru-RU");
+  const n = (v: number) => (v / 1000).toLocaleString(locale());
   if (i === 0) return tr("до 500\u00a0м", "within 500\u00a0m");
-  if (rows[i].to === null) return tr(`дальше ${n(rows[i - 1].to!)}\u00a0км`, `over ${n(rows[i - 1].to!)}\u00a0km`);
-  return rows[i - 1].to! < 1000 ? tr("500\u00a0м – 1\u00a0км", "500\u00a0m – 1\u00a0km") : tr(`${n(rows[i - 1].to!)}–${n(rows[i].to!)} км`, `${n(rows[i - 1].to!)}–${n(rows[i].to!)} km`);
+  if (rows[i].to === null) return tr(`дальше ${n(rows[i - 1].to!)}\u00a0км`, `over ${n(rows[i - 1].to!)}\u00a0km`, { fa: `بیش از ${n(rows[i - 1].to!)} کیلومتر` });
+  return rows[i - 1].to! < 1000 ? tr("500\u00a0м – 1\u00a0км", "500\u00a0m – 1\u00a0km") : tr(`${n(rows[i - 1].to!)}–${n(rows[i].to!)} км`, `${n(rows[i - 1].to!)}–${n(rows[i].to!)} km`, { fa: `${n(rows[i - 1].to!)} تا ${n(rows[i].to!)} کیلومتر` });
 };
 
 /** The price of a metre going down with every step from the beach. */
 function SeaSteps({ rows, title, max }: { rows: SeaRow[]; title: string; max: number }) {
   const [near, far] = [rows[0].m2, rows[rows.length - 1].m2];
-  const times = (near / far).toLocaleString(isEn() ? "en-US" : "ru-RU", { maximumFractionDigits: 1 });
+  const times = (near / far).toLocaleString(locale(), { maximumFractionDigits: 1 });
   const share = Math.round((near / far - 1) * 100);
   const gap = share < 10 ? null : near / far >= 1.9
-    ? tr(`У моря метр в ${times} раза дороже, чем вдали`, `By the sea a metre costs ${times} times as much as far from it`)
-    : tr(`У моря метр на ${share}% дороже, чем вдали`, `By the sea a metre costs ${share}% more than far from it`);
+    ? tr(`У моря метр в ${times} раза дороже, чем вдали`, `By the sea a metre costs ${times} times as much as far from it`, { fa: `کنار دریا هر متر ${times} برابر جای دور از دریاست` })
+    : tr(`У моря метр на ${share}% дороже, чем вдали`, `By the sea a metre costs ${share}% more than far from it`, { fa: `کنار دریا هر متر ${share} درصد گران‌تر از جای دور از دریاست` });
   return (
     <figure className={`reveal flex flex-col overflow-hidden ${card}`}>
       <figcaption className="px-5 pt-5 text-lg font-bold text-ink sm:px-7 sm:pt-7 sm:text-xl">{title}{gap && <span className="mt-1 block text-[15px] font-normal leading-snug text-ink/75">{gap}</span>}</figcaption>
-      <div className="relative mt-9 flex items-end gap-1.5 pl-[13%] pr-4 sm:gap-3 sm:pr-7">
-        <svg aria-hidden viewBox="0 0 60 60" preserveAspectRatio="none" className="absolute bottom-0 left-0 h-14 w-[11%] text-sky"><path d="M0 12c10-10 20 8 30 0s20-6 30 2v46H0z" fill="currentColor" opacity=".45" /><path d="M0 26c10-9 20 8 30 1s20-6 30 1v32H0z" fill="currentColor" /></svg>
+      <div className="relative mt-9 flex items-end gap-1.5 ps-[13%] pe-4 sm:gap-3 sm:pe-7">
+        <svg aria-hidden viewBox="0 0 60 60" preserveAspectRatio="none" className="absolute bottom-0 start-0 h-14 w-[11%] text-sky"><path d="M0 12c10-10 20 8 30 0s20-6 30 2v46H0z" fill="currentColor" opacity=".45" /><path d="M0 26c10-9 20 8 30 1s20-6 30 1v32H0z" fill="currentColor" /></svg>
         {rows.map((r, i) => (
           <div key={i} className="flex min-w-0 flex-1 flex-col items-center">
             <span className="relative h-40 w-full max-w-36 sm:h-48">
@@ -164,7 +165,7 @@ function SeaSteps({ rows, title, max }: { rows: SeaRow[]; title: string; max: nu
         ))}
       </div>
       <div aria-hidden className="h-1.5 bg-[linear-gradient(90deg,var(--color-sky)_12%,#ecd9ae_12%)]" />
-      <ol className="flex gap-1.5 pb-5 pl-[13%] pr-4 pt-2.5 text-center text-[12px] leading-tight text-ink/75 sm:gap-3 sm:pb-7 sm:pr-7 sm:text-sm">
+      <ol className="flex gap-1.5 pb-5 ps-[13%] pe-4 pt-2.5 text-center text-[12px] leading-tight text-ink/75 sm:gap-3 sm:pb-7 sm:pe-7 sm:text-sm">
         {rows.map((_, i) => <li key={i} className="min-w-0 flex-1">{stepName(rows, i)}</li>)}
       </ol>
     </figure>
@@ -172,17 +173,17 @@ function SeaSteps({ rows, title, max }: { rows: SeaRow[]; title: string; max: nu
 }
 
 function Market({ slug }: { slug: PriceSlug }) {
-  const pct = (n: number) => `${n > 0 ? "+" : "−"}${Math.abs(n).toLocaleString(isEn() ? "en-US" : "ru-RU")}%`;
+  const pct = (n: number) => `${n > 0 ? "+" : "−"}${Math.abs(n).toLocaleString(locale())}%`;
   const share = Math.round((FOREIGN_PART.now.alanya / FOREIGN_PART.now.turkey) * 100);
   const facts: [string, string, string][] = [
     [pct(INDEX_YEAR.turkey), tr("в лирах", "in lira"), tr("На столько за год подорожало жильё по индексу Центрального банка.", "How much homes grew in price over the year by the Central Bank's index.")],
-    [`≈ ${pct(INDEX_YEAR_EUR)}`, tr("в евро", "in euros"), tr(`Евро за тот же год вырос к лире на ${pct(EURO_YEAR).slice(1)}, поэтому для покупателя с евро рост небольшой.`, `The euro grew ${pct(EURO_YEAR).slice(1)} against the lira in the same year, so for a buyer with euros the growth is small.`)],
+    [`≈ ${pct(INDEX_YEAR_EUR)}`, tr("в евро", "in euros"), tr(`Евро за тот же год вырос к лире на ${pct(EURO_YEAR).slice(1)}, поэтому для покупателя с евро рост небольшой.`, `The euro grew ${pct(EURO_YEAR).slice(1)} against the lira in the same year, so for a buyer with euros the growth is small.`, { fa: `یورو در همان سال ${pct(EURO_YEAR).slice(1)} نسبت به لیر بالا رفت، پس برای خریداری که یورو دارد رشد قیمت کم است.` })],
     [pct(INDEX_YEAR.real), tr("с учётом инфляции", "after inflation"), tr("Остальные цены в стране росли быстрее жилья. Отсюда новости о том, что недвижимость дешевеет.", "Other prices in the country grew faster than homes. That is where the news about falling property comes from.")],
   ];
   return (
     <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
       <div className="relative isolate flex flex-col overflow-hidden rounded-[28px] bg-brand-700 p-6 text-white sm:rounded-[32px] sm:p-8">
-        <div aria-hidden className="absolute -right-24 -top-24 -z-10 h-64 w-64 rounded-full bg-sky/25 blur-3xl" />
+        <div aria-hidden className="absolute -end-24 -top-24 -z-10 h-64 w-64 rounded-full bg-sky/25 blur-3xl" />
         <h3 className="text-lg font-bold leading-snug sm:text-xl">{tr("Как изменились цены за год", "How prices changed over the year")}</h3>
         <dl className="mt-3 grid flex-1 divide-y divide-white/15">
           {facts.map(([v, l, d]) => (
@@ -200,7 +201,7 @@ function Market({ slug }: { slug: PriceSlug }) {
         <ForeignSales start={slug || "turkey"} />
         <p className="mt-4 rounded-[18px] bg-sand p-4 text-pretty text-[15px] leading-relaxed text-ink/85">{tr(
           `Пик покупок пришёлся на 2022 год, с тех пор иностранцы покупают в три раза меньше. На Аланию приходится ${share}% всего жилья, которое иностранцы купили в Турции в ${FOREIGN_PART.year} году.`,
-          `Purchases peaked in 2022, and since then foreigners have been buying three times less. Alanya accounts for ${share}% of all homes foreigners bought in Turkey in ${FOREIGN_PART.year}.`,
+          `Purchases peaked in 2022, and since then foreigners have been buying three times less. Alanya accounts for ${share}% of all homes foreigners bought in Turkey in ${FOREIGN_PART.year}.`, { fa: `اوج خرید سال 2022 بود و از آن زمان خارجی‌ها سه برابر کمتر می‌خرند. سهم آلانیا از همهٔ خانه‌هایی که خارجی‌ها در سال ${FOREIGN_PART.year} در ترکیه خریدند ${share} درصد است.` },
         )}</p>
       </div>
     </div>
@@ -224,7 +225,7 @@ function Exclusives({ items, href }: { items: Property[]; href: string }) {
         <p className="mt-2 text-pretty text-[15px] leading-relaxed text-ink/75">{tr("Эти объекты продаёт только AZPO: по договору с хозяином или как владелец.", "Only AZPO sells these properties: under a contract with the owner or as the owner.")}</p>
         <ul className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2">
           {pros.map(([h, d]) => (
-            <li key={h} className="border-l-2 border-sky pl-3">
+            <li key={h} className="border-s-2 border-sky ps-3">
               <h3 className="text-[15px] font-bold leading-snug text-ink">{h}</h3>
               <p className="mt-0.5 text-pretty text-[14px] leading-snug text-slate-600">{d}</p>
             </li>
@@ -242,9 +243,9 @@ function Exclusives({ items, href }: { items: Property[]; href: string }) {
                 <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                   <span className="min-w-0">
                     <span className="block truncate font-bold text-ink transition-colors group-hover:text-brand-500">{objectName(p, { where: false })}</span>
-                    <span className="block truncate text-[14px] text-slate-600">{[p.districtSlug ? districtName(p.districtSlug, p.district) : null, cityName(p.city)].filter(Boolean).join(", ")}</span>
+                    <span className="block truncate text-[14px] text-slate-600">{[p.districtSlug ? districtName(p.districtSlug, p.district) : null, cityName(p.city)].filter(Boolean).join(comma(curLang()))}</span>
                   </span>
-                  <span className="flex shrink-0 flex-wrap items-baseline gap-x-2 sm:block sm:text-right">
+                  <span className="flex shrink-0 flex-wrap items-baseline gap-x-2 sm:block sm:text-end">
                     <b className="whitespace-nowrap tabular-nums text-ink">{listed(p)}</b>
                     {p.saving ? <span className="text-[13px] font-bold leading-snug text-permit sm:block">{tr("дешевле похожих на\u00a0", "below similar by\u00a0")}<Price value={p.saving} currency={p.currency} /></span> : null}
                   </span>
@@ -253,7 +254,7 @@ function Exclusives({ items, href }: { items: Property[]; href: string }) {
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-[15px] font-bold"><Link href={href} className={link}>{items.length > top.length ? tr(`Все эксклюзивы (${items.length})`, `All exclusives (${items.length})`) : tr("Подробнее об эксклюзивах", "More about exclusives")}</Link></p>
+        <p className="mt-3 text-[15px] font-bold"><Link href={href} className={link}>{items.length > top.length ? tr(`Все эксклюзивы (${items.length})`, `All exclusives (${items.length})`, { fa: `همهٔ ملک‌های انحصاری (${items.length})` }) : tr("Подробнее об эксклюзивах", "More about exclusives")}</Link></p>
       </div>
     </section>
   );
@@ -262,7 +263,7 @@ function Exclusives({ items, href }: { items: Property[]; href: string }) {
 function PlaceTable({ c }: { c: PriceCtx }) {
   const name = (r: PlaceRow) => <Link href={r.href} className={link}>{r.name}</Link>;
   return (
-    <Collapsible folded height={430} more={c.slug ? tr(`Показать все районы (${c.places.length})`, `Show all ${c.places.length} districts`) : tr(`Показать все города (${c.places.length})`, `Show all ${c.places.length} cities`)}>
+    <Collapsible folded height={430} more={c.slug ? tr(`Показать все районы (${c.places.length})`, `Show all ${c.places.length} districts`, { fa: `نمایش هر ${c.places.length} محله` }) : tr(`Показать все города (${c.places.length})`, `Show all ${c.places.length} cities`, { fa: `نمایش هر ${c.places.length} شهر` })}>
       <InfoTable
         head={[c.slug ? tr("Район", "District") : tr("Город", "City"), tr("Цены от", "Prices from"), tr("Обычная 1+1", "Typical 1+1"), tr("Обычная 2+1", "Typical 2+1"), tr("м² в квартирах", "Flats, per m²"), tr("Дом, вилла", "House, villa"), tr("Объектов", "Listings")]}
         rows={c.places.map((r) => [name(r), listed(r.from), cell(r.one), cell(r.two), eur(r.m2), r.house && r.houses ? <Link key="h" href={r.houses} className={link}>{eur(r.house)}</Link> : "—", r.n])}
@@ -308,14 +309,14 @@ export default async function PricesPage({ slug }: { slug: PriceSlug }) {
     ...(slug ? [] : [["cities", tr("По городам", "By city")] as [string, string]]),
     ...(groups.length ? [["areas", tr("По районам", "By district")] as [string, string]] : []),
     ...(sea.length ? [["sea", tr("У моря", "By the sea")] as [string, string]] : []),
-    ...(!isEn() && rub && rubRows.length ? [["rub", "В рублях и тенге"] as [string, string]] : []),
+    ...(curLang() === "ru" && rub && rubRows.length ? [["rub", "В рублях и тенге"] as [string, string]] : []),
     ...(exclusives.length ? [["owner", tr("От собственника", "From the owner")] as [string, string]] : []),
     ["market", tr("Обзор рынка", "Market review")],
     ["faq", tr("Вопросы", "Questions")],
   ];
   const links: [string, string][] = [
     [tr("Посчитать расходы на покупку", "Count the cost of buying"), `${R.guidePage("costs")}#calc`],
-    [slug ? tr(`Все объекты ${inCity}`, `All property ${inCity}`) : tr("Весь каталог", "The whole catalogue"), listingPath({ city: slug || undefined })],
+    [slug ? tr(`Все объекты ${inCity}`, `All property ${inCity}`, { fa: `همهٔ ملک‌ها ${inCity}` }) : tr("Весь каталог", "The whole catalogue"), listingPath({ city: slug || undefined })],
     [tr("Районы Анталии на карте", "Areas of Antalya on the map"), R.areas],
     [tr("Как купить: по шагам", "How to buy, step by step"), R.guide],
   ];
@@ -328,7 +329,7 @@ export default async function PricesPage({ slug }: { slug: PriceSlug }) {
           "@type": "Article",
           headline: p.h1,
           description: p.description,
-          inLanguage: isEn() ? "en" : "ru",
+          inLanguage: curLang(),
           mainEntityOfPage: absUrl(url),
           image: absUrl(`/img/dest/${slug || "antalya"}.webp`),
           datePublished: MARKET_CHECKED,
@@ -344,14 +345,14 @@ export default async function PricesPage({ slug }: { slug: PriceSlug }) {
 
       <section className="px-2 sm:px-4">
         <div className="relative isolate mx-auto grid max-w-[1600px] gap-8 overflow-hidden rounded-[32px] bg-brand-700 p-6 text-white sm:rounded-[40px] sm:p-10 lg:grid-cols-[1.35fr_1fr] lg:items-center lg:gap-14 lg:p-14">
-          <div aria-hidden className="absolute -left-24 -top-24 -z-10 h-80 w-80 rounded-full bg-brand-500 blur-3xl" />
-          <div aria-hidden className="absolute -bottom-32 right-0 -z-10 h-80 w-80 rounded-full bg-sky/25 blur-3xl" />
+          <div aria-hidden className="absolute -start-24 -top-24 -z-10 h-80 w-80 rounded-full bg-brand-500 blur-3xl" />
+          <div aria-hidden className="absolute -bottom-32 end-0 -z-10 h-80 w-80 rounded-full bg-sky/25 blur-3xl" />
           <div>
             <h1 className="text-balance text-[2.1rem] font-bold leading-[1.06] tracking-[-0.03em] sm:text-5xl">{seo?.h1 ?? p.h1}</h1>
             <p className="mt-4 max-w-2xl text-pretty text-[17px] leading-relaxed text-white/85 sm:text-lg">{seo?.intro ?? p.lead}</p>
           </div>
           {facts.length > 0 && (
-            <dl className="grid gap-4 border-t border-white/15 pt-6 sm:grid-cols-3 lg:grid-cols-1 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+            <dl className="grid gap-4 border-t border-white/15 pt-6 sm:grid-cols-3 lg:grid-cols-1 lg:border-s lg:border-t-0 lg:ps-10 lg:pt-0">
               {facts.map(([v, l]) => (
                 <div key={l} className="flex flex-col-reverse justify-end">
                   <dt className="mt-1 text-[13px] leading-snug text-white/70 sm:text-sm">{l}</dt>
@@ -366,18 +367,18 @@ export default async function PricesPage({ slug }: { slug: PriceSlug }) {
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
         <PriceNav slug={slug} />
         <div className="mt-6">
-          <BudgetFinder title={tr(`Что можно купить ${inCity} на ваш бюджет`, `What your budget buys ${inCity}`)} {...budget} perEur={money} placeWord={slug ? "district" : "city"} />
+          <BudgetFinder title={tr(`Что можно купить ${inCity} на ваш бюджет`, `What your budget buys ${inCity}`, { fa: `با بودجهٔ شما ${inCity} چه می‌توان خرید` })} {...budget} perEur={money} placeWord={slug ? "district" : "city"} />
         </div>
         <div className="mt-8"><PageJumps items={jumps} /></div>
 
-        <Section id="sizes" title={tr(`Сколько стоят квартиры и дома ${inCity}`, `What flats and houses cost ${inCity}`)} lead={tr("Первая цифра в планировке — это спальни, вторая гостиная. Обычная цена — это середина ряда: половина предложений дешевле, половина дороже.", "The first number of a layout is the bedrooms, the second is the living room. The typical price is the middle of the range: half of the offers cost less, half cost more.")}>
+        <Section id="sizes" title={tr(`Сколько стоят квартиры и дома ${inCity}`, `What flats and houses cost ${inCity}`, { fa: `قیمت آپارتمان و خانه ${inCity}` })} lead={tr("Первая цифра в планировке — это спальни, вторая гостиная. Обычная цена — это середина ряда: половина предложений дешевле, половина дороже.", "The first number of a layout is the bedrooms, the second is the living room. The typical price is the middle of the range: half of the offers cost less, half cost more.")}>
           <SizeCards c={c} />
         </Section>
 
         {!slug && <Section id="cities" title={tr("Цены по городам Турции", "Prices by city")}><PlaceTable c={c} /></Section>}
 
         {groups.length > 0 && (
-          <Section id="areas" title={slug ? tr(`Цены по районам ${slug === "alanya" ? "Алании" : "Анталии"}`, `Prices in ${cityName(slug)} by district`) : tr("Цены по районам Алании и Анталии", "Prices by district in Alanya and Antalya")} lead={tr("Районы стоят по порядку, от самых доступных. Нажмите на название, чтобы посмотреть район.", "The districts go in order, starting with the most affordable. Open a name to see the district.")}>
+          <Section id="areas" title={slug ? tr(`Цены по районам ${slug === "alanya" ? "Алании" : "Анталии"}`, `Prices in ${cityName(slug)} by district`, { fa: `قیمت محله‌های ${cityName(slug)}` }) : tr("Цены по районам Алании и Анталии", "Prices by district in Alanya and Antalya")} lead={tr("Районы стоят по порядку, от самых доступных. Нажмите на название, чтобы посмотреть район.", "The districts go in order, starting with the most affordable. Open a name to see the district.")}>
             <PriceBars groups={groups} />
             {slug && <div className="mt-4"><PlaceTable c={c} /></div>}
           </Section>
@@ -389,11 +390,11 @@ export default async function PricesPage({ slug }: { slug: PriceSlug }) {
           </Section>
         )}
 
-        {!isEn() && rub && rubRows.length > 0 && <RubPrices title={`Цены ${inCity} в рублях и тенге`} rows={rubRows} rates={rub} />}
+        {curLang() === "ru" && rub && rubRows.length > 0 && <RubPrices title={`Цены ${inCity} в рублях и тенге`} rows={rubRows} rates={rub} />}
 
         {exclusives.length > 0 && <Exclusives items={exclusives} href={listingPath(exclusive)} />}
 
-        <Section id="market" title={tr("Обзор рынка недвижимости Турции", "The Turkish property market in brief")} lead={tr(`Последние официальные цифры: ноябрь 2026 года. Проверено ${day(MARKET_CHECKED)}, обновляем раз в квартал.`, `The latest official figures: November 2026. Checked on ${day(MARKET_CHECKED)}, updated every quarter.`)}>
+        <Section id="market" title={tr("Обзор рынка недвижимости Турции", "The Turkish property market in brief")} lead={tr(`Последние официальные цифры: ноябрь 2026 года. Проверено ${day(MARKET_CHECKED)}, обновляем раз в квартал.`, `The latest official figures: November 2026. Checked on ${day(MARKET_CHECKED)}, updated every quarter.`, { fa: `آخرین آمار رسمی: نوامبر 2026. بررسی‌شده در ${day(MARKET_CHECKED)}، هر سه ماه به‌روز می‌شود.` })}>
           <Market slug={slug} />
         </Section>
 
@@ -408,7 +409,7 @@ export default async function PricesPage({ slug }: { slug: PriceSlug }) {
           ))}</div>)}
         </div>
 
-        <Faq items={p.faq} title={tr(`Вопросы о ценах ${inCity}`, `Questions about prices ${inCity}`)} />
+        <Faq items={p.faq} title={tr(`Вопросы о ценах ${inCity}`, `Questions about prices ${inCity}`, { fa: `پرسش‌ها دربارهٔ قیمت ${inCity}` })} />
 
         <section className="pt-12">
           <h2 className="mb-4 text-xl font-bold tracking-tight text-ink sm:text-2xl">{tr("Полезные разделы", "Useful pages")}</h2>
@@ -416,7 +417,7 @@ export default async function PricesPage({ slug }: { slug: PriceSlug }) {
             {links.map(([l, h]) => (
               <li key={h}>
                 <Link href={h} className="group flex h-full items-center justify-between gap-3 rounded-[20px] bg-white px-5 py-4 font-bold text-ink ring-1 ring-brand-500/10 transition-[color,box-shadow] duration-200 ease-out hover:text-brand-500 hover:ring-brand-500/40">
-                  {l}<ArrowDot className="shrink-0 transition-transform group-hover:translate-x-0.5" />
+                  {l}<ArrowDot className="shrink-0 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
                 </Link>
               </li>
             ))}
@@ -425,7 +426,7 @@ export default async function PricesPage({ slug }: { slug: PriceSlug }) {
 
         <section id="lead" className="scroll-mt-28 pt-12 sm:pt-16">
           <div className="mx-auto max-w-3xl rounded-[32px] bg-white p-5 sm:rounded-[40px] sm:p-9">
-            <h2 className="text-balance text-2xl font-bold tracking-tight text-ink sm:text-3xl">{tr(`Подберём жильё ${inCity} под ваш бюджет`, `We will find you a home ${inCity} within your budget`)}</h2>
+            <h2 className="text-balance text-2xl font-bold tracking-tight text-ink sm:text-3xl">{tr(`Подберём жильё ${inCity} под ваш бюджет`, `We will find you a home ${inCity} within your budget`, { fa: `${inCity} خانه‌ای در حد بودجهٔ شما پیدا می‌کنیم` })}</h2>
             <p className="mb-6 mt-2 text-pretty text-ink/65">{tr("Оставьте телефон: специалист AZPO ответит в WhatsApp или Telegram и пришлёт варианты с ценами.", "Leave your phone number: an AZPO specialist will reply on WhatsApp or Telegram and send options with prices.")}</p>
             <LeadForm form="catalog" context={`${tr("Цены на недвижимость", "Property prices")}${slug ? `: ${cityName(slug)}` : ""}`} />
           </div>
@@ -438,8 +439,8 @@ export default async function PricesPage({ slug }: { slug: PriceSlug }) {
 }
 
 const Money = ({ n, to }: { n: number; to?: number }) => {
-  const f = (v: number) => v.toLocaleString(isEn() ? "en-US" : "ru-RU");
-  return <>{isEn() ? `€${f(n)}${to ? `–€${f(to)}` : ""}` : `${f(n)}${to ? `–${f(to)}` : ""}\u00a0€`}</>;
+  const f = (v: number) => v.toLocaleString(locale());
+  return <>{isEn() ? `€${f(n)}${to ? `–€${f(to)}` : ""}` : withCur(`${f(n)}${to ? `${curLang() === "fa" ? " تا " : "–"}${f(to)}` : ""}`)}</>;
 };
 
 /** On other pages: the way to the prices of this city (or of the whole country). */

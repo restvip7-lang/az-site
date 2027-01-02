@@ -629,4 +629,8 @@ export const MIGRATIONS: Migration[] = [
     fails int not null default 0
   );
   create index if not exists alerts_address on alerts (address);`,
+  // 36: texts in the languages after Russian and English: {"fa": {"title": …, "description": …}} for an object,
+  // {"fa": {"title", "excerpt", "body", "seo_title", "seo_description"}} for an article.
+  `alter table objects add column if not exists texts jsonb not null default '{}';
+  alter table articles add column if not exists texts jsonb not null default '{}';`,
 ];

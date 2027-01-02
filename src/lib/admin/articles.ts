@@ -3,6 +3,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { db, hasDb } from "@/lib/db";
+import { LANGS, curLang, type Lang } from "@/lib/lang";
 
 export interface ArticleRow {
   id: number;
@@ -21,6 +22,8 @@ export interface ArticleRow {
   /** What the article is about on the map: "alanya/mahmutlar" or "alanya". */
   geo: string | null;
   updated_at: Date;
+  /** The article in the other languages; without a title there it is not shown in that language. */
+  texts: Partial<Record<Lang, Partial<Pick<ArticleRow, "title" | "excerpt" | "body" | "seo_title" | "seo_description">>>>;
 }
 
 export async function listArticles() {
@@ -53,10 +56,21 @@ const loadPublished = unstable_cache(
       return [];
     }
   },
-  ["published-articles-v5"],
+  ["published-articles-v6"],
   { revalidate: 600, tags: ["articles"] },
 );
 
 export async function publishedArticles() {
   return (await loadPublished()).map(revive);
+}
+
+const hasText = (a: ArticleRow, lang: Lang) => lang === "ru" || !!(a.texts?.[lang]?.title && a.texts[lang]?.body);
+/** Languages an article can be read in. */
+export const articleLangs = (a: ArticleRow) => LANGS.filter((l) => hasText(a, l));
+
+/** Published articles of the page's language, with its texts. */
+export async function articlesHere(lang: Lang = curLang()) {
+  const all = await publishedArticles();
+  if (lang === "ru") return all;
+  return all.filter((a) => hasText(a, lang)).map((a) => ({ ...a, excerpt: null, seo_title: null, seo_description: null, ...a.texts[lang] }) as ArticleRow);
 }

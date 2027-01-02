@@ -3,7 +3,7 @@ import { CONTACTS } from "./contacts";
 import type { Property } from "./api";
 import { formatPrice, num, plural } from "./format";
 import { cityName, districtName } from "./geo";
-import { isEn, tr } from "./lang";
+import { comma, isEn, tr, curLang, dirOf } from "./lang";
 import { cardPath, objectName } from "./paths";
 import { R } from "./routes";
 import { absUrl } from "./domains";
@@ -19,11 +19,11 @@ export const button = (href: string, text: string) =>
   `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td style="background:${BLUE};border-radius:999px"><a href="${esc(href)}" style="display:inline-block;padding:14px 28px;font-weight:bold;font-size:16px;color:#ffffff;text-decoration:none">${esc(text)}</a></td></tr></table>`;
 
 function page(preview: string, body: string, foot: string) {
-  return `<!doctype html><html lang="${isEn() ? "en" : "ru"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"></head>
+  return `<!doctype html><html lang="${curLang()}" dir="${dirOf(curLang())}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"></head>
 <body style="margin:0;padding:0;background:${SAND}"><div style="display:none;max-height:0;overflow:hidden">${esc(preview)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${SAND}"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;font-family:Arial,Helvetica,sans-serif;color:${INK}">
-<tr><td style="padding:0 8px 18px"><a href="${esc(utm(isEn() ? "/en/" : "/ru/"))}"><img src="${absUrl("/ru/").replace(/\/ru\/$/, "")}/img/mail-logo.png" width="118" height="30" alt="AZPO Estate" style="display:block;border:0"></a></td></tr>
+<tr><td style="padding:0 8px 18px"><a href="${esc(utm(`/${curLang()}/`))}"><img src="${absUrl("/ru/").replace(/\/ru\/$/, "")}/img/mail-logo.png" width="118" height="30" alt="AZPO Estate" style="display:block;border:0"></a></td></tr>
 <tr><td style="background:#ffffff;border-radius:24px;padding:28px 24px;font-size:16px;line-height:1.5">${body}</td></tr>
 <tr><td style="padding:20px 8px;font-size:13px;line-height:1.6;color:${GREY}">${foot}<br><br>AZPO Estate, ${tr("Алания и Анталия", "Alanya and Antalya")}<br><a href="${CONTACTS.phoneHref}" style="color:${GREY}">${CONTACTS.phone}</a> &middot; <a href="${CONTACTS.whatsapp}" style="color:${GREY}">WhatsApp</a> &middot; <a href="mailto:${CONTACTS.email}" style="color:${GREY}">${CONTACTS.email}</a></td></tr>
 </table></td></tr></table></body></html>`;
@@ -49,9 +49,9 @@ export function confirmLetter(what: string, manage: string, active: boolean): Le
 }
 
 const MAX = 6;
-const newCount = (n: number) => tr(`${n} ${plural(n, ["новый объект", "новых объекта", "новых объектов"])}`, `${n} new ${n === 1 ? "property" : "properties"}`);
-const placeOf = (o: Property) => [o.districtSlug && districtName(o.districtSlug, o.district), cityName(o.city)].filter(Boolean).join(", ");
-const toSea = (m: number) => { const far = m >= 1000 ? `${num(m / 1000)} ${tr("км", "km")}` : `${m} ${tr("м", "m")}`; return tr(`до моря ${far}`, `${far} to the sea`); };
+const newCount = (n: number) => tr(`${n} ${plural(n, ["новый объект", "новых объекта", "новых объектов"])}`, `${n} new ${n === 1 ? "property" : "properties"}`, { fa: `${n} ملک جدید` });
+const placeOf = (o: Property) => [o.districtSlug && districtName(o.districtSlug, o.district), cityName(o.city)].filter(Boolean).join(comma(curLang()));
+const toSea = (m: number) => { const far = m >= 1000 ? `${num(m / 1000)} ${tr("км", "km")}` : `${m} ${tr("м", "m")}`; return tr(`до моря ${far}`, `${far} to the sea`, { fa: `${far} تا دریا` }); };
 const priceOf = (o: Property) => `${o.priceMax ? tr("от ", "from ") : ""}${formatPrice(o.price, o.currency)}`;
 
 /** New objects for one subscription. */
@@ -61,7 +61,7 @@ export function newsLetter(items: Property[], what: string, all: string, manage:
   const cards = items.slice(0, MAX).map((o) => {
     const href = esc(utm(cardPath(o)));
     const photo = o.images[0] ? `<a href="${href}"><img src="${esc(`${absUrl("/ru/").replace(/\/ru\/$/, "")}/api/img/?u=${encodeURIComponent(o.images[0])}&w=640&q=75&f=jpg`)}" width="552" alt="" style="display:block;width:100%;height:auto;border:0;border-radius:16px"></a>` : "";
-    const facts = [o.bathrooms ? tr(`санузлов: ${o.bathrooms}`, `bathrooms: ${o.bathrooms}`) : null, o.seaM ? toSea(o.seaM) : null, o.year ? tr(`${o.year} год`, String(o.year)) : null].filter(Boolean).join(" &middot; ");
+    const facts = [o.bathrooms ? tr(`санузлов: ${o.bathrooms}`, `bathrooms: ${o.bathrooms}`, { fa: `سرویس بهداشتی: ${o.bathrooms}` }) : null, o.seaM ? toSea(o.seaM) : null, o.year ? tr(`${o.year} год`, String(o.year)) : null].filter(Boolean).join(" &middot; ");
     const where = placeOf(o);
     return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:24px;border-top:1px solid ${LINE}"><tr><td style="padding-top:24px">${photo}
 <p style="margin:14px 0 0;font-size:22px;font-weight:bold;color:${BLUE}">${priceOf(o)}</p>
@@ -70,8 +70,8 @@ export function newsLetter(items: Property[], what: string, all: string, manage:
   }).join("");
   return {
     subject: `${count}: ${what}`,
-    html: page(items.slice(0, 3).map((o) => `${objectName(o, { where: false })}, ${formatPrice(o.price, o.currency)}`).join("; "),
-      `${h1(count)}${p(`${tr("По вашему запросу:", "For your search:")} <b>${esc(what)}</b>`)}${cards}${button(all, n > MAX ? tr(`Ещё ${n - MAX} и все подходящие`, `${n - MAX} more and all that match`) : tr("Все объекты по запросу", "All properties for this search"))}`,
+    html: page(items.slice(0, 3).map((o) => `${objectName(o, { where: false })}${comma(curLang())}${formatPrice(o.price, o.currency)}`).join("; "),
+      `${h1(count)}${p(`${tr("По вашему запросу:", "For your search:")} <b>${esc(what)}</b>`)}${cards}${button(all, n > MAX ? tr(`Ещё ${n - MAX} и все подходящие`, `${n - MAX} more and all that match`, { fa: `${n - MAX} ملک دیگر و همهٔ موارد مناسب` }) : tr("Все объекты по запросу", "All properties for this search"))}`,
       `${tr("Вы подписались на новые объекты на сайте AZPO Estate.", "You subscribed to new properties on the AZPO Estate site.")} <a href="${esc(manage)}" style="color:${GREY}">${tr("Отписаться или изменить", "Unsubscribe or change")}</a>`),
   };
 }
@@ -87,7 +87,7 @@ export function newsMessage(items: Property[], what: string, all: string, manage
   ].join("\n"));
   return {
     html: [`<b>${newCount(n)}</b>\n${esc(what)}`, ...list].join("\n\n"),
-    buttons: [[n > MAX ? tr(`Ещё ${n - MAX} и все подходящие`, `${n - MAX} more and all that match`) : tr("Все объекты по запросу", "All properties for this search"), all], [tr("Отписаться или изменить", "Unsubscribe or change"), manage]],
+    buttons: [[n > MAX ? tr(`Ещё ${n - MAX} и все подходящие`, `${n - MAX} more and all that match`, { fa: `${n - MAX} ملک دیگر و همهٔ موارد مناسب` }) : tr("Все объекты по запросу", "All properties for this search"), all], [tr("Отписаться или изменить", "Unsubscribe or change"), manage]],
     preview: absUrl(cardPath(items[0])),
   };
 }
@@ -95,7 +95,7 @@ export function newsMessage(items: Property[], what: string, all: string, manage
 /** The bot's answer to «Старт» from the site. */
 export const startedMessage = (what: string, total: number, all: string, manage: string): BotMessage => ({
   html: `<b>${tr("Готово, вы подписаны", "Done, you are subscribed")}</b>\n${esc(what)}\n\n${tr("Когда появится новый объект, пришлю его сюда. Не чаще одного сообщения в день.", "When a new property appears, I will send it here. One message a day at most.")}`,
-  buttons: [...(total ? [[tr(`Смотреть сейчас: ${total}`, `See them now: ${total}`), all] as [string, string]] : []), [tr("Мои подписки", "My subscriptions"), manage]],
+  buttons: [...(total ? [[tr(`Смотреть сейчас: ${total}`, `See them now: ${total}`, { fa: `همین حالا ببینید: ${total}` }), all] as [string, string]] : []), [tr("Мои подписки", "My subscriptions"), manage]],
 });
 
 /** The bot's answer to anything else. */

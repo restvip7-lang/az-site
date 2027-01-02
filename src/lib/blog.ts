@@ -1,35 +1,35 @@
 // Blog sections (spec: laws, area guides, news) and article URLs. Shared by the site and the admin.
-import { curLang } from "./lang";
+import { curLang, tr } from "./lang";
 
 export interface BlogCategory {
   slug: "laws" | "area-guides" | "news";
-  name: string; // menu and breadcrumbs
-  h1: string;
-  title: string; // <title>
-  description: string;
+  readonly name: string; // menu and breadcrumbs
+  readonly h1: string;
+  readonly title: string; // <title>
+  readonly description: string;
 }
 
 export const BLOG_CATEGORIES: BlogCategory[] = [
   {
     slug: "laws",
-    name: "Законы и оформление",
-    h1: "Законы и оформление недвижимости в Турции",
-    title: "Законы, налоги и документы при покупке недвижимости в Турции",
-    description: "Как купить недвижимость в Турции по закону: ТАПУ, налоги, ВНЖ и гражданство, проверка объекта и изменения правил. Статьи юристов и специалистов AZPO.",
+    get name() { return tr("Законы и оформление", "Law and paperwork"); },
+    get h1() { return tr("Законы и оформление недвижимости в Турции", "Property law and paperwork in Turkey"); },
+    get title() { return tr("Законы, налоги и документы при покупке недвижимости в Турции", "Laws, taxes and documents when buying property in Turkey"); },
+    get description() { return tr("Как купить недвижимость в Турции по закону: ТАПУ, налоги, ВНЖ и гражданство, проверка объекта и изменения правил. Статьи юристов и специалистов AZPO.", "How to buy property in Turkey by the law: title deed, taxes, residence permit and citizenship, checking a property and changes in the rules. Articles by AZPO lawyers and specialists."); },
   },
   {
     slug: "area-guides",
-    name: "Гайды по районам",
-    h1: "Гайды по городам и районам Турции",
-    title: "Гайды по районам Алании, Анталии, Стамбула и других городов Турции",
-    description: "Где купить недвижимость в Турции: обзоры городов и районов, инфраструктура, пляжи, цены и для кого подходит каждый район. Гайды AZPO Estate.",
+    get name() { return tr("Гайды по районам", "Area guides"); },
+    get h1() { return tr("Гайды по городам и районам Турции", "Guides to the cities and areas of Turkey"); },
+    get title() { return tr("Гайды по районам Алании, Анталии, Стамбула и других городов Турции", "Area guides to Alanya, Antalya, Istanbul and other cities of Turkey"); },
+    get description() { return tr("Где купить недвижимость в Турции: обзоры городов и районов, инфраструктура, пляжи, цены и для кого подходит каждый район. Гайды AZPO Estate.", "Where to buy property in Turkey: cities and areas, infrastructure, beaches, prices and who each area suits. Guides by AZPO Estate."); },
   },
   {
     slug: "news",
-    name: "Новости",
-    h1: "Новости рынка недвижимости Турции",
-    title: "Новости недвижимости Турции и компании AZPO",
-    description: "Новости рынка недвижимости Турции: цены, новые проекты застройщиков, изменения законов, события компании AZPO Estate.",
+    get name() { return tr("Новости", "News"); },
+    get h1() { return tr("Новости рынка недвижимости Турции", "News of the Turkish property market"); },
+    get title() { return tr("Новости недвижимости Турции и компании AZPO", "Turkish property news and AZPO company news"); },
+    get description() { return tr("Новости рынка недвижимости Турции: цены, новые проекты застройщиков, изменения законов, события компании AZPO Estate.", "News of the Turkish property market: prices, new projects, changes in the law and AZPO Estate events."); },
   },
 ];
 

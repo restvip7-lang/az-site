@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { CONTACTS } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
 import { R } from "@/lib/routes";
-import { isEn, setLang, tr } from "@/lib/lang";
+import { PRIVACY_FA } from "@/lib/fa/privacy";
+import { curLang, setLang, tr } from "@/lib/lang";
 import { Breadcrumbs } from "@/components/catalog-blocks";
 import MetrikaSwitch from "@/components/MetrikaSwitch";
 
@@ -125,7 +126,7 @@ export default async function Privacy({ params }: Props) {
       <Breadcrumbs items={[{ name: tr("Главная", "Home"), href: R.home }, { name: tr("Политика конфиденциальности", "Privacy policy"), href: R.privacy }]} />
       <h1 className="mt-6 text-balance text-4xl font-bold tracking-[-0.03em] text-ink sm:text-5xl">{tr("Политика конфиденциальности", "Privacy policy")}</h1>
       <p className="mt-4 text-pretty text-lg text-slate-600">{tr("Коротко: мы берём только те данные, которые нужны, чтобы ответить на вашу заявку, и не передаём их тем, кому они не нужны для этого.", "In short: we take only the data we need to answer your request, and we don't share it with anyone who doesn't need it for that.")}</p>
-      {(isEn() ? SECTIONS_EN : SECTIONS).map(([title, paras]) => (
+      {{ ru: SECTIONS, en: SECTIONS_EN, fa: PRIVACY_FA }[curLang()].map(([title, paras]) => (
         <section key={title} className="mt-10">
           <h2 className="text-2xl font-bold tracking-tight text-ink">{title}</h2>
           {paras.map((p) => <p key={p} className="mt-3 text-pretty leading-relaxed text-slate-700">{p}</p>)}

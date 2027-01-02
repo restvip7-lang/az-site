@@ -1,4 +1,4 @@
-import type { Lang } from "./lang";
+import { trIn, type Lang } from "./lang";
 
 export type BadgeIcon = "fire" | "star" | "up" | "dot";
 
@@ -34,4 +34,4 @@ export function badgesOf(p: { tags: string[]; isProject: boolean; exclusive?: st
   return BADGES.filter((b) => !skip.includes(b.key) && b.test(p)).slice(0, max);
 }
 
-export const badgeLabel = (b: BadgeDef, lang: Lang) => (lang === "en" ? b.en : b.ru);
+export const badgeLabel = (b: BadgeDef, lang: Lang) => trIn(lang, b.ru, b.en);

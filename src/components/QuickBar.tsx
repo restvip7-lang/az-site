@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CONTACTS } from "@/lib/contacts";
 import { routes } from "@/lib/routes";
-import { trIn } from "@/lib/lang";
+import { trIn, type More } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 import LeadForm from "./LeadForm";
 import JivoChatButton from "./JivoChatButton";
@@ -23,7 +23,7 @@ const PIN = "M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 
  */
 export default function QuickBar() {
   const lang = useLang();
-  const t = (ru: string, en: string) => trIn(lang, ru, en);
+  const t = (ru: string, en: string, more?: More) => trIn(lang, ru, en, more);
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
@@ -107,7 +107,7 @@ export default function QuickBar() {
             <div aria-hidden className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-brand-100" />
             <div className="mb-1 flex items-start justify-between gap-4">
               <h2 id="quick-sheet-h" className="text-xl font-bold text-ink">{t("Напишите нам", "Message us")}</h2>
-              <button type="button" onClick={() => setOpen(false)} aria-label={t("Закрыть", "Close")} title={t("Закрыть", "Close")} className="-mr-1 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sand text-brand-500">
+              <button type="button" onClick={() => setOpen(false)} aria-label={t("Закрыть", "Close")} title={t("Закрыть", "Close")} className="-me-1 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sand text-brand-500">
                 <Line d="M6 6l12 12M18 6 6 18" size={18} />
               </button>
             </div>

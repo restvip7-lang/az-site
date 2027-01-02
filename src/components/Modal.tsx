@@ -18,11 +18,11 @@ export default function Modal({ title, label = title, onClose, children }: { tit
   }, []);
   return (
     <dialog ref={box} onClose={onClose} onClick={(e) => e.target === e.currentTarget && box.current?.close()} aria-label={label}
-      className="m-auto w-[min(460px,calc(100vw-24px))] rounded-[28px] bg-white p-0 text-left text-base font-normal text-ink shadow-2xl backdrop:bg-black/45">
+      className="m-auto w-[min(460px,calc(100vw-24px))] rounded-[28px] bg-white p-0 text-start text-base font-normal text-ink shadow-2xl backdrop:bg-black/45">
       <div className="p-5 sm:p-7">
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 className="text-pretty text-xl font-bold leading-snug">{title}</h2>
-          <button type="button" onClick={() => box.current?.close()} aria-label={trIn(lang, "Закрыть", "Close")} className="-mr-1 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sand text-xl leading-none text-brand-500">×</button>
+          <button type="button" onClick={() => box.current?.close()} aria-label={trIn(lang, "Закрыть", "Close")} className="-me-1 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sand text-xl leading-none text-brand-500">×</button>
         </div>
         {children}
       </div>

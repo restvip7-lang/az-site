@@ -29,10 +29,10 @@ const URLS = {
 // tariff: the registry took the file off its new site.
 type Key = keyof typeof URLS | "market" | "utilities" | "tariff";
 
-const list = (names: Record<Key, string>) =>
+export const sourceList = (names: Record<Key, string>) =>
   Object.fromEntries(Object.entries(names).map(([k, name]) => [k, { name, url: URLS[k as keyof typeof URLS] }])) as Record<Key, Source>;
 
-export const SOURCES_RU = list({
+export const SOURCES_RU = sourceList({
   valuation: "Земельный кадастр Турции (TKGM): правила для покупателей-иностранцев, 09.12.2024",
   guide2026: "Юридическая фирма Schindhelm: покупка недвижимости иностранцами в Турции, 2026",
   dab: "TKGM: справка об обмене валюты для покупателей-иностранцев",
@@ -61,7 +61,7 @@ export const SOURCES_RU = list({
   mortgageLawyer: "Ипотека для иностранцев в Анталии: обзор юриста, 2026",
 });
 
-export const SOURCES_EN = list({
+export const SOURCES_EN = sourceList({
   valuation: "Turkish Land Registry (TKGM): rules for foreign buyers, 09.12.2024",
   guide2026: "Schindhelm law firm: property purchase by foreigners in Türkiye, 2026",
   dab: "TKGM: currency exchange certificate for foreign buyers",

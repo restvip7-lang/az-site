@@ -5,7 +5,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import "../globals.css";
 import { notFound } from "next/navigation";
 import { LANGS, OG_LOCALE, isLang } from "@/lib/i18n";
-import { setLang, tr } from "@/lib/lang";
+import { dirOf, setLang, tr } from "@/lib/lang";
 import Header, { type MenuCity, type MenuPick, type MenuService, type MenuType } from "@/components/Header";
 import { getAllProperties } from "@/lib/api";
 import { INDEX_MIN, TYPES, geoIndex, listingPath, select, type Query } from "@/lib/catalog";
@@ -18,6 +18,7 @@ import Motion from "@/components/Motion";
 import RatesSeed from "@/components/RatesSeed";
 import { getEurPerUsd } from "@/lib/fx";
 import Consent from "@/components/Consent";
+import Words from "@/components/Words";
 import { R } from "@/lib/routes";
 import { guideMenu } from "@/lib/guide/menu";
 import { serviceHref, servicesHere } from "@/lib/services";
@@ -43,6 +44,20 @@ const lato = localFont({
   // Width-matched stand-ins from globals.css instead of Next's own (Arial only, measured on Latin text).
   adjustFontFallback: false,
   fallback: ["Lato Fallback Arial", "Lato Fallback Roboto", "system-ui", "Segoe UI", "Arial"],
+});
+
+// Persian: Vazirmatn (OFL), Arabic letters only, so Latin words stay in Lato. This cut draws the Latin digits
+// of the code as ۰–۹, so numbers need no conversion. Downloaded only by pages that use it (globals.css, :lang(fa)).
+const vazir = localFont({
+  src: [
+    { path: "../../fonts/Vazirmatn-FD-NL-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../../fonts/Vazirmatn-FD-NL-Bold.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-vazir",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: "unicode-range", value: "U+0025, U+0030-0039, U+0600-06FF, U+0750-077F, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC" }],
 });
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -118,12 +133,13 @@ export default async function RootLayout({ children, params }: { children: React
   const vacancies = (await openVacancies(lang)).length;
   const eurPerUsd = await getEurPerUsd();
   return (
-    <html lang={lang}>
-      <body className={`${lato.variable} flex min-h-screen flex-col pb-[calc(5.5rem+env(safe-area-inset-bottom))] antialiased lg:pb-0`}>
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2">
+    <html lang={lang} dir={dirOf(lang)}>
+      <body className={`${lato.variable} ${vazir.variable} flex min-h-screen flex-col pb-[calc(5.5rem+env(safe-area-inset-bottom))] antialiased lg:pb-0`}>
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2">
           {tr("Перейти к содержанию", "Skip to content")}
         </a>
         <RatesSeed eurPerUsd={eurPerUsd} />
+        <Words lang={lang}>
         <Header cities={menu} types={types} picks={picks} projects={projects} services={services} guide={guideMenu().map(({ icon, ...g }) => ({ ...g, slug: icon }))} vacancies={vacancies} />
         <main id="main" className="flex-1">{children}</main>
         <Footer />
@@ -135,6 +151,7 @@ export default async function RootLayout({ children, params }: { children: React
         {process.env.VERCEL ? <Analytics /> : null}
         {process.env.VERCEL ? <SpeedInsights /> : null}
         <Consent privacyHref={R.privacy} lang={lang} />
+        </Words>
       </body>
     </html>
   );

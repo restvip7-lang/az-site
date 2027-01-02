@@ -43,7 +43,7 @@ export default async function Contacts({ params }: Props) {
                   <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white ${w.tone}`}><MessengerIcon name={w.icon} size={22} /></span>
                   <span className="min-w-0">
                     <span className="block text-[13px] font-bold text-slate-600">{w.label}</span>
-                    <span className="block truncate text-[17px] font-bold tabular-nums text-ink group-hover:text-brand-500">{w.value}</span>
+                    <span className="block truncate text-[17px] font-bold tabular-nums text-ink group-hover:text-brand-500">{w.icon === "phone" ? <span dir="ltr">{w.value}</span> : w.value}</span>
                   </span>
                 </a>
               </li>

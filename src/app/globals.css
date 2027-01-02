@@ -66,6 +66,15 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
+/*
+ * Persian: its letters are joined, so nothing may space them out, and their tails need taller lines than Lato's.
+ * Latin words inside keep Lato.
+ */
+html:lang(fa) body { font-family: var(--font-vazir), var(--font-lato), Tahoma, system-ui, "Segoe UI", Arial, sans-serif; }
+html:lang(fa) :is(*, ::before, ::after) { letter-spacing: 0 !important; }
+html:lang(fa) :is(h1, h2, h3, .leading-none, .leading-tight, .leading-snug) { line-height: 1.45; }
+html:lang(fa) h1 { line-height: 1.35; }
+
 ::selection { background: #3fb9e7; color: #0f2238; }
 
 @layer components {
@@ -104,12 +113,15 @@ body {
 
   /* A field with a green tick once it is filled in correctly (FieldBox.tsx); -in: the label sits inside, above the value. */
   .field-box { position: relative; display: block; }
-  .field-box > input { padding-right: 2.9rem; }
-  .field-ok { position: absolute; right: 1rem; top: 50%; width: 22px; height: 22px; margin-top: -11px; color: var(--color-permit); pointer-events: none; animation: field-ok 220ms var(--ease-out); }
+  .field-box > input { padding-inline-end: 2.9rem; }
+  .field-ok { position: absolute; inset-inline-end: 1rem; top: 50%; width: 22px; height: 22px; margin-top: -11px; color: var(--color-permit); pointer-events: none; animation: field-ok 220ms var(--ease-out); }
   .field-box-dark > .field-ok { color: #8ff0b0; }
-  .field-box-in > label { position: absolute; left: 1.3rem; top: 9px; font-size: 0.75rem; line-height: 1rem; color: var(--color-muted-ink); pointer-events: none; }
-  .field-box-in > .field { height: 58px; padding: 19px 3.1rem 0 1.25rem; border-radius: 29px; font-size: 1rem; }
-  .field-box-in > .field-ok { right: 1.15rem; }
+  .field-box-in > label { position: absolute; inset-inline-start: 1.3rem; top: 9px; font-size: 0.75rem; line-height: 1rem; color: var(--color-muted-ink); pointer-events: none; }
+  .field-box-in > .field { height: 58px; padding-block: 19px 0; padding-inline: 1.25rem 3.1rem; border-radius: 29px; font-size: 1rem; }
+  .field-box-in > .field-ok { inset-inline-end: 1.15rem; }
+  /* The number itself runs from left to right, so its padding sides are swapped back. */
+  [dir="rtl"] .field-box > input[dir="ltr"] { padding-inline: 2.9rem 1.1rem; }
+  [dir="rtl"] .field-box-in > input[dir="ltr"] { padding-inline: 3.1rem 1.25rem; }
   .field-box-dark > label { color: rgb(255 255 255 / 0.85); }
   .field[aria-invalid="true"] { border-color: var(--color-alert); }
   .field-box-dark > .field[aria-invalid="true"] { border-color: #ffb4bd !important; }
@@ -126,6 +138,7 @@ body {
   .arrow-link { display: inline-flex; align-items: center; gap: 1.1rem; font-weight: 700; color: var(--color-brand-500); }
   .arrow-link > .dot { display: inline-flex; width: 2.8rem; height: 2.8rem; align-items: center; justify-content: center; border-radius: 999px; background: var(--color-brand-500); color: #fff; transition: transform 200ms var(--ease-out), background-color 200ms ease; }
   .arrow-link:hover > .dot { transform: translateX(4px); background: var(--color-sky); }
+  [dir="rtl"] .arrow-link:hover > .dot { transform: translateX(-4px); }
 
   .glass { background: rgb(255 255 255 / 0.14); backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); }
 
@@ -149,6 +162,7 @@ body {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%232e5a90' stroke-width='2'/%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: right 1rem center; background-size: 12px 8px;
   }
+  [dir="rtl"] .select-chevron { background-position: left 1rem center; }
   .eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase; }
 }
 
@@ -165,6 +179,7 @@ html[data-motion] .reveal[data-in="a"] { animation: appear 520ms var(--ease-out)
 
 /* Bars and steps of the infographics grow from their start once their block appears. */
 .draw-x { transform-origin: 0 50%; }
+[dir="rtl"] .draw-x { transform-origin: 100% 50%; }
 .draw-y { transform-origin: 50% 100%; }
 html[data-motion] .reveal:not([data-in]) .draw-x { transform: scaleX(0); }
 html[data-motion] .reveal:not([data-in]) .draw-y { transform: scaleY(0); }
@@ -210,6 +225,7 @@ html[data-motion] [data-hl="steps"]:not([data-in]) :is(.step-line, .step-n) { op
 [data-hl="steps"][data-in="a"] .step-n { animation: step-in 420ms var(--ease-out) calc(var(--i) * 150ms + 150ms) backwards; }
 @media (min-width: 1024px) {
   [data-hl="steps"][data-in="a"] .step-line { transform-origin: left; animation-name: draw-x; }
+  [dir="rtl"] [data-hl="steps"][data-in="a"] .step-line { transform-origin: right; }
 }
 @keyframes draw-y { from { transform: scaleY(0); } }
 @keyframes draw-x { from { transform: scaleX(0); } }

@@ -7,9 +7,11 @@ import {
 } from "../catalog";
 import type { RubRates } from "../fx";
 import { cityName, districtName, geoIn } from "../geo";
-import { isEn } from "../lang";
+import { isEn, curLang } from "../lang";
 import { EN, EN_AREAS } from "./en";
 import { EN_CITIES, EN_TURKEY } from "./en-turkey";
+import { FA, FA_AREAS } from "../fa/cities";
+import { FA_CITIES, FA_TURKEY } from "../fa/turkey";
 import { RU, RU_AREAS } from "./ru";
 import { RU_CITIES, RU_TURKEY } from "./ru-turkey";
 
@@ -122,10 +124,10 @@ export function countryKind(q: Omit<Query, "page">): CountryKind | null {
 
 export function cityPage(q: Omit<Query, "page">): CityPage | null {
   const country = countryKind(q);
-  if (country) return (isEn() ? EN_TURKEY : RU_TURKEY)[country];
+  if (country) return ({ ru: RU_TURKEY, en: EN_TURKEY, fa: FA_TURKEY }[curLang()])[country];
   if (!isKey(q.city) || q.district || q.feature || q.complexes) return null;
   const kind: PageKind | null = !q.deal && !q.type ? "city" : q.type === "apartments" ? "apartments" : null;
-  return kind && (isEn() ? EN : RU)[q.city][kind];
+  return kind && ({ ru: RU, en: EN, fa: FA }[curLang()])[q.city][kind];
 }
 
 /** Whether the landing has texts of its own (then it is not a duplicate of its parent even with the same objects). */
@@ -147,7 +149,7 @@ const middlePrice = (items: Property[]) => {
 /** Districts of the city, or cities of the country, with their prices. */
 export function areaRows(all: Property[], items: Property[], q: Omit<Query, "page">, geo: GeoIndex): AreaRow[] {
   const key = (p: Property) => (q.city ? p.districtSlug : p.city);
-  const notes = q.city ? (isEn() ? EN_AREAS : RU_AREAS)[q.city] ?? {} : isEn() ? EN_CITIES : RU_CITIES;
+  const notes = q.city ? ({ ru: RU_AREAS, en: EN_AREAS, fa: FA_AREAS }[curLang()])[q.city] ?? {} : { ru: RU_CITIES, en: EN_CITIES, fa: FA_CITIES }[curLang()];
   const groups = new Map<string, Property[]>();
   for (const p of items) {
     const k = key(p);

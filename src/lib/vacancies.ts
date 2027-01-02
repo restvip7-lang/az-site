@@ -7,6 +7,7 @@ import { EMPLOYMENT, vacancyIn, type Vacancy, type VacancyRow } from "./careers"
 import type { Lang } from "./langs";
 import { CONTACTS } from "./contacts";
 import { SITE_URL, organizationLd } from "./site";
+import { LANGS } from "@/lib/lang";
 
 const COLUMNS = [
   "id", "slug", "status", "office", "employment", "title", "title_en", "schedule", "schedule_en", "salary", "salary_en", "intro", "intro_en",
@@ -44,14 +45,17 @@ export async function openVacancies(lang: Lang): Promise<Vacancy[]> {
   return (await load()).filter((v) => v.status === "open").flatMap((v) => vacancyIn(v, lang) ?? []);
 }
 
+/** English and the languages made from it need the English text. */
+const langsOf = (v: VacancyRow): Lang[] => (v.title_en ? [...LANGS] : ["ru"]);
+
 /** A vacancy page: open or closed, and the languages it exists in. */
 export async function findVacancy(slug: string, lang: Lang): Promise<{ vacancy: Vacancy | null; langs: Lang[] } | null> {
   const row = (await load()).find((v) => v.slug === slug);
-  return row ? { vacancy: vacancyIn(row, lang), langs: row.title_en ? ["ru", "en"] : ["ru"] } : null;
+  return row ? { vacancy: vacancyIn(row, lang), langs: langsOf(row) } : null;
 }
 
 /** Addresses of the open vacancies for the sitemap. */
-export const vacancySlugs = async () => (await load()).filter((v) => v.status === "open").map((v) => ({ slug: v.slug, langs: (v.title_en ? ["ru", "en"] : ["ru"]) as Lang[] }));
+export const vacancySlugs = async () => (await load()).filter((v) => v.status === "open").map((v) => ({ slug: v.slug, langs: langsOf(v) }));
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const list = (title: string, items: string[]) => (items.length ? `<p>${esc(title)}</p><ul>${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : "");

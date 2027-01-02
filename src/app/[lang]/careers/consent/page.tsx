@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { CONSENT_VERSION, KEEP_MONTHS } from "@/lib/careers";
 import { CONTACTS } from "@/lib/contacts";
 import { alternates } from "@/lib/i18n";
-import { isEn, setLang, tr } from "@/lib/lang";
+import { CONSENT_FA } from "@/lib/fa/privacy";
+import { curLang, setLang, tr } from "@/lib/lang";
 import { R } from "@/lib/routes";
 import { Breadcrumbs } from "@/components/catalog-blocks";
 
@@ -52,13 +53,13 @@ export default async function CareersConsent({ params }: Props) {
       <Breadcrumbs items={[{ name: tr("Главная", "Home"), href: R.home }, { name: tr("Вакансии", "Careers"), href: R.careers }, { name: tr("Согласие", "Consent"), href: R.careersConsent }]} />
       <h1 className="text-balance text-3xl font-bold tracking-tight text-ink sm:text-4xl">{tr("Согласие соискателя на обработку персональных данных", "Applicant's consent to personal data processing")}</h1>
       <p className="mt-4 text-pretty leading-relaxed text-slate-600">{tr("Я даю это согласие, когда ставлю отметку в форме отклика и отправляю её.", "I give this consent when I tick the box in the application form and send it.")}</p>
-      {(isEn() ? EN : RU).map(([title, text]) => (
+      {{ ru: RU, en: EN, fa: CONSENT_FA }[curLang()].map(([title, text]) => (
         <section key={title} className="mt-8">
           <h2 className="text-xl font-bold text-ink">{title}</h2>
           {text.map((p) => <p key={p} className="mt-3 text-pretty leading-relaxed text-slate-600">{p}</p>)}
         </section>
       ))}
-      <p className="mt-10 text-sm text-slate-600">{tr(`Редакция от ${d}.${m}.${y}.`, `Version of ${d}.${m}.${y}.`)}</p>
+      <p className="mt-10 text-sm text-slate-600">{tr(`Редакция от ${d}.${m}.${y}.`, `Version of ${d}.${m}.${y}.`, { fa: `نسخهٔ ${d}.${m}.${y}.` })}</p>
     </div>
   );
 }

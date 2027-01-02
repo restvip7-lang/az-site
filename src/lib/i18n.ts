@@ -7,21 +7,23 @@ import { AREA_PAGES } from "./areas/slugs";
 import { DEFAULT_LANG, LANGS, LANG_PREFIX, curLang, isLang, type Lang } from "./lang";
 
 export { LANGS, DEFAULT_LANG, isLang, type Lang };
-export const OG_LOCALE: Record<Lang, string> = { ru: "ru_RU", en: "en_US" };
+export const OG_LOCALE: Record<Lang, string> = { ru: "ru_RU", en: "en_US", fa: "fa_IR" };
+/** Languages of the sections that were never written in English (the blog, FAQ, some services). */
+export const NOT_EN: Lang[] = ["ru", "fa"];
 
 /** "/ru/turkey/alanya/" → "/turkey/alanya/". */
 export const stripLang = (path: string) => path.replace(new RegExp(`${LANG_PREFIX.source}(?=/)`), "");
 /** The same page in another language: "/ru/turkey/alanya/" → "/en/turkey/alanya/". */
 export const inLang = (path: string, lang: Lang) => `/${lang}${stripLang(path)}`;
 
-/** Sections that exist in Russian only (the blog without the guides to the districts of Antalya, FAQ and the services marked ruOnly in lib/services). */
-const RU_ONLY = new RegExp(`^/(blog(?!/area-guides/(${AREA_PAGES.join("|")})/)|faq|services/(viewing-tour|online-viewing|legal-consultation|sell-property))/`);
+/** Sections that do not exist in English (the blog without the guides to the districts of Antalya, FAQ and the services marked ruOnly in lib/services). */
+const NO_EN = new RegExp(`^/(blog(?!/area-guides/(${AREA_PAGES.join("|")})/)|faq|services/(viewing-tour|online-viewing|legal-consultation|sell-property))/`);
 
-/** The page in another language for the language switch; a Russian-only page leads to the other language's home. */
+/** The page in another language for the language switch; a page without an English version leads to the English home. */
 export function langHref(path: string, to: Lang) {
   const bare = path.replace(LANG_PREFIX, "") || "/";
   const rest = bare.endsWith("/") ? bare : `${bare}/`;
-  if (to !== "ru" && RU_ONLY.test(rest)) return `/${to}/`;
+  if (to === "en" && NO_EN.test(rest)) return `/${to}/`;
   return `/${to}${rest}`;
 }
 

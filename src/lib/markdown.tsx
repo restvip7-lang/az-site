@@ -85,7 +85,12 @@ const withBreaks = (text: string, key: string) =>
 export const plainText = (s: string) =>
   s.replace(/!\[[^\]]*\]\(\S+?\)/g, "").replace(/\[([^\]]+)\]\(\S+?\)/g, "$1").replace(/\*\*|\*|^#+\s*|^>\s?|^[-•]\s+/gm, "").replace(/\|/g, " ");
 
-export const headingId = (text: string) => slugFromTitle(plainText(text), 60) || "section";
+export const headingId = (text: string) => {
+  const t = plainText(text);
+  // Persian letters stay: browsers take them in an address as they are.
+  if (/[\u0600-\u06ff]/.test(t)) return t.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+  return slugFromTitle(t, 60) || "section";
+};
 
 /** Second-level headings, for the table of contents. */
 export const outline = (blocks: Block[]) =>

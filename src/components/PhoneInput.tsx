@@ -1,15 +1,18 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { editPhone, loadNumberCheck, phoneFull, phoneProblem, type PhoneHome, type PhoneProblem } from "@/lib/phone";
+import { latinDigits } from "@/lib/digits";
+import type { Lang as SiteLang } from "@/lib/langs";
 import FieldBox from "./FieldBox";
 
-type Lang = "ru" | "en" | "tr";
-const HOME: Record<Lang, PhoneHome> = { ru: "7", en: "", tr: "90" };
-const EXAMPLE: Record<PhoneHome, string> = { "7": "+7 (999) 123 45-67", "90": "+90 532 123 45 67", "": "+44 7400 123 456" };
+type Lang = SiteLang | "tr";
+const HOME: Record<Lang, PhoneHome> = { ru: "7", en: "", tr: "90", fa: "98" };
+const EXAMPLE: Record<PhoneHome, string> = { "7": "+7 (999) 123 45-67", "90": "+90 532 123 45 67", "98": "+98 912 345 6789", "": "+44 7400 123 456" };
 const TEXT: Record<Lang, Record<PhoneProblem | "ok", string>> = {
   ru: { code: "Начните с кода страны, например +7", short: "Не хватает цифр в номере", wrong: "Проверьте код страны и цифры номера", ok: "Номер введён верно" },
   en: { code: "Start with the country code, for example +44", short: "The number is missing some digits", wrong: "Check the country code and the digits", ok: "The number is correct" },
   tr: { code: "Ülke koduyla başlayın, örneğin +90", short: "Numarada eksik rakam var", wrong: "Ülke kodunu ve rakamları kontrol edin", ok: "Numara doğru" },
+  fa: { code: "شماره را با کد کشور شروع کنید، مثلاً ‎+98", short: "چند رقم از شماره کم است", wrong: "کد کشور و رقم‌های شماره را بررسی کنید", ok: "شماره درست است" },
 };
 
 /** Ten digits from 9 after "+": most likely a Russian number without its code. */
@@ -55,7 +58,7 @@ export default function PhoneInput({ id, name, label, value, onValue, lang, home
     const el = e.target;
     const how = (e.nativeEvent as InputEvent).inputType ?? "";
     const deleting = how.startsWith("delete");
-    let raw = el.value;
+    let raw = latinDigits(el.value); // the Persian keyboard types ۰–۹
     let caret = el.selectionStart ?? raw.length;
     if (deleting && raw && raw.replace(/\D/g, "") === digits) {
       // Only a bracket, a space or "+" went: take the digit next to it, or the caret would stand still.
@@ -82,7 +85,7 @@ export default function PhoneInput({ id, name, label, value, onValue, lang, home
     <FieldBox id={id} label={label} ok={ok} dark={dark} error={error} errorId={`${uid}-e`}>
       <input
         ref={input} id={id} name={name} type="tel" inputMode="tel" autoComplete={name ? "off" : "tel"} required={required}
-        className={`${className} tabular-nums`} placeholder={EXAMPLE[home]} value={value} onChange={change}
+        dir="ltr" className={`${className} tabular-nums rtl:text-end`} placeholder={EXAMPLE[home]} value={value} onChange={change}
         onFocus={() => { load(); if (!value && erased.current) onValue("+"); }} onBlur={() => { setLeft(Boolean(digits)); if (value === "+") onValue(""); }}
         aria-invalid={error ? true : undefined} aria-describedby={error ? `${uid}-e` : undefined}
       />

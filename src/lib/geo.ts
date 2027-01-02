@@ -1,4 +1,4 @@
-import { curLang, isEn, type Lang } from "./lang";
+import { curLang, isEn, type Lang, trIn, notRu, tr } from "./lang";
 // Geography dictionary: cities and districts with Russian names and the prepositional case
 // ("в Махмутларе") used in headings and meta tags. Slugs are the same on every language version.
 // District adjacency ("соседние районы") follows the order along the coast; later it moves to the admin.
@@ -167,39 +167,40 @@ const cap = (key: string) => key.charAt(0).toUpperCase() + key.slice(1);
 
 /** City name in the language of the page. */
 export function cityName(key: string, lang: Lang = curLang()) {
-  return (lang === "en" ? CITIES[key]?.en : CITIES[key]?.ru) ?? cap(key);
+  const c = CITIES[key];
+  return c ? trIn(lang, c.ru, c.en) : cap(key);
 }
 
 /** Prepositional case: "Алании" (in English just the name). */
 export function cityIn(key: string) {
-  return isEn() ? cityName(key) : CITIES[key]?.in ?? cityName(key);
+  return notRu() ? cityName(key) : CITIES[key]?.in ?? cityName(key);
 }
 
 export function cityBlurb(key: string) {
-  return (isEn() ? BLURB_EN[key] : CITIES[key]?.blurb) ?? "";
+  return CITIES[key] ? tr(CITIES[key].blurb, BLURB_EN[key] ?? "") : "";
 }
 
 /** District name in the language of the page; falls back to the Turkish one from the catalogue. */
 export function districtName(slug: string, fallback?: string | null, lang: Lang = curLang()) {
-  if (lang === "en") return D_EN[slug] ?? fallback ?? cap(slug);
+  if (lang !== "ru") return D_EN[slug] ? trIn(lang, "", D_EN[slug]) : fallback ?? cap(slug);
   return D[slug]?.[0] ?? fallback ?? slug;
 }
 
 /** All spellings of a district (Russian, Russian locative, English, API name), for free-text search. */
 export function districtForms(slug: string, fallback?: string | null): string[] {
   const d = D[slug];
-  return [d?.[0], d?.[1], D_EN[slug], fallback].filter((x): x is string => !!x);
+  return [d?.[0], d?.[1], D_EN[slug], D_EN[slug] && trIn("fa", "", D_EN[slug]), fallback].filter((x): x is string => !!x);
 }
 
 export function districtIn(slug: string, fallback?: string | null) {
-  if (isEn()) return districtName(slug, fallback);
+  if (notRu()) return districtName(slug, fallback);
   return D[slug]?.[1] ?? `районе ${districtName(slug, fallback)}`;
 }
 
 /** "в Махмутларе" / "in Mahmutlar". */
 export const geoIn = (cityKey?: string, district?: string | null, fallback?: string | null) => {
-  const w = isEn() ? "in" : "в";
-  return district ? `${w} ${districtIn(district, fallback)}` : cityKey ? `${w} ${cityIn(cityKey)}` : isEn() ? "in Turkey" : "в Турции";
+  const w = tr("в", "in");
+  return district ? `${w} ${districtIn(district, fallback)}` : cityKey ? `${w} ${cityIn(cityKey)}` : tr("в Турции", "in Turkey");
 };
 
 /** Neighbouring districts: two on each side along the coast, then the rest of the city by size. */

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import { CONTACTS } from "@/lib/contacts";
 import { routes } from "@/lib/routes";
-import { trIn } from "@/lib/lang";
+import { trIn, type More } from "@/lib/lang";
 import { useLang } from "@/lib/use-lang";
 import { track, trackLead, type LeadFormKind } from "@/lib/track";
 import { useLeadPost } from "@/lib/use-lead-post";
@@ -24,7 +24,7 @@ type State = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind:
 export default function LeadForm({ form, context, dark = false, messengers = CONTACTS }: { form: LeadFormKind; context?: string; dark?: boolean; messengers?: { whatsapp: string; telegram: string } }) {
   const uid = useId();
   const lang = useLang();
-  const t = (ru: string, en: string) => trIn(lang, ru, en);
+  const t = (ru: string, en: string, more?: More) => trIn(lang, ru, en, more);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [consent, setConsent] = useState(false);
@@ -41,9 +41,9 @@ export default function LeadForm({ form, context, dark = false, messengers = CON
   // The messenger can be chosen before the form is filled in: then only what is known is said.
   const waText = [
     t("Здравствуйте!", "Hello!"),
-    name.trim() && t(`Меня зовут ${name.trim()}.`, `My name is ${name.trim()}.`),
-    phone.trim() && t(`Мой телефон ${phone.trim()}.`, `My phone is ${phone.trim()}.`),
-    context && t(`Интересует: ${context}.`, `I'm interested in: ${context}.`),
+    name.trim() && t(`Меня зовут ${name.trim()}.`, `My name is ${name.trim()}.`, { fa: `نام من ${name.trim()} است.` }),
+    phone.trim() && t(`Мой телефон ${phone.trim()}.`, `My phone is ${phone.trim()}.`, { fa: `تلفن من: ${phone.trim()}.` }),
+    context && t(`Интересует: ${context}.`, `I'm interested in: ${context}.`, { fa: `موضوع: ${context}.` }),
   ].filter(Boolean).join(" ");
   // The server answers in Russian; English pages show their own text instead.
   const failed = t("Не удалось отправить заявку.", "Couldn't send your request.");
@@ -56,12 +56,12 @@ export default function LeadForm({ form, context, dark = false, messengers = CON
     try {
       const res = await send({ name, phone, consent, website, context, page: location.pathname, lang: document.documentElement.lang });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
-      if (!res.ok || !data.ok) throw new Error(lang === "en" ? failed : data.error || failed);
+      if (!res.ok || !data.ok) throw new Error(lang !== "ru" ? failed : data.error || failed);
       trackLead(form);
       setState({ kind: "sent" });
     } catch (err) {
       track("lead_error", { form });
-      setState({ kind: "error", text: err instanceof Error && lang !== "en" ? err.message : failed });
+      setState({ kind: "error", text: err instanceof Error && lang === "ru" ? err.message : failed });
     }
   };
 
@@ -71,8 +71,8 @@ export default function LeadForm({ form, context, dark = false, messengers = CON
   if (state.kind === "sent") {
     return (
       <div role="status" className="space-y-3">
-        <p className={`text-xl font-bold ${dark ? "text-white" : "text-ink"}`}>{t(`Спасибо, ${name}! Заявка отправлена.`, `Thank you, ${name}! Your request has been sent.`)}</p>
-        <p className={`text-sm ${muted}`}>{t(`Менеджер AZPO свяжется с вами по номеру ${phone} в рабочее время. Если удобнее, напишите нам сразу:`, `An AZPO manager will call you at ${phone} during office hours. Or message us right away:`)}</p>
+        <p className={`text-xl font-bold ${dark ? "text-white" : "text-ink"}`}>{t(`Спасибо, ${name}! Заявка отправлена.`, `Thank you, ${name}! Your request has been sent.`, { fa: `${name}، متشکریم! درخواست شما فرستاده شد.` })}</p>
+        <p className={`text-sm ${muted}`}>{t(`Менеджер AZPO свяжется с вами по номеру ${phone} в рабочее время. Если удобнее, напишите нам сразу:`, `An AZPO manager will call you at ${phone} during office hours. Or message us right away:`, { fa: `کارشناس AZPO در ساعت کاری با شمارهٔ ‎${phone} تماس می‌گیرد. یا همین حالا به ما پیام بدهید:` })}</p>
         <a href={waHref} target="_blank" rel="noopener" className={`btn w-full ${dark ? "btn-sky" : "btn-primary"}`}>{t("Написать в WhatsApp", "Message on WhatsApp")}</a>
       </div>
     );
@@ -85,7 +85,7 @@ export default function LeadForm({ form, context, dark = false, messengers = CON
         <input id={`${uid}-name`} required minLength={2} maxLength={80} value={name} onChange={(e) => setName(e.target.value)} className={input} autoComplete="name" />
       </FieldBox>
       <PhoneInput id={`${uid}-phone`} label={t("Телефон", "Phone")} required value={phone} onValue={setPhone} lang={lang} dark={dark} className={input} />
-      <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
+      <div aria-hidden className="absolute -start-[9999px] h-px w-px overflow-hidden">
         <label htmlFor={`${uid}-website`}>Website</label>
         <input id={`${uid}-website`} tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
       </div>
@@ -94,10 +94,10 @@ export default function LeadForm({ form, context, dark = false, messengers = CON
         <span>{t("Согласен на обработку персональных данных в соответствии с", "I agree to the processing of my personal data under the")} <Link href={routes(lang).privacy} className={link}>{t("политикой конфиденциальности", "privacy policy")}</Link></span>
       </label>
       <div className="flex items-center gap-3 pt-1">
-        <button disabled={state.kind === "sending"} className={`group flex h-12 flex-1 items-center justify-between rounded-full pl-6 pr-1.5 text-sm font-bold transition-colors disabled:opacity-60 ${dark ? "bg-white text-brand-500" : "bg-brand-500 text-white hover:bg-brand-600"}`}>
+        <button disabled={state.kind === "sending"} className={`group flex h-12 flex-1 items-center justify-between rounded-full ps-6 pe-1.5 text-sm font-bold transition-colors disabled:opacity-60 ${dark ? "bg-white text-brand-500" : "bg-brand-500 text-white hover:bg-brand-600"}`}>
           <span className="flex-1 text-center">{state.kind === "sending" ? t("Отправляем…", "Sending…") : t("Отправить", "Send")}</span>
-          <span aria-hidden className={`flex h-9 w-9 items-center justify-center rounded-full transition-transform duration-200 group-hover:translate-x-0.5 ${dark ? "bg-brand-500 text-white" : "bg-white text-brand-500"}`}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          <span aria-hidden className={`flex h-9 w-9 items-center justify-center rounded-full transition-transform duration-200 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 ${dark ? "bg-brand-500 text-white" : "bg-white text-brand-500"}`}>
+            <svg className="rtl:-scale-x-100" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </span>
         </button>
         <span className={`text-sm ${muted}`}>{t("или", "or")}</span>

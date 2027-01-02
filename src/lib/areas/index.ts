@@ -2,12 +2,13 @@
 // Facts are in data.ts, texts in ru.ts and en.ts; every price is counted from the live catalogue.
 import type { Property } from "../api";
 import { layoutRows, listingPath, priceOf, stats, type LayoutRow } from "../catalog";
-import { num, objects } from "../format";
+import { num, objects, money } from "../format";
 import { glue } from "../guide";
-import { curLang, isEn, tr } from "../lang";
+import { curLang, isEn, tr, dayLocale } from "../lang";
 import type { Source } from "../legal";
 import { AREAS, AREAS_CHECKED, areaData, areaIn, areaName, type AreaData } from "./data";
 import { EN_AREA_GUIDES, EN_HUB } from "./en";
+import { FA_AREA_GUIDES, FA_HUB } from "../fa/areas";
 import { RU_AREA_GUIDES, RU_HUB } from "./ru";
 import { AREA_SLUGS, type AreaSlug } from "./slugs";
 import { AREA_SOURCES, type AreaSource } from "./sources";
@@ -66,8 +67,8 @@ export function areaLive(all: Property[], a: AreaData): AreaLive {
   };
 }
 
-export const eur = (n: number) => `≈ ${isEn() ? `€${num(n)}` : `${num(n)} €`}`;
-const day = (d: Date) => d.toLocaleDateString(isEn() ? "en-GB" : "ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" }).replace(/ г\.$/, " года");
+export const eur = (n: number) => `≈ ${money(n)}`;
+const day = (d: Date) => d.toLocaleDateString(dayLocale(), { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" }).replace(/ г\.$/, " года");
 export const areasChecked = () => day(new Date(AREAS_CHECKED));
 
 /** The answer about prices, counted from the catalogue. */
@@ -75,10 +76,8 @@ export function priceQuestion(a: AreaData, live: AreaLive): QA | null {
   if (!live.n || !live.from) return null;
   const typical = live.layouts.slice(0, 3).map((r) => `${r.layout} ${eur(r.median)}`);
   return {
-    q: typical.length ? tr(`Сколько стоит квартира ${areaIn(a)}?`, `How much does a flat ${areaIn(a)} cost?`) : tr(`Сколько стоит жильё ${areaIn(a)}?`, `How much does a home ${areaIn(a)} cost?`),
-    a: isEn()
-      ? `On ${day(new Date())} the AZPO catalogue has ${objects(live.n)} ${areaIn(a)}, prices from ${priceOf(live.from)}.${typical.length ? ` The typical price of a flat: ${typical.join(", ")}.` : ""}${live.m2 ? ` A square metre in ready flats costs ${eur(live.m2)} on average.` : ""} Prices change together with the catalogue.`
-      : `На ${day(new Date())} в каталоге AZPO ${objects(live.n)} ${areaIn(a)}, цены от ${priceOf(live.from)}.${typical.length ? ` Обычная цена квартиры: ${typical.join(", ")}.` : ""}${live.m2 ? ` Метр в готовых квартирах стоит в среднем ${eur(live.m2)}.` : ""} Цены меняются вместе с каталогом.`,
+    q: typical.length ? tr(`Сколько стоит квартира ${areaIn(a)}?`, `How much does a flat ${areaIn(a)} cost?`, { fa: `قیمت آپارتمان ${areaIn(a)} چقدر است؟` }) : tr(`Сколько стоит жильё ${areaIn(a)}?`, `How much does a home ${areaIn(a)} cost?`, { fa: `قیمت خانه ${areaIn(a)} چقدر است؟` }),
+    a: tr(`На ${day(new Date())} в каталоге AZPO ${objects(live.n)} ${areaIn(a)}, цены от ${priceOf(live.from)}.${typical.length ? ` Обычная цена квартиры: ${typical.join(", ")}.` : ""}${live.m2 ? ` Метр в готовых квартирах стоит в среднем ${eur(live.m2)}.` : ""} Цены меняются вместе с каталогом.`, `On ${day(new Date())} the AZPO catalogue has ${objects(live.n)} ${areaIn(a)}, prices from ${priceOf(live.from)}.${typical.length ? ` The typical price of a flat: ${typical.join(", ")}.` : ""}${live.m2 ? ` A square metre in ready flats costs ${eur(live.m2)} on average.` : ""} Prices change together with the catalogue.`, { fa: `در ${day(new Date())} کاتالوگ AZPO ${objects(live.n)} ${areaIn(a)} دارد، قیمت از ${priceOf(live.from)}.${typical.length ? ` قیمت معمول آپارتمان: ${typical.join("، ")}.` : ""}${live.m2 ? ` هر متر مربع در آپارتمان‌های آماده به‌طور میانگین ${eur(live.m2)} است.` : ""} قیمت‌ها همراه با کاتالوگ تغییر می‌کنند.` }),
   };
 }
 
@@ -86,12 +85,12 @@ const sources = (keys: AreaSource[]): Source[] => keys.map((k) => AREA_SOURCES[k
 const clean = (items: QA[]) => items.map(({ q, a }) => ({ q, a: glue(a) }));
 
 export function areaGuide(slug: AreaSlug) {
-  const g = (curLang() === "en" ? EN_AREA_GUIDES : RU_AREA_GUIDES)[slug];
+  const g = { ru: RU_AREA_GUIDES, en: EN_AREA_GUIDES, fa: FA_AREA_GUIDES }[curLang()][slug];
   return { ...g, lead: glue(g.lead), fits: g.fits.map(glue), mind: g.mind.map(glue), body: glue(g.body), faq: clean(g.faq), sources: sources(g.sources) };
 }
 
 export function areaHub(all: Property[]) {
-  const h = curLang() === "en" ? EN_HUB : RU_HUB;
+  const h = { ru: RU_HUB, en: EN_HUB, fa: FA_HUB }[curLang()];
   const byPrice = AREAS.map((a) => ({ a, m2: areaLive(all, a).m2 }))
     .filter((r): r is { a: AreaData; m2: number } => r.m2 !== null)
     .sort((x, y) => x.m2 - y.m2)

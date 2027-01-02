@@ -1,12 +1,14 @@
 // The buyer's guide (/guide/): the purchase step by step, its costs, taxes, the title deed, monthly fees and mortgages.
 // The texts are in ru.ts and en.ts; lira amounts are shown with their value in euros at today's rate.
 import { getRubRates } from "../fx";
-import { curLang } from "../lang";
+import { curLang, locale, dayLocale } from "../lang";
 import { COSTS_CHECKED, PER_EUR_FALLBACK, type PerEur } from "./costs";
 import type { Source } from "../legal";
 import { EN_GUIDE } from "./en";
+import { FA_GUIDE } from "../fa/guide";
 import { RU_GUIDE } from "./ru";
 import type { GuideSlug } from "./menu";
+import { withCur } from "@/lib/format";
 
 export { GUIDE_SLUGS, guideMenu, type GuideSlug } from "./menu";
 
@@ -42,8 +44,8 @@ export async function perEur(): Promise<{ rates: PerEur; live: boolean }> {
 }
 
 function ctx(tryPerEur: number): GuideCtx {
-  const en = curLang() === "en";
-  const num = (v: number, digits = 0) => v.toLocaleString(en ? "en-US" : "ru-RU", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const lang = curLang();
+  const num = (v: number, digits = 0) => v.toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const one = (n: number) => {
     const v = n / tryPerEur;
     if (v < 1) return num(v, 2);
@@ -51,9 +53,9 @@ function ctx(tryPerEur: number): GuideCtx {
     return num(Math.round(v / step) * step);
   };
   const range = (f: (n: number) => string, a: number, b?: number) => (b === undefined ? f(a) : `${f(a)}–${f(b)}`);
-  const eur = (a: number, b?: number) => (en ? `≈ €${range(one, a, b)}` : `≈ ${range(one, a, b)} €`);
+  const eur = (a: number, b?: number) => `≈ ${withCur(range(one, a, b))}`;
   const price = (n: number) => num(n, Number.isInteger(n) ? 0 : 2);
-  return { eur, lira: (a, b) => `${en ? "TRY " : ""}${range(price, a, b)}${en ? "" : " ₺"} (${eur(a, b)})` };
+  return { eur, lira: (a, b) => `${lang === "en" ? `TRY ${range(price, a, b)}` : withCur(range(price, a, b), "TRY")} (${eur(a, b)})` };
 }
 
 /** Amounts stay on one line: "$200 000", "5 млн ₺", "≈ 500 €". */
@@ -70,7 +72,7 @@ export function glueAll<T>(v: T): T {
 
 export async function guidePage(slug: GuideSlug): Promise<GuidePage> {
   const { rates } = await perEur();
-  const p = (curLang() === "en" ? EN_GUIDE : RU_GUIDE)[slug](ctx(rates.TRY));
+  const p = { ru: RU_GUIDE, en: EN_GUIDE, fa: FA_GUIDE }[curLang()][slug](ctx(rates.TRY));
   return {
     ...p,
     lead: glue(p.lead),
@@ -83,4 +85,4 @@ export async function guidePage(slug: GuideSlug): Promise<GuidePage> {
 
 /** "28 декабря 2026 г." */
 export const guideChecked = () =>
-  new Date(COSTS_CHECKED).toLocaleDateString(curLang() === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).replace(/ г\.$/, "");
+  new Date(COSTS_CHECKED).toLocaleDateString(dayLocale(), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).replace(/ г\.$/, "");

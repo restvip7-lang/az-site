@@ -3,6 +3,10 @@
 // in the browser without a server call and shows what it understood as chips. A language model can
 // take over the requests it does not understand later, behind the same result shape.
 
+import { money } from "./format";
+import { trIn, type Lang } from "./lang";
+import { latinDigits } from "./digits";
+
 export interface AiVocab {
   cities: { slug: string; label: string; forms: string[] }[];
   districts: { slug: string; city: string; label: string; forms: string[] }[];
@@ -24,7 +28,7 @@ export interface AiResult {
   chips: Chip[];
 }
 
-const norm = (s: string) => s.toLowerCase().replace(/ё/g, "е").replace(/[^\p{L}\p{N}+.,$€ ]+/gu, " ").replace(/\s+/g, " ").trim();
+const norm = (s: string) => latinDigits(s).toLowerCase().replace(/ё/g, "е").replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/\u200c/g, " ").replace(/[^\p{L}\p{N}+.,$€ ]+/gu, " ").replace(/\s+/g, " ").trim();
 
 /** A word that starts with `stem` (Russian endings change: Махмутлар, Махмутларе). */
 const startsWord = (text: string, stem: string) => new RegExp(`(?<![\\p{L}])${stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "u").test(text);
@@ -51,51 +55,51 @@ function stems(forms: string[]) {
 const CITY_EXTRA: Record<string, string[]> = { alanya: ["алан"], antalya: ["антал"], istanbul: ["истанбул"] };
 
 const TYPE_RX: Record<string, RegExp> = {
-  apartments: /квартир|апартамент|апарт(?![\p{L}])|flat|apartment|однушк|двушк|трешк|студи/u,
-  villas: /вилл|коттедж|таунхаус|частн\S* дом|(?<![\p{L}])дом(?:а|ик)?(?![\p{L}])|villa|house/u,
-  penthouses: /пентхаус|penthouse/u,
-  duplexes: /дуплекс|duplex/u,
-  commercial: /коммерч|commercial|помещени/u,
-  hotels: /отел|гостиниц|hotel/u,
+  apartments: /квартир|апартамент|апарт(?![\p{L}])|flat|apartment|однушк|двушк|трешк|студи|آپارتمان|استودیو/u,
+  villas: /вилл|коттедж|таунхаус|частн\S* дом|(?<![\p{L}])дом(?:а|ик)?(?![\p{L}])|villa|house|ویلا|خانه/u,
+  penthouses: /пентхаус|penthouse|پنت ?هاوس/u,
+  duplexes: /дуплекс|duplex|دوبلکس/u,
+  commercial: /коммерч|commercial|помещени|تجاری|مغازه/u,
+  hotels: /отел|гостиниц|hotel|هتل/u,
 };
 
 const FEATURE_RX: Record<string, RegExp> = {
-  exclusive: /эксклюзив|exclusive/u,
-  "sea-view": /вид\S* на море|морск\S* вид|sea ?view/u,
-  "first-line": /перв\S* лини|(?:у|возле|рядом с) (?:мор|пляж)|first ?line|beachfront/u,
-  citizenship: /гражданств|паспорт|citizenship/u,
-  "residence-permit": /внж|вид\S* на жительств|residen/u,
-  new: /новостро|new ?build/u,
-  resale: /втори[чк]|resale/u,
-  "from-developer": /от застройщик|from (?:the )?developer/u,
-  luxury: /элит|люкс|премиум|luxury|premium/u,
-  cheap: /недорог|дешев|бюджетн\S* (?:вариант|квартир|жиль)|эконом|cheap|affordable/u,
-  investment: /инвест|под аренд|сдава|сдачи|доходн|investment|rental/u,
+  exclusive: /эксклюзив|exclusive|انحصاری/u,
+  "sea-view": /вид\S* на море|морск\S* вид|sea ?view|(?:دید|چشم ?انداز|ویو)\S* (?:به )?دریا|رو به دریا/u,
+  "first-line": /перв\S* лини|(?:у|возле|рядом с) (?:мор|пляж)|first ?line|beachfront|خط اول|(?:کنار|لب|نزدیک)\S* (?:دریا|ساحل)/u,
+  citizenship: /гражданств|паспорт|citizenship|شهروندی|پاسپورت|تابعیت/u,
+  "residence-permit": /внж|вид\S* на жительств|residen|اقامت/u,
+  new: /новостро|new ?build|نوساز/u,
+  resale: /втори[чк]|resale|دست دوم/u,
+  "from-developer": /от застройщик|from (?:the )?developer|از سازنده/u,
+  luxury: /элит|люкс|премиум|luxury|premium|لوکس/u,
+  cheap: /недорог|дешев|бюджетн\S* (?:вариант|квартир|жиль)|эконом|cheap|affordable|ارزان/u,
+  investment: /инвест|под аренд|сдава|сдачи|доходн|investment|rental|سرمایه ?گذاری|اجاره/u,
 };
 
 const ROOM_WORDS: [RegExp, number][] = [
-  [/студи|studio/u, 0],
-  [/однушк|однокомнат|(?:1|одн[аио]) спальн|one bed|1 bed/u, 1],
-  [/двушк|двухкомнат|(?:2|две) спальн|two bed|2 bed/u, 2],
-  [/трешк|трехкомнат|(?:3|три) спальн|three bed|3 bed/u, 3],
-  [/четырехкомнат|(?:4|четыре) спальн|four bed|4 bed/u, 4],
+  [/студи|studio|استودیو/u, 0],
+  [/однушк|однокомнат|(?:1|одн[аио]) спальн|one bed|1 bed|(?:1|یک) ?خوابه?/u, 1],
+  [/двушк|двухкомнат|(?:2|две) спальн|two bed|2 bed|(?:2|دو) ?خوابه?/u, 2],
+  [/трешк|трехкомнат|(?:3|три) спальн|three bed|3 bed|(?:3|سه) ?خوابه?/u, 3],
+  [/четырехкомнат|(?:4|четыре) спальн|four bed|4 bed|(?:4|چهار) ?خوابه?/u, 4],
 ];
 
-const fmt = (n: number, lang: string) => `${n.toLocaleString(lang === "en" ? "en-GB" : "ru-RU")} €`;
+const fmt = (n: number, lang: Lang) => (lang === "en" ? `${n.toLocaleString("en-GB")} €` : money(n, "EUR", lang));
 
 /** "150", "150 000", "1,2" + unit → euros. Bare numbers under 10 000 are read as thousands ("до 150"). */
 function amount(num: string, unit: string | undefined) {
   const n = Number(num.replace(/[ .](?=\d{3}(?!\d))/g, "").replace(",", "."));
   if (!Number.isFinite(n) || n <= 0) return undefined;
-  if (unit && /^(?:млн|миллион|m|mln)/u.test(unit)) return Math.round(n * 1_000_000);
-  if (unit && /^(?:тыс|к|k)/u.test(unit)) return Math.round(n * 1000);
+  if (unit && /^(?:млн|миллион|m|mln|میلیون)/u.test(unit)) return Math.round(n * 1_000_000);
+  if (unit && /^(?:тыс|к|k|هزار)/u.test(unit)) return Math.round(n * 1000);
   return n < 10_000 ? Math.round(n * 1000) : Math.round(n);
 }
 
 const NUM = "(\\d[\\d .,]*\\d|\\d)";
-const UNIT = "\\s*(млн|миллион\\S*|тыс\\S*|к|k|m|mln)?(?![\\p{L}])";
+const UNIT = "\\s*(млн|миллион\\S*|тыс\\S*|к|k|m|mln|هزار|میلیون)?(?![\\p{L}])";
 
-export function parseRequest(input: string, v: AiVocab, lang = "ru"): AiResult {
+export function parseRequest(input: string, v: AiVocab, lang: Lang = "ru"): AiResult {
   let text = norm(input);
   const r: AiResult = { features: [], chips: [] };
 
@@ -113,10 +117,10 @@ export function parseRequest(input: string, v: AiVocab, lang = "ru"): AiResult {
   text = text.replace(/(?:\d|одн[аио]|две|три|четыре) спальн\S*/gu, " ");
 
   // Budget: "от 100 до 200 тысяч", "до 150к", "до 1,2 млн", "бюджет 150 000", "100-200 тыс".
-  const range = text.match(new RegExp(`(?:от\\s*)?${NUM}${UNIT}\\s*(?:-|до)\\s*${NUM}${UNIT}`, "u"));
-  const to = text.match(new RegExp(`(?:до|не дороже|максимум|макс|бюджет\\S*|за|under|up to|max)\\s*${NUM}${UNIT}`, "u"));
-  const from = text.match(new RegExp(`(?:от|дороже|from|over)\\s*${NUM}${UNIT}`, "u"));
-  if (range && /от|-/.test(range[0])) {
+  const range = text.match(new RegExp(`(?:(?:от|از)\\s*)?${NUM}${UNIT}\\s*(?:-|до|تا)\\s*${NUM}${UNIT}`, "u"));
+  const to = text.match(new RegExp(`(?:до|не дороже|максимум|макс|бюджет\\S*|за|under|up to|max|تا|زیر|حداکثر|بودجه)\\s*${NUM}${UNIT}`, "u"));
+  const from = text.match(new RegExp(`(?:от|дороже|from|over|از|بالای)\\s*${NUM}${UNIT}`, "u"));
+  if (range && /от|از|-/.test(range[0])) {
     const unit = range[2] ?? range[4];
     r.priceFrom = amount(range[1], range[2] ?? unit);
     r.priceTo = amount(range[3], range[4] ?? unit);
@@ -154,10 +158,9 @@ export function parseRequest(input: string, v: AiVocab, lang = "ru"): AiResult {
   if (district) r.chips.push({ key: "district", label: district.label });
   const type = v.types.find((t) => t.slug === r.type);
   if (type) r.chips.push({ key: "type", label: type.label });
-  if (r.rooms !== undefined) r.chips.push({ key: "rooms", label: r.rooms === 0 ? (lang === "en" ? "Studio" : "Студия") : `${r.rooms}+1` });
+  if (r.rooms !== undefined) r.chips.push({ key: "rooms", label: r.rooms === 0 ? trIn(lang, "Студия", "Studio") : `${r.rooms}+1` });
   if (r.priceFrom || r.priceTo) {
-    const en = lang === "en";
-    const label = r.priceFrom && r.priceTo ? `${fmt(r.priceFrom, lang)} – ${fmt(r.priceTo, lang)}` : r.priceTo ? `${en ? "up to" : "до"} ${fmt(r.priceTo, lang)}` : `${en ? "from" : "от"} ${fmt(r.priceFrom!, lang)}`;
+    const label = r.priceFrom && r.priceTo ? `${fmt(r.priceFrom, lang)} – ${fmt(r.priceTo, lang)}` : r.priceTo ? `${trIn(lang, "до", "up to")} ${fmt(r.priceTo, lang)}` : `${trIn(lang, "от", "from")} ${fmt(r.priceFrom!, lang)}`;
     r.chips.push({ key: "price", label });
   }
   for (const f of r.features) r.chips.push({ key: `f:${f}`, label: v.features.find((x) => x.slug === f)!.label });

@@ -1,12 +1,12 @@
 import { getAllProperties, getPropertyDetails, nearLabel } from "@/lib/api";
 import { objectH1, typeOf } from "@/components/ObjectPage";
 import { perEur } from "@/lib/guide";
-import { isEn, tr, withLang } from "@/lib/lang";
+import { curLang, notRu, tr, withLang } from "@/lib/lang";
 import { cardPath, roomsLabel } from "@/lib/paths";
 import { objectPdf } from "@/lib/pdf/object-pdf";
 import { absUrl } from "@/lib/site";
 
-// The presentation of an object: /api/pdf/1046.pdf, in English /api/pdf/en-1046.pdf.
+// The presentation of an object: /api/pdf/1046.pdf, in other languages /api/pdf/en-1046.pdf.
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
@@ -53,7 +53,7 @@ async function make(id: number) {
 }
 
 export async function GET(_: Request, { params }: { params: Promise<{ file: string }> }) {
-  const [, lang, id] = (await params).file.match(/^(?:(en)-)?(\d{1,7})\.pdf$/) ?? [];
+  const [, lang, id] = (await params).file.match(/^(?:(en|fa)-)?(\d{1,7})\.pdf$/) ?? [];
   if (!id) return plain(404, "Not found");
   if (waiting >= MAX_WAITING) return plain(503, "Busy, try again in a minute");
   return withLang(lang, async () => {
@@ -62,7 +62,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ file: stri
     return new Response(new Uint8Array(pdf), {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `inline; filename="AZPO-ID${id}${isEn() ? "-en" : ""}.pdf"`,
+        "Content-Disposition": `inline; filename="AZPO-ID${id}${notRu() ? `-${curLang()}` : ""}.pdf"`,
         "Cache-Control": "public, max-age=600",
         "X-Robots-Tag": "noindex",
       },

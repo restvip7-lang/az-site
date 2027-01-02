@@ -4,7 +4,7 @@ import { CONTACTS } from "@/lib/contacts";
 import { seoFor } from "@/lib/admin/seo";
 import { COSTS_CHECKED } from "@/lib/guide/costs";
 import { guideChecked, guideMenu, guidePage, perEur, type GuideSlug } from "@/lib/guide";
-import { isEn, tr } from "@/lib/lang";
+import { isEn, tr, curLang } from "@/lib/lang";
 import { Markdown, headingId, parseBlocks, plainText } from "@/lib/markdown";
 import { R } from "@/lib/routes";
 import { JsonLd, SITE_URL, absUrl } from "@/lib/site";
@@ -52,7 +52,7 @@ export default async function GuideView({ slug }: { slug: GuideSlug }) {
           "@type": "Article",
           headline: p.h1,
           description: p.description,
-          inLanguage: isEn() ? "en" : "ru",
+          inLanguage: curLang(),
           mainEntityOfPage: absUrl(url),
           image: absUrl("/img/dest/alanya.webp"),
           datePublished: COSTS_CHECKED,
@@ -75,15 +75,15 @@ export default async function GuideView({ slug }: { slug: GuideSlug }) {
       <section className="px-2 sm:px-4">
         <div className={`mx-auto grid max-w-[1600px] gap-2 ${slug ? "" : "lg:grid-cols-[1.25fr_1fr]"}`}>
           <div className="relative isolate overflow-hidden rounded-[32px] bg-brand-700 p-6 text-white sm:rounded-[40px] sm:p-10 lg:p-14">
-            <div aria-hidden className="absolute -left-24 -top-24 -z-10 h-80 w-80 rounded-full bg-brand-500 blur-3xl" />
-            <div aria-hidden className="absolute -bottom-32 right-0 -z-10 h-80 w-80 rounded-full bg-sky/25 blur-3xl" />
+            <div aria-hidden className="absolute -start-24 -top-24 -z-10 h-80 w-80 rounded-full bg-brand-500 blur-3xl" />
+            <div aria-hidden className="absolute -bottom-32 end-0 -z-10 h-80 w-80 rounded-full bg-sky/25 blur-3xl" />
             <div className={slug ? "grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-end lg:gap-14" : ""}>
               <div>
                 <h1 className="text-balance text-[2.1rem] font-bold leading-[1.06] tracking-[-0.03em] sm:text-5xl">{seo?.h1 ?? p.h1}</h1>
                 <p className="mt-4 max-w-2xl text-pretty text-[17px] leading-relaxed text-white/85 sm:text-lg">{seo?.intro ?? p.lead}</p>
                 <p className="mt-4 text-sm text-white/65">{tr("Правила и суммы проверены", "Rules and amounts checked on")} {guideChecked()}</p>
               </div>
-              <dl className={`grid gap-x-6 gap-y-5 border-t border-white/15 pt-6 ${slug ? "sm:grid-cols-3 lg:grid-cols-1 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0" : "mt-8 grid-cols-2 sm:grid-cols-4"}`}>
+              <dl className={`grid gap-x-6 gap-y-5 border-t border-white/15 pt-6 ${slug ? "sm:grid-cols-3 lg:grid-cols-1 lg:border-s lg:border-t-0 lg:ps-10 lg:pt-0" : "mt-8 grid-cols-2 sm:grid-cols-4"}`}>
                 {p.facts.map(([v, l]) => (
                   <div key={l} className="flex flex-col-reverse justify-end">
                     <dt className="mt-1 text-[13px] leading-snug text-white/70 sm:text-sm">{l}</dt>
@@ -121,8 +121,8 @@ export default async function GuideView({ slug }: { slug: GuideSlug }) {
             <CostCalc
               perEur={rates}
               rateNote={live
-                ? tr(`Курс Банка России: 1 € = ${rates.TRY.toFixed(1).replace(".", ",")} ₺.`, `Bank of Russia rates: €1 = TRY ${rates.TRY.toFixed(1)}.`)
-                : tr(`Курс на ${guideChecked()}: 1 € = ${rates.TRY} ₺.`, `Rates of ${guideChecked()}: €1 = TRY ${rates.TRY}.`)}
+                ? tr(`Курс Банка России: 1 € = ${rates.TRY.toFixed(1).replace(".", ",")} ₺.`, `Bank of Russia rates: €1 = TRY ${rates.TRY.toFixed(1)}.`, { fa: `نرخ بانک مرکزی روسیه: 1 یورو = ${rates.TRY.toFixed(1)} لیر.` })
+                : tr(`Курс на ${guideChecked()}: 1 € = ${rates.TRY} ₺.`, `Rates of ${guideChecked()}: €1 = TRY ${rates.TRY}.`, { fa: `نرخ ${guideChecked()}: 1 یورو = ${rates.TRY} لیر.` })}
             />
           </div>
         )}
@@ -166,7 +166,7 @@ export default async function GuideView({ slug }: { slug: GuideSlug }) {
               </ul>
             </nav>
             <div className="relative isolate overflow-hidden rounded-[28px] bg-brand-700 p-6 text-white">
-              <div aria-hidden className="absolute -right-20 -top-20 -z-10 h-56 w-56 rounded-full bg-sky/25 blur-3xl" />
+              <div aria-hidden className="absolute -end-20 -top-20 -z-10 h-56 w-56 rounded-full bg-sky/25 blur-3xl" />
               <p className="text-lg font-bold leading-snug">{tr("Есть вопрос по вашей покупке?", "A question about your purchase?")}</p>
               <p className="mt-2 text-pretty text-[15px] leading-relaxed text-white/80">{tr("Напишите, что хотите купить. Специалист AZPO ответит и посчитает расходы по конкретной квартире.", "Tell us what you want to buy. An AZPO specialist will answer and count the costs for a particular flat.")}</p>
               <div className="mt-4 grid gap-2">
@@ -187,7 +187,7 @@ export default async function GuideView({ slug }: { slug: GuideSlug }) {
               <li key={h}>
                 <Link href={h} className="group flex h-full items-center justify-between gap-3 rounded-[20px] bg-white px-5 py-4 font-bold text-ink ring-1 ring-brand-500/10 transition-[color,box-shadow] duration-200 ease-out hover:text-brand-500 hover:ring-brand-500/40">
                   {l}
-                  <ArrowDot className="shrink-0 transition-transform group-hover:translate-x-0.5" />
+                  <ArrowDot className="shrink-0 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
                 </Link>
               </li>
             ))}
